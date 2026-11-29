@@ -29,6 +29,7 @@ import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { makeTransport, toolCatchingCall } from "./chat-transport.mjs";
+import { isMain } from "./compat.mjs";
 import { guardNetwork } from "./no-network.mjs";
 import { makeCaller } from "./sealed.mjs";
 import { VIEWER_HEADER } from "./world-chat.mjs";
@@ -73,6 +74,20 @@ async function worldChatTools(book, config) {
   };
 }
 
+/**
+ * The server config this child answers the chat over, before the companion: the composer's
+ * (compose.mjs), with the world's member stores and its replayed writes, so the chat reads what the
+ * composed pages show (#8424). The board channel only carries the replay; nothing here serves it.
+ */
+export async function chatServerConfig(book) {
+  const { serverConfig, sessionFor } = await import("./worlds/server-config.mjs");
+  const { withMemberRecords } = await import("./worlds/member-stores.mjs");
+  const { serverWrite } = await import("./server-reads.mjs");
+  const { createBoardChannel } = await import("../../src/server/board-patch-routes.ts");
+  const channel = createBoardChannel("study");
+  return withMemberRecords(serverConfig(book), book, { channel, sessionFor, serverWrite });
+}
+
 async function main() {
   const opts = args(process.argv.slice(2));
   pinProcessClock();
@@ -90,11 +105,11 @@ async function main() {
   process.chdir(corpus);
   process.env.SKYNET_RESEARCH_DIR = join(corpus, "docs", "research");
   const { buildBook } = await import("./worlds/book.mjs");
-  const { serverConfig, sessionFor } = await import("./worlds/server-config.mjs");
+  const { sessionFor } = await import("./worlds/server-config.mjs");
   const { createCompanionChat } = await import("../../src/companion/companion-chat.ts");
   const { serveCompanionApi } = await import("../../src/server/companion-routes.ts");
   const book = buildBook(world.input);
-  const base = serverConfig(book);
+  const base = await chatServerConfig(book);
   const { doFetch, doStream } = makeTransport({
     call: makeCaller({
       stub: opts.stub && resolve(opts.stub),
@@ -128,7 +143,9 @@ async function main() {
   });
 }
 
-main().catch((e) => {
-  process.stderr.write(`${e instanceof Error ? e.stack : e}\n`);
-  process.exit(1);
-});
+if (isMain(import.meta.url)) {
+  main().catch((e) => {
+    process.stderr.write(`${e instanceof Error ? e.stack : e}\n`);
+    process.exit(1);
+  });
+}
