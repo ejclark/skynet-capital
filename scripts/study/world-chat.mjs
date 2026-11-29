@@ -33,6 +33,7 @@
 
 import { spawn } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { request } from "node:http";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { isMain } from "./compat.mjs";
@@ -48,6 +49,12 @@ export const CHAT_LOG = "chat.jsonl";
 /** The first number a world tells the page a sent draft was "filed" as — never a real issue. */
 export const WORLD_FILING_BASE = 90_001;
 export const MODES = ["live", "stub", "off"];
+/** How long one chat turn may take before the harness gives up on it: the child's own worst case,
+ *  `MAX_TOOL_ROUNDS + 1` sealed legs (src/companion/companion-limits.ts — 3 lookup rounds, then the
+ *  streamed reply) of 240 s each (chat-transport.mjs's `timeoutMs`), plus a minute for the route.
+ *  The route sends no byte before its first frame (src/server/sse.ts only calls `writeHead`), so a
+ *  client that times out on headers alone cuts off an answer production would still give (#8425). */
+export const TURN_CEILING_MS = (3 + 1) * 240_000 + 60_000;
 
 /** Is this request one the chat answers? Only its writes; reads stay the composed world's. */
 export const chatHandles = ({ method, path }) =>
@@ -125,6 +132,46 @@ const parseBody = (body) => {
   }
 };
 
+/**
+ * POST to the child and read the whole answer, bounded only by `timeoutMs` end to end.
+ *
+ * Not Node's global `fetch`: its undici defaults abort at 300 s without headers (headersTimeout)
+ * or between body chunks (bodyTimeout), and a turn with two or three lookups reaches its first
+ * frame later than that (#8425). `node:http` has no such default, so the one bound is the turn's.
+ * @returns {Promise<{status: number, contentType: string, text: string}>}
+ */
+export function postLocal(url, { headers = {}, body = "", timeoutMs = TURN_CEILING_MS } = {}) {
+  return new Promise((ok, fail) => {
+    const req = request(url, { method: "POST", headers }, (res) => {
+      let text = "";
+      res.setEncoding("utf8");
+      res.on("data", (c) => {
+        text += c;
+      });
+      res.on("end", () => {
+        clearTimeout(timer);
+        ok({
+          status: res.statusCode ?? 0,
+          contentType: String(res.headers["content-type"] ?? "application/json"),
+          text,
+        });
+      });
+      res.on("error", stop);
+    });
+    function stop(error) {
+      clearTimeout(timer);
+      req.destroy();
+      fail(error);
+    }
+    const timer = setTimeout(
+      () => stop(new Error(`world chat: no full answer within ${timeoutMs} ms`)),
+      timeoutMs,
+    );
+    req.on("error", stop);
+    req.end(body);
+  });
+}
+
 const HERE = dirname(fileURLToPath(import.meta.url));
 
 /** Start the child on the world's own instant (the run's manifest); resolves to its port once it
@@ -196,26 +243,45 @@ export async function startWorldChat({ run, world, viewer, log, record, mode = "
 
   async function respond({ path, body }) {
     if (path === CHAT_PATH) {
-      const res = await fetch(`${origin}${CHAT_PATH}`, {
-        method: "POST",
-        headers: { "content-type": "application/json", [VIEWER_HEADER]: viewer },
-        body: body ?? "",
-      });
-      const text = await res.text();
-      const contentType = res.headers.get("content-type") ?? "application/json";
+      const asked = askedOf(parseBody(body));
+      let res;
+      try {
+        res = await postLocal(`${origin}${CHAT_PATH}`, {
+          headers: { "content-type": "application/json", [VIEWER_HEADER]: viewer },
+          body: body ?? "",
+        });
+      } catch (error) {
+        // Still one line in the record, and still an answer for the page: a lost exchange would
+        // drop the drafts in it, and an unfulfilled route leaves the browser hanging (#8425).
+        const message = error instanceof Error ? error.message : String(error);
+        write({
+          kind: "chat",
+          mode,
+          ...asked,
+          status: 502,
+          reply: { text: "", ended: "error", error: message },
+          drafts: [],
+        });
+        return {
+          status: 502,
+          contentType: "application/json",
+          body: JSON.stringify({ error: message }),
+        };
+      }
+      const { status, contentType, text } = res;
       const frames = contentType.includes("text/event-stream") ? parseSse(text) : [];
       write({
         kind: "chat",
         mode,
-        ...askedOf(parseBody(body)),
-        status: res.status,
+        ...asked,
+        status,
         reply:
           frames.length > 0
             ? replyOf(frames)
             : { text: "", ended: "refused", error: parseBody(text)?.error ?? text },
         drafts: draftsOf(frames),
       });
-      return { status: res.status, contentType, body: text };
+      return { status, contentType, body: text };
     }
     if (path === FILE_PATH) {
       filed += 1;
