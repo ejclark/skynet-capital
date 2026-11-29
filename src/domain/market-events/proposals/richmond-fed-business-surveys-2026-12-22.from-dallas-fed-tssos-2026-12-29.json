@@ -1,0 +1,11 @@
+{
+  "id": "richmond-fed-business-surveys-2026-12-22",
+  "kind": "macro-print",
+  "title": "Richmond Fed Surveys of Business Activity (Fifth District manufacturing and services, December 2026) — 10:00 a.m. ET",
+  "date": "2026-12-22",
+  "status": "estimate",
+  "source": "EST: richmondfed.org's own 'About the Surveys' page (richmondfed.org/region_communities/regional_data_analysis/business_surveys/about), fetched direct 2026-11-29 with a desktop user-agent (HTTP 200), lists the Surveys of Business Activities releasing 'between 10:00 a.m. - 10:10 a.m.' on 'December 2026 | Tuesday, December 22, 2026' (also Oct 27 and Nov 24, 2026). Filed estimate because this lane may not self-confirm an event it discovered in-sweep; the date is the publisher's own",
+  "impact": "low",
+  "symbols": [],
+  "notes": "Discovered during the dallas-fed-tssos-2026-12-29 pulse (2026-11-29) while clearing that ledger's kill switch: the Richmond Fed was the live candidate for a 10:00-11:00 ET release on 12-29, and its own schedule puts December on 12-22 instead, a week earlier. Regional Fed survey, never a trade. The earlier manufacturing-page URL 404s; the About page above is the working source."
+}
