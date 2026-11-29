@@ -88,17 +88,20 @@ async function composeWorld(world, runDir, server) {
       `compose: ${world.name} fills outside a New York session:\n  ${offSession.map(server.describeFill).join("\n  ")}`,
     );
   }
-  // A world with Moneypenny's chat in members' hands (`chat: true`, #8005) composes her index as
-  // production's with the companion on; a member's turns are answered by world-chat.mjs, never here.
-  const config = {
-    ...server.serverConfig(book),
-    ...(world.chat ? { companion: chatAnsweredElsewhere } : {}),
-    ...(await server.memberStores(book.stores)),
-  };
   // A pinned boot id: the payloads are hashed, and a random one would make every compose differ.
   const channel = server.createBoardChannel("study");
-  // What the world's members saved before the instant, through the real handlers (#8005).
-  await server.replayWrites(book.writes ?? [], { config, channel, ...server });
+  // What the world's members saved before the instant, through the real handlers (#8005) — the
+  // same builder the chat child uses, so her chat reads these records too (#8424).
+  const config = await server.withMemberRecords(
+    {
+      ...server.serverConfig(book),
+      // A world with Moneypenny's chat in members' hands (`chat: true`, #8005) composes her index
+      // as production's with the companion on; a member's turns are answered by world-chat.mjs.
+      ...(world.chat ? { companion: chatAnsweredElsewhere } : {}),
+    },
+    book,
+    { channel, ...server },
+  );
   const fixtures = world.fixtures(book);
   const manifest = [];
   const missing = [];

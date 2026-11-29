@@ -88,3 +88,16 @@ export async function replayWrites(writes, { config, channel, sessionFor, server
     }
   }
 }
+
+/**
+ * A world's server config with its member records in it: `base` plus the stores the world names,
+ * holding its history replayed through the real handlers. The composer and the chat child
+ * (world-chat-server.mjs) both build theirs here, so Moneypenny's chat reads the records the
+ * composed page shows — the two once drifted, and her conviction tool said a member had no views
+ * while R&D showed one (#8424).
+ */
+export async function withMemberRecords(base, book, { channel, sessionFor, serverWrite }) {
+  const config = { ...base, ...(await memberStores(book.stores)) };
+  await replayWrites(book.writes ?? [], { config, channel, sessionFor, serverWrite });
+  return config;
+}
