@@ -7,6 +7,11 @@ export const FOLLOWUP_PATH: string;
 export const CHAT_LOG: string;
 export const WORLD_FILING_BASE: number;
 export const MODES: ("live" | "stub" | "off")[];
+export const TURN_CEILING_MS: number;
+export function postLocal(
+  url: string,
+  opts?: { headers?: Record<string, string>; body?: string; timeoutMs?: number },
+): Promise<{ status: number; contentType: string; text: string }>;
 
 export interface Frame {
   event: string;
