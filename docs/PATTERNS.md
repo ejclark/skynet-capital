@@ -485,3 +485,20 @@ opt-in on that test screen until the process settles (#5380).
 | **Divider wipe** | Today left of a draggable divider, the option right; only offered when both frames share dimensions. GitHub's image diff calls it Swipe. | #5411 | #5350 round 3; GitHub image diff | placed — #5411 |
 | **Onion skin** | The option over Today at an opacity you slide. GitHub's image diff has it. | — | GitHub image diff, named in #5350 round 3's read-back | seeded |
 | **Pixel-diff heatmap** | Changed pixels between two frames lit as a heatmap, regions outlined; mostly Claude's tool for a subtle change or a suspected layout shift. | #5412 (parked) | Eric, #5350 round 3 ("The pixel diff view is probably more useful for you than me") | seeded |
+
+## The ledger — the weekly plan page (#8677)
+
+Rows named for the in-app home of the weekly plan and newsletter (#8677, successor to #6872's
+reading surface). Four shapes, each a 390px tap path on the W48 edition's real numbers
+(`docs/shots/week-home/`), plus the member view every shape shares. Eric places one; the rest bank.
+
+| Pattern | The mechanic, in a sentence | Where it lives | Came from | Status |
+|---|---|---|---|---|
+| **Numbers first** (KPI tiles, drill down) | The page opens on four numbers, each with last week and its line; a tap opens that number's chart, then the work behind it, then the chat. | shape A, #8677 | Eric on W46's pie, 2026-11-29 ("This type of visual is a great metric") | seeded — shape A, the predicted pick |
+| **The Card Stack** as a reading order | One idea per card, swiped in a fixed order that ends on the reader's calls; here it orders a weekly read, not a page's concerns. | shape B, #8677 | the row above (#2953), banked from `/accounts` | seeded — shape B |
+| **Plan map first** | The page opens on the plans themselves, each row saying in words what it waits on (pullable · not ready · waits on you · waits on another issue); a tap shows how that plan fits the open work. | shape C, #8677; the plan harness (#8677 slice 1) feeds it | W48's first constraint ("Almost nothing in `ready` can be pulled") | seeded — shape C |
+| **Your calls first** (decision inbox) | The page opens on the week's decisions, each with options, the default outlined, Claude's prediction and what silence does; the numbers follow as the reason. | shape D, #8677 | #6953 (one card per decision, with a prediction); #8035 (default on silence) | seeded — shape D |
+| **Paired bars over a pie** | A share that is compared week over week draws as this week's bar over last week's striped bar per category, never a pie, so the change is read without a legend. | every shape's chart frame, #8677 | Eric's W46 pie, redrawn; *Side by side, one row per line item* above | seeded |
+| **Steer carries its source** | A steer button opens the chat with the frame it came from named on the first message ("from '206 code merges'"), so the reader never retells the context. | shapes A and C, #8677 | #7330 (page ⇄ chat hand-offs) | seeded |
+| **Default shown before the choice** | Each option set outlines its default and says when silence applies it, before the reader picks. | shapes A, B and D, #8677 | #8035 (steering questions state their default) | seeded |
+| **One page, two lenses** | Members and the owner open the same page; the owner's lens adds the build numbers, chosen by the server's owner check, never by the client. | the member row, #8677 | call 4 of #8677; `src/server/owner-queue.ts` (the same check) | seeded |
