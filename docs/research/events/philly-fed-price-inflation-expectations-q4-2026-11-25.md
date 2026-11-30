@@ -484,3 +484,53 @@ a registered prediction here is an accuracy record, never a position.
 
 **Last assessed:** 2026-11-25
 <!-- probe-ref: {"symbols":{},"vix":26.36,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-11-27","aruoba-inflation-term-structure-2026-11-20","aws-reinvent-2026","beige-book-2026-11-25","case-shiller-hpi-2026-11-24","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","consumer-confidence-2026-11-24","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","durable-goods-2026-11-25","fhfa-hpi-2026-11-24","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","industrial-production-annual-revision-2026-11-24","inio-lockup-expiry-2026-11-30","japan-cpi-2026-11-20","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-1-5y-2026-11-20","jgb-liquidity-enhancement-5-11y-2026-11-27","jpx-market-closure-2026-11-23","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","opex-2026-11-20","pce-2026-11-25","philly-fed-nbos-2026-11-24","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-global-flash-us-pmi-2026-11-23","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-2y-frn-2026-11-24","treasury-2y-note-2026-11-23","treasury-5y-note-2026-11-24","treasury-7y-note-2026-11-25","uk-consumer-confidence-2026-11-20","uk-public-sector-finances-2026-11-20","uk-retail-sales-2026-11-20","umich-sentiment-final-2026-11-20"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","pce-2026-11-25"],"screenStreak":1} -->
+
+## Outcome
+
+**Close-out (2026-11-30, D+5 — inside the `closeOutWithinDays` window of 6).** Macro-print mode carries no
+`earnings-cycle` / `intraday-edges` instrument (`symbols: []` by design); the cache-bust command was run
+regardless and held nothing. "Re-run instrument data" here is the Philadelphia Fed's own files, fetched
+direct this session with plain `curl` and a browser User-Agent, all HTTP 200: `pies-data.xlsx` (21,800 B,
+md5 `c4838c3d…`, Notes *"Released:   November 25, 2026"*, 2026Q4 row present, Means and Medians sheets read
+as published); the NBOS landing page (`publishedDate = 'November 24, 2026'`); the PIES landing page's
+Release Calendar panel, which now lists the next edition as **Feb 24 2027, 10:00 a.m.** (the *First Quarter
+2027* row; read from the page, not from a pulse). Date label: `FRB:` primary, `confirmed`. The workbook
+states a date, not a time, so the 10:00 a.m. hour remains the calendar's word.
+
+**The verdict: the stand-aside stance was right and cost nothing; all three forward tests passed.** No level
+was ever registered for a tracked name (`symbols: []`), so no level call can have missed. No kill switch
+fired: the release held its date and its NBOS+1 construction, the 10-year mean did not fall below 5.0, the
+past-four-quarter own-price figure (3.4) stayed below the 4.0 line, and the collection ran inside the
+NBOS/MBOS window (the NBOS collected Nov 9–19, per its sibling ledger).
+
+| Reading | 2026Q3 | 2026Q4 | Read against the ledger |
+|---|---|---|---|
+| Own prices, next 4 quarters, all firms (mean) | 2.4 | **3.1** (+0.7) | registered central 2.5, band 1.5–3.5: inside, 0.4 from the top edge; `FT-…-3` **pass** |
+| Own prices, past 4 quarters, all firms | 2.4 | **3.4** | below the 4.0 re-open line for leg 5; input pressure is reaching output prices, slowly |
+| Compensation, next 4 quarters | 3.4 | **4.3** | +0.9, the second-largest quarterly rise in 44 quarters (2021Q2 was +1.0); not registered, not scored |
+| US inflation, 1-year (mean / median) | 3.4 / 3.0 | **3.5 / 3.5** | mean and median agree again at this horizon, the ledger's localisation of the skew to the 10-year tail |
+| US inflation, 10-year, mean | 7.3 | **8.9** | 24th straight quarter at or above 5.4; the reading rule stands; `FT-…-2` **pass** |
+| US inflation, 10-year, median | 3.0 | **3.5** | inside 3.0–4.0; the mean-minus-median gap is **5.4**, second widest on record |
+
+**What the ledger got wrong, on the record.** (1) `FT-…-2`'s registration text says the 10-year median
+"never once left the 3.0–4.0 band across the survey's entire life"; the workbook shows nine quarters at
+2.5 (2016Q1–Q3, 2018Q2, 2019Q1–2020Q1). Since 2021Q1, the regime the rule is about, it holds in all 24
+quarters, so the kill switch and the verdict are unaffected, but the sentence should not be re-quoted
+without that qualifier. (2) `FT-…-3`'s central value (2.5) missed by 0.7 — the 90% band was drawn wide
+enough to absorb it, and the series did move more than the +0.11 Q3→Q4 average the central was built on.
+That is one quarter, not a finding about the seasonal tilt.
+
+**The one thing worth carrying forward.** Both sectors' expected own-price change and the compensation
+expectation rose in the same release while the 10-year median stayed in its band. The own-price rise
+(+0.7) is the fifth-largest quarterly rise of 44, and the other four all sit in 2020Q4–2021Q4; if Q1 2027 (**Feb 24 2027**, the survey's page, `estimate` until a pulse
+re-reads it) prints own prices above 3.5, the "absorbed in margins" answer in leg 5 is the claim to
+reopen. That is a note for the next ledger, not a registered prediction and not a stance change; nothing
+here licenses a position.
+
+**Loop census (docs/process/LEARNING-LOOP.md).** One stage a person still had to do: the registration
+text of `FT-…-2` carried a hand-measured claim (*"never once left"*) that no check re-derives from the
+workbook, and it was wrong for 9 of 44 quarters. A scorer that re-reads each registered claim against the
+file it cites would have caught it at registration; filed as an observation here, not built.
+
+**Last assessed:** 2026-11-30
+<!-- probe-ref: {"symbols":{},"vix":23.81,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-11-27","aruoba-inflation-term-structure-2026-11-20","aws-reinvent-2026","beige-book-2026-11-25","case-shiller-hpi-2026-11-24","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","consumer-confidence-2026-11-24","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","durable-goods-2026-11-25","fhfa-hpi-2026-11-24","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","industrial-production-annual-revision-2026-11-24","inio-lockup-expiry-2026-11-30","japan-cpi-2026-11-20","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-1-5y-2026-11-20","jgb-liquidity-enhancement-5-11y-2026-11-27","jpx-market-closure-2026-11-23","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","opex-2026-11-20","pce-2026-11-25","philly-fed-nbos-2026-11-24","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-global-flash-us-pmi-2026-11-23","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-2y-frn-2026-11-24","treasury-2y-note-2026-11-23","treasury-5y-note-2026-11-24","treasury-7y-note-2026-11-25","uk-consumer-confidence-2026-11-20","uk-public-sector-finances-2026-11-20","uk-retail-sales-2026-11-20","umich-sentiment-final-2026-11-20"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","pce-2026-11-25"],"screenStreak":0,"blocked":[]} -->
