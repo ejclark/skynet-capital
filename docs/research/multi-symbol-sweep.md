@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The day-after-Thanksgiving half session does not deliver the ordinary Friday implied-vol crush: VIX closes 2026-11-27 at or above its 11-25 close minus 0.27 (FT-thanksgiving-half-day-2026-11-27-1)"** — added 2026-11-30 from the
+  [thanksgiving-half-day-2026-11-27 close-out](events/thanksgiving-half-day-2026-11-27.md). VIX closed **23.81** against **28.29** on 11-25 (−4.48), confirmed against Cboe's own VIX history file, with SPY +1.62% over the two sessions.
+  Do not quote the 54.5% VIX-up rate as a half-day seasonal to lean on; it is one dated observation per year, now 18 of 34 (52.9%), with no mechanism found, and this instance followed a 35.89 spike (11-20) that was already unwinding.
+
 - **"The JGB 5-11y Liquidity Enhancement coupon preference stays positive: the 2026-11-27 coupon-weighted overweight is above zero after 10-22's negative (FT-jgb-liquidity-enhancement-5-11y-2026-11-27-4)"** — added 2026-11-28 from the
   [jgb-liquidity-enhancement-5-11y-2026-11-27 close-out](events/jgb-liquidity-enhancement-5-11y-2026-11-27.md). The print was **−0.499pp** (taken coupon 0.636% against eligible 1.135%; ¥411.4bn of ¥499.1bn went to ten low-coupon 20-year issues), the second straight negative after −0.069pp (rebuilt; ledger −0.082).
   Do not quote the 2025-onward +0.42pp (t = +5.20) as a live regime; it is re-dated to end around 2026-08. One observation per print, and no refit was made after the fact.

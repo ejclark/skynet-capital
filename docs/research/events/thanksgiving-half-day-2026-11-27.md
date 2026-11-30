@@ -284,3 +284,43 @@ data (cache busted first), never from memory — after which this doc goes quiet
 
 **Last assessed:** 2026-11-27
 <!-- probe-ref: {"symbols":{},"vix":26.8,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","bowman-oversight-testimony-2026-12-01","case-shiller-hpi-2026-11-24","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","consumer-confidence-2026-11-24","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fhfa-hpi-2026-11-24","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","industrial-production-annual-revision-2026-11-24","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jolts-2026-12-01","jpx-market-closure-2026-11-23","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-nbos-2026-11-24","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-global-flash-us-pmi-2026-11-23","thanksgiving-market-closure-2026-11-26","treasury-2y-frn-2026-11-24","treasury-2y-note-2026-11-23","treasury-5y-note-2026-11-24","treasury-7y-note-2026-11-25"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","pce-2026-11-25"],"screenStreak":1} -->
+
+## Outcome
+
+**Close-out (2026-11-30, D+3; inside `closeOutWithinDays`, ceiling 12-03).** Caches busted first
+(`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`); `symbols: []`, so
+the earnings instruments have nothing to run and the layer underneath them was re-fetched cold:
+Yahoo daily SPY and `^VIX` bars for 2026-10-20 → 11-27, with VIX cross-read against Cboe's own
+`VIX_History.csv` (HTTP 200, 11-27 row `24.89 / 27.52 / 23.81 / 23.81`, matching Yahoo). Hard limits
+honoured: the calendar entry stays `estimate`, nothing is flipped, no trade.
+
+**Stance vs outcome: stand aside held; the one surviving deviation did not repeat.**
+
+| Test | Call | Measured | Verdict |
+|---|---|---|---|
+| FT-…-1 no Friday vol crush | VIX 11-27 close ≥ 11-25 close − 0.27 (= 28.02) | **23.81** vs 28.29, **−4.48** | **kill** |
+| FT-…-2 thin session | SPY volume < 0.70× trailing-20 median | 40.44M vs 60.55M = **0.668×** (0.686× on the 21-session text window) | **pass** |
+
+- **The date held.** SPY printed a 2026-11-27 half-day bar at 40.4M shares and Cboe's VIX file carries a 11-27 row; the hours pages were last read first-hand in the
+  11-20 pulse (NYSE 1:00 p.m., Cboe 13:00) and were not re-fetched today. The `estimate` label
+  remains a taxonomy gap, never a doubt about the date.
+- **The session was not data-empty, as the stance said.** Census's `economic-indicators/` page
+  (HTTP 200, 79,272 B) lists the October Advance Economic Indicator reports dated **November 27th,
+  2026** with values filled in (goods trade deficit 149.5 vs 135.1; wholesale inventories 1,023.4;
+  retail inventories 893.2). Its time cells read **08:30** (wholesale), **09:30** (goods trade) and
+  **10:00** (retail) — not the single 8:30 the stance carried; the "a print lands in the thin tape"
+  point stands, the one-time is corrected here, not edited above.
+- **Tape.** SPY closed 728.32, **+1.62%** over 11-25 → 11-27 (11-26 closed), after the 11-20 low
+  (689.81, volume 151.4M). VIX fell 28.29 → 23.81 on the half day itself, from a 35.89 close on 11-20.
+  Realized range ran **0.816×** its trailing-20 median (1.31% vs 1.61%): thin volume, only
+  mildly calm — consistent with the stance's "thin is reliable, calm is not".
+- **What this does to leg 9.** One Friday in 34 now runs against the 54.5% VIX-up rate: 18 of 34
+  (52.9%) if the 33 prior sessions are unchanged. One observation, no mechanism found, no
+  promotion and no retirement — the base-rate deviation stays a registered curiosity.
+  The kill is filed in `multi-symbol-sweep.md`'s kill list.
+- **Loop census (docs/process/LEARNING-LOOP.md).** Sense and verify ran by hand: this session read the
+  tape cold from two sources because no scheduled step scores a relative-threshold forward test — the
+  11-27 screen row carries VIX 26.8, which is the 11-26 close, not the 11-27 one (23.81). Not filed.
+
+**Last assessed:** 2026-11-30
+<!-- probe-ref: {"symbols":{},"vix":23.81,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","bowman-oversight-testimony-2026-12-01","case-shiller-hpi-2026-11-24","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","consumer-confidence-2026-11-24","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fhfa-hpi-2026-11-24","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","industrial-production-annual-revision-2026-11-24","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jolts-2026-12-01","jpx-market-closure-2026-11-23","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-nbos-2026-11-24","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-global-flash-us-pmi-2026-11-23","thanksgiving-market-closure-2026-11-26","treasury-2y-frn-2026-11-24","treasury-2y-note-2026-11-23","treasury-5y-note-2026-11-24","treasury-7y-note-2026-11-25"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","pce-2026-11-25"],"screenStreak":0} -->
