@@ -188,12 +188,18 @@ export function rework(prs, w, asOfMs, files, defects = []) {
     const kind = prKind(d);
     byKind[kind] ??= { decisions: 0, reworked: 0 };
     byKind[kind].decisions += 1;
+    // The window test comes first (#8426): an open decision that already has a fix stays out of the
+    // rate too, or only the open ones reworked fast get scored and the rate reads high.
+    if (Date.parse(d.mergedAt) + REWORK_WINDOW_MS > asOfMs) {
+      open += 1;
+      continue;
+    }
     const hits = pairs.filter((p) => p.decision === d.number);
     if (hits.length) {
       const by = hits.find((p) => p.revert) ?? hits[0];
       items.push({ number: d.number, kind, how: by.revert ? "revert" : "fix-forward", by: by.by });
       byKind[kind].reworked += 1;
-    } else if (Date.parse(d.mergedAt) + REWORK_WINDOW_MS > asOfMs) open += 1;
+    }
   }
   const reverted = items.filter((i) => i.how === "revert").length;
   const scored = decisions.length - open;

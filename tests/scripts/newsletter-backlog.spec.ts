@@ -153,9 +153,14 @@ describe("rework — reverts and fix-forwards within 48h, per autonomous decisio
 
   it("does not count a fix that merged after the moment of the run", () => {
     const early = Date.parse("2026-11-19T00:00:00Z");
-    expect(rework(prs, windowOf("2026-W47", early), early, files).items).toEqual([
-      { number: 10, kind: "code", how: "revert", by: 11 },
+    // #13 (the fix of #12) merges at 09:00, after this run: only the revert pair is a candidate
+    expect(reworkCandidates(prs, windowOf("2026-W47", early), early)).toEqual([
+      { decision: 10, by: 11, revert: true },
     ]);
+    // and every 48h is still open at this moment, so even #10's revert is not scored yet (#8426):
+    // nothing closed reads as no rate, never 0
+    const r0 = rework(prs, windowOf("2026-W47", early), early, files);
+    expect([r0.items, r0.rate]).toEqual([[], null]);
   });
 
   it("reads unknown, never zero, on old inputs or a failed file read", () => {
@@ -163,6 +168,41 @@ describe("rework — reverts and fix-forwards within 48h, per autonomous decisio
     expect(rework(old, W47, AS_OF, files)).toMatch(/^unavailable: /);
     expect(rework(prs, W47, AS_OF, "unavailable: gh api: 502")).toBe("unavailable: gh api: 502");
     expect(rework(prs, W47, AS_OF, undefined)).toMatch(/^unavailable: /);
+  });
+});
+
+// #8426: an edition is read just after the week closes, so the weekend's decisions are still inside
+// their 48h. WHEN a decision's window is still open, it SHALL stay out of both the reworked count and
+// the count the rate is taken over, even when a fix already landed on it; otherwise only the fast
+// rework of the open ones is scored and the rate reads high (0.25 where the closed reading is 0/3).
+describe("rework — a decision whose 48h is still open is out of the rate, fixed or not", () => {
+  const pr = (number: number, title: string, mergedAt: string, refs: number[] = []) => ({
+    number,
+    title,
+    author: "claude[bot]",
+    headRef: `plan/${number}`,
+    mergedAt,
+    refs,
+  });
+  const asOf = Date.parse("2026-11-23T00:06:00Z");
+  const w = windowOf("2026-W47", asOf);
+  const prs = [
+    pr(1, "feat(app): a", "2026-11-17T10:00:00Z"),
+    pr(2, "feat(app): b", "2026-11-18T10:00:00Z"),
+    pr(3, "feat(app): c", "2026-11-19T10:00:00Z"),
+    pr(4, "feat(app): d", "2026-11-22T01:00:00Z"),
+    pr(5, "feat(app): e", "2026-11-22T02:00:00Z"),
+    pr(6, "feat(app): f", "2026-11-22T03:00:00Z"),
+    pr(7, "feat(app): g", "2026-11-22T04:00:00Z"),
+    pr(8, "feat(app): h", "2026-11-22T05:00:00Z"),
+    pr(9, "fix(app): what h missed (#8)", "2026-11-22T08:00:00Z", [8]),
+  ];
+  const r = rework(prs, w, asOf, { 8: ["app/h.tsx"], 9: ["app/h.tsx"] });
+
+  it("rates over the three closed decisions only: 0 of 3", () => {
+    expect([r.decisions, r.open, r.rate]).toEqual([9, 6, 0]);
+    expect(r.items).toEqual([]);
+    expect(r.byKind.code.reworked).toBe(0);
   });
 });
 
