@@ -571,5 +571,13 @@ The 30Y par yield (MOF CSV) went 3.911% → **3.935%** (+2.4bp) on the day; 20s3
   `jgb-40y-auction-2026-11-25` are already canonical; the 30-year on 12-08 is past the horizon. A
   close-out runs no adjacency sweep; nothing is proposed.
 
+### Forward-test scoring note (2026-11-30)
+
+`FT-2` scored **kill** from MOF result pages re-fetched direct today (HTTP 200 on all three; cache bust
+run first, though rates mode reads no instrument cache): 30Y 11-10 tail **2.4bp** vs 1.69bp (weak), 20Y
+11-18 tail **2.6bp** vs 2.00bp (weak), 40Y 11-25 cover **2.625x** vs the 2.5x line (not weak). Two weak of
+three is the registered kill; the "no congestion in November" null is refuted for this one month. The
+other three rows were scored at close-out and are untouched. Banked on the sweep doc's kill list.
+
 **Last assessed:** 2026-11-11
 <!-- probe-ref: {"symbols":{},"vix":19.46,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-11-05","boj-minutes-2026-11-05","boj-summary-of-opinions-2026-11-10","bund-30y-auction-2026-11-11","bxdc-lockup-expiry-2026-11-09","cbrs-lockup-expiry-2026-11-09","cbrs-q3-2026-results-2026-11-11","cpi-2026-11-10","crwv-2026-11-10-print","eia-steo-2026-11-10","erock-q3-2026-results-2026-11-12","existing-home-sales-2026-11-12","japan-balance-of-payments-2026-11-10","jgb-10y-auction-2026-11-05","jgb-5y-auction-2026-11-12","jobs-2026-11-06","mts-october-2026-11-12","nbis-2026-11-12-print","pbls-q3-2026-results-2026-11-12","ppi-2026-11-13","productivity-costs-q3-2026-11-05","russell-recon-preliminary-2026-11-13","sifma-bond-market-closure-2026-11-11","sp-global-investment-manager-index-2026-11-10","treasury-10y-note-2026-11-10","treasury-30y-bond-2026-11-12","treasury-3y-note-2026-11-09","treasury-buyback-1mo2y-2026-11-05","treasury-coupon-announcement-2026-11-12","uk-gdp-q3-first-2026-11-12","uk-gilt-auction-long-2026-11-10","umich-sentiment-prelim-2026-11-06","us-china-tariff-truce-expiry-2026-11-10","wholesale-trade-2026-11-09"],"adjacentStrongIds":["cbrs-lockup-expiry-2026-11-09","cbrs-q3-2026-results-2026-11-11","cpi-2026-11-10","jobs-2026-11-06","nbis-2026-11-12-print"],"screenStreak":0} -->
