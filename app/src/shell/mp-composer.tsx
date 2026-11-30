@@ -1,6 +1,8 @@
-import type { ClipboardEvent, DragEvent, KeyboardEvent, ReactElement, Ref } from "react";
+import type { ClipboardEvent, KeyboardEvent, ReactElement, Ref } from "react";
 import { useRef, useState } from "react";
 import {
+  CLIPBOARD_EMPTY_LINE,
+  CLIPBOARD_REFUSED_LINE,
   MAX_ATTACHED,
   type PreparedScreenshot,
   prepareScreenshot,
@@ -9,6 +11,7 @@ import {
   SCREENSHOT_NOT_KEPT_LINE,
   uploadScreenshot,
 } from "../live/mp-screenshots";
+import { AttachMenu, canReadClipboard, clipboardImages, DropZone, useFileDrop } from "./mp-attach";
 
 /**
  * THE DOCK'S BOX (#7487 slice 2, D5): one line, 46px, the only place a member types to Moneypenny
@@ -16,7 +19,9 @@ import {
  * refuses it (a reply still arriving). Attach a screenshot (#6007) stays, as a 46px button beside
  * the box: pick, paste or drop up to three, each a thumbnail with its own remove, uploaded only on
  * Send, ids not bytes. The thumbnails and any notice sit above the box, so the box itself never
- * changes width or position. Shift+Enter's second line went with the rail's textarea.
+ * changes width or position. Shift+Enter's second line went with the rail's textarea. The button
+ * is a + that opens the ways in, and a file dragged over the window raises a drop zone (#7494,
+ * `mp-attach.tsx`).
  */
 
 interface Waiting {
@@ -94,19 +99,17 @@ export function DockBox({
     e.preventDefault();
     void attach(pasted);
   };
-  const onDrop = (e: DragEvent<HTMLDivElement>) => {
-    if (!attachable) return;
-    e.preventDefault();
-    void attach(Array.from(e.dataTransfer.files));
+  const dragging = useFileDrop(attachable, (files) => void attach(files));
+  const fromClipboard = async () => {
+    const found = await clipboardImages();
+    if (found === undefined) setNotice(CLIPBOARD_REFUSED_LINE);
+    else if (found.length === 0) setNotice(CLIPBOARD_EMPTY_LINE);
+    else await attach(found);
   };
 
   return (
-    // biome-ignore lint/a11y/noStaticElementInteractions: a drop target only; every action here also has a button or key
-    <div
-      className="mp-box"
-      onDragOver={attachable ? (e) => e.preventDefault() : undefined}
-      onDrop={onDrop}
-    >
+    <div className="mp-box">
+      {dragging ? <DropZone held={shots.length} /> : null}
       {shots.length > 0 ? (
         <ul className="mp-thumbs" aria-label="Screenshots to send">
           {shots.map((w) => (
@@ -139,16 +142,12 @@ export function DockBox({
       >
         {/* Always in its slot, so the box never changes width or position (D5); disabled when the
             chat cannot take a picture here. */}
-        <button
-          type="button"
-          className="mp-box-attach"
-          aria-label="Attach screenshot"
+        <AttachMenu
+          enabled={attachable && !busy && !sending && shots.length < MAX_ATTACHED}
           title={attachable ? "Attach screenshot" : "Screenshots attach in a conversation with her"}
-          disabled={!attachable || busy || sending || shots.length >= MAX_ATTACHED}
-          onClick={() => picker.current?.click()}
-        >
-          <span aria-hidden="true">▣</span>
-        </button>
+          choose={() => picker.current?.click()}
+          paste={canReadClipboard() ? () => void fromClipboard() : undefined}
+        />
         {attachable ? (
           <input
             ref={picker}

@@ -28,6 +28,12 @@ export const SCREENSHOT_COUNT_LINE = "A message holds up to 3 screenshots.";
 /** A failed upload — the message still sends without it (criterion 19). */
 export const SCREENSHOT_NOT_KEPT_LINE =
   "Couldn't keep that screenshot just now. Your message went without it.";
+/** The + menu's "Paste from clipboard" found no picture there (#7494). */
+export const CLIPBOARD_EMPTY_LINE =
+  "No picture on the clipboard. Copy a screenshot, then try again.";
+/** The browser would not let the page read the clipboard (#7494); a paste into the box still works. */
+export const CLIPBOARD_REFUSED_LINE =
+  "This browser didn't let the app read the clipboard. Paste into the box instead.";
 /** In place of a screenshot the store has removed (criterion 20). */
 export const SCREENSHOT_GONE_LINE = "Screenshot no longer kept";
 /** Said when a filing is drafted from a conversation that holds screenshots (criterion 10). */
