@@ -1,7 +1,12 @@
 import { act, fireEvent, screen, waitFor } from "@testing-library/react";
 import { timing, useMoneypenny } from "../../src/live/moneypenny";
 import { keyFor } from "../../src/live/moneypenny-storage";
-import { codec, SCREENSHOT_LIMIT_LINE } from "../../src/live/mp-screenshots";
+import {
+  CLIPBOARD_EMPTY_LINE,
+  CLIPBOARD_REFUSED_LINE,
+  codec,
+  SCREENSHOT_LIMIT_LINE,
+} from "../../src/live/mp-screenshots";
 import { flush, json, mount, showHistory } from "./moneypenny-dock-harness";
 
 // #6007 slice 3 — attaching a screenshot in Moneypenny's chat. The real store and composer run;
@@ -49,6 +54,7 @@ describe("MoneypennyDock — screenshots", () => {
   afterEach(() => {
     globalThis.fetch = realFetch;
     codec.encode = realEncode;
+    Reflect.deleteProperty(navigator, "clipboard");
   });
 
   const picker = () => document.querySelector<HTMLInputElement>('input[type="file"]');
@@ -209,5 +215,113 @@ describe("MoneypennyDock — screenshots", () => {
     await sendIt();
     await screen.findByText(/P\/L is off/);
     expect(screen.queryByText(/Screenshots stay inside the app/)).not.toBeInTheDocument();
+  });
+
+  // #7494 — the + menu and the drop zone.
+  const plus = () => screen.getByRole("button", { name: "Attach screenshot" });
+  const clipboard = (read: () => Promise<unknown>) =>
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: { read } });
+  const imageItem = () => ({
+    types: ["text/plain", "image/png"],
+    getType: () => Promise.resolve(new Blob(["x"], { type: "image/png" })),
+  });
+
+  it("shows a + that opens the ways to attach, and Choose an image opens the picker (#7494)", async () => {
+    Object.defineProperty(navigator, "clipboard", { configurable: true, value: {} });
+    await openDock();
+    expect(plus()).toHaveTextContent("+");
+    expect(plus()).toHaveAttribute("aria-expanded", "false");
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    fireEvent.click(plus());
+    expect(plus()).toHaveAttribute("aria-expanded", "true");
+    const choose = screen.getByRole("menuitem", { name: /Choose an image/ });
+    expect(choose).toHaveFocus();
+    expect(screen.getByText(/drag one onto the page/)).toBeInTheDocument();
+    // no clipboard reading in this browser: the menu does not offer it
+    expect(screen.queryByRole("menuitem", { name: /Paste from clipboard/ })).toBeNull();
+    let opened = 0;
+    (picker() as HTMLInputElement).click = () => {
+      opened++;
+    };
+    fireEvent.click(choose);
+    expect(opened).toBe(1);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(plus()).toHaveFocus();
+  });
+
+  it("closes the menu on Escape and on a click elsewhere (#7494)", async () => {
+    await openDock();
+    fireEvent.click(plus());
+    fireEvent.keyDown(screen.getByRole("menu"), { key: "Escape" });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(plus()).toHaveFocus();
+    fireEvent.click(plus());
+    fireEvent.pointerDown(document.body);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+
+  it("pastes a copied screenshot from the menu, and says why when it cannot (#7494)", async () => {
+    clipboard(() => Promise.resolve([imageItem()]));
+    await openDock();
+    fireEvent.click(plus());
+    await act(() => {
+      fireEvent.click(screen.getByRole("menuitem", { name: /Paste from clipboard/ }));
+    });
+    await flush();
+    expect(screen.getAllByAltText("Screenshot you attached")).toHaveLength(1);
+
+    clipboard(() => Promise.resolve([{ types: ["text/plain"], getType: () => Promise.reject() }]));
+    fireEvent.click(plus());
+    await act(() => {
+      fireEvent.click(screen.getByRole("menuitem", { name: /Paste from clipboard/ }));
+    });
+    await flush();
+    expect(screen.getByRole("status")).toHaveTextContent(CLIPBOARD_EMPTY_LINE);
+
+    clipboard(() => Promise.reject(new Error("NotAllowedError")));
+    fireEvent.click(plus());
+    await act(() => {
+      fireEvent.click(screen.getByRole("menuitem", { name: /Paste from clipboard/ }));
+    });
+    await flush();
+    expect(screen.getByRole("status")).toHaveTextContent(CLIPBOARD_REFUSED_LINE);
+    expect(screen.getAllByAltText("Screenshot you attached")).toHaveLength(1);
+  });
+
+  it("raises a drop zone with the room left while a file is dragged over the page (#7494)", async () => {
+    await openDock();
+    const zone = () => document.querySelector(".mp-drop");
+    // text dragged across the page is not a file: no zone
+    act(() => {
+      fireEvent.dragOver(window, { dataTransfer: { types: ["text/plain"], files: [] } });
+    });
+    expect(zone()).toBeNull();
+    act(() => {
+      fireEvent.dragEnter(document.body, { dataTransfer: { types: ["Files"], files: [] } });
+    });
+    expect(zone()).toHaveTextContent("Drop to attach");
+    expect(zone()).toHaveTextContent("room for 3 more");
+    // a drop anywhere on the page attaches it, and the zone comes down
+    await act(() => {
+      fireEvent.drop(document.body, {
+        dataTransfer: { types: ["Files"], files: [png("a.png"), png("b.png"), png("c.png")] },
+      });
+    });
+    await flush();
+    expect(zone()).toBeNull();
+    expect(screen.getAllByAltText("Screenshot you attached")).toHaveLength(3);
+    act(() => {
+      fireEvent.dragOver(window, { dataTransfer: { types: ["Files"], files: [] } });
+    });
+    expect(zone()).toHaveTextContent("Already holding 3 screenshots");
+  });
+
+  it("raises no drop zone when the chat cannot take a picture (#7494)", async () => {
+    enabled = false;
+    await openDock();
+    act(() => {
+      fireEvent.dragOver(window, { dataTransfer: { types: ["Files"], files: [] } });
+    });
+    expect(document.querySelector(".mp-drop")).toBeNull();
   });
 });
