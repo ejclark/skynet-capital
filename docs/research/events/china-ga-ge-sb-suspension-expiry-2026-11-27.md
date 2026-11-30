@@ -110,6 +110,7 @@ Forward test registered in [`../forward-tests/china-ga-ge-sb-suspension-expiry-2
 | 2026-11-23 | D-4 | **Deterministic screen (no Claude session).** Readings — VIX 35.9 (+0.0pt since last), band unchanged (medium:0+), 43 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-11-25 |
 | 2026-11-25 | D-2 | **Pulse (full session).** *Geopolitical, this event:* ONE secondary source (FourWeekMBA, headline "China Extends Its Gallium Export-Ban Pause for Just 2 Months"; search summary, page 403 to fetch) reports MOFCOM, citing Beijing News and Bloomberg, keeps the US-specific Ga/Ge/Sb ban suspended to **2027-01-27**, dated 11-24; MOFCOM text unread (english.mofcom.gov.cn resets), not corroborated by a second search; it also cites "No. 58 of 2026", the number already attached to the 11-09 notice, so a mix-up is possible. Press-grade, unverified. If real, FT-1 passes (score by 11-30); left open until a second source or the text. Military end-user ban untouched either way. *Peers:* truce rolls to 2027-01-09/10 unchanged. *Vol:* VIX (Yahoo) 35.89 (11-20), 26.62 (11-23), 26.36 (11-24), -9.5pt vs last full row. *Macro:* PCE and Q3 GDP print today. *Calendar:* 2027-01-27 is 63 days out, past the 60-day horizon, so named here, no proposal. Proposals and intents: none printed. | — (stance holds: stand aside; estimate widens caution only) | 2026-11-27 (medium, 0+d band: every 2d) |
 | 2026-11-27 | D-0 | **Deterministic screen (no Claude session).** Readings — VIX 26.8 (+0.4pt since last), band unchanged (medium:0+), 44 adjacent event(s) tracked, new in corridor since last pulse: `bowman-oversight-testimony-2026-12-01` (recorded, not assessed). Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-11-29 |
+| 2026-11-30 | D+3 | **Close-out (full session).** *This event:* two secondary pages fetched today (vlsi.kr, CASRAI 11-25) both read MOFCOM **Announcement No. 59 of 2026**, signed 11-23 and published 11-24, as keeping Article 2 of No. 46 of 2024 suspended **11-28 to 2027-01-27**; CASRAI cites Mining.com, IBTimes (Reuters) and JBizNews, none found by my own search. Press-grade, MOFCOM text unread (english.mofcom.gov.cn resets). FT-1 scored **pass**. The Skillings 11-09 reading was right about the 11-09 notice (No. 58) and was overtaken by a separate notice. *Tape:* VIX 28.29 (11-25) to 23.81 (11-27), no keyed symbol; SOXX 134.07 and REMX 45.42 on 11-27 against 123.40 and 42.06 on 11-20, no extension-dated move found. *Beyond horizon:* 2027-01-27 is 58 days out but medium impact, past the 30-day all-impacts line, so no proposal. No conviction proposals or declared intents printed. | Outcome written | — (closed) |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -138,3 +139,46 @@ registered forward test whose `Score by` has arrived (`forward-test-due`).
 
 **Last assessed:** 2026-11-27
 <!-- probe-ref: {"symbols":{},"vix":26.8,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","bowman-oversight-testimony-2026-12-01","case-shiller-hpi-2026-11-24","chicago-pmi-2026-11-30","construction-spending-2026-12-01","consumer-confidence-2026-11-24","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fhfa-hpi-2026-11-24","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","industrial-production-annual-revision-2026-11-24","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jolts-2026-12-01","jpx-market-closure-2026-11-23","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-nbos-2026-11-24","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-global-flash-us-pmi-2026-11-23","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-2y-frn-2026-11-24","treasury-2y-note-2026-11-23","treasury-5y-note-2026-11-24","treasury-7y-note-2026-11-25"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","pce-2026-11-25"],"screenStreak":1} -->
+
+## Outcome
+
+**Close-out (2026-11-30, D+3).** Estimate-dated event (NEWS grade). No symbol was keyed, so the earnings
+instruments have nothing to run; their caches were busted anyway and the tape below was re-fetched from
+the Yahoo chart endpoint on 2026-11-30, never read from earlier rows.
+
+**What happened: extended, in a separate notice, two months.** Two secondary pages fetched today, vlsi.kr
+(its text links the MOFCOM notice; unread) and CASRAI (2026-11-25, citing Mining.com, IBTimes citing
+Reuters, and JBizNews), agree: MOFCOM Announcement No. 59 of 2026, signed 11-23 and published 11-24,
+keeps paragraph 2 of Announcement No. 46 of 2024 suspended from 11-28 to **2027-01-27**. The military
+end-user ban was never suspended; licensing still applies; expiry returns the US-specific refusal
+automatically unless Beijing acts again. Evidence grade stays press: MOFCOM's text is unread, and my own
+search did not surface the Mining.com or IBTimes pieces CASRAI cites. The source prefix stays NEWS:
+and the entry stays estimate; a second event date (2027-01-27) is 58 days out, medium impact, past the
+30-day all-impacts line, so it is named here and not proposed.
+
+**Against the stance.** "Stand aside" held: nothing was tradable and no symbol was keyed. The 11-12
+initial research leaned lapse (Skillings read the 11-09 notice as not extending it); the tape of rolls
+(n=3 within a day of deadline) was the better guide here, and the roll came three days early. The 11-25
+row's worry that "No. 58" was a mix-up resolved: the extension is No. 59, No. 58 is the 11-09 notice.
+
+| Close | 11-20 | 11-23 | 11-24 | 11-25 | 11-27 |
+|---|---|---|---|---|---|
+| VIX | 35.89 | 26.62 | 26.36 | 28.29 | 23.81 |
+| SPY | 689.81 | 722.29 | 718.78 | 716.70 | 728.32 |
+| SOXX | 123.40 | 140.22 | 128.62 | 127.98 | 134.07 |
+| REMX | 42.06 | 44.97 | 43.73 | 43.80 | 45.42 |
+
+The 11-24 notice sits inside a SOXX -8.3% day (11-23 to 11-24); the cause is not identified and nothing
+ties it to this notice. No read of an extension-dated move is claimed. 11-26 had no US equity session
+(Thanksgiving); 11-30's close was not yet available at close-out.
+
+**Forward test.** FT-china-ga-ge-sb-suspension-expiry-2026-11-27-1 scored **pass** (press-grade) in its
+fragment. One limit: if the MOFCOM text later disagrees with these two pages, this score is the line to
+revisit, by a dated note under this section and never by editing the row.
+
+**Loop census (what a person still did).** *Sense:* the extension reached no deterministic screen; the
+11-27 screen read VIX only. A feed of MOFCOM's announcement list (blocked from this runner) would sense it
+without a session. *Verify:* the only primary source is unreachable from the lane.
+
+**Last assessed:** 2026-11-30
+<!-- probe-ref: {"symbols":{},"vix":23.81,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","bowman-oversight-testimony-2026-12-01","case-shiller-hpi-2026-11-24","chicago-pmi-2026-11-30","construction-spending-2026-12-01","consumer-confidence-2026-11-24","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fhfa-hpi-2026-11-24","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","industrial-production-annual-revision-2026-11-24","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jolts-2026-12-01","jpx-market-closure-2026-11-23","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-nbos-2026-11-24","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-global-flash-us-pmi-2026-11-23","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-2y-frn-2026-11-24","treasury-2y-note-2026-11-23","treasury-5y-note-2026-11-24","treasury-7y-note-2026-11-25"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","pce-2026-11-25"],"screenStreak":0,"blocked":[{"url":"https://english.mofcom.gov.cn/","status":0,"at":"2026-11-30"},{"url":"https://energynews.pro/en/china-extends-suspension-of-its-gallium-restrictions-targeting-the-united-states","status":403,"at":"2026-11-30"}]} -->
