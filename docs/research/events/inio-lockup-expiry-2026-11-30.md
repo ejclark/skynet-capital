@@ -119,3 +119,46 @@ registered forward test whose `Score by` has arrived (`forward-test-due`).
 
 **Last assessed:** 2026-11-29
 <!-- probe-ref: {"symbols":{"INIO":13.02},"vix":23.81,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":1} -->
+
+## Outcome
+
+**Close-out written 2026-12-01 00:53 UTC (D-0 pre-market; the date is 11-30, the last locked day) — the
+unlock's own reaction has not traded, so the three forward tests stay `_open_` by design.** Scored
+nothing from memory: daily bars re-pulled this run (Yahoo chart feed, NEWS-grade; instrument cache busted),
+EDGAR submissions re-fetched direct (`data.sec.gov/submissions/CIK0002109150.json`). The calendar entry is
+untouched (date stays **confirmed**, SEC: 424B4 + 10-Q). Scoring a window that opens at the 12-01 session
+(FT-1 runs to 12-15, FT-2 to 12-08, FT-3 uses 12-01..12-03) before it closes is the falsification this lane
+forbids, and all three score-bys (12-10, 12-17, 12-17) sit past `closeOutWithinDays`, so the scanner's
+`forward-test-due` mode re-dispatches this lane to score them once their dates arrive.
+
+| Read | Value |
+|---|---|
+| INIO close 11-27 / **11-30 (last locked day)** | $13.02 / **$14.14** (+8.6% on the day; XLI +0.8%) |
+| INIO 11-30 volume | **9.72M** (11-25: 7.83M; 30-session mean to 11-13: 6.35M, so 1.53x it) |
+| vs the $27 IPO price | $14.14 is **-47.6%**: the holder is still far under water at the unlock |
+| XLI 11-30 · VIX 11-30 | 166.95 · 21.96 (11-20 peak 35.89; 11-27 23.81) |
+| FT-1 partial (daily returns summed from 11-16 through 11-30, 10 of 21 sessions) | INIO **-1.18** · XLI **-0.91** · relative **-0.27pt**; trough -14.08pt on 11-24, so the kill line (-5) was crossed and then recovered. Window ends 12-15 |
+| EDGAR (CIK 2109150), latest filings | 10-Q and 8-K on 2026-10-27; nothing since: no S-1, 424B, Form 144, waiver 8-K or Form 4 through 11-30 |
+
+**What happened vs the stance (stand aside).**
+
+- **The date held.** No underwriter early release and no amendment: the last locked day was 11-30 and 12-01 is
+  the first sellable day, as the 424B4 reads (confirmed, SEC:).
+- **No registered secondary before the unlock.** A web search finds no offering news either. FT-2's window
+  (to 12-08) is still open; **FT-2 is not scored**.
+- **The price premise stayed absent.** The stock fell to $12.00 (11-24, -55.6% vs IPO) in the AI/chip
+  sell-off, then bounced 17.8% off that low into the date. The textbook run-up before a pullback never formed.
+- **One thing to watch, not a result.** 11-30's 9.72M shares is the heaviest day in the 30-session base, on
+  a month-end Russell style-capping day (same-day adjacent event) and with sibling QNT's lockup the same date.
+  It is *before* FT-3's 12-01..12-03 window, so it does not score FT-3; it is context for whoever does.
+- **FT-1..3 left `_open_`** (score-by 12-17, 12-10, 12-17). Baselines for the scorer: D-11 close INIO 14.57 /
+  XLI 168.78 (11-13); FT-3 kill line is a 12-01..12-03 mean volume of 9.52M or more.
+
+**Honest limits.** Free-feed prices; 11-30 volume is the end-of-day print read ~5 hours after the close.
+Cboe options were not re-read (403 in the prior rows), so the last implied-vol view (forward ~80% vs realized
+90-130%) is 11-14's. No position was ever suggested; paper-only.
+
+**For the lockup study.** No data point yet: the event's reaction window opens at the next session.
+
+**Last assessed:** 2026-12-01
+<!-- probe-ref: {"symbols":{"INIO":14.14},"vix":21.96,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0,"blocked":[]} -->
