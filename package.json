@@ -180,7 +180,7 @@
     "shoot:trade-suggestion": "tsx scripts/shoot/trade-suggestion.mjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@balena/dockerignore": "1.0.2",
     "@biomejs/biome": "2.5.15",
     "@commitlint/cli": "21.2.4",
