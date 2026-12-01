@@ -412,3 +412,101 @@ data (cache busted first), never from memory — after which this doc goes quiet
 
 **Last assessed:** 2026-11-29
 <!-- probe-ref: {"symbols":{},"vix":23.81,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":2} -->
+
+## Outcome
+
+**Close-out (2026-12-01, D+1 — inside the `closeOutWithinDays: 6` window).** Macro-print mode carries
+no `earnings-cycle`/`intraday-edges` instrument (`symbols: []`); the cache-bust command was run
+regardless. "Re-run instrument data" here is the release itself and fresh SPY/QQQ/TLT 5-minute bars
+(Yahoo chart API, `range=60d`, 60 sessions each, 2026-09-04 → 2026-11-30, every session with a complete
+09:45 ET bar, timestamps converted to America/New_York so the bar labelled 09:45 spans
+09:45:00–09:49:59) plus SPY daily bars, all fetched this session. The measurement is a short Node
+script over those bars; it is not committed.
+
+### What printed
+
+| Line | November | Change vs October |
+|---|---|---|
+| Headline (Business Barometer) | **57.4** | **+2.1** (from 55.3; third month in expansion) |
+| Order Backlogs · Supplier Deliveries · Prices Paid | — | named by MNI as the drivers of the rise |
+
+Source: MNI's own article, fetched direct (mnimarkets.com/articles/chicago-business-barometertm-expanded-
+to-574-in-november-1796049900314, HTTP 200), stamped **2026-11-30 14:45:00 UTC = 09:45:00 ET** to the
+second by its own URL epoch — the print landed in the announced slot. The free page carries only the
+headline and the three driver names; subcomponent levels and consensus are not in it. Secondary
+search results disagreed on consensus (55.0 vs 55.7) and on Prices Paid direction, so **neither is
+used here**. The date stays `estimate`: no MNI/ISM-Chicago confirmed-tier source prefix exists (the
+schema gap named at initial research is unchanged).
+
+### Forward tests, scored
+
+| Test | Prediction | Measured | Verdict |
+|---|---|---|---|
+| FT-chicago-pmi-2026-11-30-1 (09:45-bar \|ret\| ≤ p75 of own trailing sessions) | SPY ≤ p75 (kill: SPY **and** QQQ above p75) | SPY **0.013%** vs p75 0.113% → **7th percentile**; QQQ 0.091% vs p75 0.210% → 49th; TLT 0.222% vs p75 0.090% → **98th** | **PASSED** |
+| FT-chicago-pmi-2026-11-30-2 (SPY session \|ret\| ≤ p75 of trailing 60 sessions) | ≤ p75 | SPY 728.32 → 732.92, **+0.63%** vs p75 1.08% → **62nd percentile** | **PASSED** |
+| FT-chicago-pmi-2026-11-30-3 (Chicago m/m sign = ISM Mfg m/m sign) | same sign across 11-30 / 12-01 | Chicago leg **+2.1 (up)**; ISM Manufacturing Nov not yet published | **left `_open_`** — scores today after 10:00 ET |
+
+**FT-1 passes on the registered instruments, with one qualifier it did not register.** The
+release-containing bar sat at the 7th percentile on SPY and the 49th on QQQ of the 59 prior sessions'
+own 09:45-bar distribution (strict-below plus half the ties; "trailing 60" is 59 prior because Yahoo's
+5-minute history is capped at 60 sessions including 11-30). The kill needed both above their 75th;
+neither was. **The qualifier is TLT:** the same bar moved **−0.22%** (yields up), the **98th
+percentile** of its own distribution, against 58th/5th/48th/19th on the four earlier Chicago prints.
+It is not a registered test, one bar is n=1, and its cause was not investigated, so it is recorded
+as unattributed and not credited to the release. No earlier Chicago print moved TLT's bar past
+its 58th percentile, which is why this one earns a line.
+Void clauses checked: MNI published at 09:45 (above); bars exist; no exogenous equity headline was
+identified inside 09:40–09:55 ET. **The 08:30 clause is only partly verifiable:** BLS returned
+HTTP 403, Census's page listed no 2026 rows and BEA's schedule page is script-rendered, so the three
+primaries could not be re-read. What stands instead is the ledger's own re-checks through 11-25, the
+calendar's `--on-date` read (9 entries on 11-30, none at 08:30), and the tape: TLT's 08:30 bar was
+**0.051%** and the whole 08:00–09:30 premarket window maxed at **0.061%**, against 0.120% at 08:30 on
+the 11-25 PCE/GDP morning. A scheduled 08:30 print would have shown; none did.
+
+**FT-2 passes, and the refusal held.** The first 08:30-free Chicago session was an ordinary session:
++0.63% for SPY, the 62nd percentile of trailing daily |return| (p75 1.08%), VIX **21.96** (23.81 at
+the 11-29 screen). It rose, against the weak post-Thanksgiving down-skew (12 of 17 lower in the
+n=17 subset) the registration named. Neither the bar nor the session needed the release to
+explain it, which is the point of the pair. One session, one observation; not promoted.
+
+**FT-3: pending, and why it is not unscoreable.** Pass iff ISM Manufacturing November (`ism-manufacturing-2026-12-01`,
+confirmed, 10:00 ET) rises from October; a fall is the registered kill and an exactly-unchanged
+print voids. This session's clock was 2026-12-01 ~00:55 UTC, nine hours before the print exists.
+The row stays `_open_` and the `forward-test-due` door (score-by 2026-12-01) re-dispatches the
+owning lane to score it from the published figure. Registered void conditions are unchanged.
+
+### Stance, scored
+
+- **Treat as a medium-impact input, not an event; no position opened, closed or sized (High) —
+  held.** Nothing traded; nothing that happened argues for it.
+- **"11-30 leaves no identifiable footprint in its own 09:45–09:50 window" (Medium) — confirmed
+  on equities, qualified on rates** (TLT 98th percentile, unattributed). Confidence stays Medium.
+- **No level or threshold view was registered for the headline**, so there is nothing to score
+  there; the +2.1 is recorded as printed.
+- **Carried Prices Paid instruction** — MNI names Prices Paid among the rise's drivers, but the
+  free text does not give its direction or size and the secondary results conflict, so this row
+  does not score it.
+
+### Kill switches, resolved at close
+
+- 09:45 bar above p75 on SPY **and** QQQ — **did not fire** (7th / 49th).
+- Unscheduled 08:30 release — **not seen** (partly verified, see FT-1).
+- Session |return| above p75 — **did not fire** (62nd).
+- Chicago and ISM disagreeing in direction — **pending** the 12-01 ISM print.
+- MNI failing to publish September by 10-02 — did not fire (the series published every month).
+- Brent below ~$87 — not re-measured here; the carried instruction is not scored.
+
+### Loop stage still done by hand
+
+**Verify.** Reading the print's own stamp, the bars and the 08:30 clause were done by hand: no
+committed script re-runs the 09:45-bar percentile for a macro-print, and BLS's 403 left the
+calendar re-check unverified. The sibling's close-out named the same gap.
+
+### Honest accounting
+
+Nothing here was scored from memory. One search tool returned a stale November-2025 print (36.3),
+and several sources gave conflicting figures; only MNI's own page and Yahoo's bars were used.
+Two of three tests are scored, the third is deliberately open. Paper-only research, never advice.
+
+**Last assessed:** 2026-12-01
+<!-- probe-ref: {"symbols":{},"vix":21.96,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0,"blocked":[{"url":"https://www.bls.gov/schedule/news_release/2026_sched.htm","status":403,"at":"2026-12-01T00:58Z"}]} -->
