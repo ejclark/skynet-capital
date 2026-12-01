@@ -302,6 +302,15 @@ Both kills are recorded in
 within-vintage trend extends while the allotment stays in a recent-regime band" without the 11-03
 tap as a second observation.
 
+**Forward-test note (2026-12-01, `forward-test-due`).** FT-3 scored **pass** on the Finanzagentur
+and Bundesbank primaries re-fetched this session (all HTTP 200): the 11-03 tap was offered at
+EUR 5.0bn, the 12-01 tap was invited at EUR 4.5bn on the same ISIN, the Q4 calendar was never
+revised, and no new Bobl 5Y ISIN appeared. The taper was calendar-set on 2026-09-24, not a
+response to later demand. The 11-03 tap itself (the "second observation" asked for above) allotted
+EUR 3,839m on bids of EUR 5,295m (bid-to-offer 1.06x, bid-to-cover 1.4x, retention 23.2%) at
+**3.14%**, so yield fell again (3.28% → 3.22% → 3.14%) and demand recovered. The registered
+"trend extends" reading has no support from either tap. The 12-01 allotment is not scored.
+
 **Last assessed:** 2026-10-07
 <!-- probe-ref: {"symbols":{},"vix":15.01,"daysBand":"low:0+","adjacentIds":["beige-book-2026-10-14","bund-30y-auction-2026-10-14","cpi-2026-10-14","ecb-account-2026-10-08","eia-weekly-petroleum-status-2026-10-15","empire-state-mfg-2026-10-15","existing-home-sales-2026-10-13","fomc-blackout-start-2026-10-17","g20-fmcbg-bangkok-2026-10-15","iea-omr-2026-10-14","imf-world-bank-annual-meetings-2026-10-12","import-export-prices-2026-10-16","industrial-production-2026-10-16","jgb-30y-auction-2026-10-08","jgb-5y-auction-2026-10-14","mtis-2026-10-15","norway-gpfg-ethics-committee-2026-10-15","opec-momr-2026-10-13","opex-2026-10-16","philly-fed-mfg-2026-10-15","pjm-iras-ferc-deadline-2026-10-12","ppi-2026-10-15","retail-sales-2026-10-15","saudi-east-west-pipeline-repair-window-close-2026-10-15","sifma-bond-market-closure-2026-10-12","sp-global-investment-manager-index-2026-10-13","ssa-cola-2027-2026-10-14","sudan-sanctions-regime-expiry-2026-10-09","tic-monthly-2026-10-16","treasury-30y-bond-2026-10-08","treasury-buyback-10y20y-2026-10-15","treasury-buyback-20y30y-2026-10-08","treasury-coupon-announcement-2026-10-15","treasury-primary-dealer-agenda-2026-10-16","uk-monthly-gdp-2026-10-15","wholesale-trade-2026-10-08"],"adjacentStrongIds":["cpi-2026-10-14","retail-sales-2026-10-15"],"screenStreak":1} -->
 
