@@ -280,3 +280,43 @@ proposed. No forward test registered.
 
 **Last assessed:** 2026-12-01
 <!-- probe-ref: {"symbols":{"AMZN":258.74},"vix":21.96,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out written 2026-12-01 (D+1), from a re-pulled 5-minute feed — scored nothing from memory, and left
+`FT-cyber-monday-2026-11-30-1` `_open_` on purpose.** The date held: 2026-11-30 was a full US session
+(estimate-labelled event; the label is a taxonomy gap, not doubt about the date). Bars re-pulled this run
+(Yahoo chart feed, NEWS-grade; instrument cache busted first). The feed's *daily* series stops at 11-27 for
+AMZN, XRT, SPY and QQQ (the 11-30 daily bar is still null), so the session returns below come from the
+unadjusted 5-minute feed's 16:00 ET print against the 11-27 close — good enough to read the sign, not the
+adjusted-close basis the registration used. Score-by is 2026-12-08, past the close-out window.
+
+| Read, session 2026-11-30 | AMZN | XRT | SPY | QQQ |
+|---|---|---|---|---|
+| Close 11-27 → 11-30 | 254.12 → **258.74** | 90.69 → **89.24** | 728.32 → **732.92** | 650.99 → **658.15** |
+| Session return | **+1.82%** | **−1.60%** | +0.63% | +1.10% |
+| Spread | AMZN − XRT **+3.42pp** · AMZN − SPY **+1.19pp** · XRT − SPY **−2.23pp** | | | |
+| VIX 11-30 | 21.96 (11-27: 23.81) | | | |
+
+**What happened vs the stance (watch-only, no position).**
+
+- **The "not an AMZN catalyst" read survived.** AMZN − SPY was **+1.19pp**, under the **+2.0pp** kill line, and
+  re:Invent day 1, month-end and the Russell capping day all sat on the same session, so none of it is separable.
+- **The pair behaved as registered, on this feed.** AMZN beat XRT by **+3.42pp** (sign positive, so no kill) and
+  XRT fell **−2.23pp** vs SPY, the same direction as the 15-of-20 red history. That would be the 17th positive in
+  21 observations, **n=1 out-of-sample**, with re:Invent day 1, month-end and the Russell mechanics not separable.
+  **It is a provisional reading, not the score:** the adjusted daily bar is absent and the row's own void clause
+  turns on adjusted closes at score time.
+- **No adjacent surprise found.** `--on-date=2026-12-01` lists 7 entries, all tracked. A web search found no
+  verified Adobe Cyber Monday 2026 recap (forecast stands: $15.1B, +6.2%, season $275.1B, +6.7%) and no
+  coverage of the 11-30 AMZN tape or re:Invent day 1; no cause is asserted for any move above.
+- **FT-1 left `_open_`** (score-by 12-08): the `forward-test-due` mode re-dispatches this lane to score it from the
+  adjusted daily series once it publishes. Scoring the registered basis from a feed that does not carry it would
+  be the shortcut this lane forbids. Conviction proposals and declared intents: none (checked).
+
+**Honest limits.** Unadjusted 5-minute feed, free data, read about 4 hours after the close; XRT is not in the
+event's `symbols`, so no screen watched it. A convention is not a scheduled release, and an `estimate` date only
+widens caution — nothing here licenses an entry. Paper-only.
+
+**Last assessed:** 2026-12-01
+<!-- probe-ref: {"symbols":{"AMZN":258.74},"vix":21.96,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0} -->
