@@ -400,3 +400,75 @@ data (cache busted first), never from memory — after which this doc goes quiet
 
 **Last assessed:** 2026-11-30
 <!-- probe-ref: {"symbols":{},"vix":23.81,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0,"blocked":[]} -->
+
+**Last assessed:** 2026-12-01
+<!-- probe-ref: {"symbols":{},"vix":21.96,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+**Close-out (2026-12-01, D+1; inside `closeOutWithinDays`).** Rates mode runs no `earnings-cycle` /
+`intraday-edges` instrument (`symbols: []` by design); the cache was busted first
+(`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`) though nothing here
+reads it. Every figure below was fetched direct on 2026-12-01, never carried from an earlier row.
+Equity, VIX and USD/JPY readings are Yahoo daily bars (secondary).
+
+### What happened
+
+MOF primaries, all HTTP 200. The announcement `auct20261120eb.htm` is dated **November 20, 2026**
+(Friday, D-10), auction 2026-11-30, issue 2026-12-01, maturity 2028-12-01, Offering Amount
+**About 2,800 billion yen**, no issue number. The November calendar `2611e.htm` now prints
+`2-year(491)` on the Nov. 30 row. The result page `eresul/eresul20261130.htm` prints issue **491**,
+nominal coupon **1.8%**, competitive bids **Y7,385.5bn** against **Y2,123.6bn** accepted (**cover
+3.478**), lowest accepted price 99.940 (yield 1.831%), weighted average 99.961 (yield **1.820%**) so
+**tail 1.1bp**, allotment at the lowest accepted price **98.2753%**, non-competitive bids Y0.802bn,
+Y675.1bn accepted at the Non-price-competitive-I round (round II: none).
+
+Against the family: cover 3.478 sits below the 41-print non-day-one mean (3.788) and just below the
+day-one mean (3.540), inside the 3.164-3.540 false-kill band the initial research priced at 22%, and
+above the 3.164 line that would have earned a sentence. This is the control reading the registration
+said carries no information at n = 1, so none is drawn. MOF `jgbcme.csv` (direct): 2Y **1.804%** on
+11-30 (1.761 on 11-27), which rounds to 1.8%, so the printed coupon equals the rounded close.
+
+### Forward tests
+
+- **FT-1 (announcement 2026-11-20, the last business day on or before D-7) - PASS.** Page dated
+  Nov. 20; 11-23 and 11-24 did not occur. The rule is now 45 of 45.
+- **FT-2 (Y2,800bn, issue 491) - PASS.** Both halves hold; the sequence is 47 of 47 gapless.
+- **FT-3 (cover above 3.164) - PASS.** 3.478; recorded, not used to adjudicate the day-one hypothesis,
+  which stays short of Bonferroni-honest significance until a ninth July/October auction exists.
+- **FT-4 (stationary cover through 2027-06-30) - OPEN.** Past the close-out window by construction; it
+  re-opens as `forward-test-due` on its date. The 11-30 cover is inside 2.814-5.542; the rolling-6
+  check was not recomputed here.
+
+### Kill switches, re-adjudicated at close
+
+- **KS1 (no-price-channel premise) - not fired, with a limit.** On 11-30 CRWV +8.6%, AVGO +3.8%, MRVL
+  +3.1% (NVDA +1.4%), VIX -7.8% to 21.96, so tracked names moved over 2%, but the attribution half did
+  not fire: USD/JPY +0.18% (159.56) and no JGB or yen headline was searched for or found in this run, so
+  this is "no attribution found", not proof of no channel. The 2Y did rise 4.3bp on the day.
+- **KS2 (announcement 11-23 or 11-24) / KS3 (offering other than Y2,800bn, or issue other than 491) /
+  KS4 (cover at or below 3.164) / KS6 (coupon below the rounded close) / KS7 (auction moved off month-end)
+  - not fired**, same evidence as above (coupon 1.8% against a rounded close of 1.8%; the auction ran on
+  11-30). Coupon rule now 0 below in 36.
+- **KS5 (cover outside 2.814-5.542) - not fired** on this print; see FT-4.
+
+### The stance calls, scored
+
+- **Stand aside, permanently - CORRECT.** Nothing was keyed to this auction.
+- **The announcement-date correction (D-10, not the inherited 11-23) - CORRECT.** The most useful
+  claim in the entry, and the one the sibling's and the proposal's diaries had wrong.
+- **Offering size medium to high confidence - CONFIRMED.** No supplementary-budget step.
+- **The control cannot decide anything - CONSISTENT.** A cover in the false-kill band is the case the
+  34% false-kill rate was computed for.
+
+### Honest limits
+
+- No BoJ December-hike or supplementary-budget evidence was gathered at close; neither bears on a
+  print that has already cleared.
+- Tracked-name moves are Yahoo daily bars (secondary); the cause of the 11-30 moves was not searched.
+- Process census: the manual step left in this loop is fetching the result page and re-deriving cover
+  and tail by hand, the same step the 10-29 close-out named; a small script over the result page would
+  close it (idea, not built here).
+
+**Kill list.** No ticker-level hypothesis was ever carried here, so nothing is added to
+[`multi-symbol-sweep.md`](../multi-symbol-sweep.md)'s kill list.
