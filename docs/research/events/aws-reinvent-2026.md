@@ -251,3 +251,62 @@ forward-test door is the mechanism working as designed.
 
 **Last assessed:** 2026-12-01
 <!-- probe-ref: {"symbols":{"AMZN":258.74},"vix":21.96,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0} -->
+
+## Outcome
+
+**Interim close-out (2026-12-01, D+1, run at 00:58 UTC, before the first keynote-pricing session).** The
+scanner dispatched this close-out because the event's point-date (11-30) has passed and both forward
+tests score on 2026-12-08, beyond the 6-day `closeOutWithinDays` ceiling (`forwardTestsBeyondWindow`).
+Instrument caches busted first (`rm -rf node_modules/.cache/earnings-cycle
+node_modules/.cache/intraday-edges`); every price below was re-fetched from the Yahoo chart endpoint
+on 2026-12-01, not read from earlier rows. `earnings-cycle.mjs` and `intraday-edges.mjs` have no event
+list for a `sector` conference, so what was re-run is the daily close series (the limit the initial
+research recorded).
+
+**The call: nothing is decidable yet, and this section says so rather than score early.** The event runs
+Nov 30 to Dec 4 (AWS primary, re-read today: *"Nov. 30 – Dec. 4 in Las Vegas"*, `confirmed` holds). The
+first keynote (Developer, 7:30 PM Pacific on 11-30) was still ahead of this run, and the CEO keynote
+(Tue 12-01, 8:30 AM Pacific, with Altman of OpenAI and DeSantis of AWS named on the AWS keynotes page) had
+not happened. No keynote content exists to read, so kill switch two (a material, market-moving
+announcement at re:Invent) is untested, and the stand-aside stance carries over unchanged. Scoring a
+prediction before its stated window closes is falsification (EVENT-RESEARCH.md → *A close-out waits for
+its own predictions*).
+
+| Session | AMZN | QQQ | AMZN − QQQ | NVDA | AVGO | MRVL | VIX |
+|---|---|---|---|---|---|---|---|
+| 2026-11-27 close (FT-1 baseline) | 254.12 | 650.99 | — | 150.49 | 312.34 | 140.54 | 23.81 |
+| 2026-11-30 close (Cyber Monday, re:Invent day 1) | 258.74 | 658.15 | +0.72pp | 152.55 | 324.30 | 144.93 | 21.96 |
+| Change over 11-27 → 11-30 | +1.82% | +1.10% | | +1.37% | +3.83% | +3.12% | −1.85pt |
+
+**Running tally, not a score.** `FT-aws-reinvent-2026-1` (AMZN − QQQ ≤ +2.0pp over the 11-27 → 12-04
+closes) stands at **+0.72pp** after one of five sessions, inside its threshold with four sessions and the
+12-01 CEO and 12-03 Technical Innovations keynotes still to price. The 11-30 session carries Cyber Monday
+and no keynote news (the Developer keynote airs after the close), so the confound FT-1 named in advance
+has not yet been separated from anything. `FT-aws-reinvent-2026-2` needs a capacity or silicon
+announcement naming NVDA, AVGO or MRVL first, and none is published; its first scoreable session is the
+one after such an announcement, no earlier than 12-02.
+
+**Forward tests: both rows are left `_open_` on purpose.** The scanner's note says to record
+beyond-window rows unscoreable at close-out, but `unscoreable` would end the re-dispatch, and these rows
+are scoreable from ordinary daily closes on 12-08. The kept half of that rule is the *decision* (never
+score before the window closes, never edit the registered `Score by`); the dropped half is the wording,
+which would orphan two rows that #2884's `forward-test-due` mode exists to settle. Writing this section
+silences the close-out dispatch (it was costing a session per merge tick), and the scanner re-opens the
+event on 2026-12-08 as `forward-test-due`. `npm run research:claims` is not run: no row is scored.
+
+**Adjacency (inside the horizon).** *Peer prints:* none; no hyperscaler reports in the window. *Macro:*
+ISM manufacturing, JOLTS and the Georgia runoff land 12-01, the jobs print 12-04; all tracked
+(`event-scan.mjs --on-date=2026-12-01`: seven entries, all already on the calendar). FOMC 12-09 is past
+`allImpactsWithinDays` for a medium event, so it is named here and not filed. *Volatility:* VIX **21.96**
+on 11-30, down from 35.89 on 11-20 and 23.81 on 11-27, so the regime that contaminated supplier-vs-buyer
+reads has eased but not gone. *Geopolitical/policy:* nothing new found for AMZN or AWS. **No new dated
+adjacency proposed.** Conviction proposals: none (`conviction-proposals.mjs --event=aws-reinvent-2026`
+prints `[]`). Declared intents: none (`intents.mjs --event=aws-reinvent-2026` prints `[]`).
+
+**What a person still did by hand here (loop census).** Choosing whether a close-out that arrives before
+its event ends should score, void or wait. The scanner dispatches at D+1 on the point-date, not the
+event's last day, so a multi-day conference is closed out on its first morning. A dispatch rule keyed to
+the event's end date would remove that call.
+
+**Last assessed:** 2026-12-01
+<!-- probe-ref: {"symbols":{"AMZN":258.74},"vix":21.96,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0} -->
