@@ -333,3 +333,47 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-11-30
 <!-- probe-ref: {"symbols":{},"vix":23.81,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+**Close-out (2026-12-01, D+1, run 01:00 UTC — the evening of the 11-30 session).** Instrument caches busted first
+(`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`). The entry carries `symbols: []`,
+so no earnings-keyed instrument applies; the data re-read is Yahoo's daily and 5-minute bars for IWM, SPY and ^VIX,
+re-fetched today, never this ledger's earlier rows. **Honest limit:** Yahoo's 11-30 daily candle is not final
+(close null, volume a pre-final snapshot) and Nasdaq's historical table did not yet list 11-27 or 11-30, so the
+close below is the 16:00 ET print and the volume is a floor.
+
+### What printed, measured
+
+| Quantity | Value | Source |
+|---|---|---|
+| IWM 11-27 → 11-30 | 273.79 → **273.60** (**−0.069%**) | Yahoo 5m last bar and quote, 21:00Z |
+| SPY 11-27 → 11-30 | 728.32 → **732.92** (**+0.632%**) | same |
+| **IWM − SPY, session excess** | **−0.701%** (negative) | derived; no dividend dates in the day |
+| The slot's record | 2005-2025: 18 of 21 negative, −0.42% mean; with 2026, **19 of 22** | ledger leg 4 + this print |
+| IWM volume, regular session | **≥ 31,459,134**, ≥ **1.279×** the trailing-60 median 24,599,100 (about 1.39× at the usual ratio) | 5m bars; the daily bar's 21,180,441 is a pre-final snapshot |
+| VIX | 23.81 → **21.96** | Yahoo daily |
+| Owner's dates | FAQ PDF still 210,481 bytes, sha256 `208ac31e…`; reconstitution page (244,179 bytes) names no moved date, effective after the close **Dec 11** | direct fetches, HTTP 200 |
+
+### Against the stance
+
+- **Stance survived.** The call was to stand aside and not read the 11-30 tape as a Russell result. IWM lagged SPY by
+  0.70 points on a day with no tradeable Russell content, which is what the slot's drag predicts. Nothing was
+  traded and nothing here licenses a trade; the date stays `estimate`.
+- **`FT-…-2026-11-30-1` — pass.** The 18-of-21 seasonal held on the one draw that mattered. One more year does not
+  give the slot a mechanism; treat 19 of 22 as an observation.
+- **`FT-…-2026-11-30-3` — kill, scored on a floor.** Volume cleared 1.25× even on the regular-session sum alone, so
+  the "nothing happens on the lock-down open" reading is wrong on turnover for this date. Mind two confounds that
+  the registration named or implied: the slot's own volume (the Monday after a half-day) and the 11-20 to 11-27
+  swing of VIX from 35.89 to 23.81, which lifted volume everywhere. The sibling's four-stage ramp is missing a step,
+  but this draw cannot say whether the step is Russell or the tape. The kill goes on the sweep doc's kill list.
+- **`FT-…-2026-11-30-2` — left open on purpose.** It scores the 11-30 → 12-11 window, which has not happened;
+  its `Score by` is 2026-12-14, and the scanner re-dispatches this lane for it then (`forward-test-due`). It is
+  not scored from memory and its cell is untouched. The sibling's `FT-…-2027-06-07-1`/`-2` key on the June 2027
+  print and are not this lane's to score.
+- **Open loops for whoever scores -2:** the window starts from the 273.60 / 732.92 closes above (final bars will
+  confirm), and lock-down-day volume above is the one measured piece of Russell-attributable activity so far.
+- **Conviction proposals and declared intents:** none name this event (`[]`, `[]`).
+
+**Last assessed:** 2026-12-01
+<!-- probe-ref: {"symbols":{},"vix":21.96,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0,"blocked":[]} -->
