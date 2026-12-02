@@ -207,9 +207,10 @@ tape**. Score any forward tests this event carried — its own fragment
 [`forward-tests/<event-id>.md`](../research/forward-tests.md) (fill the Outcome cell; a scored
 kill moves to the sweep doc's kill list), plus any legacy `FT-N` row about this event in
 `docs/research/forward-tests/legacy.md`. Then pass your scores on to any conviction that reads
-them (*Conviction claims*, under the next mode). Once `## Outcome` exists the scanner goes silent on the
-event — with exactly one door back in: a registered forward test whose `Score by` has since arrived re-opens it
-as `forward-test-due` (#2884, the mode below). The assessment is closed for good; the *register*
+them (*Conviction claims*, under the next mode). Once `## Outcome` exists, or the window passes
+without one, the scanner goes silent on the event, with exactly one door back in: a registered
+forward test whose `Score by` has since arrived re-opens it as `forward-test-due` (#2884, the mode
+below). The assessment is closed for good; the *register*
 is not.
 
 **A close-out waits for its own predictions** (issue #2988, 2026-09-15). The scanner marks a passed
@@ -255,7 +256,11 @@ score at Stage 2 after the data exist.
 
 So `scripts/event-scan.mjs` re-dispatches **the same owning lane** — never a second writer to a
 file this doc says has exactly one — when a closed-out event's fragment still carries an unscored
-row whose `scoreBy` has arrived. `--due` names the rows in `forwardTestsDue`; your assigned event
+row whose `scoreBy` has arrived. **A missed close-out takes the same door** (#5482, #8782): an
+event that aged out of `closeOutWithinDays` with no `## Outcome` (`nvda-2026-11-18-print`, held
+11-11 → 11-23 by an open red PR) re-dispatches its due rows here too. Score them exactly as below,
+and do **not** write a late `## Outcome`: the lost outcome record is a separate call, and this
+mode never writes a verdict on the event. `--due` names the rows in `forwardTestsDue`; your assigned event
 id is all the matrix forwards, so **re-read your own fragment** and act on every row that is
 unscored and past its date.
 
