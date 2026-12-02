@@ -6,8 +6,8 @@
 // `event-scan --due` listed was dropped every tick. #6225 (stranded-pr.mjs) shipped the green half:
 // a green, unarmed PR's failed arm job is re-run. This module owns the other two shapes, past 6h:
 //
-//   - SUPERSEDED. The PR conflicts with `main`, and `main`'s ledger already carries an assessment
-//     dated on or after the PR's newest one. Its work is on `main` in a later form, so it is closed,
+//   - SUPERSEDED. The PR conflicts with `main` or is red, and `main`'s ledger already carries an
+//     assessment dated on or after the PR's newest one. Its work is on `main` in a later form, so it is closed,
 //     naming the PR that landed it, and its branch goes (the next research session branches the same
 //     name off `main`; the commits stay on the closed PR). The comparison is the ledger's own
 //     `**Last assessed:**` contract (event-scan.mjs's `loadLedgers`, last occurrence wins), never
@@ -21,6 +21,13 @@
 // inside 0.6h. The conflict repair (moneypenny-repair.yml) gets the first try at a superseded PR,
 // and since 2026-11-02 it closes the same-day duplicates itself (#6680, #6685); this is the net for
 // what it escalated or capped, which is how #5798 sat.
+//
+// RED COUNTS AS STUCK, NOT ONLY CONFLICTING (#8782). #7241, the NVDA D-7 pulse, went red on 11-10
+// and merged cleanly: `main` already held its 11-10 row through #7234, so only a duplicate row and
+// one proposal file were left on it. A clean PR used to be "the re-arm's to land", but a red one is
+// never re-armed, so the sweep flagged it once and left it. It held `nvda-2026-11-18-print` out of
+// every tick for 14 days, the print's whole close-out window included, until a person closed it on
+// 11-24. Red or conflicting, a PR that `main` has already caught up with is not moving.
 //
 // THE COUNT. Each tick reports re-armed / closed / flagged / left among the research PRs past 6h,
 // so the issue's Before number (10 stuck on 2026-10-18) has an After counted the same way.
@@ -45,12 +52,12 @@ export function lastAssessed(text) {
 }
 
 /**
- * Pure: is this PR's work already on `main` in a later form? It must conflict (a PR that merges
- * cleanly is the re-arm's to land), both ledgers must carry a date, and `main`'s must be on or after
- * the PR's. ISO dates compare as strings.
+ * Pure: is this PR's work already on `main` in a later form? It must be stuck, conflicting or red (a
+ * green PR that merges cleanly is the re-arm's to land; a red one is never re-armed, #8782), both
+ * ledgers must carry a date, and `main`'s must be on or after the PR's. ISO dates compare as strings.
  */
-export function isSuperseded({ conflicting, prAssessed, mainAssessed }) {
-  return Boolean(conflicting && prAssessed && mainAssessed && mainAssessed >= prAssessed);
+export function isSuperseded({ conflicting, red = false, prAssessed, mainAssessed }) {
+  return Boolean((conflicting || red) && prAssessed && mainAssessed && mainAssessed >= prAssessed);
 }
 
 /** The sha the newest red flag on this PR names, or null. Comments list oldest-first. */
@@ -77,6 +84,10 @@ export function researchSweepIntents(candidates = []) {
     if (c.superseded) {
       const s = c.superseded;
       const by = successorText(s.successor);
+      const stuck =
+        s.stuck === "red"
+          ? `its checks have been red for ${c.hours}h`
+          : `it has conflicted with \`main\` for ${c.hours}h`;
       intents.push({
         kind: "close-superseded-research",
         prNumber: c.number,
@@ -84,7 +95,7 @@ export function researchSweepIntents(candidates = []) {
         branch: c.branch,
         eventId: c.eventId,
         successor: s.successor ?? null,
-        body: `🧹 **Closing this PR: its research is already on \`main\`.** \`docs/research/events/${c.eventId}.md\` on \`main\` was last assessed **${s.mainAssessed}**, landed by ${by}; this PR's newest assessment is **${s.prAssessed}**, and it has conflicted with \`main\` for ${c.hours}h.\n\nWhile it stayed open, the research lane skipped \`${c.eventId}\`. It can be researched again from the next push. Nothing was merged; the commits stay on this PR (\`git fetch origin pull/${c.number}/head\`).\n\n${FOOTER}`,
+        body: `🧹 **Closing this PR: its research is already on \`main\`.** \`docs/research/events/${c.eventId}.md\` on \`main\` was last assessed **${s.mainAssessed}**, landed by ${by}; this PR's newest assessment is **${s.prAssessed}**, and ${stuck}.\n\nWhile it stayed open, the research lane skipped \`${c.eventId}\`. It can be researched again from the next push. Nothing was merged; the commits stay on this PR (\`git fetch origin pull/${c.number}/head\`).\n\n${FOOTER}`,
       });
       continue;
     }
@@ -179,8 +190,13 @@ export function gatherResearchPrs(
     const eventId = sweepableEvent(listed, cutoff);
     if (!eventId) continue;
     const sha = listed.head.sha;
-    const superseded = supersededBy(read, readMain, listed.number, eventId, sha);
-    const red = superseded ? null : redOf(read, sha, nowMs);
+    // The ledgers are read only for a stuck PR (conflicting, or red), and the checks only when
+    // they can still change the outcome: a superseded PR is closed, never flagged.
+    const conflicting = read(`pulls/${listed.number}`).mergeable === false;
+    const failed = conflicting ? null : redOf(read, sha, nowMs);
+    const stuck = conflicting ? "conflicting" : failed ? "red" : null;
+    const superseded = stuck ? supersededBy(read, readMain, eventId, sha, stuck) : null;
+    const red = superseded ? null : conflicting ? redOf(read, sha, nowMs) : failed;
     out.push({
       number: listed.number,
       title: listed.title,
@@ -209,14 +225,15 @@ function sweepableEvent(listed, cutoff) {
   return lane[1];
 }
 
-/** The superseded reading, or null. The ledgers are read only for a PR GitHub calls conflicting
- *  (`mergeable` false; null is still computing, and the next push looks again). */
-function supersededBy(read, readMain, number, eventId, sha) {
-  if (read(`pulls/${number}`).mergeable !== false) return null;
+/** The superseded reading, or null. Called only for a stuck PR: one GitHub calls conflicting
+ *  (`mergeable` false; null is still computing, and the next push looks again) or one a failed check
+ *  holds. `stuck` names which, so the close comment says why the PR was not moving. */
+function supersededBy(read, readMain, eventId, sha, stuck) {
   const prAssessed = lastAssessed(headLedger(read, eventId, sha));
   const mainAssessed = lastAssessed(readMain(eventId));
-  if (!isSuperseded({ conflicting: true, prAssessed, mainAssessed })) return null;
-  return { prAssessed, mainAssessed, successor: successorOf(read, eventId) };
+  const reading = { conflicting: stuck === "conflicting", red: stuck === "red" };
+  if (!isSuperseded({ ...reading, prAssessed, mainAssessed })) return null;
+  return { prAssessed, mainAssessed, stuck, successor: successorOf(read, eventId) };
 }
 
 /** The newest failed check that holds the head, or null. */

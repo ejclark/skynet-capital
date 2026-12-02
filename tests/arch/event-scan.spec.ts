@@ -68,6 +68,8 @@ function dueFixture(
   forwardTestsBeyondWindow?: { id: string; scoreBy: string }[];
   forwardTestsDue?: { id: string; scoreBy: string }[];
   campaigns?: { id: string; via: string }[];
+  dueSince?: string;
+  dueDays?: number;
 }[] {
   const dir = mkdtempSync(join(tmpdir(), "event-scan-due-"));
   try {
@@ -204,6 +206,37 @@ describe("event-scan close-out hold", () => {
         (e) => e.reason,
       ),
     ).toEqual(["interval-elapsed"]);
+  });
+});
+
+// THE STUCK-DUE CLOCK (#8782). nvda-2026-11-18-print read DUE 11-11 → 11-23 while an open red PR
+// held it, and no row said how long. Each --due row now carries the streak, replayed backwards
+// against the same ledger and stopped at its last assessment (the day a pulse landed, it was served).
+describe("event-scan stuck-due clock", () => {
+  const print = { ...entry("alpha", "2026-11-17"), impact: "critical" };
+  const clock = (today: string, assessed: string) =>
+    dueFixture(today, { alpha: print }, { alpha: openLedger(assessed) }).map((e) => ({
+      reason: e.reason,
+      dueSince: e.dueSince,
+      dueDays: e.dueDays,
+    }));
+
+  it("counts a daily-band pulse nobody ran from the day after the last one landed", () => {
+    expect(clock("2026-11-13", "2026-11-10")).toEqual([
+      { reason: "interval-elapsed", dueSince: "2026-11-11", dueDays: 3 },
+    ]);
+  });
+
+  it("keeps counting through the close-out window: the NVDA streak reads 13 days on 11-23", () => {
+    expect(clock("2026-11-23", "2026-11-10")).toEqual([
+      { reason: "event-passed-unscored", dueSince: "2026-11-11", dueDays: 13 },
+    ]);
+  });
+
+  it("starts at 1 when the last pulse landed yesterday", () => {
+    expect(clock("2026-11-13", "2026-11-12")).toEqual([
+      { reason: "interval-elapsed", dueSince: "2026-11-13", dueDays: 1 },
+    ]);
   });
 });
 
