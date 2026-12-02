@@ -33,11 +33,16 @@ const config = (client: unknown): DashboardServerConfig =>
   ({ optionsClientFor: () => client }) as unknown as DashboardServerConfig;
 
 describe("serveSymbolSearch", () => {
-  it("gives an empty hit list with no client", async () => {
+  it("gives an empty hit list with no client, saying the live list can't be read for this session", async () => {
     const { res, out } = fakeRes();
     await serveSymbolSearch(res, "/x?q=GATO", config(undefined), "human-ann");
     expect(out.status).toBe(200);
-    expect(JSON.parse(out.body ?? "{}")).toEqual({ hits: [] });
+    const body = JSON.parse(out.body ?? "{}");
+    expect(body.hits).toEqual([]);
+    expect(body.universe).toEqual({
+      state: "unavailable",
+      error: "this session isn't linked to an Alpaca account",
+    });
   });
 
   it("gives an empty hit list for a malformed query, without ever resolving a client", async () => {
@@ -74,12 +79,31 @@ describe("serveSymbolSearch", () => {
       "../../src/server/symbol-search-route.js"
     );
     const client = {
-      getAssets: async () => [{ symbol: "GATO", name: "Gatos Silver" }],
+      getAssets: async () => ({
+        ok: true,
+        rows: [{ symbol: "GATO", name: "Gatos Silver", tradable: true }],
+      }),
     };
     const { res, out } = fakeRes();
     await freshServe(res, "/x?q=GATO", config(client), "human-ann");
     const body = JSON.parse(out.body ?? "{}");
-    expect(body.hits).toEqual([{ symbol: "GATO", name: "Gatos Silver" }]);
+    expect(body.hits).toEqual([{ symbol: "GATO", name: "Gatos Silver", tradable: true }]);
+    expect(body.universe.state).toBe("fresh");
+  });
+
+  it("says the live list is unavailable, and why, when Alpaca refuses the read (401)", async () => {
+    rstest.resetModules();
+    const { serveSymbolSearch: freshServe } = await import(
+      "../../src/server/symbol-search-route.js"
+    );
+    const client = { getAssets: async () => ({ ok: false, reason: "Alpaca answered 401" }) };
+    const { res, out } = fakeRes();
+    await freshServe(res, "/x?q=ANT", config(client), "human-ann");
+    expect(out.status).toBe(200);
+    expect(JSON.parse(out.body ?? "{}")).toEqual({
+      hits: [],
+      universe: { state: "unavailable", error: "Alpaca answered 401" },
+    });
   });
 
   it("degrades to an empty hit list when the client throws", async () => {
@@ -92,6 +116,8 @@ describe("serveSymbolSearch", () => {
     };
     const { res, out } = fakeRes();
     await freshServe(res, "/x?q=GATO", config(client), "human-ann");
-    expect(JSON.parse(out.body ?? "{}")).toEqual({ hits: [] });
+    const body = JSON.parse(out.body ?? "{}");
+    expect(body.hits).toEqual([]);
+    expect(body.universe.state).toBe("unavailable");
   });
 });

@@ -52,11 +52,20 @@ export interface OptionChainRow {
   readonly rho?: number;
 }
 
-/** One row of Alpaca's tradable-asset list (`GET /v2/assets`). */
+/** One row of Alpaca's active asset list (`GET /v2/assets`). */
 export interface AlpacaAssetRow {
   readonly symbol: string;
   readonly name?: string;
+  /** Alpaca's own `tradable` flag — false (or absent) for a listed symbol not yet open for
+   *  orders, e.g. a new listing before its first session. Never assumed true. */
+  readonly tradable: boolean;
 }
+
+/** The asset list read, or why it failed — a refused read (a 401 from bad keys) must be
+ *  distinguishable from an empty universe, or it hides as "no such symbol" (the ANT bug). */
+export type AssetListRead =
+  | { readonly ok: true; readonly rows: readonly AlpacaAssetRow[] }
+  | { readonly ok: false; readonly reason: string };
 
 /** One daily OHLC+volume bar (Alpaca `/v2/stocks/{symbol}/bars`). */
 export interface Bar {
@@ -440,28 +449,35 @@ export class AlpacaOptionsClient {
   }
 
   /**
-   * The full active, tradable US-equity asset list — the tier-2 symbol-search fallback's raw
-   * source (`alpaca-asset-cache.ts`). Fail-soft like every other method here: `undefined` on a
-   * non-2xx or a throw, never a fabricated list. This is a big response (Alpaca's whole equity
-   * universe, ~10-11k rows) — callers cache it, this method itself does no caching. TRADING host,
+   * The full active US-equity asset list — the tier-2 symbol-search fallback's raw source
+   * (`alpaca-asset-cache.ts`), each row carrying Alpaca's `tradable` flag so a listed-but-not-yet-
+   * tradable symbol can be told apart rather than hidden. Never a fabricated list: a non-2xx says
+   * which status Alpaca answered, so a 401 reads as "refused", not as "no such symbol". This is a
+   * big response (~10-11k rows) — callers cache it, this method does no caching. TRADING host,
    * same as `getExpirations`/`getChain`/`getContract` — not the DATA host.
    */
-  async getAssets(): Promise<AlpacaAssetRow[] | undefined> {
+  async getAssets(): Promise<AssetListRead> {
     try {
       const response = await this.trading.get("/v2/assets?status=active&asset_class=us_equity");
-      if (response.status < 200 || response.status >= 300) return undefined;
+      if (response.status < 200 || response.status >= 300) {
+        return { ok: false, reason: `Alpaca answered ${response.status}` };
+      }
       const body = response.body;
-      if (!Array.isArray(body)) return undefined;
+      if (!Array.isArray(body)) return { ok: false, reason: "Alpaca's asset list didn't parse" };
       const rows: AlpacaAssetRow[] = [];
       for (const raw of body as Record<string, unknown>[]) {
         const symbol = typeof raw.symbol === "string" ? raw.symbol : undefined;
         if (!symbol) continue;
         const name = typeof raw.name === "string" ? raw.name : undefined;
-        rows.push({ symbol, ...(name !== undefined ? { name } : {}) });
+        rows.push({
+          symbol,
+          ...(name !== undefined ? { name } : {}),
+          tradable: raw.tradable === true,
+        });
       }
-      return rows;
-    } catch {
-      return undefined;
+      return { ok: true, rows };
+    } catch (error) {
+      return { ok: false, reason: `the request failed: ${String(error)}` };
     }
   }
 
