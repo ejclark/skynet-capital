@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The 2026-12-01 Construction Spending release carries Census's not-statistically-significant asterisk on its total-construction m/m, the 27-of-29 base rate (FT-construction-spending-2026-12-01-4)"** — added 2026-12-02 from the
+  [construction-spending-2026-12-01 close-out](events/construction-spending-2026-12-01.md). October printed **+1.7% (±0.8%)** with no asterisk (CB26-192), the second edition in a row to clear its margin after September's −1.9% (±0.7%); by the ledger's count 4 of 31 editions now do.
+  Do not register a "noise print" claim off a 93% base rate pooled over a quiet 2022–26 stretch; the last two editions were the clearing ones, and the residential line (+3.1% ±1.3) cleared its own margin too.
+
 - **"The first December Russell lock-down day draws no Russell-specific turnover: IWM volume on 2026-11-30 at or below 1.25× its trailing-60-session median (FT-russell-recon-lockdown-2026-11-30-3)"** — added 2026-12-01 from the
   [russell-recon-lockdown-2026-11-30 close-out](events/russell-recon-lockdown-2026-11-30.md). Regular-session IWM volume was **at least 1.279×** the 24.6M median (31.46M from the 5-minute bars; the daily bar was not final), about 1.39× at the usual daily-to-5-minute ratio.
   Do not quote the slot's 0.92× median as a lock-down-day baseline; one draw, confounded by a post-half-day Monday and a VIX retrace from 35.89, so it does not show the step is Russell either.
