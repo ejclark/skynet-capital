@@ -71,6 +71,14 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The 20-year paper stays out of the 11-39y zone because of its low coupon: a fourth print takes 20-year under 5% while the 30Y No.27-34 block takes 5% or more (FT-jgb-liquidity-enhancement-5-11y-2026-10-22-3)"** — added 2026-12-02 from the
+  [jgb-liquidity-enhancement-5-11y-2026-10-22 forward-test scoring](events/jgb-liquidity-enhancement-5-11y-2026-10-22.md). The 2026-10-27 print took **¥181.2bn = 72.8%** 20-year (the 0.5%-coupon No.179 alone ¥115.3bn) and the 30Y control block 5.3%. Same data as the 11-39y sibling's FT-2 kill. Do not
+  call the zero-20-year run a coupon effect: a low-coupon 20-year issue was taken heavily once the run ended; n=3 and a post-hoc split never supported more.
+
+- **"The 5-11y Liquidity Enhancement coupon-weighted overweight prints positive on 2026-10-22, restoring the run after August's single negative (FT-jgb-liquidity-enhancement-5-11y-2026-10-22-4)"** — added 2026-12-02 from the
+  [jgb-liquidity-enhancement-5-11y-2026-10-22 forward-test scoring](events/jgb-liquidity-enhancement-5-11y-2026-10-22.md). Rebuilt at **−0.069pp** (taken 1.066% vs eligible 1.135%), the second straight negative; the 2026-11-27 print then read −0.499pp. Same
+  observation as the 11-27 entry below, scored on its own row. Do not quote the 2025-onward +0.42pp as a live regime.
+
 - **"The 2026-12-01 Construction Spending release carries Census's not-statistically-significant asterisk on its total-construction m/m, the 27-of-29 base rate (FT-construction-spending-2026-12-01-4)"** — added 2026-12-02 from the
   [construction-spending-2026-12-01 close-out](events/construction-spending-2026-12-01.md). October printed **+1.7% (±0.8%)** with no asterisk (CB26-192), the second edition in a row to clear its margin after September's −1.9% (±0.7%); by the ledger's count 4 of 31 editions now do.
   Do not register a "noise print" claim off a 93% base rate pooled over a quiet 2022–26 stretch; the last two editions were the clearing ones, and the residential line (+3.1% ±1.3) cleared its own margin too.
