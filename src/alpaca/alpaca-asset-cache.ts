@@ -1,13 +1,34 @@
-import type { AlpacaAssetRow } from "./alpaca-options-client.js";
+import type { AssetListRead } from "./alpaca-options-client.js";
 
 export interface AssetHit {
   readonly symbol: string;
   readonly name: string;
+  /** Alpaca's own flag: false = listed, but not open for orders yet (a new listing, say). */
+  readonly tradable: boolean;
 }
 
-/** Refresh cadence for the cached asset list — the tradable universe barely moves day to day, so
- *  six hours keeps the fallback fresh without hammering `/v2/assets` on every miss. */
+/**
+ * How current the list behind the hits is — sent with every answer so the Symbol field can say
+ * when it's working from nothing or from an old read, instead of an empty list reading as "no such
+ * symbol" (the ANT bug: a 401 was cached as a fresh empty list for six hours, silently).
+ */
+export type AssetUniverse =
+  | { readonly state: "fresh"; readonly fetchedAt: string }
+  | { readonly state: "stale"; readonly fetchedAt: string; readonly error: string }
+  | { readonly state: "unavailable"; readonly error: string };
+
+export interface AssetSearch {
+  readonly hits: AssetHit[];
+  readonly universe: AssetUniverse;
+}
+
+/** Refresh cadence for a good list — the universe barely moves day to day, so six hours keeps it
+ *  fresh without hammering `/v2/assets` (~10k rows) on every miss. */
 const TTL_MS = 21_600_000;
+
+/** After a failed read, the next attempt waits this long — short, so fixed keys show within a
+ *  minute, but never a re-fetch per keystroke while Alpaca keeps refusing. */
+const RETRY_MS = 60_000;
 
 /** Same tiered ranking as `ticker-directory/index.ts`'s `tierOf` — a deliberate small duplication
  *  (two call sites, not worth a shared abstraction yet per this repo's own convention). Lower is
@@ -22,49 +43,80 @@ function tierOf(hit: AssetHit, upperQuery: string, lowerQuery: string): number {
   return -1;
 }
 
-let cache: { data: AssetHit[]; fetchedAt: number } | undefined;
+/** The last GOOD list (never replaced by a failure) and the last failure since it, if any. */
+let good: { data: AssetHit[]; fetchedAt: number } | undefined;
+let failure: { error: string; at: number } | undefined;
+
+function due(t: number): boolean {
+  if (failure && t - failure.at < RETRY_MS) return false;
+  return !good || t - good.fetchedAt >= TTL_MS;
+}
+
+async function refresh(
+  fetchAssets: () => Promise<AssetListRead>,
+  t: number,
+  report: (message: string) => void,
+): Promise<void> {
+  let read: AssetListRead;
+  try {
+    read = await fetchAssets();
+  } catch (error) {
+    read = { ok: false, reason: `the request failed: ${String(error)}` };
+  }
+  if (read.ok) {
+    good = {
+      data: read.rows.map((row) => ({
+        symbol: row.symbol,
+        name: row.name?.trim() || row.symbol,
+        tradable: row.tradable,
+      })),
+      fetchedAt: t,
+    };
+    failure = undefined;
+    return;
+  }
+  failure = { error: read.reason, at: t };
+  report(
+    `[assets] Alpaca's asset list could not be read (${read.reason}) — ${
+      good ? `serving the list from ${new Date(good.fetchedAt).toISOString()}` : "no list to serve"
+    }; retrying in ${RETRY_MS / 1000}s`,
+  );
+}
+
+function universeAt(): AssetUniverse {
+  if (!good) return { state: "unavailable", error: failure?.error ?? "not read yet" };
+  const fetchedAt = new Date(good.fetchedAt).toISOString();
+  return failure
+    ? { state: "stale", fetchedAt, error: failure.error }
+    : { state: "fresh", fetchedAt };
+}
 
 /**
- * Rank Alpaca's live asset list against a query, the tier-2 fallback for `searchTickers`'s
- * curated-directory miss. Fetched and cached at module scope (NOT per-requester — the tradable
- * asset universe isn't participant-specific), refreshed lazily on a stale read, same shape as
- * `server/auth/live-allow-set.ts`. A fetch failure keeps whatever the cache last held (or an empty
- * list on a cold first failure) — never throws.
+ * Rank Alpaca's live asset list against a query, the Symbol field's tier-2 lookup. Fetched and
+ * cached at module scope (NOT per-requester — the asset universe isn't participant-specific),
+ * refreshed lazily when due. A failed read never replaces the last good list and is never cached
+ * as one: it is reported (`report`, the server log), retried after a minute, and named in the
+ * answer's `universe` so the field can say so. Never throws.
  */
 export async function assetSearch(
-  fetchAssets: () => Promise<AlpacaAssetRow[] | undefined>,
+  fetchAssets: () => Promise<AssetListRead>,
   query: string,
   limit = 8,
   now: () => number = Date.now,
-): Promise<AssetHit[]> {
+  report: (message: string) => void = () => undefined,
+): Promise<AssetSearch> {
   const trimmed = query.trim();
-  if (trimmed === "") return [];
+  if (trimmed === "") return { hits: [], universe: universeAt() };
 
   const t = now();
-  if (!cache || t - cache.fetchedAt >= TTL_MS) {
-    try {
-      const rows = await fetchAssets();
-      if (rows !== undefined) {
-        cache = {
-          data: rows.map((row) => ({ symbol: row.symbol, name: row.name?.trim() || row.symbol })),
-          fetchedAt: t,
-        };
-      } else if (!cache) {
-        cache = { data: [], fetchedAt: t };
-      }
-      // A stale-but-nonempty cache on a failed refresh keeps its old `fetchedAt` implicitly stale
-      // (never bumped here), so the NEXT read tries again rather than waiting out a fresh TTL.
-    } catch {
-      if (!cache) cache = { data: [], fetchedAt: t };
-    }
-  }
+  if (due(t)) await refresh(fetchAssets, t, report);
 
   const upperQuery = trimmed.toUpperCase();
   const lowerQuery = trimmed.toLowerCase();
   const tiers: AssetHit[][] = [[], [], [], []];
-  for (const hit of cache.data) {
+  for (const hit of good?.data ?? []) {
     const tier = tierOf(hit, upperQuery, lowerQuery);
     if (tier >= 0) tiers[tier]?.push(hit);
   }
-  return tiers.flat().slice(0, limit);
+  return { hits: tiers.flat().slice(0, limit), universe: universeAt() };
 }

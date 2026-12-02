@@ -6,16 +6,21 @@ import { useEffect, useId, useRef, useState } from "react";
 // src/domain generally (vs. hand-duplicated shapes as app/src/live/*.ts does today) is an open
 // question logged in docs/IDEAS.md, not a precedent this line sets.
 import { searchTickers, type TickerEntry } from "../../../src/domain/ticker-directory/index";
-import { fetchSymbolSearch, type SymbolHit } from "../live/symbol-search";
+import { fetchSymbolSearch, type SymbolHit, type SymbolUniverse } from "../live/symbol-search";
+import { hasSymbolMatch, SymbolUniverseNote, symbolRowLabel } from "./symbol-universe-note";
 
 /**
  * THE SYMBOL FIELD (#738 phase 10, slice 8a; live tier-2 fallback added Phase 0.8b) —
  * intellisense over the curated ticker directory on top of a plain text input. A miss is NEVER a
  * block: the field always accepts free text and commits it uppercased/trimmed, exactly as the raw
  * `<input>` it replaces did — the directory only ranks suggestions while a member is typing, it
- * doesn't gate what they can submit. On a curated-directory miss (tier 1 empty) for a query of at
- * least two characters, a debounced (300ms) live Alpaca asset lookup (tier 2) fills in — never
- * per-keystroke, and never blocking free text either.
+ * doesn't gate what they can submit. When the curated directory has no SYMBOL match (exact or
+ * prefix) for a query of at least two characters, a debounced (300ms) live Alpaca asset lookup
+ * (tier 2) fills in — never per-keystroke, and never blocking free text either. A company-name
+ * match alone does not count as an answer (the ANT bug: "ANT" matched Palantir by name, so a new
+ * listing could never be looked up); its name hits show while Alpaca is asked, and Alpaca's own
+ * ranked list replaces them once it answers. What the field says about that list — a symbol not
+ * tradable yet, a list that couldn't be read — lives in `symbol-universe-note.tsx`.
  *
  * Mobile-first: the suggestion list is an in-flow block directly under the input, never a floating
  * overlay — at 390px an overlay can run off the viewport. The active row is marked with a left
@@ -63,6 +68,7 @@ export function SymbolField({
   const [open, setOpen] = useState(false);
   const [activeIndex, setActiveIndex] = useState(-1);
   const [tier2Hits, setTier2Hits] = useState<readonly SymbolHit[]>([]);
+  const [universe, setUniverse] = useState<SymbolUniverse | undefined>(undefined);
   const listId = useId();
   // Whether a pointer is held right now — on a mouse, `mousedown` blurs this field before
   // `mouseup`, so a blur with the button still down must wait for the gesture's `click`.
@@ -124,10 +130,10 @@ export function SymbolField({
   useEffect(() => () => clearTimeout(debounceTimer.current), []);
 
   const tier1 = searchTickers(value);
-  // Never merged: tier 2 only ever has something to show when tier 1 is empty by construction
-  // (see the onChange handler below).
-  const suggestions: readonly { readonly symbol: string; readonly name: string }[] =
-    tier1.length > 0 ? tier1 : tier2Hits;
+  // Never merged: tier 2 is asked only when tier 1 has no symbol match (see onChange below), and
+  // once it answers its own ranked list — which ranks the same names, and Alpaca's whole universe
+  // besides — replaces tier 1's name hits.
+  const suggestions: readonly SymbolHit[] = tier2Hits.length > 0 ? tier2Hits : tier1;
   const showList = open && suggestions.length > 0;
   const activeOptionId =
     activeIndex >= 0 && activeIndex < suggestions.length
@@ -194,22 +200,21 @@ export function SymbolField({
           clearTimeout(debounceTimer.current);
 
           const tier1Hits = searchTickers(raw);
-          if (tier1Hits.length > 0) {
-            // Tier 1 has answers — clear any pending/stale tier-2 fetch and state; the two
+          if (hasSymbolMatch(tier1Hits, raw)) {
+            // Tier 1 answers by symbol — clear any pending/stale tier-2 fetch and state; the two
             // sources never merge.
             setTier2Hits([]);
+            setUniverse(undefined);
             setOpen(true);
             return;
           }
           setTier2Hits([]);
           const trimmed = raw.trim();
-          if (trimmed.length < 2) {
-            setOpen(false);
-            return;
-          }
+          // Name-only tier-1 hits stay visible while Alpaca's list is asked.
+          setOpen(tier1Hits.length > 0);
+          if (trimmed.length < 2) return;
           // No loading affordance by design — the debounce window (300ms) is the only visible
           // latency, and this repo's restraint doctrine says don't manufacture ceremony for it.
-          setOpen(false);
           debounceTimer.current = setTimeout(() => {
             fetchSymbolSearch(trimmed)
               .then((result) => {
@@ -217,11 +222,14 @@ export function SymbolField({
                 // matches the CURRENT input value — a since-changed query discards the result.
                 if (valueRef.current.trim() !== trimmed) return;
                 setTier2Hits(result.hits);
-                setOpen(result.hits.length > 0);
+                setUniverse(result.universe);
+                setOpen(result.hits.length > 0 || tier1Hits.length > 0);
               })
               .catch(() => {
-                // Fail soft: a tier-2 lookup failure is silent, same doctrine as every other
-                // fail-soft feed in this app — free text still works regardless.
+                // Fail soft — free text still works — but never silently: the note says the live
+                // list didn't answer, so an empty list never reads as "no such symbol".
+                if (valueRef.current.trim() !== trimmed) return;
+                setUniverse({ state: "unavailable", error: "the lookup didn't answer" });
               });
           }, 300);
         }}
@@ -254,11 +262,12 @@ export function SymbolField({
                 commitEntry(entry);
               }}
             >
-              {entry.symbol} - {entry.name}
+              {symbolRowLabel(entry)}
             </li>
           ))}
         </ul>
       ) : null}
+      <SymbolUniverseNote universe={universe} hits={tier2Hits} value={value} />
     </div>
   );
 }

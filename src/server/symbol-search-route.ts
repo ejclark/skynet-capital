@@ -9,11 +9,11 @@ import { sendJson } from "./page-shell.js";
 const IN_PROGRESS_QUERY = /^[A-Za-z]{1,10}$/;
 
 /**
- * Live tier-2 symbol lookup (#2017-adjacent, Phase 0.8b) — the curated directory's fallback on a
- * miss. Same identity/degrade doctrine as `quote-route.ts`: the requester's own linked client only,
- * and every failure (no client, malformed query, a broker-side throw) degrades to an honest empty
- * result, never an error status — this is speculative autocomplete infrastructure, not a validated
- * submission.
+ * Live tier-2 symbol lookup (#2017-adjacent, Phase 0.8b) — Alpaca's own asset list, asked when the
+ * curated directory has no SYMBOL match. Same identity/degrade doctrine as `quote-route.ts`: the
+ * requester's own linked client only, and every failure answers 200, never an error status — this
+ * is autocomplete, not a validated submission. But a failed read is never silent: the answer's
+ * `universe` says the live list is unavailable or stale and why (`alpaca-asset-cache.ts`).
  */
 export async function serveSymbolSearch(
   res: ServerResponse,
@@ -33,10 +33,14 @@ export async function serveSymbolSearch(
     sendJson(res, 200, { hits: [] });
     return;
   }
-  try {
-    const hits = await assetSearch(() => client.getAssets(), q);
-    sendJson(res, 200, { hits });
-  } catch {
-    sendJson(res, 200, { hits: [] });
-  }
+  // `universe` rides along so the field can say when Alpaca's list couldn't be read — a refused
+  // read (a 401) is logged here and named there, never an empty list that reads as "no such symbol".
+  const { hits, universe } = await assetSearch(
+    () => client.getAssets(),
+    q,
+    8,
+    Date.now,
+    config.logLine ?? ((line) => process.emitWarning(line)),
+  );
+  sendJson(res, 200, { hits, universe });
 }
