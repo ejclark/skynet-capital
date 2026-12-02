@@ -1359,3 +1359,8 @@ for the full attack transcripts.
   Do not treat the survey's 10-year line as a frozen anchor in a quarter that follows a headline CPI step; the 10-year breakeven moved 4bp (T10YIE 2.24 to 2.20) on the same release day, so this kills the "anchor" call and not the "tape is unmoved" one.
 
 - **"Calendar proximity between super-long JGB auctions does not damage demand: at most one of November 2026's three super-long auctions prints weak on its own tenor's threshold (FT-jgb-30y-auction-2026-11-10-2)"** — added 2026-11-30 from the [jgb-30y-auction-2026-11-10 forward-test scoring](events/jgb-30y-auction-2026-11-10.md). Two of three printed weak: 30Y 11-10 tail **2.4bp** (≥ 1.69bp) and 20Y 11-18 tail **2.6bp** (≥ 2.00bp); the 40Y 11-25 cover of **2.625x** was not below 2.5x. Do not re-register the "at most one weak" line for a crowded super-long month without a fresh calibration; the 200-auction correlation null (t = −0.70) still stands, so this is one month's tails, not a proven congestion effect.
+
+- **"A payrolls-day M3-2 print keeps the payrolls-day dispersion, and the Monday after is quieter" (FT-m3-full-report-2026-10-02-2, -3)** — added 2026-12-02 from the
+  [m3-full-report-2026-10-02 forward-test scoring](events/m3-full-report-2026-10-02.md). SPY ranged **0.715%** on payrolls day 2026-10-02 (threshold 1.076%) and **0.901%** on Monday 10-05
+  (ISM Services). Do not carry the n=11 payrolls-day cohort median as a session-range forecast, and do not register "decay into the next session" when a high-tier print sits on that next
+  session. Also dead: **"the 10-02 `ContribArchives` vintage is absent" (FT-1)** — the tab holds internal-update dates; a contrast between posted and unposted must read `PostedUpdates`.
