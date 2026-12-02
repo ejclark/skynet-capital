@@ -90,6 +90,21 @@ describe("the ladder gate — one check, keyed on the member's unlocked classes"
     ).toContain("say hello to Moneypenny");
   });
 
+  it("never lets the onboarding gate stop a share sale once 101 has filled — a sale is an exit", () => {
+    // While the gate holds, `unlocked` is only what's earned: {101}. The sale's own rung (102)
+    // opens off 101 by ladder order, so the gate must not turn that into a refusal.
+    const gated: LadderView = {
+      wheels: true,
+      unlocked: new Set(["101"]),
+      ladderGate: "first-message",
+    };
+    expect(ladderRefusalFor({ kind: "shares", action: "sell" }, gated, NOW)).toBeUndefined();
+    const nothingFilled: LadderView = { ...gated, unlocked: new Set() };
+    expect(ladderRefusalFor({ kind: "shares", action: "sell" }, nothingFilled, NOW)).toContain(
+      "opens after your first filled 101",
+    );
+  });
+
   it("never gates closing an option — restricting an exit would be a safety bug", () => {
     const gated: LadderView = { wheels: true, unlocked: new Set(), ladderGate: "first-message" };
     expect(ladderRefusalFor({ kind: "exit" }, gated, NOW)).toBeUndefined();

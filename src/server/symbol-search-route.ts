@@ -30,17 +30,19 @@ export async function serveSymbolSearch(
   const client =
     requesterId && config.optionsClientFor ? config.optionsClientFor(requesterId) : undefined;
   if (!client) {
-    sendJson(res, 200, { hits: [] });
+    // Said, never silent: an empty list alone would read as "no such symbol".
+    sendJson(res, 200, {
+      hits: [],
+      universe: { state: "unavailable", error: "this session isn't linked to an Alpaca account" },
+    });
     return;
   }
   // `universe` rides along so the field can say when Alpaca's list couldn't be read — a refused
   // read (a 401) is logged here and named there, never an empty list that reads as "no such symbol".
-  const { hits, universe } = await assetSearch(
-    () => client.getAssets(),
-    q,
-    8,
-    Date.now,
-    config.logLine ?? ((line) => process.emitWarning(line)),
-  );
+  const { hits, universe } = await assetSearch(() => client.getAssets(), q, {
+    report: config.logLine ?? ((line) => process.emitWarning(line)),
+    // Whose keys this read uses: a failure is theirs, never another member's note.
+    ...(requesterId ? { key: requesterId } : {}),
+  });
   sendJson(res, 200, { hits, universe });
 }

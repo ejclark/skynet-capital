@@ -343,6 +343,44 @@ describe("SymbolField", () => {
       expect(screen.getByText("ANT - Fixture IPO Inc.")).toBeInTheDocument();
     });
 
+    it("drops the highlight when Alpaca's list replaces the name matches, so Enter never commits a row the member didn't pick", async () => {
+      rstest.useFakeTimers();
+      stubSymbolSearchFetch([{ symbol: "ANT", name: "Fixture IPO Inc.", tradable: true }]);
+      let committed = "";
+      const onCommit = (sym: string) => {
+        committed = sym;
+      };
+      const { rerender } = render(
+        <SymbolField id="sym" label="Symbol" value="" onChange={noop} onCommit={onCommit} />,
+      );
+      const input = screen.getByLabelText("Symbol");
+      fireEvent.change(input, { target: { value: "ANT" } });
+      rerender(
+        <SymbolField id="sym" label="Symbol" value="ANT" onChange={noop} onCommit={onCommit} />,
+      );
+      // Palantir (a name match) is showing; the member highlights it.
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      await act(async () => {
+        await rstest.advanceTimersByTimeAsync(300);
+      });
+      expect(screen.getByText("ANT - Fixture IPO Inc.")).toBeInTheDocument();
+      // The highlighted row (Palantir) is gone; no row of the new list is silently highlighted.
+      expect(input).not.toHaveAttribute("aria-activedescendant");
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(committed).toBe("ANT");
+    });
+
+    it("clears a stale note about Alpaca's list once the field is emptied", async () => {
+      const { calls } = stubSymbolSearchFetch([], {
+        state: "unavailable",
+        error: "Alpaca answered 401",
+      });
+      await typeAndWait("ZQ", calls);
+      expect(screen.getByRole("status")).toBeInTheDocument();
+      fireEvent.change(screen.getByLabelText("Symbol"), { target: { value: "" } });
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+
     it("says in words when a listed symbol isn't tradable yet", async () => {
       const { calls } = stubSymbolSearchFetch([
         { symbol: "ZQPRE", name: "Fixture Pending Co.", tradable: false },

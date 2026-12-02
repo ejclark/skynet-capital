@@ -43,11 +43,18 @@ function tierOf(hit: AssetHit, upperQuery: string, lowerQuery: string): number {
   return -1;
 }
 
-/** The last GOOD list (never replaced by a failure) and the last failure since it, if any. */
+/** The last GOOD list — shared, since the universe is the same for everyone — never replaced by
+ *  a failure. */
 let good: { data: AssetHit[]; fetchedAt: number } | undefined;
-let failure: { error: string; at: number } | undefined;
+/** Failures since that list, per requester: each read goes through the requester's OWN linked
+ *  keys, so one member's revoked keys must neither block another's read nor be shown to them. Any
+ *  good read clears them all — the list it brings is everyone's. */
+const failures = new Map<string, { error: string; at: number }>();
+/** The read in progress, shared by every search that finds the list due meanwhile. */
+let inflight: Promise<void> | undefined;
 
-function due(t: number): boolean {
+function due(t: number, key: string): boolean {
+  const failure = failures.get(key);
   if (failure && t - failure.at < RETRY_MS) return false;
   return !good || t - good.fetchedAt >= TTL_MS;
 }
@@ -55,6 +62,7 @@ function due(t: number): boolean {
 async function refresh(
   fetchAssets: () => Promise<AssetListRead>,
   t: number,
+  key: string,
   report: (message: string) => void,
 ): Promise<void> {
   let read: AssetListRead;
@@ -72,10 +80,10 @@ async function refresh(
       })),
       fetchedAt: t,
     };
-    failure = undefined;
+    failures.clear();
     return;
   }
-  failure = { error: read.reason, at: t };
+  failures.set(key, { error: read.reason, at: t });
   report(
     `[assets] Alpaca's asset list could not be read (${read.reason}) — ${
       good ? `serving the list from ${new Date(good.fetchedAt).toISOString()}` : "no list to serve"
@@ -83,7 +91,8 @@ async function refresh(
   );
 }
 
-function universeAt(): AssetUniverse {
+function universeFor(key: string): AssetUniverse {
+  const failure = failures.get(key);
   if (!good) return { state: "unavailable", error: failure?.error ?? "not read yet" };
   const fetchedAt = new Date(good.fetchedAt).toISOString();
   return failure
@@ -91,25 +100,38 @@ function universeAt(): AssetUniverse {
     : { state: "fresh", fetchedAt };
 }
 
+export interface AssetSearchOptions {
+  readonly limit?: number;
+  readonly now?: () => number;
+  /** Where a failed read is reported — the server log. */
+  readonly report?: (message: string) => void;
+  /** Whose keys `fetchAssets` reads with (the requester's id) — a failure is theirs alone. */
+  readonly key?: string;
+}
+
 /**
  * Rank Alpaca's live asset list against a query, the Symbol field's tier-2 lookup. Fetched and
  * cached at module scope (NOT per-requester — the asset universe isn't participant-specific),
- * refreshed lazily when due. A failed read never replaces the last good list and is never cached
- * as one: it is reported (`report`, the server log), retried after a minute, and named in the
- * answer's `universe` so the field can say so. Never throws.
+ * refreshed lazily when due, one read at a time. A failed read never replaces the last good list
+ * and is never cached as one: it is reported (the server log), retried after a minute, and named
+ * in the requester's `universe` so the field can say so. Never throws.
  */
 export async function assetSearch(
   fetchAssets: () => Promise<AssetListRead>,
   query: string,
-  limit = 8,
-  now: () => number = Date.now,
-  report: (message: string) => void = () => undefined,
+  options: AssetSearchOptions = {},
 ): Promise<AssetSearch> {
+  const { limit = 8, now = Date.now, report = () => undefined, key = "" } = options;
   const trimmed = query.trim();
-  if (trimmed === "") return { hits: [], universe: universeAt() };
+  if (trimmed === "") return { hits: [], universe: universeFor(key) };
 
   const t = now();
-  if (due(t)) await refresh(fetchAssets, t, report);
+  if (!inflight && due(t, key)) {
+    inflight = refresh(fetchAssets, t, key, report).finally(() => {
+      inflight = undefined;
+    });
+  }
+  if (inflight) await inflight;
 
   const upperQuery = trimmed.toUpperCase();
   const lowerQuery = trimmed.toLowerCase();
@@ -118,5 +140,5 @@ export async function assetSearch(
     const tier = tierOf(hit, upperQuery, lowerQuery);
     if (tier >= 0) tiers[tier]?.push(hit);
   }
-  return { hits: tiers.flat().slice(0, limit), universe: universeAt() };
+  return { hits: tiers.flat().slice(0, limit), universe: universeFor(key) };
 }

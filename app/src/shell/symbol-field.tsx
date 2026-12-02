@@ -212,7 +212,11 @@ export function SymbolField({
           const trimmed = raw.trim();
           // Name-only tier-1 hits stay visible while Alpaca's list is asked.
           setOpen(tier1Hits.length > 0);
-          if (trimmed.length < 2) return;
+          if (trimmed.length < 2) {
+            // Nothing will be looked up, so nothing said about Alpaca's list still applies here.
+            setUniverse(undefined);
+            return;
+          }
           // No loading affordance by design — the debounce window (300ms) is the only visible
           // latency, and this repo's restraint doctrine says don't manufacture ceremony for it.
           debounceTimer.current = setTimeout(() => {
@@ -223,6 +227,9 @@ export function SymbolField({
                 if (valueRef.current.trim() !== trimmed) return;
                 setTier2Hits(result.hits);
                 setUniverse(result.universe);
+                // Alpaca's list replaces the name matches: a row highlighted in those must not
+                // carry its index onto a different symbol that Enter would then commit.
+                if (result.hits.length > 0) setActiveIndex(-1);
                 setOpen(result.hits.length > 0 || tier1Hits.length > 0);
               })
               .catch(() => {

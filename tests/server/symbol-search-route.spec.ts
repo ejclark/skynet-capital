@@ -33,11 +33,16 @@ const config = (client: unknown): DashboardServerConfig =>
   ({ optionsClientFor: () => client }) as unknown as DashboardServerConfig;
 
 describe("serveSymbolSearch", () => {
-  it("gives an empty hit list with no client", async () => {
+  it("gives an empty hit list with no client, saying the live list can't be read for this session", async () => {
     const { res, out } = fakeRes();
     await serveSymbolSearch(res, "/x?q=GATO", config(undefined), "human-ann");
     expect(out.status).toBe(200);
-    expect(JSON.parse(out.body ?? "{}")).toEqual({ hits: [] });
+    const body = JSON.parse(out.body ?? "{}");
+    expect(body.hits).toEqual([]);
+    expect(body.universe).toEqual({
+      state: "unavailable",
+      error: "this session isn't linked to an Alpaca account",
+    });
   });
 
   it("gives an empty hit list for a malformed query, without ever resolving a client", async () => {

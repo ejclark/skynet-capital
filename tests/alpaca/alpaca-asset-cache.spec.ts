@@ -18,7 +18,7 @@ describe("assetSearch", () => {
       calls++;
       return Promise.resolve({ ok: true, rows: [] });
     };
-    const { hits } = await assetSearch(fetchAssets, "   ", 8, () => 0);
+    const { hits } = await assetSearch(fetchAssets, "   ", { now: () => 0 });
     expect(hits).toEqual([]);
     expect(calls).toBe(0);
   });
@@ -29,7 +29,7 @@ describe("assetSearch", () => {
       calls++;
       return Promise.reject(new Error("feed down"));
     };
-    const { hits } = await assetSearch(fetchAssets, "GATO", 8, () => 0);
+    const { hits } = await assetSearch(fetchAssets, "GATO", { now: () => 0 });
     expect(hits).toEqual([]);
     expect(calls).toBe(1);
   });
@@ -45,7 +45,7 @@ describe("assetSearch", () => {
       { symbol: "GATO", name: "Gatos Silver", tradable: true }, // exact symbol
     ];
     const fetchAssets = async (): Promise<AssetListRead> => ({ ok: true, rows });
-    const { hits } = await assetSearch(fetchAssets, "GATO", 8, () => T1);
+    const { hits } = await assetSearch(fetchAssets, "GATO", { now: () => T1 });
     expect(hits.map((h) => h.symbol)).toEqual(["GATO", "GATOX", "ZZZZ", "ALGR"]);
     expect(hits.find((h) => h.symbol === "GATO")?.name).toBe("Gatos Silver");
   });
@@ -59,7 +59,7 @@ describe("assetSearch", () => {
         rows: [{ symbol: "SHOULDNT", name: "Not Called", tradable: true }],
       });
     };
-    const { hits } = await assetSearch(fetchAssets, "GATO", 8, () => T1 + 1_000);
+    const { hits } = await assetSearch(fetchAssets, "GATO", { now: () => T1 + 1_000 });
     expect(calls).toBe(0);
     expect(hits.map((h) => h.symbol)).toEqual(["GATO", "GATOX", "ZZZZ", "ALGR"]);
   });
@@ -73,7 +73,7 @@ describe("assetSearch", () => {
       calls++;
       return Promise.resolve({ ok: true, rows });
     };
-    const { hits } = await assetSearch(fetchAssets, "NEW", 8, () => T2);
+    const { hits } = await assetSearch(fetchAssets, "NEW", { now: () => T2 });
     expect(calls).toBe(1);
     expect(hits.map((h) => h.symbol)).toEqual(["NEWCO"]);
   });
@@ -86,7 +86,7 @@ describe("assetSearch", () => {
       calls++;
       return Promise.reject(new Error("feed down again"));
     };
-    const { hits } = await assetSearch(fetchAssets, "NEW", 8, () => T3);
+    const { hits } = await assetSearch(fetchAssets, "NEW", { now: () => T3 });
     expect(calls).toBe(1);
     // Still finds NEWCO from the previous successful fetch — the failure never nulled it out.
     expect(hits.map((h) => h.symbol)).toEqual(["NEWCO"]);
@@ -96,7 +96,7 @@ describe("assetSearch", () => {
     const rows: AlpacaAssetRow[] = [{ symbol: "BARE", tradable: true }];
     const fetchAssets = async (): Promise<AssetListRead> => ({ ok: true, rows });
     const T4 = T3 + TTL_MS + 1;
-    const { hits } = await assetSearch(fetchAssets, "BARE", 8, () => T4);
+    const { hits } = await assetSearch(fetchAssets, "BARE", { now: () => T4 });
     expect(hits).toEqual([{ symbol: "BARE", name: "BARE", tradable: true }]);
   });
 });

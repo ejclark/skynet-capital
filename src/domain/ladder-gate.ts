@@ -57,6 +57,22 @@ function optionRefusal(
 }
 
 /**
+ * A share sale is an exit, so the onboarding gate never applies to it — only 102's own rung does
+ * (#1671), and 102 opens off a filled 101 by ladder order. While the gate holds, `unlocked` is
+ * only what is already earned, so the rung is read as the ladder would open it without the gate:
+ * a filled 101 (or 102) lets the sale go. Read naively, the gate's shrunk set refused the sale of
+ * shares a member had bought — the safety bug the gate's own doc rules out.
+ */
+function saleRefusal(view: LadderView | undefined): string | undefined {
+  if (!view?.ladderGate) {
+    return lockedOnLadder("102", view) ? ladderRefusal("102", false) : undefined;
+  }
+  return view.unlocked.has("101") || view.unlocked.has("102")
+    ? undefined
+    : ladderRefusal("102", false);
+}
+
+/**
  * Why the ladder refuses this order, or undefined when it may go. No view (offline wiring) or
  * wheels off restricts nothing — the same absence-means-unrestricted rule `lockedOnLadder` keeps.
  */
@@ -69,10 +85,10 @@ export function ladderRefusalFor(
     case "exit":
       return undefined;
     case "shares": {
+      if (ask.action === "sell") return saleRefusal(view);
       // The onboarding gate (#1119) is buy-only and wins when both hold — one sentence per order.
-      if (ask.action === "buy" && view?.ladderGate) return ladderRefusal("101", true);
-      const code = ask.action === "buy" ? "101" : "102";
-      return lockedOnLadder(code, view) ? ladderRefusal(code, false) : undefined;
+      if (view?.ladderGate) return ladderRefusal("101", true);
+      return lockedOnLadder("101", view) ? ladderRefusal("101", false) : undefined;
     }
     case "option-open":
       return optionRefusal(ask.code, [ask.expiration], view, now);
