@@ -185,10 +185,30 @@ instrument data (cache busted first), never from memory — after which this doc
 
 ## Outcome
 
-_Not yet — the event is 2026-12-01._
+**Scored 2026-12-02 from Eurostat's own release document** (`2-01122026-ap`, 1 December 2026, fetched direct; the ECB
+statistical calendar still reads 01/12/2026 15:00), never the dissemination API. **Four of four forward tests
+pass; no kill switch fired.** The date stays `estimate` (no confirmed-prefix slot for a non-US agency).
+
+| Cell | Registered | Printed | Read |
+|---|---|---|---|
+| Date (FT-1) | 2026-12-01 | **2026-12-01** | pass |
+| Energy y/y (FT-2) | ≤19.7%, central ≈17% | **18.1%** (m/m -1.5%) | pass, 1.1pp above the central |
+| Headline (FT-3) | ≤3.9%, central 3.7–3.8% | **3.7%** (m/m -0.6%) | pass; the run 2.9→3.2→3.8→4.0 ended |
+| Core / services (FT-4) | ≤2.6% / ≤3.3% | **2.4% / 3.1%** | pass; both below the register |
+
+**Against the stance (stand aside):** unchanged and unchallenged. `symbols: []`, so no tracked name carried a
+price channel to test; the oil collapse did reach measured inflation by November, through energy only. October's
+revised cells (11-18) were headline 4.0%, energy 21.0%, services 3.3%, core 2.6%. **What it hands the next
+ledger:** services and core *fell* rather than broadened, which is the branch that weakens the case for a 12-17
+hike; that is re-argued in [`ecb-decision-2026-12-17`](ecb-decision-2026-12-17.md), not here. VIX 21.96 (11-30
+close, Cboe; 12-01 not yet published at write time). Scores passed to convictions via
+`npm run research:claims -- --event eurostat-hicp-flash-2026-12-01` (see the PR).
 
 **Last assessed:** 2026-11-23
 <!-- probe-ref: {"symbols":{},"vix":35.89,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eroc-lockup-expiry-2026-12-06","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04"],"screenStreak":0,"blocked":[]} -->
 
 **Last assessed:** 2026-11-30
 <!-- probe-ref: {"symbols":{},"vix":23.81,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eroc-lockup-expiry-2026-12-06","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-coupon-announcement-2026-12-03"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","georgia-senate-runoff-2026-12-01"],"screenStreak":0,"blocked":[]} -->
+
+**Last assessed:** 2026-12-02
+<!-- probe-ref: {"symbols":{},"vix":21.96,"daysBand":"low:0+","adjacentIds":[],"adjacentStrongIds":[],"screenStreak":0,"blocked":[]} -->
