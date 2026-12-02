@@ -71,6 +71,9 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"NVDA's 20-day pre-print run-up repeats on the November print: close D-20 to close D is positive (FT-nvda-2026-11-18-print-3)"** — added 2026-12-02 from the [nvda-2026-11-18-print forward-test scoring](events/nvda-2026-11-18-print.md). Close D-20 (2026-10-20) $216.47 to close D (2026-11-17) $155.46 was **−28.18%**, the first miss after 15 straight positive modern-era windows.
+  Do not quote "15 of 15" as a live regime or open an S1 bid off it unqualified; this window carried the 11-05 AI-complex break and the 11-08 board investigation of the CEO, so it is one confounded miss that retires the premise as registered, not a refutation of the earlier fifteen.
+
 - **"The 20-year paper stays out of the 11-39y zone because of its low coupon: a fourth print takes 20-year under 5% while the 30Y No.27-34 block takes 5% or more (FT-jgb-liquidity-enhancement-5-11y-2026-10-22-3)"** — added 2026-12-02 from the
   [jgb-liquidity-enhancement-5-11y-2026-10-22 forward-test scoring](events/jgb-liquidity-enhancement-5-11y-2026-10-22.md). The 2026-10-27 print took **¥181.2bn = 72.8%** 20-year (the 0.5%-coupon No.179 alone ¥115.3bn) and the 30Y control block 5.3%. Same data as the 11-39y sibling's FT-2 kill. Do not
   call the zero-20-year run a coupon effect: a low-coupon 20-year issue was taken heavily once the run ended; n=3 and a post-hoc split never supported more.
