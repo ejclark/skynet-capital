@@ -338,7 +338,59 @@ export function dueForResearch(dueEvents = [], openPrHeads = [], cap = researchC
         `Next in line: ${next.id} (${next.impact}).`,
     );
   }
+  for (const line of stuckDueWarnings(dueEvents, dispatched, inFlight, eligible, cap))
+    console.error(line);
   return dispatched;
+}
+
+/* THE STUCK-DUE WARNING (#8782). `nvda-2026-11-18-print` (critical) read DUE every day from 11-11
+ * to 11-23 and no leg ever ran: an open red PR on `research/nvda-2026-11-18-print` (#7241) made the
+ * in-flight filter above drop it on every tick, the print's whole close-out window included, and the
+ * only trace was the event's absence from a `due for research` notice. Deferral and the in-flight
+ * hold are both right for a day; neither may be silent for three. `dueDays` is event-scan.mjs's
+ * stuck-due clock (days DUE with no pulse landing, today included), so the count survives across
+ * ticks with no state of its own. */
+export const STUCK_DUE_DAYS = 3;
+/** At most this many named lines a tick, longest-stuck first; the rest are counted in one line. */
+const STUCK_DUE_LINES = 5;
+
+/** Pure: one `::warning::` per event DUE for STUCK_DUE_DAYS or more that this tick did not dispatch,
+ *  naming why. Rows with no `dueDays` (an older scan) are skipped, never guessed. */
+export function stuckDueWarnings(
+  dueEvents = [],
+  dispatched = [],
+  inFlight = new Set(),
+  eligible = [],
+  cap = 0,
+) {
+  const sent = new Set(dispatched.map((e) => e.id));
+  const rank = new Map(eligible.map((e, i) => [e.id, i + 1]));
+  const stuck = dueEvents
+    .filter((e) => Number.isInteger(e.dueDays) && e.dueDays >= STUCK_DUE_DAYS && !sent.has(e.id))
+    .sort((a, b) => b.dueDays - a.dueDays);
+  const why = (e) =>
+    inFlight.has(`research/${e.id}`)
+      ? `an open PR on research/${e.id} holds it (the lane skips an event while its research PR is ` +
+        "open; fix that PR's checks or close it, and research-pr-sweep.mjs closes it once main " +
+        "carries its pulse)"
+      : `deferred behind the dispatch ceiling (cap ${cap}, ranked ${rank.get(e.id)} of ${eligible.length})`;
+  const lines = stuck
+    .slice(0, STUCK_DUE_LINES)
+    .map(
+      (e) =>
+        `::warning::stuck due (#8782) — ${e.id} (${e.impact}) has read DUE for ${e.dueDays} days ` +
+        `(since ${e.dueSince}, now ${e.reason}) and no research leg went out this tick: ${why(e)}.`,
+    );
+  if (stuck.length > lines.length)
+    lines.push(
+      `::warning::stuck due (#8782) — ${stuck.length - lines.length} more event(s) DUE for ` +
+        `${STUCK_DUE_DAYS}+ days and not dispatched this tick: ` +
+        `${stuck
+          .slice(lines.length)
+          .map((e) => e.id)
+          .join(", ")}.`,
+    );
+  return lines;
 }
 
 function eventIssueBody(e) {

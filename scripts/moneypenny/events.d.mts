@@ -10,6 +10,10 @@ export interface DueEvent {
   readonly impact: string;
   readonly daysUntil: number;
   readonly reason: string;
+  /** event-scan.mjs's stuck-due clock (#8782): the first day of the current DUE streak, and its
+   *  length in days, today included. Absent on rows from an older scan. */
+  readonly dueSince?: string;
+  readonly dueDays?: number;
   readonly [key: string]: unknown;
 }
 
@@ -39,6 +43,14 @@ export function researchCapNow(readMode?: () => WorkMode, budgetCap?: number): n
  * relevance — a row's `campaigns`, #6949 criterion 5 — then impact, then proximity), and return at
  * most `cap` of them. The remainder is deferred, not dropped, and reported on stderr.
  */
+export const STUCK_DUE_DAYS: number;
+export function stuckDueWarnings(
+  dueEvents?: readonly DueEvent[],
+  dispatched?: readonly DueEvent[],
+  inFlight?: ReadonlySet<string>,
+  eligible?: readonly DueEvent[],
+  cap?: number,
+): string[];
 export function dueForResearch<T extends DueEvent>(
   dueEvents?: readonly T[],
   openPrHeads?: readonly string[],
