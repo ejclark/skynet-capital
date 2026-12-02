@@ -64,6 +64,7 @@ import { installGracefulShutdown } from "../server/graceful-shutdown.js";
 import { guidanceMarketFor, withWindowChain } from "../server/guidance-route.js";
 import { heldActivity, heldOrderOrigins } from "../server/held-activity.js";
 import { ladderEvidenceReader } from "../server/ladder-evidence.js";
+import { gateDeskSeams } from "../server/ladder-seam-gate.js";
 import { marketClockReader } from "../server/market-clock.js";
 import { createMemberVisitStore } from "../server/member-visits.js";
 import { ObservatoryHub } from "../server/observatory-hub.js";
@@ -423,6 +424,10 @@ async function main(): Promise<void> {
         : market;
     },
   });
+  // The desk's three execution seams, each asking the account's ladder before it can reach the
+  // broker — the routes ask too, but a seam is never handed out unwrapped
+  // (`tests/arch/ladder-seam-wiring.spec.ts`).
+  const ladderDesk = gateDeskSeams(desk, { view: (id) => progressionService.view(id) });
 
   // Alert delivery (#3407 P4 slice 3) — the member's own switch, durable; plus the two triggers
   // that reach them when the Alerts strip is not on screen. Off (and said so in words) until the
@@ -676,9 +681,9 @@ async function main(): Promise<void> {
     // The stop-limit and exit-at-entry setting (#8249): the committed value, which only the offline
     // writes boot may override (`exitAtEntrySetting` ignores the variable on a live boot).
     exitAtEntry: exitAtEntrySetting(process.env, dataSource.mode),
-    submitTrade: desk.submit,
-    submitOptionTrade: desk.submitOption,
-    submitDraftOrder: desk.submitDraft,
+    submitTrade: ladderDesk.submit,
+    submitOptionTrade: ladderDesk.submitOption,
+    submitDraftOrder: ladderDesk.submitDraft,
     activityEvents: activityEventBus,
     activityLog: activityEventBus,
     // A member's alert dismissals, durable on the volume (#3407 P4 slice 1 follow-up).

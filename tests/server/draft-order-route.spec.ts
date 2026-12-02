@@ -394,6 +394,34 @@ describe("serveDraftOrderApi", () => {
       expect(parsed.draft.refusals.join(" ")).toContain("course 401 hasn't been unlocked yet");
     });
 
+    it("refuses a spread expiring today until 501 is earned, even with 401 open", async () => {
+      const zeroDteCfg = config({
+        now: () => new Date("2026-09-18T15:00:00.000Z"), // the legs' own expiration day
+        progression: {
+          view: () =>
+            Promise.resolve({
+              wheels: true,
+              unlocked: new Set(["101", "102", "201", "202", "301", "302", "401"]),
+            }),
+        },
+      });
+      const reviewed = {
+        phase: "reviewed",
+        legs: [
+          { ...CALL_LEG, id: "leg-1" },
+          { ...HIGHER_CALL_LEG, id: "leg-2" },
+        ],
+        refusals: [],
+        nextLegId: 3,
+      };
+      const { parsed } = await call(
+        { participantId: "human-ann", draft: reviewed, action: { kind: "submit" } },
+        zeroDteCfg,
+      );
+      expect(parsed.draft.phase).not.toBe("submitted");
+      expect(parsed.draft.refusals.join(" ")).toContain("zero-DTE");
+    });
+
     it("validates normally once 401 is open — no progression wired behaves as wheels-off, same as every other rung", async () => {
       const one = await call({
         participantId: "human-ann",

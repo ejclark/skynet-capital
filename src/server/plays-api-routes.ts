@@ -6,7 +6,7 @@ import { resolveCurrentId } from "./dashboard-identity.js";
 import type { DashboardServerConfig } from "./dashboard-server-config.js";
 import { opaqueMemberId } from "./feedback-issue.js";
 import { parseJsonRecord, readJsonPost, requireGet, sendJson } from "./page-shell.js";
-import { playLocked } from "./progression-service.js";
+import { type ParticipantProgression, playLocked } from "./progression-service.js";
 import { exitAtEntryFor } from "./trade-api-routes.js";
 
 /**
@@ -80,6 +80,26 @@ async function servePlays(
   });
 }
 
+/**
+ * Why a flip to wheels-OFF is refused, or undefined when nothing is left for the wheels to guard.
+ * The test is "every rung earned", read off the earned set itself — never "no `nextUp`", which is
+ * also absent while the onboarding gate holds (nothing is next until the member says hello). That
+ * reading let a gated member switch the whole ladder off with one POST (the 2026-12 bypass).
+ * Wheels already off has nothing to protect, so the no-op flip stays allowed.
+ */
+function earlyExitRefusal(
+  progression: Pick<ParticipantProgression, "wheels" | "ladderGate" | "nextUp" | "earnedByCode">,
+): string | undefined {
+  if (!progression.wheels) return undefined;
+  const unearned = TRADE_TYPES.find((t) => !progression.earnedByCode.has(t.code));
+  if (!unearned) return undefined;
+  if (progression.ladderGate) {
+    return `Training wheels come off on their own once every rung is filled. ${LADDER_GATE_NOTE} No self-serve early exit.`;
+  }
+  const next = TRADE_TYPES.find((t) => t.code === progression.nextUp) ?? unearned;
+  return `Training wheels come off on their own — fill ${next.code} (${next.name}) and they open. No self-serve early exit.`;
+}
+
 async function serveWheels(
   req: IncomingMessage,
   res: ServerResponse,
@@ -111,12 +131,9 @@ async function serveWheels(
   // always allowed; it only ever adds a restriction.
   if (body.wheels === false) {
     const progression = await config.progression.view(requesterId, undefined);
-    if (progression.nextUp) {
-      const next = TRADE_TYPES.find((t) => t.code === progression.nextUp);
-      sendJson(res, 200, {
-        ok: false,
-        error: `Training wheels come off on their own — fill ${progression.nextUp}${next ? ` (${next.name})` : ""} and they open. No self-serve early exit.`,
-      });
+    const refusal = earlyExitRefusal(progression);
+    if (refusal) {
+      sendJson(res, 200, { ok: false, error: refusal });
       return;
     }
   }
