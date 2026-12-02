@@ -71,6 +71,9 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"NVDA's 20-day pre-print run-up repeats on the November print: close D-20 to close D is positive (FT-nvda-2026-11-18-print-3)"** — added 2026-12-02 from the [nvda-2026-11-18-print forward-test scoring](events/nvda-2026-11-18-print.md). Close D-20 (2026-10-20) $216.47 to close D (2026-11-17) $155.46 was **−28.18%**, the first miss after 15 straight positive modern-era windows.
+  Do not quote "15 of 15" as a live regime or open an S1 bid off it unqualified; this window carried the 11-05 AI-complex break and the 11-08 board investigation of the CEO, so it is one confounded miss that retires the premise as registered, not a refutation of the earlier fifteen.
+
 - **"The 2026-12-01 Construction Spending release carries Census's not-statistically-significant asterisk on its total-construction m/m, the 27-of-29 base rate (FT-construction-spending-2026-12-01-4)"** — added 2026-12-02 from the
   [construction-spending-2026-12-01 close-out](events/construction-spending-2026-12-01.md). October printed **+1.7% (±0.8%)** with no asterisk (CB26-192), the second edition in a row to clear its margin after September's −1.9% (±0.7%); by the ledger's count 4 of 31 editions now do.
   Do not register a "noise print" claim off a 93% base rate pooled over a quiet 2022–26 stretch; the last two editions were the clearing ones, and the residential line (+3.1% ±1.3) cleared its own margin too.
