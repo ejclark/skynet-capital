@@ -1,0 +1,11 @@
+{
+  "id": "toll-brothers-q4-fy2026-2026-12-07",
+  "kind": "sector",
+  "title": "Toll Brothers Q4 FY2026 results — the quarter ended 2026-10-31, released after the close 2026-12-07, call 2026-12-08 08:30 ET; the first builder print inside the 12-09 FOMC / 12-10 CPI corridor and nine days ahead of Lennar's",
+  "date": "2026-12-07",
+  "status": "estimate",
+  "source": "NEWS: the company's own notice, read through a secondary (finviz.com/news/420630, a Business Wire repost, dated 2026-11-10 4:30 PM) because this lane did not fetch investors.tollbrothers.com's own page for it; a second independent hit (mychesco.com, 'Toll Brothers Sets December 7 Release for Quarterly Results') agrees. Verbatim: \"The Company will announce its fourth quarter FY 2026 results after the market close on Monday, December 7, 2026\" and \"The call is scheduled for 8:30 a.m. (ET) on Tuesday, December 8, 2026\". Same schedule shape as last year (after the close Monday 2025-12-08, call the next morning), which is consistent. Filed estimate because a sweep-discovered proposal is always estimate by contract and the primary was not read. Checked 2026-12-03",
+  "impact": "low",
+  "symbols": ["TOL"],
+  "notes": "DISCOVERED during lennar-q4-fy2026-2026-12-16's initial research (2026-12-03). WHY IT IS ADJACENT: it is the one builder print that lands BEFORE Lennar's, so its 2026-12-08 open is a dated read on whether builder demand moved since DHI (2026-10-29, gap -0.70%) and Lennar's Q3 (new orders 20,879, missing its 21,000 floor), and it lands on the day before the FOMC decision (2026-12-09, high, confirmed) and two days before CPI. The proposing ledger's call is unchanged by this proposal: stand aside on Lennar; an estimate widens caution and licenses nothing. Filed low impact and symbols [TOL] deliberately: TOL is not a tracked name (earnings-calendar.ts covers NVDA/MRVL/AVGO/CRWV/MU) and no house playbook is keyed to any builder. Inside the horizon (4 days out; low-impact events are due inside 30)."
+}
