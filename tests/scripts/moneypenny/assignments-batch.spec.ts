@@ -318,6 +318,54 @@ describe("plan: a graduated class is decided, not asked", () => {
     expect(planned.needsSession).toEqual([]);
   });
 
+  // #8428: the veto read only the question and the title, so the predicted answer itself could
+  // name the irreversible act ("merge it") under a bland question, and "add … on the repo" slipped
+  // the onboarding row, which knew only "to the repo".
+  it.each([
+    [
+      "the predicted option names the act",
+      "Go ahead with the weekly tidy?",
+      "A (predicted, high): merge it",
+    ],
+    [
+      "a Predicted: line names the act",
+      "Go ahead with the weekly tidy?",
+      "Predicted: merge it (high)",
+    ],
+    [
+      "onboarding says 'on the repo'",
+      "Add Dave as a code contributor on the repo?",
+      "A (predicted, high): yes",
+    ],
+  ])("keeps an ask with him when %s", (_why, question, prediction) => {
+    const body = [
+      "> [!IMPORTANT]",
+      "> **Needs from you**",
+      `> 1. ${question}`,
+      ">    - Class: screen design (taste)",
+      `>    - ${prediction}`,
+      ">    - B: not yet",
+    ].join("\n");
+    const ask = issue({ number: 79, title: "weekly tidy", body });
+    expect(graduatedClass(ask, ["screen design (taste)"])).toBeNull();
+    const planned = plan({ issues: [ask], graduated: ["screen design (taste)"], now: NOW });
+    expect(planned.actions.map((a) => a.number)).toEqual([79]);
+    expect(planned.needsSession).toEqual([]);
+  });
+
+  it("reads only the predicted answer, so an act named by an option not taken does not veto", () => {
+    const body = [
+      "> [!IMPORTANT]",
+      "> **Needs from you**",
+      "> 1. Put the leaderboard's rank badge left of the name?",
+      ">    - Class: screen design (taste)",
+      ">    - A (predicted, high): left",
+      ">    - B: ship it on the right and deploy later",
+    ].join("\n");
+    const ask = issue({ number: 80, title: "weekly tidy", body });
+    expect(graduatedClass(ask, ["screen design (taste)"])).toBe("screen design (taste)");
+  });
+
   it("still graduates a plain screen-design ask, so the veto is not a blanket", () => {
     const body = [
       "> [!IMPORTANT]",

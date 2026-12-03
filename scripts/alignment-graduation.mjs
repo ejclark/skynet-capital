@@ -85,7 +85,7 @@ export const RULE_FOUR_ACTS = [
   ],
   [
     "member onboarding",
-    /access|invite|onboard|\b(give|grant|create|make|send|issue|set up)\b.{0,40}\b(login|account|seat|sign-?in)\b|\badd\b.{0,40}\bto the (app|league|repo|org)\b/i,
+    /access|invite|onboard|\b(give|grant|create|make|send|issue|set up)\b.{0,40}\b(login|account|seat|sign-?in)\b|\badd\b.{0,40}\b(to|on|in|into) the (app|league|repo|org)\b/i,
   ],
   ["bot safety rules", /breaker|\bbots?\b|wheel|playbook|paper order|safeguard|kill switch/i],
 ];

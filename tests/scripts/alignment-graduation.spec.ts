@@ -146,6 +146,8 @@ describe("check: rule 4 is a table, and unknown is not eligible", () => {
     expect(ruleFourAct("Land the held platter PR #8100 now?")).toBe("review queue");
     expect(ruleFourAct("Turn on the nightly research Routine?")).toBe("schedule (arming)");
     expect(ruleFourAct("Give my friend Dana a login to the app?")).toBe("member onboarding");
+    // #8428: "to the repo" alone let "on the repo" through.
+    expect(ruleFourAct("Add Dave as a code contributor on the repo?")).toBe("member onboarding");
     expect(ruleFourAct("Rework the landing page hero on /login?")).toBeNull();
   });
 });
