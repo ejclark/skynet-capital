@@ -71,6 +71,21 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"NVDA's 20-day pre-print run-up repeats on the November print: close D-20 to close D is positive (FT-nvda-2026-11-18-print-3)"** — added 2026-12-02 from the [nvda-2026-11-18-print forward-test scoring](events/nvda-2026-11-18-print.md). Close D-20 (2026-10-20) $216.47 to close D (2026-11-17) $155.46 was **−28.18%**, the first miss after 15 straight positive modern-era windows.
+  Do not quote "15 of 15" as a live regime or open an S1 bid off it unqualified; this window carried the 11-05 AI-complex break and the 11-08 board investigation of the CEO, so it is one confounded miss that retires the premise as registered, not a refutation of the earlier fifteen.
+
+- **"The 20-year paper stays out of the 11-39y zone because of its low coupon: a fourth print takes 20-year under 5% while the 30Y No.27-34 block takes 5% or more (FT-jgb-liquidity-enhancement-5-11y-2026-10-22-3)"** — added 2026-12-02 from the
+  [jgb-liquidity-enhancement-5-11y-2026-10-22 forward-test scoring](events/jgb-liquidity-enhancement-5-11y-2026-10-22.md). The 2026-10-27 print took **¥181.2bn = 72.8%** 20-year (the 0.5%-coupon No.179 alone ¥115.3bn) and the 30Y control block 5.3%. Same data as the 11-39y sibling's FT-2 kill. Do not
+  call the zero-20-year run a coupon effect: a low-coupon 20-year issue was taken heavily once the run ended; n=3 and a post-hoc split never supported more.
+
+- **"The 5-11y Liquidity Enhancement coupon-weighted overweight prints positive on 2026-10-22, restoring the run after August's single negative (FT-jgb-liquidity-enhancement-5-11y-2026-10-22-4)"** — added 2026-12-02 from the
+  [jgb-liquidity-enhancement-5-11y-2026-10-22 forward-test scoring](events/jgb-liquidity-enhancement-5-11y-2026-10-22.md). Rebuilt at **−0.069pp** (taken 1.066% vs eligible 1.135%), the second straight negative; the 2026-11-27 print then read −0.499pp. Same
+  observation as the 11-27 entry below, scored on its own row. Do not quote the 2025-onward +0.42pp as a live regime.
+
+- **"The 2026-12-01 Construction Spending release carries Census's not-statistically-significant asterisk on its total-construction m/m, the 27-of-29 base rate (FT-construction-spending-2026-12-01-4)"** — added 2026-12-02 from the
+  [construction-spending-2026-12-01 close-out](events/construction-spending-2026-12-01.md). October printed **+1.7% (±0.8%)** with no asterisk (CB26-192), the second edition in a row to clear its margin after September's −1.9% (±0.7%); by the ledger's count 4 of 31 editions now do.
+  Do not register a "noise print" claim off a 93% base rate pooled over a quiet 2022–26 stretch; the last two editions were the clearing ones, and the residential line (+3.1% ±1.3) cleared its own margin too.
+
 - **"The first December Russell lock-down day draws no Russell-specific turnover: IWM volume on 2026-11-30 at or below 1.25× its trailing-60-session median (FT-russell-recon-lockdown-2026-11-30-3)"** — added 2026-12-01 from the
   [russell-recon-lockdown-2026-11-30 close-out](events/russell-recon-lockdown-2026-11-30.md). Regular-session IWM volume was **at least 1.279×** the 24.6M median (31.46M from the 5-minute bars; the daily bar was not final), about 1.39× at the usual daily-to-5-minute ratio.
   Do not quote the slot's 0.92× median as a lock-down-day baseline; one draw, confounded by a post-half-day Monday and a VIX retrace from 35.89, so it does not show the step is Russell either.
@@ -1355,3 +1370,8 @@ for the full attack transcripts.
   Do not treat the survey's 10-year line as a frozen anchor in a quarter that follows a headline CPI step; the 10-year breakeven moved 4bp (T10YIE 2.24 to 2.20) on the same release day, so this kills the "anchor" call and not the "tape is unmoved" one.
 
 - **"Calendar proximity between super-long JGB auctions does not damage demand: at most one of November 2026's three super-long auctions prints weak on its own tenor's threshold (FT-jgb-30y-auction-2026-11-10-2)"** — added 2026-11-30 from the [jgb-30y-auction-2026-11-10 forward-test scoring](events/jgb-30y-auction-2026-11-10.md). Two of three printed weak: 30Y 11-10 tail **2.4bp** (≥ 1.69bp) and 20Y 11-18 tail **2.6bp** (≥ 2.00bp); the 40Y 11-25 cover of **2.625x** was not below 2.5x. Do not re-register the "at most one weak" line for a crowded super-long month without a fresh calibration; the 200-auction correlation null (t = −0.70) still stands, so this is one month's tails, not a proven congestion effect.
+
+- **"A payrolls-day M3-2 print keeps the payrolls-day dispersion, and the Monday after is quieter" (FT-m3-full-report-2026-10-02-2, -3)** — added 2026-12-02 from the
+  [m3-full-report-2026-10-02 forward-test scoring](events/m3-full-report-2026-10-02.md). SPY ranged **0.715%** on payrolls day 2026-10-02 (threshold 1.076%) and **0.901%** on Monday 10-05
+  (ISM Services). Do not carry the n=11 payrolls-day cohort median as a session-range forecast, and do not register "decay into the next session" when a high-tier print sits on that next
+  session. Also dead: **"the 10-02 `ContribArchives` vintage is absent" (FT-1)** — the tab holds internal-update dates; a contrast between posted and unposted must read `PostedUpdates`.

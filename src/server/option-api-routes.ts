@@ -1,8 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import type { AlpacaOptionsClient, OptionChainRow } from "../alpaca/alpaca-options-client.js";
 import { rowPremium } from "../alpaca/alpaca-options-client.js";
-import { isSameMarketDay } from "../domain/market-day.js";
-import { ladderRefusal } from "../domain/progression.js";
+import { ladderRefusalFor } from "../domain/ladder-gate.js";
 import { tradeTypeByCode } from "../domain/trade-types.js";
 import { ticketContext } from "../observatory/desk-data.js";
 import type { ParticipantSnapshot } from "../observatory/participant-snapshot.js";
@@ -35,7 +34,7 @@ import {
   requireGet,
   sendJson,
 } from "./page-shell.js";
-import { type ParticipantProgression, playLocked } from "./progression-service.js";
+import type { ParticipantProgression } from "./progression-service.js";
 import { questIdOf, questOrderOf, settleTakenQuest } from "./quest-taken.js";
 import { serveQuote } from "./quote-route.js";
 import { serveSpotChecks } from "./spot-checks-route.js";
@@ -212,32 +211,15 @@ function parseOptionBody(raw: string): DeskOptionRequest | undefined {
   return undefined;
 }
 
-/** The zero-DTE gate (#1671): any option OPEN expiring today is course 501, checked independently
- *  of the play's own rung — a member can have 301 wide open and still be shut out of a same-day
- *  expiration until 501 is earned. Never gated-phrased: the feedback gate locks every unearned
- *  rung including the play's own, so `optionOpenRefusal` below always catches it one line earlier. */
-function zeroDteLockedSentence(): string {
-  return `This order expires today — a zero-DTE trade. ${ladderRefusal("501", false)}`;
-}
-
-/** Every ladder refusal an OPEN can hit, resolved together since both name the same "now": the
- *  play's own rung first (an option ticket refused for its own code names that reason, not 501's),
- *  then the zero-DTE gate for a same-day expiration — independent gates, so a locked 301 AND a
- *  same-day expiration only ever surfaces the first one; fixing the play's own lock still leaves
- *  the zero-DTE refusal to clear next. */
+/** The ladder's refusal for an OPEN, from the one gate every order path shares
+ *  (`domain/ladder-gate.ts`): the play's own rung first, then 501 for a same-day expiration. */
 function optionOpenRefusal(
   request: Extract<DeskOptionRequest, { kind: "open" }>,
   progression: ParticipantProgression | undefined,
   now: Date,
 ): string | undefined {
-  if (playLocked(request.code, progression)) {
-    // The feedback gate (#1119) outranks the rung below: while it holds, that is the remedy.
-    return ladderRefusal(request.code, Boolean(progression?.ladderGate));
-  }
-  if (isSameMarketDay(now.toISOString(), request.expiration) && playLocked("501", progression)) {
-    return zeroDteLockedSentence();
-  }
-  return undefined;
+  const ask = { kind: "option-open", code: request.code, expiration: request.expiration } as const;
+  return ladderRefusalFor(ask, progression, now);
 }
 
 async function reviewOption(

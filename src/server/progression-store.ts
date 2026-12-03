@@ -1,4 +1,4 @@
-import type { CourseLevel } from "../domain/curriculum.js";
+import { COURSES, type CourseLevel } from "../domain/curriculum.js";
 import { JsonFileStore } from "../storage/json-file-store.js";
 import { emptyParticipantKeyedState } from "../storage/participant-state.js";
 
@@ -47,6 +47,14 @@ export interface ProgressionState {
   readonly participants: Readonly<Record<string, ProgressionRecord>>;
 }
 
+/**
+ * Every course level a graduation can bank, read off the curriculum itself — never a hand-kept
+ * list. A hand-kept `100 | 200 | 300` check outlived the 400/500 courses (#1671), so the first
+ * spreads or zero-DTE graduation made the whole file unreadable: every member re-seeded, and any
+ * member with a fill came back with training wheels OFF (the 2026-12 ladder bypass).
+ */
+const COURSE_LEVELS: ReadonlySet<unknown> = new Set(COURSES.map((c) => c.level));
+
 /** Total parse: the exact shape or nothing — a hand-edited file degrades to empty, loudly. */
 function parseProgressionState(raw: unknown): ProgressionState | undefined {
   if (typeof raw !== "object" || raw === null) return undefined;
@@ -67,7 +75,7 @@ function parseProgressionState(raw: unknown): ProgressionState | undefined {
       !Array.isArray(passed) ||
       !passed.every((m) => typeof m === "string") ||
       !Array.isArray(graduated) ||
-      !graduated.every((l) => l === 100 || l === 200 || l === 300) ||
+      !graduated.every((l) => COURSE_LEVELS.has(l)) ||
       typeof r.since !== "string" ||
       typeof r.updatedAt !== "string"
     ) {

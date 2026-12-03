@@ -338,6 +338,45 @@ every row; a dated adjacent event found gets proposed to `market-events.ts` as a
 the same PR. Close-out fills `## Outcome` below from re-run instrument data (cache busted first),
 never from memory — after which this doc goes quiet.
 
+## Outcome
+
+**Close-out (2026-12-02, D+1; inside `closeOutWithinDays`).** **The runoff did not happen: no US Senate race
+was on Georgia's or Mississippi's 2026-12-01 ballot, and the stance (no position, no hedge, no sizing change,
+corridor premise downgraded) stood unchanged.** Estimate-labelled and conditional throughout; `symbols: []`,
+so no instrument cell applies (the earnings-cycle and intraday-edges caches were busted anyway; nothing keys on
+them here). The calendar entry is untouched and stays `estimate`.
+
+**What happened vs the stance.** Georgia: Ossoff won outright on 11-03 and the state certified on 11-20
+(Capitol Beat), **2,469,059 (59.02%) / 1,713,673 (40.96%)** on Fox's 100% tally; the AP's unofficial 11-04 totals
+(2,463,132 / 1,711,322, legis1.com) agree to within rounding. Mississippi: certified 11-13, Colom ahead by about
+4,669 votes with nobody at 50%, but a federal general there is plurality, so no runoff (correction #3 in the
+11-09 row). Branch.vote's list of the 12-01 Georgia general runoff (fetched 2026-12-02) names ten local and
+legislative races (for example Augusta school board, Chatham school board, State House District 151, city
+councils, Grantville mayor) and **no Senate or other statewide race**. The 11-24 row's GA-14 House special
+runoff did not appear there either, consistent with the 11-30 correction (that runoff was 2026-04-07). I did
+not find the Secretary of State's own certified Senate page (it returned no figures on fetch), so the write-in
+total is unread; the 59.02 + 40.96 sum leaves about 0.02% for everything else, which is arithmetic on rounded
+figures, not a count.
+
+**The market side, for the record, not for action.** S&P 500 **7,344.73 (11-30) to 7,404.20 (12-01, +0.8%)** and
+VIX **21.96 to 19.26** (Yahoo chart endpoint read 2026-12-02; the last point of each series may be intraday
+rather than a final close). Nothing in that move can be attributed to a runoff that did not occur. The
+December corridor (funding cliff 12-11, FOMC 12-09, CPI 12-10, PJM) is therefore carried by its own ledgers
+alone, as the 2026-08-29 downgrade said.
+
+**Forward test scored: FT-22** (`forward-tests/legacy.md`). The registered pass condition held (Georgia
+certified a winner at 59.02%, no 12-01 Georgia Senate runoff). The row's own text, however, says a certified
+write-in by the 09-08 deadline **voids** it, and three write-ins were certified (10-02 row). I score it **VOID**
+on that clause rather than a pass, so the record does not credit a test whose stated premise changed; the
+observation is that the mechanical claim would have passed with a margin of about 9 points. No scored kill, so
+nothing moves to the kill list. There is no fragment for this event and no conviction proposal or declared
+intent naming it (`conviction-proposals.mjs` and `intents.mjs` both printed `[]`).
+
+**Loop stage a person still had to do.** *Remember*: the 11-09 correction (Mississippi general = plurality)
+was found by a pulse reading results, while the 08-29 initial read took the primary and special-election rule
+from secondary summaries. A first-pass check of which election class a state statute governs would have caught
+it 10 weeks earlier. Banked here as prose; no new gate proposed.
+
 **Last assessed:** 2026-10-02
 <!-- probe-ref: {"symbols":{},"vix":15.31,"daysBand":"high:21+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","chicago-pmi-2026-11-30","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","fomc-blackout-start-2026-11-28","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","pjm-reliability-backstop-results-2026-12-02","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-coupon-announcement-2026-12-03"],"adjacentStrongIds":["jobs-2026-12-04"],"screenStreak":0} -->
 
@@ -394,3 +433,6 @@ never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-01
 <!-- probe-ref: {"symbols":{},"vix":21.96,"daysBand":"high:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04"],"screenStreak":1} -->
+
+**Last assessed:** 2026-12-02
+<!-- probe-ref: {"symbols":{},"vix":19.26,"daysBand":"high:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04"],"screenStreak":0} -->

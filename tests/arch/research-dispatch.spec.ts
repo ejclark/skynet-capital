@@ -4,6 +4,8 @@ import {
   loadDispatchCap,
   researchCapFor,
   researchCapNow,
+  STUCK_DUE_DAYS,
+  stuckDueWarnings,
 } from "../../scripts/moneypenny/events.mjs";
 import type { WorkMode } from "../../scripts/moneypenny/work-mode.d.mts";
 
@@ -340,5 +342,64 @@ describe("List due events — the scan reads a main at least as new as the heads
 
   it("scans exactly once, so no older-tree read can slip back in ahead of the fetch", () => {
     expect(step.match(/^\s+node scripts\/event-scan\.mjs --due\b/gm)).toHaveLength(1);
+  });
+});
+
+// THE STUCK-DUE WARNING (#8782). An open red PR on research/nvda-2026-11-18-print (#7241) made the
+// in-flight filter drop the critical print every tick from 11-11 to 11-23, and no line said so.
+describe("stuck-due warning", () => {
+  const stuck = (id: string, dueDays: number, reason = "event-passed-unscored") => ({
+    ...ev(id, "critical", -2, reason),
+    dueSince: "2026-11-11",
+    dueDays,
+  });
+  const warnings = (fn: () => void) => {
+    const lines: string[] = [];
+    // biome-ignore lint/suspicious/noConsole: capturing the stderr warning under test
+    const orig = console.error;
+    console.error = (line: string) => lines.push(line);
+    try {
+      fn();
+    } finally {
+      console.error = orig;
+    }
+    return lines.filter((l) => l.includes("stuck due"));
+  };
+
+  it("names an event an open research PR has held for 3+ days, and why", () => {
+    expect(STUCK_DUE_DAYS).toBe(3);
+    const nvda = stuck("nvda-2026-11-18-print", 9);
+    const lines = warnings(() => dueForResearch([nvda], ["research/nvda-2026-11-18-print"], 6));
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(
+      /^::warning::stuck due \(#8782\) — nvda-2026-11-18-print \(critical\)/,
+    );
+    expect(lines[0]).toContain("DUE for 9 days (since 2026-11-11, now event-passed-unscored)");
+    expect(lines[0]).toContain("an open PR on research/nvda-2026-11-18-print holds it");
+  });
+
+  it("names the ceiling, with the event's rank, when the cap deferred it", () => {
+    const heldBack = { ...stuck("held-back", 4, "interval-elapsed"), daysUntil: 5 };
+    const rows = [ev("crit-near", "critical", 1), heldBack];
+    const [line] = warnings(() => dueForResearch(rows, [], 1));
+    expect(line).toContain("held-back");
+    expect(line).toContain("deferred behind the dispatch ceiling (cap 1, ranked 2 of 2)");
+  });
+
+  it("stays quiet under 3 days, for a dispatched event, and for a row with no clock", () => {
+    expect(warnings(() => dueForResearch([stuck("young", 2)], ["research/young"], 6))).toEqual([]);
+    expect(warnings(() => dueForResearch([stuck("sent", 9)], [], 6))).toEqual([]);
+    expect(
+      warnings(() => dueForResearch([ev("old-scan", "critical", 1)], ["research/old-scan"], 6)),
+    ).toEqual([]);
+  });
+
+  it("names the five longest-stuck and counts the rest in one line", () => {
+    const rows = Array.from({ length: 7 }, (_, i) => stuck(`e${i}`, 3 + i));
+    const lines = stuckDueWarnings(rows, [], new Set(), rows, 0);
+    expect(lines).toHaveLength(6);
+    expect(lines[0]).toContain("e6 (critical) has read DUE for 9 days");
+    expect(lines[5]).toContain("2 more event(s)");
+    expect(lines[5]).toContain("e1, e0");
   });
 });

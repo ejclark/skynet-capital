@@ -206,9 +206,10 @@ required run and no Actions suite `headless` after 30 minutes, and the same audi
 else a same-tree commit — once per head sha, at most 3 heads per PR, with a
 `<!-- moneypenny:headless sha= -->` marker. Never a close, never a force push.
 **Research PRs get a sweep beside it** (#5689; `scripts/moneypenny/research-pr-sweep.mjs`): an open
-`research/<id>` PR makes the research lane skip its event, so one past 6h that conflicts while `main`'s
-ledger is already assessed on or after its own is closed, naming its successor; a red one is flagged
-once per head sha; and each tick logs re-armed / closed / flagged / left, the After for the 10 found
+`research/<id>` PR makes the research lane skip its event, so one past 6h that conflicts or is red while
+`main`'s ledger is already assessed on or after its own is closed, naming its successor (red counts
+since #8782: a clean red PR is never re-armed, and #7241 held a critical print 14 days that way); any
+other red one is flagged once per head sha; and each tick logs re-armed / closed / flagged / left, the After for the 10 found
 stuck on 2026-10-18.
 **Discovery PRs get the same net** (#7341; `scripts/moneypenny/discovery-pr-sweep.mjs`): an open
 `discovery/<slug>` PR makes the daily discovery lane skip its member's question and holds a slot of the

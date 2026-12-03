@@ -68,6 +68,8 @@ function dueFixture(
   forwardTestsBeyondWindow?: { id: string; scoreBy: string }[];
   forwardTestsDue?: { id: string; scoreBy: string }[];
   campaigns?: { id: string; via: string }[];
+  dueSince?: string;
+  dueDays?: number;
 }[] {
   const dir = mkdtempSync(join(tmpdir(), "event-scan-due-"));
   try {
@@ -207,6 +209,37 @@ describe("event-scan close-out hold", () => {
   });
 });
 
+// THE STUCK-DUE CLOCK (#8782). nvda-2026-11-18-print read DUE 11-11 → 11-23 while an open red PR
+// held it, and no row said how long. Each --due row now carries the streak, replayed backwards
+// against the same ledger and stopped at its last assessment (the day a pulse landed, it was served).
+describe("event-scan stuck-due clock", () => {
+  const print = { ...entry("alpha", "2026-11-17"), impact: "critical" };
+  const clock = (today: string, assessed: string) =>
+    dueFixture(today, { alpha: print }, { alpha: openLedger(assessed) }).map((e) => ({
+      reason: e.reason,
+      dueSince: e.dueSince,
+      dueDays: e.dueDays,
+    }));
+
+  it("counts a daily-band pulse nobody ran from the day after the last one landed", () => {
+    expect(clock("2026-11-13", "2026-11-10")).toEqual([
+      { reason: "interval-elapsed", dueSince: "2026-11-11", dueDays: 3 },
+    ]);
+  });
+
+  it("keeps counting through the close-out window: the NVDA streak reads 13 days on 11-23", () => {
+    expect(clock("2026-11-23", "2026-11-10")).toEqual([
+      { reason: "event-passed-unscored", dueSince: "2026-11-11", dueDays: 13 },
+    ]);
+  });
+
+  it("starts at 1 when the last pulse landed yesterday", () => {
+    expect(clock("2026-11-13", "2026-11-12")).toEqual([
+      { reason: "interval-elapsed", dueSince: "2026-11-13", dueDays: 1 },
+    ]);
+  });
+});
+
 // THE SCORE-BY RE-DISPATCH (#2884). Closing out an event used to silence it FOREVER — correct for
 // the ledger, wrong for the register, because a forward test is meant to key on data that does not
 // exist yet and a quarter of honest registrations score past the 6-day close-out ceiling. Nothing
@@ -278,19 +311,35 @@ describe("event-scan forward-test re-dispatch", () => {
         },
       ).map((e) => e.reason),
     ).toEqual(["event-passed-unscored"]);
-    // Aged out of the close-out window with no `## Outcome` and no re-dispatch: unchanged
-    // behaviour, and deliberately out of #2884's scope — a missing outcome record is a different
-    // defect from an unscored row.
+  });
+
+  // A MISSED CLOSE-OUT (#5482, #8782). nvda-2026-11-18-print aged out of its window with no
+  // `## Outcome` while an open red PR held it, and its four rows then had no net, because this
+  // door used to require the outcome first. The outcome record stays lost (a separate call); the
+  // rows go back to their owning lane in the same narrow mode.
+  it("re-dispatches a missed close-out's due rows once its window has passed", () => {
+    const aged = { alpha: openLedger("2026-09-10") };
+    const frag = { alpha: row("2026-09-25", "_open_") };
+    // Inside the window it is still a close-out: the ledger comes first.
+    expect(dueFixture("2026-09-20", { alpha: passed }, aged, frag).map((e) => e.reason)).toEqual([
+      "event-passed-unscored",
+    ]);
+    // D+7 is past `closeOutWithinDays: 6`, and the row is not due until 09-25: silent.
+    expect(dueFixture("2026-09-21", { alpha: passed }, aged, frag)).toEqual([]);
+    expect(dueFixture("2026-10-01", { alpha: passed }, aged, frag)).toEqual([
+      expect.objectContaining({
+        id: "alpha",
+        reason: "forward-test-due",
+        forwardTestsDue: [{ id: "FT-alpha-2026-09-14-1", scoreBy: "2026-09-25" }],
+      }),
+    ]);
+    // A verdict ends it, as on a closed-out ledger, and so does having no fragment.
     expect(
-      dueFixture(
-        "2026-10-01",
-        { alpha: passed },
-        { alpha: openLedger("2026-09-15") },
-        {
-          alpha: row("2026-09-25", "_open_"),
-        },
-      ),
+      dueFixture("2026-10-01", { alpha: passed }, aged, {
+        alpha: row("2026-09-25", "**kill**, scored 2026-10-01"),
+      }),
     ).toEqual([]);
+    expect(dueFixture("2026-10-01", { alpha: passed }, aged)).toEqual([]);
   });
 });
 

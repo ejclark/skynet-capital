@@ -180,26 +180,26 @@
     "shoot:trade-suggestion": "tsx scripts/shoot/trade-suggestion.mjs"
   },
   "devDependencies": {
-    "@axe-core/playwright": "4.14.0",
+    "@axe-core/playwright": "4.14.1",
     "@balena/dockerignore": "1.0.2",
     "@biomejs/biome": "2.5.15",
     "@commitlint/cli": "21.2.4",
-    "@commitlint/config-conventional": "21.2.3",
+    "@commitlint/config-conventional": "21.2.4",
     "@playwright/experimental-ct-react": "1.62.1",
     "@playwright/test": "1.62.1",
     "@rstest/core": "0.12.6",
     "@semantic-release/changelog": "7.0.0",
     "@semantic-release/git": "11.0.1",
-    "@types/node": "26.6.6",
+    "@types/node": "26.6.11",
     "@types/three": "0.187.0",
     "acorn": "8.19.0",
-    "dependency-cruiser": "18.8.0",
+    "dependency-cruiser": "18.9.0",
     "esbuild": "0.28.2",
     "fast-check": "4.10.3",
     "husky": "9.1.7",
     "jscpd": "5.4.3",
     "jsdom": "31.0.1",
-    "knip": "6.47.0",
+    "knip": "6.49.0",
     "mermaid": "11.17.2",
     "npm-run-all2": "9.1.0",
     "playwright-core": "1.62.1",
@@ -208,7 +208,7 @@
     "typescript": "7.0.2"
   },
   "dependencies": {
-    "marked": "18.2.1",
+    "marked": "18.3.0",
     "three": "0.187.0"
   }
 }

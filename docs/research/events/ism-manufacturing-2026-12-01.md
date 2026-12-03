@@ -388,12 +388,90 @@ the December 11 cutoff verbatim, read direct this session.
 | 2026-11-29 | D-2 | **Deterministic screen (no Claude session).** Readings — VIX 23.8 (+0.0pt since last), band unchanged (high:0+), 35 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-11-30 |
 | 2026-11-30 | D-1 | **Why a session, not a screen:** `event-material-scan.mjs --today=2026-11-30` returned `material` (`staleness-ceiling` only, after the 11-28 and 11-29 screens; no VIX, band or threshold trip). **Headline: the date stays `confirmed`, the 11-27 half-day bounced equities and gave back part of the long-bond bid, nothing dated or untracked landed on the survey, and stand-aside holds into the print.** Run in the first hour of Mon 11-30 UTC (the last Yahoo bars are Fri 11-27, the half-day session); Chicago PMI and Dallas Fed Manufacturing print later today and are not read here. **(1) Date:** `confirmed` (`ISM:`, 11-09 flip); not re-fetched at D-1, nothing contradicts the 11-02 report's sentence naming Tuesday 12-01 at 10:00 ET. **(2) Tape, Yahoo daily closes, fetched direct 2026-11-30:** SPY 716.70 (11-25) -> **728.32 (11-27, +1.6%)**, 4.1% under the 11-11 high of 759.81; QQQ 633.93 -> **650.99 (+2.7%)**, 5.7% under 11-11's 690.38; TLT 82.24 -> **81.27 (-1.2%)**, off its 11-25 high; ^TNX 4.848 -> **4.936 (+8.8bp)**, still 22bp under 11-13's 5.154; VIX (11-26 carry 26.80) -> **23.81 (11-27)**, the reading the 11-28 and 11-29 screens inherited (no weekend session). Shape: a month-end risk bounce with rates giving back part of the 11-25 rally, so the equity-led softness the 11-27 row recorded reversed; no cause asserted (two standard searches this pulse returned only 2016-2025 coverage and a July 2026 preview, nothing dated this week). **(3) Macro since the 11-27 row:** nothing dated landed on the survey; the next prints are today's Chicago PMI and Dallas Fed Manufacturing (both tracked, 11-30) and the 12-01 same-day set. FOMC blackout opened 11-28 (leg 4's structural fact) and the standing December premise is unchanged and not re-measured. **(4) Event tape, Kalshi `KXISMPMI-26NOV` ladder, API 2026-11-30, bid/ask:** >=52 0.98/0.99 · >=53 0.95/0.99 · **>=54 0.82/0.90** · **>=55 0.56/0.59** · >=56 0.18/0.24 · >=57 0.01/0.09 · >=58 0.01/0.02 · >=59 0.00/0.01. Versus 11-24: >=54 bid 0.87 -> 0.82, >=55 0.59/0.66 -> 0.56/0.59, >=56 0.29/0.39 -> 0.18/0.24, >=57 0.11/0.19 -> 0.01/0.09: the upper tail was marked down, the centre stays 54-55 against October's 55.5. One thin venue is not a sell-side consensus, and no published November consensus was found (one search), so the *published consensus emerges* switch stays unfired and leg 7's trend-extrapolation base case (**Low** confidence) stands. **(5) Volatility regime:** VIX 23.81 is -2.8pt on the 26.62 of 11-23 and well under the 11-20 spike of 35.89, but +6.3pt on the 11-12 row's 17.5; still elevated, so any December structure stays expensive and *never structure options around 12-01* keeps its reasons (12-09 dots, 12-10 CPI, 12-11 CR expiry). The 11-21 caveat stands: the *SPY or QQQ clears its own year's p90 on 12-01* switch ranks against a 2026 |move| distribution the 11-20 and 11-23 sessions stretched; thresholds not recomputed this pass. **(6) Geopolitical / policy:** nothing new tied to the survey found; the 12-11 CR cutoff stands as read. **(7) Corridor (`computeAdjacentIds`, +/-5d):** **35** ids; `--on-date=2026-12-01` lists the same 7 entries as the 11-27 pass (construction-spending, dallas-fed-tssos, eurostat-hicp-flash, georgia runoff, jolts, bowman testimony, this print), all tracked; `--on-date=2026-11-30` lists 9 (month-end mechanics, Chicago PMI, Dallas Fed, two lockups, JGB 2Y, AWS re:Invent, Cyber Monday), all tracked. Nothing untracked, nothing past the horizon, so **no proposal filed**. **(8) Peers:** n/a, `symbols: []`. Conviction proposals: `[]` (`conviction-proposals.mjs`); declared intents: `[]` (`intents.mjs`), none to answer or cite. No forward test is registered or open for this event and none is registered now: nothing here is a hypothesis with a score-by. Kill switches: none fired (no sub-50 print yet, no meeting move, no enacted full-year package found). Every trading-adjacent line is labelled by the date's `confirmed` status: no position, no macro-keyed playbook, research is not action. Close-out follows the 12-01 print. | **No change** - stand aside, no position, no macro-keyed playbook; the print is Tue 12-01 10:00 ET. | 2026-12-01 (high, band 0+: every 1d) |
 | 2026-12-01 | D-0 | **Deterministic screen (no Claude session).** Readings — VIX 22.0 (-1.8pt since last), band unchanged (high:0+), 35 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-02 |
+| 2026-12-02 | D+1 | **Close-out (full session).** Headline: the print landed at **55.4** (confirmed date, on schedule), a hold, and the stand-aside call survives it. TLT had its **largest move of 2026** on the day, which is a magnitude fact, not a trade; full working in `## Outcome` below. **Kill switches:** none fired (not sub-50; QQQ +1.80% is under its p90). **Proposals:** none; `--on-date=2026-12-01` lists 7 entries, all tracked. Conviction proposals and declared intents: `[]` (none to answer or cite). No forward test registered or open for this event (no fragment); none registered now. | — (closed; stance held) | — |
 
 **Rules.** Rows append only — editing a past row is falsification. The adjacency sweep (peer
 prints · macro surprises · VIX regime · geopolitical · event tape; see EVENT-RESEARCH.md) runs in
 every row; a dated adjacent event found gets proposed to `market-events.ts` as an `estimate` in
 the same PR. Close-out fills `## Outcome` below from re-run instrument data (cache busted first),
 never from memory — after which this doc goes quiet.
+
+## Outcome
+
+**Scored 2026-12-02 (D+1), from Yahoo dividend-adjusted daily bars fetched direct that day and the
+publisher's own release. The date was `confirmed`; every trading-adjacent line below carries that
+label, and nothing here is a position or a licence for one.**
+
+**Verdict: the stance held.** The call was *stand aside, no position, no macro-keyed playbook*, with
+a low-confidence base case of "continued expansion in the low-to-mid 50s, Prices elevated". The print
+matched that shape. The one new measurement is on the bond leg (below), and it is a description of
+the day, not a trade.
+
+**What printed (ISM, first-hand).** PRNewswire 302952974, dateline Tempe, 2026-12-01, 10:00 ET —
+*"Manufacturing PMI® at 55.4%; November 2026 ISM® Manufacturing PMI® Report"*. Headline **55.4**
+(−0.1 vs October's 55.5), the **11th straight** expansion month, inside 2026's 52.4–55.6 range.
+New Orders **56.9** (+1.4) · Production **54.8** (−4.2) · Employment **54.2** (+1.8) · Supplier
+Deliveries 60.2 · Inventories 51.0 · **Prices 70.2** (−5.0 from 75.2, still above 70) · Backlog 53.6 ·
+New Export Orders 52.5. 12 industries growing, 5 contracting. The report maps 55.4 to a 2.7%
+annualized real-GDP rate and names the next release as **Tuesday, January 5, 2027, 10:00 ET**.
+Against the market's own expectations: the Reuters poll median was **55.0** (via a search relay, not
+re-read at source), and the Kalshi `KXISMPMI-26NOV` ladder's last read (11-30) put ≥55 at 0.56/0.59
+and ≥56 at 0.18/0.24, so 55.4 sits between those two rungs, a small beat and no surprise gap.
+
+**Stance vs outcome, leg by leg.**
+
+| Item | Stance said | Outcome |
+|---|---|---|
+| Base case (leg 7) | low-to-mid 50s, Prices elevated, Low confidence | **Held.** 55.4; Prices 70.2 |
+| *Sub-50 headline* switch | would break the expansion streak | **Not fired** |
+| *SPY or QQQ clears its own year's p90* switch | equity non-reaction breaks out | **Not fired.** QQQ +1.80% ranks **81.7th** pct of 2026 (p90 = 2.206%); SPY +0.84% ranks 72.2nd (p78 = 1.014%) |
+| Equity non-reaction (leg 2, robust half) | release-day equity move at base rate | **Consistent.** One observation, and QQQ crossed its p78 (1.670%) without nearing p90 |
+| *Fed stops being inflation-anchored* switch | a repricing toward hold-vs-cut | **Not fired.** The 10Y rose, not fell |
+| Unmeasured: implied vol | realized vs implied never compared | **Still unmeasured.** No release-day option prices were pulled this session |
+| 12-09 FOMC date / blackout | 11-28 → 12-10 contains 12-01 | **No change found** (calendar entry unchanged; the Board's page was not re-fetched) |
+| Funding (12-11 CR cutoff) | unresolved | **Unchanged, undecided** (not re-checked; no enacted package found in the calendar) |
+
+**The bond leg — the one new observation.** Over 2026's 230 dividend-adjusted sessions (through
+12-01), the release day printed: **TLT −2.00%** (adjusted 81.51 → 79.88), the **largest |move| of
+2026** (99.6th percentile; next largest 03-20 −1.90%; p78 = 0.754%); **^TNX +2.66%** (4.923 → 5.054,
+about +13bp, 97.8th pct); **VIX −12.3%** (21.96 → 19.26). Equities rose on a day long bonds fell, so
+this was a rates-led session with a risk-on tape, not a flight to quality. Read against leg 2:
+
+- **Magnitude: present on this release**, as the 11-year result (TLT ≥ p78 on 40.7% of releases)
+  would predict. Direction is **down**, one observation in a sample the ledger already found
+  sign-less (TLT up 61/118), so it says nothing about the next release's sign.
+- **2026's own count stays at its base rate, whichever threshold is used.** At the registration's
+  fixed 0.665% line: Mar, Jul and Dec = **3 of 11** (27.3%, Feb–Dec). At a threshold recomputed on
+  today's wider distribution (0.744% excluding 12-01): Mar and Dec = **2 of 11** (18.2%). The base
+  rate is 22%. The distribution has been stretched by the 11-05 and 11-19/20 sessions, which is the
+  caveat the 11-21 row already recorded; the two counts bracket the answer rather than settling it.
+  **FT-47's 2026-10-01 KILL stands, unrevised** (append-only; it was scored on that day's data).
+- **Attribution is unresolved, and this session did not try to resolve it.** The 10:00 ET slot also
+  carried JOLTS (October data), Construction Spending and the Bowman testimony (an `estimate`, not
+  an information release), with Dallas Fed TSSOS at 10:30 and S&P Global's final PMI at 9:45. No
+  intraday bar was pulled, so the move cannot be placed inside 10:00–10:05 or assigned to any one
+  of them, and one standard search for a market wrap on the session found only other years. **No
+  cause is asserted.** The move is on the day, not on ISM.
+- **It licenses nothing.** Percentile-of-realized is still not realized-versus-implied. The stance's
+  *never structure options around 12-01* was about the corridor behind the print (12-09 dots, 12-10
+  CPI, 12-11 CR expiry), and all three are still ahead.
+
+**Hand-offs, each for its own owner.** (1) `chicago-pmi-2026-11-30`'s row **FT-3** keys on this
+print: Chicago's November reading was 57.4 (+2.1 vs October), ISM's is 55.4 (−0.1 vs 55.5), so the
+two month-over-month changes have **opposite signs**, which that row registered as its kill
+condition. That row is in another event's fragment and is scored by that event's lane, not here.
+(2) `ism-services-2026-12-03` is the next dated read in this corridor (10:00 ET, 12-03), then jobs
+**12-04**, **FOMC + dots 12-09**, CPI **12-10**, CR expiry **12-11**.
+
+**Loop census (what a person or a later session still had to do).** *Sense*: the release text and
+the tape were fetched by hand from two sources; a free ISM-release reader would remove the web
+search. *Verify*: no instrument computes "release-day percentile of own-year |move|" as a script, so
+this and the three siblings that cite it re-derive it each time; a small script would turn the next
+close-out into one command. Both are logged here, not built here.
+
+**Forward tests.** This event carries no fragment and registers none now. `FT-47` and `FT-48` (both
+in [`forward-tests/legacy.md`](../forward-tests/legacy.md)) were scored on 2026-10-02 and are not
+re-opened. `npm run research:claims` was not run: no row of this event was scored today.
 
 **Last assessed:** 2026-10-02
 <!-- probe-ref: {"symbols":{},"vix":15.31,"daysBand":"high:21+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","chicago-pmi-2026-11-30","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","pjm-reliability-backstop-results-2026-12-02","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-coupon-announcement-2026-12-03"],"adjacentStrongIds":["jobs-2026-12-04"],"screenStreak":0} -->
@@ -451,3 +529,6 @@ never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-01
 <!-- probe-ref: {"symbols":{},"vix":21.96,"daysBand":"high:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-services-2026-12-03","jobs-2026-12-04"],"screenStreak":1} -->
+
+**Last assessed:** 2026-12-02
+<!-- probe-ref: {"symbols":{},"vix":19.26,"daysBand":"high:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-services-2026-12-03","jobs-2026-12-04"],"screenStreak":0} -->

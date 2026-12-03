@@ -370,6 +370,7 @@ Forward tests registered from this stance:
 | 2026-11-01 | D-30 | **Pulse (full session; screen material on VIX +4.9pt, 14.53 → 19.42).** **Date re-read direct:** dallasfed.org TSSOS page (desktop-UA, HTTP 200, 42,709 bytes) still lists `November | Tuesday, Dec. 1`, and the October report says `Next release: December 1, 2026`; the calendar entry has been `confirmed` (`FRB:`) since 09-20, so this ledger's header word "estimate" is stale, not the date. **Both prints since the last row landed (read from the 10-27 ledger's direct fetch):** Sept (09-29) headline −1.8, wages 15.1, employment 4.1; Oct (10-27) headline 4.0, wages **20.5** ("highest since January 2023"), employment 2.8, input prices 41.7. **Kill switches vs the tape:** wages <15.4 — not fired (Nov still ahead; Oct 20.5); employment <0 — not fired (2.8, but below the 5.66 line both months, FT-2's direction); third straight wages print >~18 — no (18.8, 15.1, 20.5); both prints agreeing with the mfg twin *and* within ~2pt — no (direction matched both months, gaps 11.6 and 9.4pt; wages moved opposite to mfg wages in Sept). Decoupling holds on n=2 more months. **FT-1/-2/-3 stay open** (score-by 12-08). *Peers:* n/a, `symbols: []`; mfg twin 11-30 date unchanged. *Macro:* FOMC 10-28 held 3.75–4.00%, 10–2 with two hike dissents (its Outcome); core PCE 3.1% and Q3 GDP 3.4% advance per their 10-30 close-outs; Dec 9 FOMC still modal hike per its 10-26 row (investing.com, secondary), blackout 11-28 → 12-10. *Volatility:* VIX **19.42** (Cboe delayed quote, 10-30 close; the 10-30 probe-ref had 20.89) vs 14.53 at the first row, so any options-shaped read now costs more; moot here. *Geopolitical:* Brent ~$110 and Hormuz/Iran cited in the mfg and FOMC ledgers (secondary, not re-verified). *Event tape:* no consensus for a regional survey. Same-date read (`--on-date=2026-12-01`): 5 entries, all tracked (construction spending, this, Georgia runoff, ISM Mfg, JOLTS); the corridor grew 10 → 29 ids (lockups, Thanksgiving, treasury) with only `jobs-2026-12-04` strong. No conviction proposals name this event. **Adjacency proposals: none** — nothing new and dated inside the low-impact horizon. | None — stand aside, never a trade; wages-first reading order stands (Oct wages 20.5 supports it) | 2026-12-01 (`low:0+` 7-day band from D-15; release day) |
 | 2026-11-17 | D-14 | **Pulse (full session; VIX +3.5pt, 19.42 to 22.91).** **Date:** dallasfed.org TSSOS page re-fetched direct (HTTP 200, 42,705 B, desktop UA): the 2026 table still prints `Release (9:30 a.m. CT)` and `November | Tuesday, Dec. 1`; `confirmed` (`FRB:`) stands. **Since 11-01:** no new TSSOS print (Oct is latest: headline 4.0, wages 20.5, employment 2.8). **Kill switches vs the tape:** none fired (no November data exists; 08:30 slot on 12-01 still empty). **Peers:** n/a, `symbols: []`; mfg twin 11-30 unchanged (its 11-16 row: Oct headline 13.4). **Macro (secondary, per sibling ledgers):** Oct payrolls +165k vs ~62k, unemployment 4.1% (11-06); CPI 11-10 core +0.3% vs ~0.2%; December hike priced ~77-91% (undated press, not read at CME); FOMC minutes 11-18. **Vol:** VIX **22.91** (Cboe history CSV, direct, 11-16 close; intraday 19.84-24.52) from 19.30 on 11-13, after the 28.18 spike on 11-05; cause of 11-16 not found; Yahoo and Stooq blocked from this runner, so no SPY/QQQ readings. Higher vol only raises what an options read costs; moot for a `symbols: []` survey. **Event tape:** no consensus for a regional survey. Same-date read (`--on-date=2026-12-01`): 6 entries, all tracked (adds `eurostat-hicp-flash-2026-12-01`, estimate). **Adjacency proposals: none.** Beyond horizon, named only: Dec 29 TSSOS (own ledger). **FT-1/-2/-3** stay open (score-by 12-08). Conviction proposals and declared intents: none (`[]`). | None - stand aside, never a trade; wages-first reading order stands | 2026-11-24 (`low:0+` 7-day band) |
 | 2026-11-24 | D-7 | **Pulse (full session; VIX +3.7pt, 22.91 to 26.62, 11-23 close; screen material on that alone).** **Date:** dallasfed.org TSSOS page re-fetched direct (HTTP 200, 42,740 B, desktop UA): table still prints `Release (9:30 a.m. CT)` and `November \| Tuesday, Dec. 1`; `confirmed` (`FRB:`) stands. **No new TSSOS print** since Oct (headline 4.0, wages 20.5, employment 2.8); the Nov field window (derived Nov 17-25) is open, nothing knowable. **Kill switches:** none fired; 08:30 slot on 12-01 still empty (`--on-date`: 6 entries, all tracked). **Vol:** Cboe history CSV (direct) VIX 22.91 (11-16), 25.46, 24.56, 28.44, **35.89 (11-20, highest close in this ledger)**; Yahoo via the scanner reads **26.62 on 11-23**. Sibling ledgers (secondary) tie 11-20 to an AI-valuation unwind, SPX -8.6% in six sessions then +4.7% on 11-23; not re-verified here. At this VIX any options-shaped read costs far more; moot for `symbols: []`. FT-3's 60-session baseline predates this regime (noted, row not edited). **Peers/macro/geo:** n/a; mfg twin 11-30 unchanged; PCE and GDP 11-25, FOMC blackout from 11-28; no new CPI/jobs print. **Event tape:** no consensus. **Adjacency proposals: none** (new ids `boe-dmp-2026-12-04`, `opec-plus-meeting-2026-11-29` already tracked). Beyond horizon, named only: Dec 29 TSSOS. **FT-1/-2/-3** open (score-by 12-08). Conviction proposals and declared intents: none (`[]`). | None - stand aside, never a trade; wages-first reading order stands | 2026-12-01 (release day; close-out from D+1) |
+| 2026-12-01 | D-0 | **Pulse (full session; ran 01:40 UTC, about 9 h before the 9:30 a.m. CT / 10:30 ET publishing start, so no November TSSOS exists to read).** **Date:** dallasfed.org TSSOS page re-fetched direct (HTTP 200, 42,737 B, desktop UA): table still prints `Release (9:30 a.m. CT)` and `November | Tuesday, Dec. 1`; the Oct report says `Next release: December 1, 2026`; the November report URL (`/tssos/2026/2611`) returns 404, as expected pre-release. `confirmed` (`FRB:`) stands; the page warns it cannot guarantee exact timing. **Latest TSSOS in hand is still Oct** (headline 4.0, wages 20.5, employment 2.8; collected Oct 13-21). **Kill switches vs the tape:** none fired, none can fire before the print (08:30 slot on 12-01 empty; `--on-date`: 7 entries, all tracked, adds `bowman-oversight-testimony-2026-12-01`, estimate). **Twin printed since the last row (read direct, `/tmos/2026/2611`, HTTP 200, 62,374 B):** Texas Manufacturing 11-30 headline **6.8** (Oct 13.4), production 4.4, **wages 24.3 (Oct 20.8, up)**, employment unchanged 11.6, raw materials 41.7; window Nov 16-24. Wages rose on the goods side, which narrows FT-1's divergence premise (services sticky, goods easing); it is context, not a TSSOS reading, and no row is edited. The twin is a weak guide here (2023-26 change r 0.360). **Vol:** VIX **21.96** (11-30 close, Yahoo chart direct; Cboe CSV runs to 11-27 at 23.81), down from 26.62 on 11-23 and the 35.89 peak on 11-20, still 7.4pt above the 14.53 baseline; FT-3's trailing-60 p90 predates this regime, so re-run the percentile at the print. Moot for `symbols: []`. **Macro/geo:** PCE and GDP printed 11-25 (sibling ledgers, secondary, not re-derived); no CPI/jobs print since 11-24; stack on 12-01 is ISM Mfg 10:00 and JOLTS 10:00 ET, then this at 10:30; FOMC blackout in force to 12-10. **Event tape:** no consensus for a regional survey. **Adjacency proposals: none.** Beyond horizon, named only: Dec 29 TSSOS (own ledger). **FT-1/-2/-3** open (score-by 12-08, 12-08, 12-02; FT-3 and the close-out wait for the print). Conviction proposals and declared intents: none (`[]`). | None - stand aside, never a trade; wages-first reading order stands | 2026-12-02 (close-out from D+1; FT-3 scoreable 12-02) |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -387,3 +388,87 @@ data (cache busted first), never from memory — after which this doc goes quiet
 
 **Last assessed:** 2026-11-24
 <!-- probe-ref: {"symbols":{},"vix":26.62,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04"],"screenStreak":0} -->
+
+**Last assessed:** 2026-12-01
+<!-- probe-ref: {"symbols":{},"vix":21.96,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","china-ga-ge-sb-suspension-expiry-2026-11-27","chicago-pmi-2026-11-30","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2026-12-02, D+1 — inside the `closeOutWithinDays: 6` window).** Macro-print mode: `symbols: []`,
+so `earnings-cycle` / `intraday-edges` have no target; the cache-bust command was run anyway and nothing here
+reads it. "Re-run instrument data" is the Dallas Fed's own November report
+(`dallasfed.org/research/surveys/tssos/2026/2611`, desktop-UA curl, **HTTP 200, 66,005 bytes**) and Yahoo daily
+bars (SPY, VIX, direct, HTTP 200). Nothing below is recalled from memory. **Stance held: stand aside, never a
+trade; nothing was ever sized on this print.**
+
+### What printed
+
+| Line | Nov (this print) | Oct | Series avg |
+|---|---|---|---|
+| General business activity (headline) | **-2.1** | 4.0 | 1.8 |
+| Revenue | 4.5 | 4.4 | 9.8 |
+| Employment | **0.5** | 2.8 | 5.6 |
+| Part-time employment | 0.3 | 2.6 | 1.2 |
+| Hours worked | -0.3 | 2.2 | 2.4 |
+| Company outlook | 3.8 | 3.0 | 3.8 |
+| Outlook uncertainty | 17.3 | 16.3 | 14.2 |
+| Input prices | 35.8 | 41.7 | 28.0 |
+| Selling prices | 16.2 | 18.2 | 7.6 |
+| Wages and benefits | **16.5** | 20.5 | 15.4 |
+| Future revenue | 41.2 | 43.6 | 37.2 |
+
+Dallas Fed's own words (fetched 2026-12-02): *"Texas service sector activity continued to grow at a modest pace
+in November"*; *"Labor market measures suggested no change in employment and workweeks"*; *"Prices and wages
+continued to increase, albeit at a slower pace"* — wages *"fell to 16.5 from 20.5"*; *"Data were collected Nov.
+16-24, and 225 of the 344 Texas service sector business executives surveyed submitted responses."* The
+derived Nov 17-25 window in the stance was off by one day at both edges (the twin's window, Nov 16-24, was the
+better guide). Next release: December 29, 2026.
+
+**The wages-first reading order paid off as a reading, not a trade.** Wages gave back four points but stayed
+above the 15.4 line (Sept 15.1 was below it, Oct 20.5 and Nov 16.5 above), employment sat at
+the near-zero floor the stance flagged, and the headline slipped negative while the revenue index held. That is
+the stagflation-lite shape the stance named (wages above average, labour flat), without the contraction its
+kill switch required.
+
+**Kill switches vs the tape:** wages below 15.4 — **not fired** (16.5). Employment below 0 — **not fired**
+(0.5; part-time 0.3 and hours -0.3 are the negative-adjacent lines). Third consecutive wages print above ~18 —
+**not fired** (15.1, 20.5, 16.5). The 09-29 and 10-27 prints agreeing with the manufacturing twin *and* within ~2
+points — **not fired** on this edition either: the twin's 11-30 headline was 6.8 against services -2.1, a
+gap of 8.9 points, so the 2023-2026 decoupling holds on a third month. An 08:30 release on 12-01 — **none**
+(`--on-date`: seven entries, the 10:00 and 10:30 stack only), so FT-3 scores rather than voids. Dallas
+restructuring TSSOS — not observed. dallasfed.org 403 — not observed (200 on every fetch this session).
+
+**Seasonal-revision note, closing the open cross-ledger question from the 10-27 Outcome.** This report carries
+the line *"This month's data release also includes annual seasonal factor revisions"*, yet its October
+comparison column matches the October report on every line read (headline 4.0, revenue 4.4, employment 2.8,
+wages 20.5, input prices 41.7, selling prices 18.2, company outlook 3.0, uncertainty 16.3). No visible
+revision reached the prior month, so the sentence reads as standing boilerplate, not a revision that moved the
+base rates. The 12-29 edition's owner can keep treating January as the revision point.
+
+**The 12-01 tape (context for FT-3, not attribution).** SPY opened 735.52 and closed 739.05, **+0.48%
+open→close**, ranking at the **66.7th percentile** of its own trailing 60 sessions (2026-09-04 → 11-30; 90th
+percentile of that window 1.29%, median 0.34%). VIX closed **19.26** from 21.96 the session before. Same-method
+check on the 2026-09-01 rehearsal: -0.03%, as the ledger recorded; its percentile reads lower here than the
+ledger's 7th (this run: 1.7th), a ranking-convention and data-source difference (Yahoo daily against Cboe
+history), not a different move.
+
+### Forward tests, scored
+
+| Test | Prediction | Printed | Verdict |
+|---|---|---|---|
+| FT-…-1 (wages ≥ 15.4) | Nov wages and benefits index ≥ 15.4, registered Medium | **16.5** (Oct 20.5; series avg 15.4) | **PASSED** — by 1.1 points, narrower than the 92% base rate implied |
+| FT-…-2 (employment < 5.66) | Nov employment index below its series mean | **0.5** (series avg shown as 5.6) | **PASSED** — by 5.2 points |
+| FT-…-3 (SPY 12-01 open→close below its trailing-60 p90) | does NOT clear the 90th percentile | +0.48%, 66.7th percentile (p90 1.29%) | **PASSED** — the 12-01 stack did not move the cash session |
+
+No scored kill, so nothing moves to the sweep doc's kill list. **The persistence call survived with less room
+than registered:** FT-1 passed on a four-point wage give-back, and the manufacturing twin's wages index rose
+to 24.3 the day before, so the "services sticky, goods easing" divergence in the hypothesis is no longer
+the live shape. The pass scores the 15.4 line, not that divergence. FT-3 is stack-level by construction
+and attributes nothing to this survey.
+
+**Loop census (what a person still did):** none required. The verify step (re-fetch the primary, rank the
+tape) ran from scripts and a direct fetch. The one manual-shaped step is the percentile, which has no
+committed script for a macro event with `symbols: []`; every macro close-out re-derives it by hand.
+
+**Last assessed:** 2026-12-02
+<!-- probe-ref: {"symbols":{},"vix":19.26,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","china-ga-ge-sb-suspension-expiry-2026-11-27","chicago-pmi-2026-11-30","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04"],"screenStreak":0} -->
