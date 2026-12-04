@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"TLT's day-after-Thanksgiving session prints thin and not calm: volume below 0.70× its trailing-20 median with |move| at or above 0.80× (FT-sifma-bond-early-close-2026-11-27-1)"** — added 2026-12-04 from the
+  [sifma-bond-early-close-2026-11-27 forward-test scoring](events/sifma-bond-early-close-2026-11-27.md). TLT's 11-27 volume was **0.972×** its median (37.46M vs 38.54M) on a **3.27×** |move| (−1.18%); the group's other bond ETFs were thin (0.43–0.49× for IEF, AGG, BND, LQD, TIP).
+  Do not apply the group's half-day volume discount to TLT or size a duration trade off it; a 42% joint base rate was registered as a conjunction and the long-duration ETF drew its own volume on a 1% reprice. One observation, so it retires the TLT conjunction as registered, not the thin-not-calm finding for the other ETFs.
+
 - **"Challenger's November 2026 total lands between 30,000 and 65,000, the trailing five-month band holding (FT-challenger-job-cuts-2026-12-03-1)"** — added 2026-12-04 from the
   [challenger-job-cuts-2026-12-03 close-out](events/challenger-job-cuts-2026-12-03.md). The report printed **75,321** (+71% m/m, +6% y/y), 16% over the ceiling, on a few large announcements (Consumer Products 16,807, Ohio 15,790).
   Do not size an announcement-count band off a trailing average widened for seasonality; one observation on an announcement-based series, so it retires the band as registered, not the "low fire" 2026 level.
