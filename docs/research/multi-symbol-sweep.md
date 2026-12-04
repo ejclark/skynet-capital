@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"TLT's day-after-Thanksgiving half session prints thin AND not calm: volume below 0.70x its trailing-20 median with |move| at or above 0.80x (FT-sifma-bond-early-close-2026-11-27-1)"** — added 2026-12-04 from the
+  [sifma-bond-early-close-2026-11-27 ledger](events/sifma-bond-early-close-2026-11-27.md). TLT's 11-27 volume was **37.46M** against a **38.54M** median, **0.972x** (not thin), with |move| **3.271x** (1.179%).
+  Do not quote the 42% (10 of 24) conjunction as a TLT half-day expectation, or read the credit and aggregate ETFs' 0.43x-0.49x thinning as a bond-wide discount; TLT's duration move drew its own volume, and it is one year against a below-even-money base rate.
+
 - **"Challenger's November 2026 total lands between 30,000 and 65,000, the trailing five-month band holding (FT-challenger-job-cuts-2026-12-03-1)"** — added 2026-12-04 from the
   [challenger-job-cuts-2026-12-03 close-out](events/challenger-job-cuts-2026-12-03.md). The report printed **75,321** (+71% m/m, +6% y/y), 16% over the ceiling, on a few large announcements (Consumer Products 16,807, Ohio 15,790).
   Do not size an announcement-count band off a trailing average widened for seasonality; one observation on an announcement-based series, so it retires the band as registered, not the "low fire" 2026 level.
