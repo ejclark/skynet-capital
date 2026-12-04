@@ -367,3 +367,78 @@ proposed as a new `src/domain/market-events/proposals/<id>.from-treasury-coupon-
 
 **Last assessed:** 2026-12-02
 <!-- probe-ref: {"symbols":{},"vix":19.26,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eia-steo-2026-12-08","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","intl-trade-full-report-2026-12-08","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-gdp-q3-second-2026-12-08","jgb-2y-auction-2026-11-30","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08","treasury-3y-note-2026-12-07","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+**Assessed 2026-12-04 (D+1, inside the close-out window).** `rates` event, `symbols: []`: no
+`earnings-cycle`/`intraday-edges` target applies, so the instrument cache bust
+(`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`) was run and had nothing to
+clear (recorded, not skipped silently). Every number below is a fresh pull this session, never carried from a
+prior row: treasurydirect `xml/A_20261203_1.xml` to `_6.xml` (HTTP 200; `_7` is a 404, so the announcement is
+exactly six securities, as the Tentative Auction Schedule named), the `TA_WS/securities/announced` feed
+(HTTP 200), fiscaldata `auctions_query` (HTTP 200, but its newest auction is 10-22, so it served only the
+base-rate runs), Treasury's daily par-curve XML (HTTP 200) and Yahoo daily bars for `^VIX`/`^TNX`/`^TYX`.
+
+### The announcement, re-pulled from the primary
+
+| Security | CUSIP | Reopening? | Offering | Auction (competitive close, ET) | Issue/settle |
+|---|---|---|---|---|---|
+| 13-Week BILL | 912797WK9 | Yes | **$95B** | 2026-12-07, 11:30 AM | 2026-12-10 |
+| 26-Week BILL | 912797VF1 | Yes | **$82B** | 2026-12-07, 11:30 AM | 2026-12-10 |
+| **3-Year NOTE** | 91282CSB8 | **No, new issue** | **$58B** | 2026-12-07, 1:00 PM | 2026-12-15 |
+| 6-Week BILL | 912797TM9 | Yes | **$90B** | 2026-12-08, 11:30 AM | 2026-12-10 |
+| **9-Year 11-Month NOTE** (10-Year) | 91282CRX1 | **Yes, reopening** | **$39B** | 2026-12-08, 1:00 PM | 2026-12-15 |
+| **29-Year 11-Month BOND** (30-Year) | 912810UY2 | **Yes, reopening** | **$22B** | 2026-12-10, 1:00 PM | 2026-12-15 |
+
+All six carry `AnnouncementDate` 2026-12-03; the XML `Last-Modified` is 16:01:05 to 16:01:07 GMT (11:01 ET) and
+the feed's `updatedTimestamp` runs 11:02:13 to 11:05:20 ET. The ~11:00 ET slot this ledger had marked as standing
+convention and not separately sourced is now observed. Auction dates and times match the Tentative Schedule rows
+the initial research read (12-07, 12-08, 12-10; settle 12-10 and 12-15).
+
+### Forward tests
+
+- **FT-1: pass** (scored in its fragment). 3-Year new issue **$58B**, 10-Year **reopening $39B**, 30-Year
+  **reopening $22B**, all three settling 2026-12-15. The size correction the event existed to make held: the
+  seeding proposal's $58B/$42B/$25B was wrong on both long legs. **Weak pass, disclosed:** the sizes were already
+  published in `sb0678`'s Dec-26 row, so this confirms a published number.
+- **FT-2: pass, with the second clause vacuous.** 13-Week **$95B** and 26-Week **$82B** equal their 11-30
+  auctions, and no leg moved off its preceding comparable print, so the "if any leg moves it is the 6-week"
+  clause was never exercised. **Disclosed:** the 6-Week printed **$90B**, a repeat of the 11-19 and 11-25
+  announcements; its December base rate is now **1 move in 3** (2024 cut, 2025 repeat, 2026 repeat), not 1 in 2.
+  The 12-01 short-bill step-down read as a "supportive tell" at the 12-02 pulse did not carry into the 6-Week.
+
+### Stance vs. what printed
+
+- **Five legs scheduled-nil, as called: now six of six.** The stance expected the 6-week to be "the only live
+  number, direction down"; it was flat at $90B, so the announcement was a **full six-for-six repeat**, the same
+  result as the 2025-12-04 twin and the second December in a row with no changed number. That adds a
+  measurement to the information-content call: every number at both of the last two comparable announcements
+  had already been published or already printed.
+- **The 6-week's down move had already happened.** The stance called its direction down into the December 15
+  tax date; the $100B to $90B cut landed on 11-19, two announcements before this one, so by 12-03 there was
+  nothing left to cut. FT-2 only named the 6-week as the leg that would move *if any did*, so no registered
+  test missed, but the stance's "only live number" framing overrated the leg.
+
+### Kill switches, adjudicated
+
+All clear. No coupon-size change at 11-04 (Dec-26 cells 3Y 58, 10Y `R` 39, 30Y `R` 22), no coupon or CMB action
+between refundings, the "at least the next several quarters" frame unqualified in anything read, no 13W/26W
+change at any announcement from 11-05 to 12-03, and the announcement date held at 12-03. The calendar file
+stays `estimate`: this lane does not flip a date it discovered in-sweep, and the sibling closed outs left theirs
+the same way.
+
+### Market reading (context, not a score)
+
+Treasury par, 12-02 to 12-03: 2Y **4.86 to 4.86** · 5Y **4.91 to 4.92** · 10Y **5.07 to 5.08** · 30Y **5.42 to
+5.42**. `^TNX` closed 5.076 on both days and `^TYX` 5.425 to 5.418. A flat reaction on the day the block was
+announced, as expected of a repeat; the 12-01 yield jump (10Y 4.92 to 5.05) preceded it and was not supply news.
+`^VIX` **18.38 to 18.46**, down from 23.81 at the 11-28 row. The auctions themselves (3Y 12-07, 10Y 12-08, 30Y
+12-10) belong to their own events' ledgers. Nothing here changes the call; `symbols: []`, no options leg.
+
+### What the loop still asked a person to do (LEARNING-LOOP census)
+
+Nothing manual in sense or verify: the announcement primaries, the feed and the par curve are all fetchable by
+script. Both tests were scoreable the day after the release, so the scheduled score-by date worked as designed.
+
+**Last assessed:** 2026-12-04
+<!-- probe-ref: {"symbols":{},"vix":18.46,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eia-steo-2026-12-08","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","intl-trade-full-report-2026-12-08","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-gdp-q3-second-2026-12-08","jgb-2y-auction-2026-11-30","jgb-30y-auction-2026-12-08","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08","treasury-3y-note-2026-12-07","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->

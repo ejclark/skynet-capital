@@ -74,6 +74,10 @@ robust, alpha fragile — is the finding.
 - **"A JOLTS release sharing its 10:00 ET minute with ISM Manufacturing is damped at the release-bar scale: SPY 10:00 bar below its 50th percentile and ISM Services the louder 10:00 release (FT-jolts-2026-12-01-1)"** — added 2026-12-04 from the [jolts-2026-12-01 forward-test scoring](events/jolts-2026-12-01.md). The 12-01 double printed SPY **−0.199% (93rd pct)** and QQQ **−0.420% (98th)** on the 10:00–10:05 bar while ISM Services 12-03 printed SPY 6.8th. One quiet double (09-01) and one loud one (12-01) is n=2 and no pattern.
   Do not quote "the pairing damps the bar" as a regime; the bar was also shared with ISM Manufacturing, Construction Spending and a Fed testimony, so the 12-01 move is not attributable to JOLTS either.
 
+- **"Challenger's November 2026 total lands between 30,000 and 65,000, the trailing five-month band holding (FT-challenger-job-cuts-2026-12-03-1)"** — added 2026-12-04 from the
+  [challenger-job-cuts-2026-12-03 close-out](events/challenger-job-cuts-2026-12-03.md). The report printed **75,321** (+71% m/m, +6% y/y), 16% over the ceiling, on a few large announcements (Consumer Products 16,807, Ohio 15,790).
+  Do not size an announcement-count band off a trailing average widened for seasonality; one observation on an announcement-based series, so it retires the band as registered, not the "low fire" 2026 level.
+
 - **"NVDA's 20-day pre-print run-up repeats on the November print: close D-20 to close D is positive (FT-nvda-2026-11-18-print-3)"** — added 2026-12-02 from the [nvda-2026-11-18-print forward-test scoring](events/nvda-2026-11-18-print.md). Close D-20 (2026-10-20) $216.47 to close D (2026-11-17) $155.46 was **−28.18%**, the first miss after 15 straight positive modern-era windows.
   Do not quote "15 of 15" as a live regime or open an S1 bid off it unqualified; this window carried the 11-05 AI-complex break and the 11-08 board investigation of the CEO, so it is one confounded miss that retires the premise as registered, not a refutation of the earlier fifteen.
 
