@@ -358,6 +358,7 @@ the 12-11 CR cliff.
 | 2026-11-30 | D-3 | **Deterministic screen (no Claude session).** Readings — VIX 23.8 (+0.0pt since last), band unchanged (high:0+), 38 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-01 |
 | 2026-12-01 | D-2 | **Deterministic screen (no Claude session).** Readings — VIX 22.0 (-1.8pt since last), band unchanged (high:0+), 38 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-02 |
 | 2026-12-02 | D-1 | **Pulse check (full session; forced by the staleness ceiling, the probe's only reason, after the 11-30 and 12-01 screens, streak 2).** Band `high:0+`, daily. **Date:** `confirmed` stands (ISM release text read 2026-11-13; `--on-date=2026-12-03` still lists this entry beside `challenger-job-cuts-2026-12-03`, `m3-full-report-2026-12-03` and `treasury-coupon-announcement-2026-12-03`, so nothing moved it). **Peer print, the one that matters (resolved 12-01):** the [`ism-manufacturing-2026-12-01`](ism-manufacturing-2026-12-01.md) close-out (ISM release read first-hand there, carried here, not re-fetched) has Nov headline **55.4** (Oct 55.5), 11th straight expansion month, Employment **54.2** (+1.8), **Prices Paid 70.2** (from 75.2, still at or above 70). That is the first of the three November-data price reads leg 6 names landing on the tape, and it eased but did not break the hawkish line; this print's Prices index (Oct 73.0) is the second, average hourly earnings on 12-04 the third. Leg 6 stands, since CPI 12-10, PPI 12-15, import/export 12-17 and PCE 12-23 still land after the 12-09 vote (none moved in the calendar). Chicago PMI Nov was 57.4 vs ISM mfg's 55.4 (that ledger's FT, not scored here). **Volatility regime (Yahoo daily closes, fetched 2026-12-02):** VIX 21.96 (11-30) to **19.26 (12-01)**, −2.7pt vs the last probe, under the 3pt bar and just under the 11-13 level (19.3); still above the 16.6 floor of 11-04. **Tape, 12-01 vs 11-30:** `^TNX` 4.923 to **5.054** (about +13bp), TLT 81.51 to **79.88** (−2.0% on the adjusted series per the mfg close-out), SPY 732.92 to **739.05** (+0.8%), QQQ 658.15 to **670.01** (+1.8%), IWM 273.60 to **275.52**. A rates-led session with a risk-on tape; SPY is −2.0% vs 754.37 on 11-13 and QQQ −1.5% vs 679.89. Attribution to ISM is not asserted: the same 10:00 ET slot carried JOLTS, Construction Spending and the Bowman testimony (`estimate`), and no intraday bar was pulled here. For this print it is the base-rate reminder that a rates move on an ISM day can be large without being caused by the survey; it licenses no trade, and the 09-02 hour-level null (release hour quieter than an ordinary hour in four of five instruments) is untouched. **Macro surprises since the 12-01 row:** no CPI, FOMC or payroll print. October JOLTS printed 12-01 10:00 ET and ADP prints today, 12-02; a search returned only the September JOLTS (7.5M, 11-03 release) and no October-2026 figure, so **none is carried**, and ADP was not read. **Fed path:** no new dated reading found; the last sourced one stays the [`fomc-2026-12-09`](fomc-2026-12-09.md) ledger's (hike ~99.8% as of 11-25, secondary, not refreshed). **Event tape:** two searches for a November ISM Services or Prices-subindex consensus returned only 2019-2025 previews, so no consensus is carried and kill switch 9 (a published Prices forecast) stays unfired. **Geopolitical:** nothing found touching the survey's inputs. **Adjacency sweep:** `--on-date` for 12-02 and 12-03 shows nothing new; the corridor's 38 ids are identical to the 12-01 probe-ref and the strong three are unchanged (`ism-manufacturing-2026-12-01`, `jobs-2026-12-04`, `spcx-lockup-expiry-2026-12-08`); `cpi-2026-12-10` and `cr-expiry-2026-12-11` sit past the 5-day corridor. **Proposals: none.** Conviction proposals and declared intents for this event: `[]`. No forward test registered (fragment unchanged; `symbols: []`). Estimate-labelled caution applies to the dates still `estimate` (12-11 CR cliff); this print's date is `confirmed`. No trades. | **None. Stand aside holds; read it, never trade it.** | 2026-12-03 (event day; close-out follows) |
+| 2026-12-04 | D+1 | **Close-out (full session; `event-passed-unscored`).** The release printed 2026-12-03 10:00 ET: Services PMI **55.8** (Oct 54.5), Employment **48.9**, Prices **68.5**; the next-report line names **Thursday, January 7, 2027**. Scored in `## Outcome` below from the primary release and Yahoo daily + hourly bars fetched after the cache bust. No forward tests were registered for this event (legacy FT-47 and FT-48 were scored 2026-09-04), no conviction proposals and no declared intents name it. Beyond the research horizon: nothing new. | None — stand aside stands; the Employment base case missed (see Outcome) | — (closed) |
 
 **Rules.** Rows append only — editing a past row is falsification. The adjacency sweep (peer
 prints · macro surprises · VIX regime · geopolitical · event tape; see EVENT-RESEARCH.md) runs in
@@ -421,3 +422,79 @@ never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-02
 <!-- probe-ref: {"symbols":{},"vix":19.26,"daysBand":"high:0+","adjacentIds":["adp-employment-2026-12-02","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eia-steo-2026-12-08","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","intl-trade-full-report-2026-12-08","ism-manufacturing-2026-12-01","japan-balance-of-payments-2026-12-08","japan-gdp-q3-second-2026-12-08","jgb-2y-auction-2026-11-30","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2026-12-04).** Macro-print mode runs no `earnings-cycle` / `intraday-edges` instrument
+(`symbols: []` by design), so the **report** is scored from the primary release and the **tape** from Yahoo
+daily and hourly bars fetched after the mandated cache bust
+(`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`), never from memory.
+**Source:** PRNewswire 302955892, "Services PMI® at 55.8%; November 2026 ISM® Services PMI® Report", dateline
+TEMPE, Ariz., Dec. 3, 2026, 10:00 a.m. ET, read first-hand. **Source limit:** ismworld.org's roundup page
+302s to its SSO login, so the consensus figures below (54.6 ISM roundup, 54.7 WSJ poll) come from a search
+snippet of that page, not a page read here; treat the surprise size as reported, not verified. The event's
+date was `confirmed` (`ISM:`) before it passed; this lane changes no status.
+
+**What printed — a hotter headline on a broad activity beat, with Prices under 70 and Employment back under 50.**
+
+| Index | Nov | Oct | Δ |
+|---|---|---|---|
+| **Services PMI** | **55.8** | 54.5 | +1.3 |
+| Business Activity | 59.4 | 53.8 | +5.6 |
+| New Orders | 61.9 | 55.9 | +6.0 |
+| **Employment** | **48.9** | 51.4 | −2.5 |
+| **Prices** | **68.5** | 73.0 | −4.5 |
+
+29th consecutive month of expansion (the release's own wording). Against the reported consensus of 54.6 the
+headline beat by +1.2.
+
+**Against the stance (every check from this doc's own call sheet):**
+
+- **Base case: three of four legs held, one missed.** It named continued expansion in the low-to-mid 50s
+  inside 2026's 53.6–56.1 range (**55.8, inside**), Prices elevated above 67 (**68.5, held**), and Employment
+  near 50–51 (**48.9, missed** by 1.1 to 2.1 points; the Oct 51.4 reading did not persist). Business Activity
+  and New Orders, which the base case did not name, ran well above any 2026 print in this ledger.
+- **Signal conditions:** "Prices ≥ 70" did **not** fire (68.5 is the first sub-70 reading in five months per the
+  search snippet, unverified). "Employment sub-50 again" **did** fire (48.9). "A sub-50 headline" did not.
+  No signal licensed a position, and none was taken.
+- **Kill switches:** none fired. The 11-04 report named 12-03 (read 2026-11-13); no BLS November CPI or PPI
+  published on or before 12-09 as of today (CPI 12-10 and PPI 12-15 stay on the calendar after the 12-09 vote);
+  the FOMC date and the 11-28 to 12-10 blackout are unchanged on the calendar; a headline sub-50 did not occur.
+- **The informational claim (leg 6) stands as written:** this print's Prices index, the 12-01 manufacturing
+  Prices Paid and average hourly earnings in the 12-04 payrolls remain the Committee's November-data price
+  picture going into 12-09. That is a statement about the Fed's inputs and does not license a trade.
+
+**The tape — nothing broke the trading null in the release hour; the hour after it moved again, and
+attribution is not supportable.** Release bar = 09:30–10:30 ET for the ETFs, 09:20–10:20
+for `^TNX` (FT-48's construction), against that instrument's own 2026 clock-hour p90 (Yahoo hourly, 2026 only,
+n=226 to 229 sessions), return then range:
+
+| Instrument | Release bar return (p90) | Release bar range (p90) | Next bar return (p90) | Next bar range (p90) |
+|---|---|---|---|---|
+| ^TNX | +0.355% (0.613) | 0.770% (0.924) | +0.197% (0.442) | 0.295% (0.690) |
+| TLT | −0.050% (0.348) | 0.306% (0.521) | **−0.331%** (0.257) | **0.450%** (0.406) |
+| SPY | +0.430% (0.569) | 0.473% (0.895) | +0.311% (0.397) | **0.652%** (0.638) |
+| QQQ | +0.841% (0.907) | 0.946% (1.369) | +0.545% (0.594) | **1.137%** (0.986) |
+| IWM | +0.524% (0.879) | 1.008% (1.388) | −0.084% (0.596) | 0.462% (0.902) |
+
+- **Release bar: nothing breached its p90 on either metric in any of the five** — the same result FT-48 recorded on 09-03, so the
+  intraday null has now held on both of the series' same-shape (print-before-payrolls) releases.
+  QQQ's +0.841% sat at 93% of its p90; the closest it came.
+- **The following bar (10:30–11:30 ET) breached on four of the ten checks**: TLT on return and range, SPY and QQQ on
+  range. This repeats the caveat FT-48 recorded on 09-03 (SPY's following hour breached) and bears out its
+  note that a one-bar construction cannot see a lagged move. **Not attributable to the print:** the move is
+  mixed-signed (TLT down, equities up on range), the hour contains no dated event this ledger can name, and
+  the 08:30 Challenger report plus the `^TNX` 08:20 bar (+0.357%, before the release) mean yields were
+  already moving. A **two-bar** re-registration of the null is the right shape if anyone wants it tested.
+- **Daily closes (12-02 to 12-03):** ^TNX 5.076 to 5.076 (0.0bp), TLT 79.80 to 79.87 (+0.09%), SPY 738.86 to
+  739.18 (+0.04%), QQQ 666.26 to 672.16 (+0.89%), IWM 276.97 to 276.71 (−0.09%); VIX 18.38 to 18.46. TLT and
+  ^TNX stayed inside FT-37's 2026 release-day p90 (1.04% / 1.52%). The only large daily move is QQQ's, and
+  nothing in the evidence ties it to this release.
+- **The "stand aside; read it, never trade it" call stands.** Nothing was opened, closed or sized off it.
+
+**Next in this series:** the December-data report names **Thursday, January 7, 2027** (the January fourth-business-day
+exception); `ism-services-2027-01-07` is still `estimate` and its owner's next pulse can promote it on this
+line. Not touched here (one file per owner).
+
+**Last assessed:** 2026-12-04
+<!-- probe-ref: {"symbols":{},"vix":18.46,"daysBand":"high:0+","adjacentIds":["adp-employment-2026-12-02","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eia-steo-2026-12-08","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","intl-trade-full-report-2026-12-08","ism-manufacturing-2026-12-01","japan-balance-of-payments-2026-12-08","japan-gdp-q3-second-2026-12-08","jgb-2y-auction-2026-11-30","jgb-30y-auction-2026-12-08","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0} -->
