@@ -71,6 +71,14 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"AI has faded as the reason for cuts: November's AI-cited share of Challenger's announced cuts is under 15% (FT-jobs-2026-12-04-1)"** — added 2026-12-05 from the
+  [jobs-2026-12-04 close-out](events/jobs-2026-12-04.md). The report printed **20,992 AI-cited of 75,321 = 27.87%**, up from 3% in October, on a month driven by a few large announcements.
+  Do not carry a one-month low AI share as a trend; one observation, so it retires the "fading now" call as registered, not the broader slow-erosion reading.
+
+- **"Information-sector payrolls (USINFO) fall below October's level in the November report (FT-jobs-2026-12-04-2)"** — added 2026-12-05 from the
+  [jobs-2026-12-04 close-out](events/jobs-2026-12-04.md). November printed **2,739k** against October's revised **2,738k** (+1k, first print, BLS API).
+  Do not read a drift of a few thousand in a 2.7M series as erosion or as recovery; one month's observation, half of the conviction's falsifier, the other half is the December report.
+
 - **"TLT's day-after-Thanksgiving half session prints thin AND not calm: volume below 0.70x its trailing-20 median with |move| at or above 0.80x (FT-sifma-bond-early-close-2026-11-27-1)"** — added 2026-12-04 from the
   [sifma-bond-early-close-2026-11-27 ledger](events/sifma-bond-early-close-2026-11-27.md). TLT's 11-27 volume was **37.46M** against a **38.54M** median, **0.972x** (not thin), with |move| **3.271x** (1.179%).
   Do not quote the 42% (10 of 24) conjunction as a TLT half-day expectation, or read the credit and aggregate ETFs' 0.43x-0.49x thinning as a bond-wide discount; TLT's duration move drew its own volume, and it is one year against a below-even-money base rate.
