@@ -124,3 +124,75 @@ None. `symbols: []`; every call above is a refusal or a watch item. The practica
 
 **Last assessed:** 2026-12-04
 <!-- probe-ref: {"symbols":{},"vix":20.59,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","existing-home-sales-2026-12-09","fomc-2026-12-09","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","intl-trade-full-report-2026-12-08","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-gdp-q3-second-2026-12-08","jgb-2y-auction-2026-11-30","jgb-30y-auction-2026-12-08","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","wholesale-trade-2026-12-09"],"adjacentStrongIds":["fomc-2026-12-09","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[{"url":"https://sca.isr.umich.edu/","status":"DNS_NXDOMAIN","at":"2026-11-05"}]} -->
+
+## Outcome
+
+**Close-out (2026-12-05, D+1).** Macro-print mode, `symbols: []` — no `earnings-cycle` / `intraday-edges`
+instrument attaches; the cache was busted anyway. The print is read from the publisher's own page
+(`www.sca.isr.umich.edu`, HTTP 200 today, `UMICH:` primary) and the tape from Yahoo daily bars re-fetched
+today. The 12-04 payroll figure was **not found** (searches returned only 2025 and earlier reports), so
+the jobs surprise is unread and the attribution question below stays open.
+
+### The print — up 4.2 points on the final, inflation expectations down again
+
+| Field | Dec 2026 prelim | Nov 2026 (final) | Dec 2025 | m/m |
+|---|---|---|---|---|
+| Index of Consumer Sentiment | **55.7** | 51.5 | 52.9 | **+8.2%** |
+| Current Economic Conditions | **50.8** | 49.4 | 50.4 | +2.8% |
+| Index of Consumer Expectations | **58.8** | 52.9 | 54.6 | +11.2% |
+| Year-ahead inflation expectations | **3.5%** | 3.7% | — | **−0.2pp** |
+| Long-run inflation expectations | **3.2%** | 3.3% | — | −0.1pp |
+
+Publisher's wording: *"Interviews for this release were completed November 17 through December 1."*
+*"Consumer sentiment lifted modestly for the second consecutive month, rising about four index points from
+November"*; long-run business conditions and year-ahead unemployment expectations *"jumped to their most
+favorable readings since February 2025"*; *"Worries about stock market volatility are emerging but remain
+relatively limited."* Year-ahead inflation *"ticked down from 3.7% last month to 3.5%"*, still above the
+3.4% of February (before the Iran conflict). No published consensus was found at any pulse, so the size of
+the beat is not stated.
+
+### Forward tests scored (both in [the fragment](../forward-tests/umich-sentiment-prelim-2026-12-04.md))
+
+| Test | Bar | Reading | Verdict |
+|---|---|---|---|
+| FT-…-1 (December lean + easing pump, no print below the final) | 12-04 headline **≥** 11-20 final **51.5** | **55.7** (+4.2) | **pass** |
+| FT-…-2 (pump easing, year-ahead does not rise; premise AAA ≤ $4.25 on 11-30) | 12-04 year-ahead **≤** **3.7%** | **3.5%**; premise met (EIA regular **$3.505** on 11-30, the 12-02 row's direct read; AAA itself 403s, EIA is the proxy, with ~$0.75 of margin) | **pass** |
+
+Both are single observations: FT-1 is a Low-confidence directional call on a 58% base rate that landed, and
+it does not promote the December lean; FT-2 is the second print of the pump-transmission mechanism after
+[FT-umich-sentiment-prelim-2026-11-06-1](umich-sentiment-prelim-2026-11-06.md), so two prints now agree, which
+is still short of the register's 2–3-print bar for promoting anything on its own. Neither kill switch fired,
+and no kill-list entry is owed. Of the other kill switches, Brent > $110 before 11-17 stayed unfired (it was
+$88.61–$97.33 across the sub-window), and no house playbook acquired a macro trigger.
+
+**What the stance got right and where it was cautious.** The base case (headline at or above the final,
+year-ahead no higher) is the outcome. The stance's own risk note, that the 11-17 → 11-30 equity drawdown
+(S&P low **6,910.39** on 11-20, VIX **35.89**) would weigh on FT-1, did not show up in the headline; the
+publisher notes only that stock-volatility worries are *"emerging."* The drawdown was already half-retraced
+by 11-25 and fully retraced by 12-01, which is a reading of the tape, not of survey internals.
+
+### The release morning — not attributable, and not a quiet null
+
+S&P close-to-close on **2026-12-04: −1.470%** (7,405.98 → 7,297.07), against the all-2026 median |move| of
+**0.510%**; VIX **18.46 → 21.67** (+3.2pt). The ledger's attribution falsifier (S&P |move| **under** 0.510%
+while payrolls print within ±50k of consensus) is **not met** on its first leg, so it does not fire. The
+08:30 ET payroll surprise is unread, so none of the −1.47% can be assigned to a 10:00 ET survey that printed
+*up*; a risk-up survey and a down tape on the same morning is itself a sign the survey did not drive it.
+The 2026 prelim-day cohort now reads n=12 (the ten days in the initial research, plus 11-06 **+0.315%** and this **−1.470%**): median |move| **0.627%** against 0.510%, **8 of 12** above (null 6.0), still noise at this n, so no cohort claim is made.
+
+### Handed forward, not decided here
+
+The December final (`umich-sentiment-final-2026-12-18`, past the research horizon, named only) will carry the
+12-01 → 12-14 interviews and print against **55.7**. FOMC 12-09 (hike priced, secondary) sits inside that
+final's window and is the likeliest thing to move it.
+
+**Nothing proposed.** Conviction proposals: none; declared intents: none. Tool for the next reader:
+`UMICH:` page and `tbmics.csv` are the sources; the prelim has no FRED series.
+
+**Loop census (stage a person still had to do):** *sense* is automated; the **verify** step for a
+payroll surprise had no committed source (the jobs ledger's own `## Outcome` was not yet written when this
+ran), so the attribution leg stayed open. A close-out that depends on a same-morning release should read the
+sibling ledger's Outcome first, and the dispatch order did not guarantee it.
+
+**Last assessed:** 2026-12-05
+<!-- probe-ref: {"symbols":{},"vix":21.67,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","existing-home-sales-2026-12-09","fomc-2026-12-09","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","intl-trade-full-report-2026-12-08","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-gdp-q3-second-2026-12-08","jgb-2y-auction-2026-11-30","jgb-30y-auction-2026-12-08","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","wholesale-trade-2026-12-09"],"adjacentStrongIds":["fomc-2026-12-09","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[{"url":"https://sca.isr.umich.edu/","status":"DNS_NXDOMAIN","at":"2026-11-05"}]} -->
