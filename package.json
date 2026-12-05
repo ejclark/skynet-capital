@@ -195,7 +195,7 @@
     "acorn": "8.19.0",
     "dependency-cruiser": "18.9.0",
     "esbuild": "0.28.2",
-    "fast-check": "4.10.3",
+    "fast-check": "4.11.0",
     "husky": "9.1.7",
     "jscpd": "5.4.3",
     "jsdom": "31.0.1",
