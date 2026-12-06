@@ -124,6 +124,20 @@ describe("check: rule 4 is a table, and unknown is not eligible", () => {
     });
     expect(ruleFour("token rotation").verdict).toBe("irreversible");
   });
+  // #8894: "rule 3 met, held: unmapped" lived only in the human summary, so the Routine's step 5
+  // could not name it and #7939's follow-up (g) waited on a line nobody printed.
+  it("lists an unmapped class that meets rule 3 under `unmapped`, and nothing else there", () => {
+    const three = (cls: string) =>
+      ["2026-11-01", "2026-11-02", "2026-11-03"].map((d) => row(d, cls, "match"));
+    // Mapped-irreversible and short-streak classes are held for other reasons, not `unmapped`.
+    const md = doc(
+      ...three("lane recovery"),
+      ...three("spend limits"),
+      row("2026-11-04", "pizza toppings", "match"),
+    );
+    expect(check(md).unmapped).toEqual(["lane recovery"]);
+    expect(check(md).eligible).toEqual([]);
+  });
 
   // #8059: one keyword list reached only some of the seven irreversible classes, so an ask worded
   // around it graduated. Every irreversible class names its acts, and the old words still veto.

@@ -19,14 +19,24 @@
 // lists can read it (the callout into the body, the PR held, the branch opened or deleted), not by
 // his answer, so the digest prints them as one "unseen" line under Needs you and lists each.
 //
+// ADOPTABLE (#8894). A `protected-pr` row the platter sweep would board (`judgeOne` in
+// scripts/platter-sweep.mjs, the same verdict as `platter-sweep --pr`) says so: how many days it has
+// been green, and the one command that boards it. #8731, a protected dependabot bump, was adoptable
+// from 2026-12-01; the loops Routine skipped it twice, its own report line goes nowhere anyone
+// reads, and three digests printed it as a plain unseen row that "waits on a session". Naming the
+// command makes it a repair a session can run, not a row with no owner. A failed verdict read is
+// said on the row as unknown, never read as "not adoptable".
+//
 // Reads are bounded: the open `needs-eric` list and open PRs (both usually handed in from the
 // assignment gather, so free), one search for callouts in comments (10 hits on 2026-11-07), a
 // comment list per hit whose body has no callout, a file list per open PR with neither hold nor
-// auto-merge past the in-flight hour, and one PR lookup per `platter/*` branch with no open PR.
+// auto-merge past the in-flight hour, one PR lookup per `platter/*` branch with no open PR, and
+// for each `protected-pr` row the PR itself and its head's check runs (REST core, page by page).
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { breachOf } from "../envelope-scan.mjs";
+import { defaultExec, judgeOne } from "../platter-sweep.mjs";
 import { calloutLines, decisionLine } from "./ask-card.mjs";
 import { NEEDS_ERIC } from "./decision-callout.mjs";
 import { ghRest, ghRestAll, trustedComment } from "./gh.mjs";
@@ -115,6 +125,40 @@ export function unseenAsks({
   return rows;
 }
 
+const DAY_MS = 86_400_000;
+
+/** The command that boards an adoptable PR onto the platter (docs/process/LOOPS-ROUTINE.md step 4). */
+export const adoptCommand = (number) => `scripts/ship.sh platter adopt ${number}`;
+
+/**
+ * `rows` with the platter sweep's verdict folded into each `protected-pr` row (#8894). `verdicts`
+ * maps a PR number to `judgeOne`'s answer, or to `{ error }` when that read failed. An adoptable
+ * row gains `adoptable: { since, days, command }` and a `why` naming both; a failed read says
+ * "adoptable unknown"; a refusal leaves the row as it was. Pure.
+ *
+ * @param {object[]} rows `unseenAsks` output
+ * @param {Map<number, {adopt?: boolean, since?: string | null, error?: string}>} [verdicts]
+ * @param {number} [now]
+ */
+export function withAdoptable(rows, verdicts = new Map(), now = Date.now()) {
+  return rows.map((r) => {
+    const v = r.case === "protected-pr" ? verdicts.get(r.number) : undefined;
+    if (!v) return r;
+    if (v.error) return { ...r, why: `${r.why} (adoptable unknown: ${v.error})` };
+    if (!v.adopt) return r;
+    const since = v.since ?? null;
+    const days = since ? Math.max(0, Math.floor((now - Date.parse(since)) / DAY_MS)) : null;
+    const command = adoptCommand(r.number);
+    const age = days === null ? "" : ` for ${days}d (green since ${since.slice(0, 10)})`;
+    return {
+      ...r,
+      adoptable: { since, days, command },
+      // " — ", not "; ": `unseenLine` separates rows with "; ".
+      why: `${r.why} — adoptable onto the platter${age}, a session's repair: \`${command}\``,
+    };
+  });
+}
+
 /** The digest's "unseen" line. `null` means the scan could not read, said as unknown. Pure. */
 export function unseenLine(rows, unknown = null) {
   if (rows === null) return `- Unseen: unknown — ${unknown ?? "the scan could not read GitHub"}.`;
@@ -132,7 +176,8 @@ export function protectedTest(root = ROOT) {
 
 /**
  * The live reads. `issues` and `prs` may be handed in from the assignment gather (same REST
- * shapes), which saves both listings. Injectable for specs: `rest` lists, `read` reads one object.
+ * shapes), which saves both listings. Injectable for specs: `rest` lists, `read` reads one object,
+ * `judge(number, files)` is the platter sweep's one-PR verdict.
  */
 export function gatherUnseen({
   rest = ghRestAll,
@@ -143,6 +188,7 @@ export function gatherUnseen({
   listed = [],
   now = Date.now(),
   isProtected = protectedTest(),
+  judge = (number, files) => judgeOne(defaultExec, number, isProtected, files),
 } = {}) {
   const asked = issues ?? rest(`issues?state=open&labels=${NEEDS_ERIC}`);
   const openPrs = prs ?? rest("pulls?state=open");
@@ -180,7 +226,7 @@ export function gatherUnseen({
           ).length,
     }));
 
-  return unseenAsks({
+  const rows = unseenAsks({
     issues: asked,
     commentCallouts,
     prs: prRows,
@@ -189,4 +235,18 @@ export function gatherUnseen({
     listed,
     now,
   });
+  const filesOf = new Map(prRows.map((pr) => [pr.number, pr.files]));
+  const verdicts = new Map();
+  for (const r of rows) {
+    if (r.case !== "protected-pr") continue;
+    try {
+      verdicts.set(r.number, judge(r.number, filesOf.get(r.number)));
+    } catch (err) {
+      const why = String(err?.message ?? err)
+        .split("\n")[0]
+        .slice(0, 120);
+      verdicts.set(r.number, { error: why || "the read failed" });
+    }
+  }
+  return withAdoptable(rows, verdicts, now);
 }

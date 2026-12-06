@@ -90,6 +90,26 @@ export function checksGreen(checkRuns = []) {
   return { green: true, why: "" };
 }
 
+/**
+ * When the head first went green: for each required check its earliest passing completion, and the
+ * latest of those, as an ISO instant; null when a required check has no dated pass. That is the
+ * moment the sweep would first have answered `adopt: true` (#8894: #8731 waited from 12-01 and no
+ * line said how long). A re-run that passes again later does not move it. Pure.
+ */
+export function greenSince(checkRuns = []) {
+  let since = null;
+  for (const name of REQUIRED_CHECKS) {
+    const passed = checkRuns
+      .filter((r) => r.name === name && r.status === "completed" && PASSING.has(r.conclusion ?? ""))
+      .map((r) => r.completed_at)
+      .filter((t) => typeof t === "string" && Number.isFinite(Date.parse(t)))
+      .sort((a, b) => Date.parse(a) - Date.parse(b));
+    if (!passed.length) return null;
+    if (since === null || Date.parse(passed[0]) > Date.parse(since)) since = passed[0];
+  }
+  return since;
+}
+
 /** Why this PR's SHAPE rules it out (closed, draft, another base, a fork, a platter), or null. */
 function shapeRefusal(pr) {
   if (pr.state && pr.state !== "open") return `it is ${pr.state}`;
@@ -139,6 +159,7 @@ export function judgeAdopt({ pr, files = [], isProtected, checkRuns = [] }) {
     adopt: true,
     kind: dependabot ? "dependabot" : "held",
     protected: protectedPaths,
+    since: greenSince(checkRuns),
   };
 }
 
