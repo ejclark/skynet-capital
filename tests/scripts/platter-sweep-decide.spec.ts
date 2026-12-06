@@ -3,6 +3,7 @@ import {
   adoptCandidates,
   bumpLevel,
   checksGreen,
+  greenSince,
   judgeAdopt,
   judgeRebuild,
   openPlatter,
@@ -197,6 +198,25 @@ describe("tasteHold and checksGreen — the two judgments under adopt", () => {
     expect(checksGreen([{ name: "verify", status: "completed", conclusion: "success" }]).why).toBe(
       "no passing `integration tests`",
     );
+  });
+
+  // #8894: the digest says how long an adoptable PR has waited, counted from when it went green.
+  it("dates green as the latest required check's first pass, ignoring later re-runs", () => {
+    const run = (name: string, at: string, conclusion = "success") => ({
+      name,
+      status: "completed",
+      conclusion,
+      completed_at: at,
+    });
+    const runs = [
+      run("verify", "2026-12-01T10:00:00Z"),
+      run("verify", "2026-12-04T10:00:00Z"),
+      run("integration tests", "2026-12-01T09:00:00Z", "failure"),
+      run("integration tests", "2026-12-01T15:04:00Z"),
+    ];
+    expect(greenSince(runs)).toBe("2026-12-01T15:04:00Z");
+    expect(greenSince(runs.slice(0, 2))).toBeNull();
+    expect(greenSince([{ name: "verify", status: "completed", conclusion: "success" }])).toBeNull();
   });
 });
 

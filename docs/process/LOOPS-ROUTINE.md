@@ -48,11 +48,20 @@ would have missed a loop.
    - each `adoptable` PR, oldest first → `scripts/ship.sh platter adopt <number>`. A refusal (a
      red verify on the union, a conflict) is reported and the PR stays as it was; never retried in a
      loop. `refused` needs no action: those PRs keep their own path.
+   - Every `adoptable` PR that did not end on the platter is kept for step 7 as `skipped #N
+     (<reason>)`: the script's own refusal line, or why the step stopped before it (the rebuild
+     failed, the session ran out of time). An adoptable PR never leaves this step unnamed (#8894:
+     #8731 was adoptable from 2026-12-01 and two runs left it off with no reason anywhere). The
+     digest's *Unseen* line names it too, with the same command, so a skip is caught next morning
+     even if this line is never read.
 5. **Graduate** (#7939 slice 3, rule 3 of [`ALIGNMENT.md`](ALIGNMENT.md)). Run
    `node scripts/moneypenny/answer-readback.mjs --ledger --apply`, then
    `node scripts/alignment-graduation.mjs --json` (advisory: it always exits 0).
    - Rows added by the read-back → commit them on a `docs/` branch off `origin/main` and open a
      normal PR with `/ship`, or carry them in the graduation PR below when there is one.
+   - `unmapped` lists each class that meets rule 3 but has no row in `CLASS_MAP`, so nothing can
+     graduate it (#8894). Keep each as `held unmapped <class>` for step 7; adding the row is its
+     own reviewed PR (see *What it may not do*), never this run's.
    - `eligible` empty and `sendBack` empty → note it, go to step 6.
    - For each class in `eligible`: look for an open PR whose head is its `branch`
      (`gh api "repos/{owner}/{repo}/pulls?state=open&head=ejclark:<branch>"`). One is open → note
@@ -75,8 +84,8 @@ would have missed a loop.
    built yet says `pending`. Keep the `clause` for step 7. This step decides and builds nothing: an
    off-goal row is reported, never acted on here. About 20 REST reads.
 7. **Report in one line.** `loops: audit <due|not due>[, filed N bugs, M proposals] · flip <due|not
-   due>[, readied N of M] · platter <clean|rebuilt #N → #M>[, adopted N] · graduate <none|opened #N for
-   <class>|PR open|sent back <class>> · profile <clean|routed N> · scorecard <n> open · <n> asks · <n> two-home · journeys
+   due>[, readied N of M] · platter <clean|rebuilt #N → #M>[, adopted N][, skipped #N (<reason>); …] ·
+   graduate <none|opened #N for <class>|PR open|sent back <class>>[, held unmapped <class>, …] · profile <clean|routed N> · scorecard <n> open · <n> asks · <n> two-home · journeys
    <green|red|unknown> · phone <value|pending> · back <value|pending>` (the last clause is step 6's
    `clause`, verbatim; a number it could not read is `?`). A day with nothing due ends here: that
    line is the whole run. The Routine writes no digest of its own.

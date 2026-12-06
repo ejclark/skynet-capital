@@ -8,6 +8,13 @@ export interface PlatterInfo extends RebuildVerdict {
 }
 
 export function everyPage(exec: Exec, path: string, pick?: (page: unknown) => unknown[]): unknown[];
+export const defaultExec: Exec;
+export function judgeOne(
+  exec: Exec,
+  number: number,
+  isProtected: (path: string) => boolean,
+  files?: string[] | null,
+): AdoptVerdict;
 export function protectedTest(root?: string): (path: string) => boolean;
 export function sweep(opts?: {
   exec?: Exec;

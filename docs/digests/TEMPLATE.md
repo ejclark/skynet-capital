@@ -46,6 +46,7 @@
 
 -
 - <`node scripts/digest-scan.mjs --learning`, verbatim — unlearned incidents are a count here, never a Needs-you item (#4212).>
+- <`node scripts/digest-scan.mjs --needs-you`'s *Unseen* line, verbatim, with each item that says `adoptable onto the platter … scripts/ship.sh platter adopt <n>` closed as a repair (#8894): before writing the digest file (adopt refuses an unclean tree), this session runs that command once (the loops Routine's step 4 act, which re-judges the PR, boards it and never merges), then writes the result on the item: `adopted onto #<platter>` or `refused: <its reason>`. Never "waits on a session": that wording, with no owner named, kept #8731 off the platter through three digests. Not a Needs-you item and no tap for him; the platter still merges only by his hand.>
 - <`npm run rank -- --digest` line 1: "Rank since …: N moved up · M retired · K new.">
 - <`npm run thrash:scan -- --digest --file` Noise lines, verbatim; its Needs-you lines go above.>
 
