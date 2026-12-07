@@ -328,6 +328,85 @@ describe("serveNetWorthJson", () => {
     expect((body.total as { bookedPl: string }).bookedPl).toBe("—");
   });
 
+  describe("booked-P/L records (#8285)", () => {
+    const fill = (orderId: string, side: "buy" | "sell", price: number, at: string) => ({
+      orderId,
+      participantId: "human-eric",
+      symbol: "AAPL",
+      side,
+      quantity: 10,
+      filledQuantity: 10,
+      price,
+      status: "filled",
+      at,
+      source: "stream",
+    });
+    type RecordRow = { id: string; records?: { kind: string; amount: string }[] };
+    const ericRow = (out: Answer): RecordRow =>
+      must(
+        (answered(out).accounts as RecordRow[]).find((a) => a.id === "human-eric"),
+        "eric row",
+      );
+
+    it("derives the records from the durable fill ledger's closed trips", async () => {
+      const { res, out } = fakeRes();
+      const readTradeActivity = async () => [
+        fill("b1", "buy", 100, "2026-11-03T15:00:00.000Z"),
+        fill("s1", "sell", 130, "2026-11-04T15:00:00.000Z"),
+      ];
+      await serveNetWorthJson(
+        res,
+        configWith({ resolveOwnerIds: () => ["human-eric"], readTradeActivity } as never),
+        session,
+      );
+      expect(ericRow(out).records).toEqual([
+        expect.objectContaining({ kind: "biggest-win", amount: "+$300" }),
+        expect.objectContaining({ kind: "best-day", amount: "+$300" }),
+      ]);
+    });
+
+    it("omits them with no durable ledger, rather than reading the broker's bounded window", async () => {
+      const { res, out } = fakeRes();
+      await serveNetWorthJson(res, configWith({ resolveOwnerIds: () => ["human-eric"] }), session);
+      expect(ericRow(out).records).toBeUndefined();
+    });
+
+    it("omits them when the durable ledger holds nothing for the account, rather than falling back to the broker's window", async () => {
+      const { res, out } = fakeRes();
+      const board = [
+        {
+          ...eric,
+          activity: [
+            fill("b1", "buy", 100, "2026-11-03T15:00:00.000Z"),
+            fill("s1", "sell", 130, "2026-11-04T15:00:00.000Z"),
+          ],
+        },
+        sauron,
+      ];
+      await serveNetWorthJson(
+        res,
+        configWith({
+          resolveOwnerIds: () => ["human-eric"],
+          readTradeActivity: async () => [],
+          hub: { getState: () => ({ generatedAt: "t", participants: board, collisions: [] }) },
+        } as never),
+        session,
+      );
+      expect(ericRow(out).records).toBeUndefined();
+    });
+
+    it("omits them for an account with no closed trade — no zero row", async () => {
+      const { res, out } = fakeRes();
+      const readTradeActivity = async () => [fill("b1", "buy", 100, "2026-11-03T15:00:00.000Z")];
+      await serveNetWorthJson(
+        res,
+        configWith({ resolveOwnerIds: () => ["human-eric"], readTradeActivity } as never),
+        session,
+      );
+      expect(ericRow(out).records).toBeUndefined();
+    });
+  });
+
   describe("the hero's extras (#3689 slice 3)", () => {
     const heroConfig = (spy: { t: string; c: number }[] | undefined) =>
       configWith({

@@ -1,3 +1,4 @@
+import type { BookedRecord } from "./booked-records.js";
 import { formatCurrency, formatSigned, formatSignedPercent, plClass } from "./render-atoms.js";
 
 /**
@@ -71,6 +72,8 @@ export interface AccountNetWorthInput {
   /** The first day the account held money (ISO) — where its record begins (#5211). Omitted when
    *  the full-history read failed, and then no window is clipped. */
   readonly historyStart?: string;
+  /** The account's booked-P/L records (#8285, `booked-records.ts`); omitted with no durable ledger. */
+  readonly bookedRecords?: readonly BookedRecord[];
 }
 
 /** SPY's return per window (`benchmark-returns.ts`); a window it doesn't cover is absent. */
@@ -175,6 +178,9 @@ interface AccountNetWorthView extends NetWorthStatsView {
   readonly name: string;
   readonly kind: "human" | "bot";
   readonly error?: string;
+  /** Booked-P/L records (#8285) — present only when the account has closed a trade, and only from
+   *  the durable fill ledger, so a record is never bounded by the broker's recent-order window. */
+  readonly records?: readonly BookedRecord[];
 }
 
 export interface AccountsNetWorthView {
@@ -443,6 +449,7 @@ export function accountsNetWorthView(
     name: a.name,
     kind: a.kind,
     ...(a.error ? { error: a.error } : {}),
+    ...(a.bookedRecords && a.bookedRecords.length > 0 ? { records: a.bookedRecords } : {}),
     // An errored account renders "—" throughout regardless of what equity it carries — the route
     // already omits equity on error, but the view stays self-consistent even if a caller doesn't.
     ...netWorthStatsView(
