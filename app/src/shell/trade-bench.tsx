@@ -51,6 +51,8 @@ export interface StageProps {
   readonly symbol: string;
   /** `?shares=` (#8250): a practice pick's whole-share count, seeded into the share ticket. */
   readonly initialShares?: number;
+  /** Called once the ticket has taken `initialShares`, so the route spends it (#8998). */
+  readonly onInitialSharesTaken?: () => void;
   readonly play: string;
   readonly strike: string;
   readonly expiration: string;
@@ -171,6 +173,7 @@ function Pane({
       onPreset={props.onPreset}
       initialSymbol={symbol || undefined}
       {...(props.initialShares !== undefined ? { initialShares: props.initialShares } : {})}
+      {...(props.onInitialSharesTaken ? { onInitialSharesTaken: props.onInitialSharesTaken } : {})}
       onSymbolCommit={props.onSymbolCommit}
       initialStrike={strike || undefined}
       onStrikeCommit={props.onStrikeCommit}
