@@ -52,6 +52,8 @@ describe("claimNext — the post-mark recount reads the in-flight list fresh (#8
         "#!/bin/sh",
         `printf '%s\\n' "$*" >> "${ghLog}"`,
         'case "$*" in',
+        // GraphQL refused (a flaky `gh issue edit`), only when a case asks for it
+        `  *"--remove-label in-progress"*) [ -n "$GH_FAIL_EDIT" ] && exit 1; echo '{}' ;;`,
         "  *git/ref/tags/*) exit 1 ;;", // no lease held yet
         `  *git/tags*) echo '{"sha":"stamp"}' ;;`,
         "  *) echo '{}' ;;",
@@ -70,6 +72,7 @@ describe("claimNext — the post-mark recount reads the in-flight list fresh (#8
 
   afterEach(() => {
     process.env.PATH = saved.PATH;
+    delete process.env.GH_FAIL_EDIT;
     if (saved.GITHUB_OUTPUT === undefined) delete process.env.GITHUB_OUTPUT;
     else process.env.GITHUB_OUTPUT = saved.GITHUB_OUTPUT;
     rstest.restoreAllMocks();
@@ -140,6 +143,23 @@ describe("claimNext — the post-mark recount reads the in-flight list fresh (#8
     expect(w.live().length).toBeLessThanOrEqual(6);
     expect(readFileSync(out, "utf8")).not.toContain("number=");
     expect(w.notes).toEqual([S.number]);
+  });
+
+  it("takes the withdrawn mark off over REST when `gh issue edit` fails, before the lease goes", () => {
+    // Without the fallback the lease is deleted and `in-progress` stays: a seat counted in flight
+    // that no build and no lease stand behind (#8227 note on #8075).
+    process.env.GH_FAIL_EDIT = "1";
+    const r = claimNext(T0 + 2000, "abc", world(true).deps);
+    expect(r).toMatchObject({ claimed: false, lane: "feedback" });
+    const calls = readFileSync(ghLog, "utf8").split("\n");
+    const unmark = calls.findIndex((c) =>
+      c.endsWith(`-X DELETE repos/{owner}/{repo}/issues/${S.number}/labels/in-progress`),
+    );
+    const unlease = calls.findIndex((c) =>
+      c.endsWith(`-X DELETE repos/{owner}/{repo}/git/refs/tags/claim/feedback-${S.number}`),
+    );
+    expect(unmark).toBeGreaterThan(-1);
+    expect(unlease).toBeGreaterThan(unmark);
   });
 
   it("keeps the sweep's claim when the fresh read still fits the cap", () => {
