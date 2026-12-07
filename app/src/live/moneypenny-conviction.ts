@@ -67,7 +67,8 @@ export function convictionCardText(drafted: ChatConvictionDraft): string {
     ...over,
     card.check,
     card.timing,
-    `— tap “Hand it to my bots” to save it and let your bots steer by it, “Save it as a draft” to keep it, or “Not now”. nothing is saved until you tap.`,
+    // its exits are the card's own buttons (#7614); the text keeps only the consent (#7541)
+    "— nothing is saved until you tap.",
   ].join("\n\n");
 }
 
