@@ -139,6 +139,23 @@ describe("the CLI /ears runs", () => {
     expect(none.stderr).toContain("no stateDiagram block");
     const broken = run(["--stdin"], "```mermaid\nstateDiagram-v2\n  a --> \n```\n");
     expect(broken.status).not.toBe(0);
-    expect(broken.stderr).toMatch(/does not lint/);
+    expect(broken.stderr).toMatch(/does not parse/);
+  });
+
+  // #8477: #3786's body has a stateDiagram that parses beside flowcharts carrying a rule-11 classDef
+  // colour. That finding is house policy on a block that parses — it must not cost the lifecycle.
+  it("still reads the lifecycle when another block has only a policy finding", () => {
+    const md = [
+      "```mermaid\nflowchart LR\n  a --> b\n  classDef hot fill:#5A120D,stroke:#123456\n  class a hot\n```",
+      "```mermaid\nstateDiagram-v2\n  idle --> run: the lane wakes\n  run --> idle: its PR merges\n```",
+    ].join("\n\n");
+    const models = stateModels(md);
+    expect(models).toHaveLength(1);
+    expect(String(models[0]?.type)).toMatch(/^stateDiagram/);
+    const cli = run(["--stdin", "--system", "the lane"], md);
+    expect(cli.status).toBe(0);
+    expect(cli.stdout).toContain(
+      "WHILE `idle`, WHEN the lane wakes, the lane shall move to `run`.",
+    );
   });
 });

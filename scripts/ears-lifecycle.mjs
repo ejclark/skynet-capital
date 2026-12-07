@@ -160,7 +160,12 @@ export function specScaffold(results) {
   return `import { describe, it } from "@rstest/core";\n\n${body}\n`;
 }
 
-/** Every state diagram's model in a markdown text, read through the lint CLI (the --ast harness). */
+/**
+ * Every state diagram's model in a markdown text, read through the lint CLI (the --ast harness).
+ * Only a block that does not PARSE is fatal: mermaid-lint also exits 1 on house-policy findings
+ * (a rule-11 classDef colour, say) in blocks that parse, and its JSON still carries every parsed
+ * model — throwing on those cost #3786 its whole lifecycle over a flowchart's colour (#8477).
+ */
 export function stateModels(markdown) {
   let out;
   try {
@@ -173,12 +178,17 @@ export function stateModels(markdown) {
       },
     );
   } catch (error) {
-    const stdout = /** @type {{ stdout?: string }} */ (error).stdout;
-    const problems = stdout ? JSON.parse(stdout).problems : [String(error)];
-    throw new Error(`a mermaid block does not lint:\n${problems.join("\n")}`);
+    out = /** @type {{ stdout?: string }} */ (error).stdout;
+    if (!out) throw new Error(`a mermaid block does not parse:\n${String(error)}`);
   }
-  return JSON.parse(out)
-    .diagrams.map((d) => d.model)
+  const { problems, diagrams } = JSON.parse(out);
+  const broken = diagrams.filter((d) => !d.ok).map((d) => `line ${d.line}:`);
+  if (broken.length) {
+    const own = problems.filter((p) => broken.some((at) => p.startsWith(at)));
+    throw new Error(`a mermaid block does not parse:\n${(own.length ? own : problems).join("\n")}`);
+  }
+  return diagrams
+    .map((d) => d.model)
     .filter((m) => String(m?.type ?? "").startsWith("stateDiagram"));
 }
 
