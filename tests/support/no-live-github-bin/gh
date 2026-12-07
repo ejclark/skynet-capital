@@ -1,0 +1,8 @@
+#!/bin/sh
+# The `gh` every test finds first on PATH (rstest.config.ts, #8289 slice 2, #8934). Blank tokens and
+# an empty GH_CONFIG_DIR sign gh out on Linux, but on a signed-in Mac gh still finds its token in the
+# keychain, so tests there spent the shared REST allowance. This stand-in refuses every command the
+# way signed-out gh refuses one (exit 4, gh's "authentication required"), before any request.
+# A spec that needs GitHub puts its own stub dir ahead of this one on PATH.
+echo "gh: no live GitHub in a test (#8934). Stub gh in the spec that needs it." >&2
+exit 4
