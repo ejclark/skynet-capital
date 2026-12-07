@@ -112,7 +112,9 @@ export function createBuiltPlanReader(
             timelineSaysBuilt(await readTimeline(plan));
           cache.set(plan, { built, at: now });
         } catch {
-          // Left unread and uncached: the plan is not built as far as any member is told.
+          // Unread: the plan is not built as far as any member is told. An expired entry goes too,
+          // or a plan once read as built would keep reading built for as long as GitHub is down.
+          cache.delete(plan);
         }
       }),
     );

@@ -191,6 +191,27 @@ describe("a matched filing reads fixed only when its plan was built (#8077)", ()
     expect((await failing([10])).size).toBe(0);
   });
 
+  it("stops reading a plan built once its cache expires and GitHub cannot be read", async () => {
+    const live = github({ 5206: { state: "closed", state_reason: "completed" } });
+    let down = false;
+    const read = createBuiltPlanReader({ token: "t", repo: "x/y" }, (method, url) =>
+      down ? Promise.reject(new Error("github down")) : live(method, url),
+    );
+    rstest.useFakeTimers({ toFake: ["Date"] });
+    try {
+      rstest.setSystemTime(new Date("2026-11-24T12:00:00Z"));
+      expect([...(await read([5206]))]).toEqual([5206]);
+      down = true;
+      // Inside five minutes the cached answer stands; past them an unread plan is unbuilt.
+      rstest.setSystemTime(new Date("2026-11-24T12:04:00Z"));
+      expect([...(await read([5206]))]).toEqual([5206]);
+      rstest.setSystemTime(new Date("2026-11-24T12:06:00Z"));
+      expect((await read([5206])).size).toBe(0);
+    } finally {
+      rstest.useRealTimers();
+    }
+  });
+
   it("is dark without the feedback token", () => {
     expect(resolveBuiltPlanReader({})).toBeUndefined();
     expect(resolveBuiltPlanReader({ SKYNET_FEEDBACK_GITHUB_TOKEN: "x" })).toBeInstanceOf(Function);

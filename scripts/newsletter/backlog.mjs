@@ -27,6 +27,8 @@ export const FEEDBACK_PILE_MAX = 20;
 export const FEEDBACK_OLDEST_DAYS = 14;
 
 const names = (issue) => (issue.labels ?? []).map((l) => (typeof l === "string" ? l : l.name));
+/** Same shape as triage-assess.mjs's KNOWN_PROBLEM; inlined so the meter loads no lane code. */
+const IA_MATCH = /^ia-U\d+$/;
 const days = (ms) => Number((ms / DAY).toFixed(1));
 
 /**
@@ -40,12 +42,15 @@ export function backlogStock(issues, asOfMs) {
   const age = (at) => asOfMs - Date.parse(at);
   const plans = rows.filter((r) => r.names.includes("plan"));
   const unreadyPlans = plans.filter(unready);
-  // The flip's own pool (scripts/flip-due.mjs): feedback not ready, not parked, not being built.
+  // The flip's own pool (scripts/flip-due.mjs): feedback not ready, not parked, not being built,
+  // and not a filing matched to a known IA problem (`ia-U<row>`, fixed with its row, #8005). The
+  // IA rule lives here, not in flip-due, so the weekly page and the flip's trigger read one pile.
   const feedback = rows.filter(
     (r) =>
       r.names.includes("feedback") &&
       unready(r) &&
       !r.names.includes("in-progress") &&
+      !r.names.some((n) => IA_MATCH.test(n)) &&
       parkedBy(r.names).length === 0,
   );
   const feedbackAges = feedback.map((r) => age(r.createdAt));
