@@ -11,6 +11,15 @@ describe("the companion's system prompt", () => {
     expect(COMPANION_SYSTEM_PROMPT).toContain("you have no tool that does so");
   });
 
+  // #8989: #8920 had her say a draft was "ready to send from the card", and dropped the only line
+  // that named the word that files it. #7935 made "submit" the one word ("remove 'send' as a
+  // shorthand"), so a member who typed "send it" filed nothing. The filing step names submit.
+  it("tells her a draft is ready to submit, never to send (#7935, #8989)", () => {
+    const filing = COMPANION_SYSTEM_PROMPT.split("FILING SOMETHING:")[1]?.split("\n\n")[0] ?? "";
+    expect(filing).toContain('replying "submit"');
+    expect(filing).not.toMatch(/ready to send/i);
+  });
+
   // Eric, 2026-11-13: "Stage a trade for nvda" got "I don't stage trades. That's on you at Trade."
   // in production, ten hours after the staging tool shipped. The never-an-order rule's own fallback
   // ("say plainly that you don't place orders") read as the answer to a staging ask; the carve-out

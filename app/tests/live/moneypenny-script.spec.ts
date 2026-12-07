@@ -1,3 +1,4 @@
+import { SUBMIT } from "../../src/live/moneypenny-filing";
 import { linkPieces } from "../../src/live/moneypenny-links";
 import { readMarkdown } from "../../src/live/moneypenny-markdown";
 import {
@@ -19,6 +20,7 @@ import {
   SETUP_PATH,
   STATUS_CHECK,
   scriptedDraft,
+  settledCard,
 } from "../../src/live/moneypenny-script";
 
 // Moneypenny's script (handoff 2026-09-03 §6) — the pure half of the rail. Every branch of the
@@ -174,8 +176,28 @@ describe("failure and draft lines", () => {
     const card = draftCard({ kind: "bug", title: "Fix it", details: "It breaks." });
     expect(card).toContain("[bug] Fix it");
     expect(card).toContain("It breaks.");
-    expect(card).toMatch(/— nothing is filed until you send it\.$/);
+    expect(card).toMatch(/— nothing is filed until you submit it\.$/);
     expect(card).not.toMatch(/"submit"|"never mind"/);
+  });
+  // #8989: the card's consent line named "send", but only "submit" files (#7935). The verb the
+  // card names is the one word a member can type to file it, and no other.
+  it("the draft card's consent names the one word that files it (#7935, #8989)", () => {
+    const card = draftCard({ kind: "bug", title: "Fix it", details: "It breaks." });
+    const verb = /until you (\w+) it\.$/.exec(card)?.[1] ?? "";
+    expect(SUBMIT.test(verb)).toBe(true);
+    expect(card).not.toMatch(/\bsend\b/i);
+  });
+  it("a settled card drops its consent line, whichever wording it was saved with (#8673)", () => {
+    const body = "[bug] Fix it\n\nIt breaks.";
+    expect(settledCard(draftCard({ kind: "bug", title: "Fix it", details: "It breaks." }))).toBe(
+      body,
+    );
+    // saved between #8920 and #8989
+    expect(settledCard(`${body}\n\n— nothing is filed until you send it.`)).toBe(body);
+    // saved before #7541
+    expect(settledCard(`${body}\n\n— reply "submit" to file it, or "never mind" to drop it.`)).toBe(
+      body,
+    );
   });
   it("a draft matched to a known problem says what it adds to, before its consent (#8005)", () => {
     const card = draftCard({

@@ -27,7 +27,7 @@ describe("formatTranscript", () => {
   });
 
   it("keeps a draft card's own text as-is", () => {
-    const card = "[bug] Title\n\ndetails\n\n— nothing is filed until you send it.";
+    const card = "[bug] Title\n\ndetails\n\n— nothing is filed until you submit it.";
     expect(formatTranscript([msg("draft", card)])).toBe(card);
   });
 });
