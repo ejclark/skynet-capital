@@ -42,8 +42,9 @@ export function switchableBots(accounts: readonly OwnedAccount[]): readonly Owne
  * hold ("Suspended"), its owner's watch only ("Watching", places nothing, exits included), or its
  * owner's stop opening or a tripped breaker ("Exits only", still sells what it holds). The words
  * are the Bots screen's own (src/server/ops-status-service.ts `botStanding`), so the two surfaces
- * never disagree about one bot. The house mode is not in this menu's payloads, so a house watching
- * every bot is said on the Bots screen, not here.
+ * never disagree about one bot. The two holds only the bots process knows, the house mode and the
+ * readiness gate, ride the settings row as `watching` (#9018), so a house that only watches never
+ * reads "Trading" here while the Bots screen says it places nothing.
  */
 type BotRowState =
   | { readonly kind: "suspended"; readonly why?: string }
@@ -51,9 +52,13 @@ type BotRowState =
   | { readonly kind: "exits"; readonly why: string }
   | { readonly kind: "trading" };
 
+/** The server's words lead lowercase (they follow "watching: " on the Bots screen); a note leads capitalised. */
+const sentence = (words: string): string => words.charAt(0).toUpperCase() + words.slice(1);
+
 function botRowState(bot: OwnedAccount, fleetSuspended: boolean): BotRowState {
   if (bot.suspended === true) return { kind: "suspended" };
   if (fleetSuspended) return { kind: "suspended", why: "Held by the fleet-wide suspend" };
+  if (bot.watching) return { kind: "watching", why: sentence(bot.watching) };
   if (bot.settings?.watchOnly) return { kind: "watching", why: "Its owner set it to watch only" };
   if (bot.breaker) return { kind: "exits", why: `Held by the ${bot.breaker} breaker` };
   if (bot.settings?.holdOpens) return { kind: "exits", why: "Its owner stopped new positions" };
