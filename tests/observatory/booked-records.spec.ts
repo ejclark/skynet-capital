@@ -117,6 +117,37 @@ describe("booked-P/L records (#8285)", () => {
     });
   });
 
+  describe("given a spread closed in one multi-leg order", () => {
+    const trips = [
+      trip("2026-11-05T15:00:00.000Z", 800, { orderId: "leg-short", symbol: "SPY261120P00500000" }),
+      trip("2026-11-05T15:00:00.000Z", -1_000, {
+        orderId: "leg-long",
+        symbol: "SPY261120P00490000",
+      }),
+    ];
+    const parentOf = new Map([
+      ["leg-short", "spread-1"],
+      ["leg-long", "spread-1"],
+    ]);
+
+    it("scores the spread as one close, so a winning leg never reads as a win", () => {
+      const r = Object.fromEntries(
+        bookedRecords({ trips }, { parentOf }).records.map((x) => [x.kind, x]),
+      );
+      expect(r["biggest-win"]).toBeUndefined();
+      expect(r["biggest-loss"]?.amount).toBe("−$200");
+      expect(r["biggest-loss"]?.symbol).toBe("SPY261120P00500000 / SPY261120P00490000");
+    });
+  });
+
+  describe("given a close that rounds to $0", () => {
+    it("is no result, so it sets no record", () => {
+      expect(
+        bookedRecords({ trips: [trip("2026-11-03T15:00:00.000Z", 0.4, { orderId: "a" })] }).records,
+      ).toEqual([]);
+    });
+  });
+
   describe("booking days are US/Eastern calendar days", () => {
     it("puts a close at 01:00 UTC on the previous Eastern day", () => {
       const days = bookingDays([trip("2026-11-04T01:00:00.000Z", 10)]);

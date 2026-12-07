@@ -371,6 +371,30 @@ describe("serveNetWorthJson", () => {
       expect(ericRow(out).records).toBeUndefined();
     });
 
+    it("omits them when the durable ledger holds nothing for the account, rather than falling back to the broker's window", async () => {
+      const { res, out } = fakeRes();
+      const board = [
+        {
+          ...eric,
+          activity: [
+            fill("b1", "buy", 100, "2026-11-03T15:00:00.000Z"),
+            fill("s1", "sell", 130, "2026-11-04T15:00:00.000Z"),
+          ],
+        },
+        sauron,
+      ];
+      await serveNetWorthJson(
+        res,
+        configWith({
+          resolveOwnerIds: () => ["human-eric"],
+          readTradeActivity: async () => [],
+          hub: { getState: () => ({ generatedAt: "t", participants: board, collisions: [] }) },
+        } as never),
+        session,
+      );
+      expect(ericRow(out).records).toBeUndefined();
+    });
+
     it("omits them for an account with no closed trade — no zero row", async () => {
       const { res, out } = fakeRes();
       const readTradeActivity = async () => [fill("b1", "buy", 100, "2026-11-03T15:00:00.000Z")];

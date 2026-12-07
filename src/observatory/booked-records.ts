@@ -19,8 +19,10 @@ import { formatSigned, formatSignedPercent, plClass } from "./render-atoms.js";
  * - **A booking day** is the sum of every trip's realized result closed that US/Eastern calendar
  *   day, order id or not: the ledger did book it. The day totals add up to the ledger's realized
  *   total exactly — specced.
+ * - **A spread closed in one multi-leg order is one close**: the caller hands in each leg order's
+ *   parent (`parentOf`), so a winning short leg never stands in for a vertical that lost.
  * - **No record without a result.** An account with no winning close shows no win record rather
- *   than a $0 one; with no closed trips there is no row at all.
+ *   than a $0 one (a result that rounds to $0 is no result); with no closed trips there is no row.
  * - **A tie keeps the first close that set it** — a record is broken only by a strictly bigger one.
  * - Every figure is formatted here; the browser renders and never re-derives (the observatory
  *   doctrine). Each record carries a word and a sign, never hue alone (`docs/BRAND.md`).
@@ -88,18 +90,20 @@ export function bookingDays(
     .sort((a, b) => a.day.localeCompare(b.day));
 }
 
-/** Trips grouped by closing order, in ledger order. Trips with no order id are left out. */
-function closesOf(trips: readonly RoundTrip[]): Close[] {
+/** Trips grouped by closing order, in ledger order. Trips with no order id are left out. A leg of a
+ *  multi-leg order groups under its parent (`parentOf`), so a spread close is one close. */
+function closesOf(trips: readonly RoundTrip[], parentOf?: ReadonlyMap<string, string>): Close[] {
   const byOrder = new Map<
     string,
     { realized: number; basis: number; closedAt: string; symbols: string[] }
   >();
   for (const t of trips) {
     if (!t.orderId) continue;
-    const c = byOrder.get(t.orderId);
+    const key = parentOf?.get(t.orderId) ?? t.orderId;
+    const c = byOrder.get(key);
     const basis = t.entryPrice * t.quantity;
     if (!c) {
-      byOrder.set(t.orderId, {
+      byOrder.set(key, {
         realized: t.realized,
         basis,
         closedAt: t.closedAt,
@@ -173,29 +177,30 @@ function dayRecord(kind: BookedRecordKind, d: BookingDay): BookedRecord {
 /** The four booked-P/L records for one account, from its closed round trips only. */
 export function bookedRecords(
   ledger: Pick<RoundTripLedger, "trips">,
-  timezone: string = MARKET_TIMEZONE,
+  opts: { readonly parentOf?: ReadonlyMap<string, string>; readonly timezone?: string } = {},
 ): BookedRecordsView {
+  const timezone = opts.timezone ?? MARKET_TIMEZONE;
   const dayOf = marketDayKeyer(timezone);
-  const closes = closesOf(ledger.trips);
+  const closes = closesOf(ledger.trips, opts.parentOf);
   const days = bookingDays(ledger.trips, timezone);
   const win = pick(
     closes,
-    (c) => c.realized > 0,
+    (c) => Math.round(c.realized) > 0,
     (a, b) => a.realized > b.realized,
   );
   const loss = pick(
     closes,
-    (c) => c.realized < 0,
+    (c) => Math.round(c.realized) < 0,
     (a, b) => a.realized < b.realized,
   );
   const best = pick(
     days,
-    (d) => d.realized > 0,
+    (d) => Math.round(d.realized) > 0,
     (a, b) => a.realized > b.realized,
   );
   const worst = pick(
     days,
-    (d) => d.realized < 0,
+    (d) => Math.round(d.realized) < 0,
     (a, b) => a.realized < b.realized,
   );
   const records: BookedRecord[] = [];

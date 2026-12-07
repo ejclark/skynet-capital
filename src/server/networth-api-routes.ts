@@ -1,6 +1,7 @@
 import type { ServerResponse } from "node:http";
 import type { AlpacaPortfolioHistory } from "../alpaca/alpaca-trading-client.js";
 import { DAY_MS } from "../domain/time.js";
+import type { TradeActivityRecord } from "../observatory/activity-record.js";
 import { BENCHMARK_LOOKBACK_DAYS, benchmarkReturns } from "../observatory/benchmark-returns.js";
 import { bookedRecords } from "../observatory/booked-records.js";
 import { deskLedger } from "../observatory/desk-data.js";
@@ -88,6 +89,18 @@ async function spyBenchmark(
   return bars ? benchmarkReturns(bars) : {};
 }
 
+/** The account's booked-P/L records (#8285) over its durable fill ledger. Only called with lines in
+ *  it: an empty one would fall back to the broker's bounded window, which is no record. Each leg of
+ *  a multi-leg order is grouped under its parent, so a spread close counts once. */
+function recordsOf(
+  found: Pick<ParticipantSnapshot, "id" | "activity">,
+  records: readonly TradeActivityRecord[],
+): AccountNetWorthInput["bookedRecords"] {
+  const parentOf = new Map<string, string>();
+  for (const r of records) if (r.parentOrderId) parentOf.set(r.orderId, r.parentOrderId);
+  return bookedRecords(deskLedger(found, records), { parentOf }).records;
+}
+
 async function accountNetWorth(
   config: DashboardServerConfig,
   found: {
@@ -173,7 +186,7 @@ async function accountNetWorth(
     ...(typeof unrealizedPl === "number" && Number.isFinite(unrealizedPl) ? { unrealizedPl } : {}),
     ...(allTimeHigh ? { allTimeHigh } : {}),
     ...(historyStart ? { historyStart } : {}),
-    ...(records ? { bookedRecords: bookedRecords(deskLedger(found, records)).records } : {}),
+    ...(records && records.length > 0 ? { bookedRecords: recordsOf(found, records) } : {}),
     windows,
   };
 }
