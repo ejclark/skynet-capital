@@ -86,6 +86,11 @@ whether it's ready.
    - When the diff relaxes a condition in a predicate several callers share, or adds a new kind or
      value to a shared flag, enum or marker, grep every caller and reader of it, not only the one the
      task names, and say what each now returns for an input the task never mentioned.
+   - When the diff drops or loosens an ownership or visibility check, or returns a field or runs a
+     lookup for viewers who got none before, name every reader of that field (client links, section
+     switches, caches) and where each lands for a viewer who does not own the account, and the path's
+     per-request cost now that every viewer pays it, against the 150 ms every-common-GET row of
+     `npm run stability:budget`. Report any reader that breaks and any cost only owners paid before.
    - For every test a diff uses to decide 'this is already done or in flight' (a file exists, an id was
      seen, an open PR holds the branch), say what re-opens it when the new request differs from the old
      and how long a stalled one can hold the slot, and report any marker with neither a re-open path
