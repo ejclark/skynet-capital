@@ -77,9 +77,9 @@ whether it's ready.
      stamp, sentence or offered move the client shows about such a state (filed, sent, parked,
      linked), name the stored or server-decided fact it asserts and the one place that decides it (a
      server gate, the write that stores it); report it when the client reads a stand-in instead
-     (buttons showing, a chat flag, the last message in the list), and say what it reads during a
-     turn in flight, for a member with no linked account, after a reload mid-write, and when a reply
-     lands before the tap.
+     (buttons showing, a chat flag, the last message in the list), and say what it reads in each
+     state where the stand-in and the fact can differ (a turn in flight, a member with no linked
+     account, a reload mid-write, the member saying something before the tap).
    - For every read that feeds a verdict, say what it returns when it fails or its window holds no
      sample, and report it if that equals the all-clear answer. Say too what it returns while still
      loading, and when its key is simply missing from a list the path does not treat as complete

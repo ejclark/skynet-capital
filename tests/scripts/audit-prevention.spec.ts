@@ -210,7 +210,7 @@ describe("the questions every correctness reviewer is asked", () => {
   // (and these two specs) if the next three post-merge audit records on #4153 after 2026-12-07 show
   // no confirmed finding of this shape that the PR's pre-merge review missed.
   const CLIENT_STAND_IN =
-    /each input the derivation ignores\. For every label, stamp, sentence or offered move the client shows.*stored or server-decided fact it asserts and the one place that decides it.*client reads a stand-in.*turn in flight.*no linked account.*reload mid-write.*reply lands before the tap/i;
+    /each input the derivation ignores\. For every label, stamp, sentence or offered move the client shows.*stored or server-decided fact it asserts and the one place that decides it.*client reads a stand-in.*each state where the stand-in and the fact can differ.*turn in flight.*no linked account.*reload mid-write.*member saying something before the tap/i;
 
   it("ask the audit's reviewer what decides a state the client shows, and when its stand-in differs", async () => {
     const { calls } = await audit([], { causes: [] });
