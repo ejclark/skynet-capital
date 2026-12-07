@@ -9,9 +9,9 @@ import { STALE_GRACE_DAYS, staleSymbols } from "../../src/research/print-date-re
  * Armed S1-NVDA and G1-GOOG open a window only on a print the calendar holds. From 2026-11-23 the
  * weekday refresh (.github/workflows/print-dates.yml) computed GOOG's next estimate every day and
  * then failed its push; the red run went unwatched and G1 sat dark with no next print for five
- * weeks. This spec turns that silence into a red `verify` on every pull request opened a week after
- * a playbook symbol's last print passes with nothing ahead (STALE_GRACE_DAYS gives the weekday
- * refresh room to land its PR first). `verify` is pull-request-only, so `main` itself never goes
+ * weeks. This spec turns that silence into a red `verify` on every pull request whose check runs a
+ * week after a playbook symbol's last print passes with nothing ahead (STALE_GRACE_DAYS gives the
+ * weekday refresh room to land its PR first). `verify` is pull-request-only, so `main` itself never goes
  * red on this and no lane is woken: the signal is the next PR's red check, which blocks its merge
  * until someone refreshes (#8994, tests/arch/workflows.spec.ts).
  *
