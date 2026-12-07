@@ -74,6 +74,20 @@ describe("the audit's copy of the review roots", () => {
     for (const p of probes)
       expect([p, isDeepPath(p)]).toEqual([p, audit.some((r) => p.startsWith(r))]);
   });
+
+  // #8084: the standard pass found 1 of the 2 confirmed defects in #7735, the deep pass both. Its
+  // files go deep with no `deep:` override; an observatory view stays off the deep tier.
+  it("routes #7735's capital-flow files deep and observatory views standard", () => {
+    const deep = (p: string) => auditDeep().some((r) => p.startsWith(r));
+    for (const p of ["src/observatory/capital-flow.ts", "src/observatory/capital-flow-census.ts"])
+      expect([p, deep(p)]).toEqual([p, true]);
+    for (const p of [
+      "src/observatory/standings-view.ts",
+      "src/observatory/dashboard-shell.ts",
+      "src/observatory/milestone-banner.ts",
+    ])
+      expect([p, deep(p)]).toEqual([p, false]);
+  });
 });
 
 describe("the audit's copy of the same-defect rule", () => {

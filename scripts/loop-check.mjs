@@ -189,7 +189,10 @@ function run(command) {
   }
 }
 
-const gh = (args) => execFileSync("gh", args, { cwd: ROOT, encoding: "utf8" });
+// maxBuffer: `ghAll` slurps every open issue with its body, which outgrew execFileSync's 1 MB
+// default — run 47868284143 logged `loop-check failed (non-fatal): spawnSync gh ENOBUFS` (#6942).
+// 64 MB is gh.mjs's `sh` figure, for the same reason.
+const gh = (args) => execFileSync("gh", args, { cwd: ROOT, encoding: "utf8", maxBuffer: 64 << 20 });
 
 /** The I/O shell. `post` false prints; true posts unposted due checks to the tracker. */
 /** Every page of a REST list as one array (`--slurp` keeps paginated JSON parseable). */
