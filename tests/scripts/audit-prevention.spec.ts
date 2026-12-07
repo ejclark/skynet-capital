@@ -86,6 +86,22 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(REACH_CLAUSE);
   });
 
+  // A notice can pass its own test and still never reach a person: #8345's read-failed sentence sat
+  // behind a card that returns null with no option rows, and #8293's rate note was spent on a call
+  // piped to /dev/null. Walking the failing input to the line shows both (#8395).
+  const UNSEEN_NOTICE =
+    /every message, log line, sentence or card .* so a person can see a failure.*walk the failing input from its real entry point.*earlier guard, filter or early return stops first.*discards the output/i;
+
+  it("ask the audit's reviewer whether a new failure notice can reach a person", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(UNSEEN_NOTICE);
+  });
+
+  it("ask the reviewer agent the same of a new failure notice", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(UNSEEN_NOTICE);
+  });
+
   // A done-or-in-flight marker with no re-open path and no age limit blocks its item forever while
   // every run stays green: a shelved ask dropped on a re-ask, an open PR holding a slot unaged.
   const STALE_MARKER =
