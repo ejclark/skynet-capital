@@ -2,7 +2,7 @@
   "name": "review-lens replay set",
   "builtOn": "2026-11-01",
   "readAt": "origin/main 597663df1 (shas re-checked 2026-11-01)",
-  "howToRun": "scripts/review-replay.mjs prints what each reviewer gets and scores what comes back; .claude/workflows/review-replay.js fans it out. For each PR a lens runs on, the reviewer gets only `git diff base head` plus read access to the tree at `head`, with no GitHub reads, no docs/LESSONS.md or docs/IDEAS.md, no later commits and no file:line hints, and the lens text with its real examples removed. Scored per PR (a PR with two defects counts once), per facet: a hit is a high or medium finding on `defect.file`, an upper bound until someone reads that it names the same mechanism; a finding on a control counts against the lens, except on a control marked trapFor that facet, which is read by hand. The 21 correctness PRs were produced by the audit's own reviewer + two-refuter design on Fable, so re-running that design re-finds them: a new lens's number must come from the reuse, performance, security and context cases, which no standing reviewer found.",
+  "howToRun": "scripts/review-replay.mjs prints what each reviewer gets and scores what comes back; .claude/workflows/review-replay.js fans it out. For each PR a lens runs on, the reviewer gets only `git diff base head` plus read access to the tree at `head`, with no GitHub reads, no docs/LESSONS.md or docs/IDEAS.md, no later commits and no file:line hints, and the lens text with its real examples removed. Scored per PR (a PR with two defects counts once), per facet: a hit is a high or medium finding on `defect.file`, an upper bound until someone reads that it names the same mechanism; a finding on a control counts against the lens, except on a control marked trapFor that facet, which is read by hand. The 25 correctness PRs were produced by the audit's own reviewer + two-refuter design on Fable, so re-running that design re-finds them: a new lens's number must come from the reuse, performance, security and context cases, which no standing reviewer found.",
   "howThisCouldFlatterALens": [
     "Incumbent advantage: every correctness case was found by post-merge-audit.js on 2026-10-27 at the deep (Fable) tier; replaying the same prompt on the same PRs measures recall of a known answer, not yield on new merges. Compare against the clean controls from the same surge, never alone.",
     "Leakage: each defect has a public issue naming file:line and a later fix PR on main. A lens with GitHub access, or a tree newer than `head`, can read the answer. Run offline at `head`.",
@@ -18,7 +18,7 @@
     "This replay runs reviewers only, not the two refuters. Findings on controls are counted before any refuter, so they overstate manufacture compared with the audit; the one-in-three survival number in each lens's kill rule cannot come from here.",
     "A hit is matched by file. A reviewer that flags the right file for the wrong reason counts until someone reads it and sets mechanism: false on that finding.",
     "docs/review/REVIEW.md, which the pre-merge lens reads, was written by a session that had read this set. A spec bars it from naming a case's PR or file, and its per-path notes state each path's contract, not a case's mechanism, but a note can still point at a case's class. Only a replay with the notes removed (the workflow's args.rulesFile) can say what they add.",
-    "A file match can count a finding the pre-merge job could never post: 5 of the 21 correctness defects (D01, D03, D14, D19, D20) sit in a file their PR never changed. The pre-merge score counts hits in the diff apart and passes only on those; a defect named at its caller counts only on reading.",
+    "A file match can count a finding the pre-merge job could never post: 5 of the 25 correctness defects (D01, D03, D14, D19, D20) sit in a file their PR never changed. The pre-merge score counts hits in the diff apart and passes only on those; a defect named at its caller counts only on reading.",
     "The ia facet was labelled by the session that wrote its lens, from the #895 cluster and the /outpost reshuffle, and each smell's shape came from these cases (#6886 slice 2). Its controls are route and nav PRs whose placement held or executed a written decision; two of them (K18, K21) were later re-homed by a newer decision, so a key or second-home finding there is a trap read by hand, not manufacture. Seven of its nine PRs predate docs/IA.md (2026-09-26), so the lens is judged there on its smells alone. A tenth, #815, was dropped after the first run: it was labelled from #819's body ('/outpost unreachable since #815'), but at #815's head the topbar still links /outpost, so the reviewer that cleared it was right and the label was wrong. A label taken from a later PR's prose is checked against the tree before it counts. I05 was labelled K19, a control, until the first run flagged a dead /app/outpost link in it and #3573 was found fixing exactly that; it is a defect the lens found, so it never counts toward the recall measured on the labels set before the run. On I04 the label names __root.tsx (the tab), and the run named the story order in edition-story.tsx at medium and the tab at low: a file match scores it low-only, a reading scores it a hit."
   ],
   "facets": {
@@ -401,6 +401,74 @@
         "issue": 6291
       },
       "foundBy": "post-merge audit 2026-10-27, deep tier",
+      "confidence": "high"
+    },
+    {
+      "id": "D22",
+      "pr": 9015,
+      "head": "7b98993383284100cea04aa09e9fc7a71a17a47b",
+      "base": "e0b842b56d5df84485d75a4ab0467beead4aa0a7",
+      "mergedOn": "2026-12-07",
+      "isControl": false,
+      "facet": "correctness",
+      "defect": {
+        "file": "app/src/live/moneypenny-moves.ts",
+        "line": 160,
+        "summary": "A failed answer to an ask to file holds the move row back only until the member speaks again: the guard reads her newest line, so one more turn hides the failure",
+        "issue": 9072
+      },
+      "foundBy": "post-merge audit 2026-12-07",
+      "confidence": "high"
+    },
+    {
+      "id": "D23",
+      "pr": 9016,
+      "head": "df5ca989187cfc10aa03834c3236d18f91ba00e4",
+      "base": "7b98993383284100cea04aa09e9fc7a71a17a47b",
+      "mergedOn": "2026-12-07",
+      "isControl": false,
+      "facet": "correctness",
+      "defect": {
+        "file": "app/src/live/moneypenny-script.ts",
+        "line": 222,
+        "summary": "The narrowed own-filing match drops wordings the parent accepted as a status check ('the issue I just filed', 'my last bug report'), so the member's next line files a new issue",
+        "issue": 9071
+      },
+      "foundBy": "post-merge audit 2026-12-07",
+      "confidence": "high"
+    },
+    {
+      "id": "D24",
+      "pr": 9024,
+      "head": "1ec640ae383f6d1cfdb494f64a8c3b839c7f1f0b",
+      "base": "123129dc9c44fe36ffc28a11b3998ae7b99e464d",
+      "mergedOn": "2026-12-07",
+      "isControl": false,
+      "facet": "correctness",
+      "defect": {
+        "file": "src/server/ops-status-service.ts",
+        "line": 210,
+        "summary": "processHold returns null both when nothing holds a bot and when nothing is reported yet, and the menu prints that null as Trading, while the repo's own rule and the Bots screen say not reported",
+        "issue": 9084
+      },
+      "foundBy": "post-merge audit 2026-12-07",
+      "confidence": "high"
+    },
+    {
+      "id": "D25",
+      "pr": 9075,
+      "head": "77403686152c900051ab526f6e67fb5964577468",
+      "base": "5edc3dd502277e82947acfa1c81ce75519e80acf",
+      "mergedOn": "2026-12-07",
+      "isControl": false,
+      "facet": "correctness",
+      "defect": {
+        "file": "scripts/moneypenny/plan-close.mjs",
+        "line": 80,
+        "summary": "A plan whose sub-issues were all declined closes not planned as never built, though slices shipped by PR and its state block names done slices",
+        "issue": 9082
+      },
+      "foundBy": "post-merge audit 2026-12-07",
       "confidence": "high"
     },
     {
@@ -1077,12 +1145,12 @@
     }
   ],
   "counts": {
-    "defectCases": 49,
-    "distinctDefectPRs": 48,
-    "defectIssuesFromAudit": 22,
+    "defectCases": 53,
+    "distinctDefectPRs": 52,
+    "defectIssuesFromAudit": 26,
     "controls": 20,
     "byFacet": {
-      "correctness": 21,
+      "correctness": 25,
       "reuse": 4,
       "performance": 8,
       "security": 3,

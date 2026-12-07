@@ -297,9 +297,83 @@ describe("serveSettingsApi bot-control (#738 phase 9b)", () => {
       "bot-free": undefined,
       "human-eric": undefined,
     });
-    // Its owner's own watch only rides `settings`; nothing reported claims nothing.
+    // Its owner's own watch only rides `settings`, so the process's word for it claims nothing.
     expect((await indexUnder("live", [owner]))["bot-mine"]).toBeUndefined();
-    expect((await indexUnder(undefined, [pinned]))["bot-mine"]).toBeUndefined();
+  });
+
+  // #9084: for 30 s or more after either process restarts nothing is reported, and that is said as
+  // such, never left to read as "nothing holds it" (which the menu prints as "Trading").
+  describe("a bot whose standing is not reported yet is marked so, never left to read as clear", () => {
+    const rowsUnder = async (standing: unknown) => {
+      const config = configWith({
+        controls: controlsWith([]),
+        resolveOwnerIds: () => ["bot-mine", "bot-free", "human-eric"],
+        hub: {
+          getState: () => ({
+            participants: [
+              { id: "bot-mine", displayName: "Mine", kind: "bot" },
+              { id: "bot-free", displayName: "Free", kind: "bot" },
+              eric,
+            ],
+          }),
+        } as never,
+        readBotsStanding: standing as never,
+      });
+      const { res, out } = fakeRes();
+      await serveSettingsApi(get(), res, "/api/settings", config, session);
+      const parsed = JSON.parse(out.body ?? "{}") as { accounts: Record<string, unknown>[] };
+      return Object.fromEntries(
+        parsed.accounts.map((a) => [
+          a.id,
+          { watching: a.watching, unreported: a.standingUnreported },
+        ]),
+      );
+    };
+    const read = (processMode: string | undefined, verdicts: unknown[] | undefined) => () => ({
+      processMode,
+      verdicts,
+      suspendedReason: () => null,
+      opensHeldReason: () => null,
+    });
+    const live = { id: "bot-free", ready: true, reason: "r", wanted: "live", mode: "live" };
+
+    it("the app restarted: no house mode and no verdict yet", async () => {
+      expect(await rowsUnder(read(undefined, undefined))).toEqual({
+        "bot-mine": { watching: undefined, unreported: true },
+        "bot-free": { watching: undefined, unreported: true },
+        "human-eric": { watching: undefined, unreported: undefined },
+      });
+    });
+
+    it("the bots process restarted: a house mode, but no verdict for this bot", async () => {
+      expect(await rowsUnder(read("live", [live]))).toEqual({
+        "bot-mine": { watching: undefined, unreported: true },
+        "bot-free": { watching: undefined, unreported: undefined },
+        "human-eric": { watching: undefined, unreported: undefined },
+      });
+    });
+
+    it("a verdict from a build that predates its mode is not reported either", async () => {
+      const legacy = { id: "bot-mine", ready: true, reason: "r" };
+      expect((await rowsUnder(read("live", [legacy, live])))["bot-mine"]).toEqual({
+        watching: undefined,
+        unreported: true,
+      });
+    });
+
+    it("no bots wire at all is not reported, the Bots screen's own reading", async () => {
+      expect((await rowsUnder(undefined))["bot-mine"]).toEqual({
+        watching: undefined,
+        unreported: true,
+      });
+    });
+
+    it("a house in observe still holds every bot, verdict or not", async () => {
+      expect((await rowsUnder(read("observe", undefined)))["bot-mine"]).toEqual({
+        watching: "the house mode places no orders",
+        unreported: undefined,
+      });
+    });
   });
 
   it("keeps the fleet hold owner-tier when the session owns no bot", async () => {

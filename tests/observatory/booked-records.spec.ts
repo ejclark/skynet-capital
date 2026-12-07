@@ -1,4 +1,5 @@
 import { bookedRecords, bookingDays } from "../../src/observatory/booked-records.js";
+import { lifecycleOrderId } from "../../src/observatory/option-lifecycle-activity.js";
 import type { RoundTrip } from "../../src/trading/round-trips.js";
 
 /** A closed trip with the fields the records read; the rest are filler. */
@@ -114,6 +115,40 @@ describe("booked-P/L records (#8285)", () => {
 
     it("still counts toward its day, because the ledger gave it a realized result", () => {
       expect(byKind(trips)["worst-day"]?.realized).toBe(-900);
+    });
+  });
+
+  // #9056: the durable ledger's lifecycle writer stamps every expiry and assignment with a
+  // `lifecycle:<activity id>` order id, so the trip reaching here HAS an order id. It is still not
+  // a close a member placed.
+  describe("given an expiry the lifecycle sweep journaled with its namespaced order id", () => {
+    it("is not a single close, so a put that expired worthless is no biggest loss", () => {
+      const trips = [
+        trip("2026-11-06T21:00:00.000Z", -1_200, {
+          orderId: lifecycleOrderId("20261106000000000::11111111-2222-3333-4444-555555555555"),
+          symbol: "SPY261106P00500000",
+        }),
+      ];
+      const r = byKind(trips);
+      expect(r["biggest-loss"]).toBeUndefined();
+      expect(r["worst-day"]?.amount).toBe("−$1,200");
+    });
+
+    it("scores a credit vertical left to expire as its day, never leg by leg", () => {
+      const trips = [
+        trip("2026-11-06T21:00:00.000Z", 800, {
+          orderId: lifecycleOrderId("20261106000000000::short"),
+          symbol: "SPY261106P00500000",
+        }),
+        trip("2026-11-06T21:00:00.000Z", -300, {
+          orderId: lifecycleOrderId("20261106000000000::long"),
+          symbol: "SPY261106P00490000",
+        }),
+      ];
+      const r = byKind(trips);
+      expect(r["biggest-win"]).toBeUndefined();
+      expect(r["biggest-loss"]).toBeUndefined();
+      expect(r["best-day"]?.amount).toBe("+$500");
     });
   });
 

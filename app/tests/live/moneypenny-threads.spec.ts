@@ -1,4 +1,3 @@
-import type { MpMessage } from "../../src/live/moneypenny";
 import {
   linesOf,
   type MpThread,
@@ -7,6 +6,7 @@ import {
   threadIndex,
   withThread,
 } from "../../src/live/moneypenny-threads";
+import type { MpMessage } from "../../src/live/moneypenny-types";
 
 /**
  * Side threads on their row (#7167 criterion 11): one message list, each line tagged with the row

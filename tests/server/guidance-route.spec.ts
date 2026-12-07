@@ -136,6 +136,24 @@ describe("readGuidanceMarket — one market read for the member route and the bo
       "cash-secured-puts",
     ]);
   });
+
+  it("says a failed expirations read failed, never that the symbol lists no options", async () => {
+    const { options } = broker();
+    const down = {
+      ...options,
+      getExpirations: () => Promise.reject(new Error("502")),
+    } as unknown as AlpacaOptionsClient;
+    const miss = await readGuidanceMarket({ options: down, ...deps }, "CRWV");
+    expect(miss).toMatchObject({ reason: "failed" });
+    expect(JSON.stringify(miss)).not.toContain("No listed options");
+    const none = { ...options, getExpirations: () => Promise.resolve([]) };
+    expect(
+      await readGuidanceMarket(
+        { options: none as unknown as AlpacaOptionsClient, ...deps },
+        "CRWV",
+      ),
+    ).toMatchObject({ reason: "no-options" });
+  });
 });
 
 describe("serveGuidance — the spot cross-check count (#3729)", () => {
