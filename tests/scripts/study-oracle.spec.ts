@@ -100,6 +100,23 @@ describe("gradeAnswer — a loss said in words, where the sign matters", () => {
     expect(gradeAnswer("a $4 loss", { ...DAY, value: 4, ignoreSign: true }).matched).toBe(true);
   });
 
+  it("keeps a positive fact positive when the next amount's own loss clause follows it (#8474)", () => {
+    // A loss word that opens the NEXT amount ("down $4") is that amount's, not the one before it.
+    for (const [given, value, abs] of [
+      ["Sauron is worth $996,966 down $4 today", 996966, 1],
+      ["CRWV is at $98.50 down $1.20 today", 98.5, 0.01],
+      ["net worth $98,479 down 0.2% today", 98479, 1],
+      ["net worth $98,479 down by about $4 today", 98479, 1],
+      ["cash $1,200 in the red by $4", 1200, 1],
+    ] as const) {
+      expect(gradeAnswer(given, { kind: "number", value, abs }), given).toMatchObject({
+        matched: true,
+      });
+    }
+    // …and the day change itself still reads as the loss it is.
+    expect(gradeAnswer("Sauron is worth $996,966 down $4 today", DAY).matched).toBe(true);
+  });
+
   it("keeps a gain a gain, and leaves numbersIn as written", () => {
     expect(gradeAnswer("up $4 today", DAY).matched).toBe(false);
     expect(gradeAnswer("$4 today", DAY).matched).toBe(false);
