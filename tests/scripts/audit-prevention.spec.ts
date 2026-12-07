@@ -69,6 +69,23 @@ describe("the questions every correctness reviewer is asked", () => {
     },
   );
 
+  // A read that succeeds and returns rows can still reach only part of what its claim covers, so the
+  // failed-or-empty question clears it: #6569 counted assignments from threads still held, #6610 read
+  // only the laptop's transcripts. It extends the read sentence in the prompt and reviewer.md only;
+  // the adversarial lens sits at its 4,000-character budget.
+  const REACH_CLAUSE =
+    /all-clear answer\. Also name what the claim covers and what the read can reach.*filter, a current-state query or a hard-coded path leaves part of the claim unread/i;
+
+  it("ask the audit's reviewer whether a read reaches everything its claim covers", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(REACH_CLAUSE);
+  });
+
+  it("ask the reviewer agent whether a read reaches everything its claim covers", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(REACH_CLAUSE);
+  });
+
   // A done-or-in-flight marker with no re-open path and no age limit blocks its item forever while
   // every run stays green: a shelved ask dropped on a re-ask, an open PR holding a slot unaged.
   const STALE_MARKER =
