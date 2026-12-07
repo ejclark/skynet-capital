@@ -1,7 +1,7 @@
 /* A parked card and its own buttons, one object (#7614, shell/mp-card.tsx). The card's border and
    fill run round both, and a divider line, not a gap, separates words from choices, so which card a
    button acts on is read by proximity and enclosure, never by colour alone (BRAND.md →
-   Accessibility). After `moneypenny.css`, whose `.mp-draft` this extends. */
+   Accessibility). After `mp-entries.css`, whose `.mp-draft` this extends. */
 .mp-card[data-live] {
   --card-edge: color-mix(in oklab, var(--accent) 45%, var(--border));
   --card-fill: color-mix(in oklab, var(--accent) 6%, var(--surface));

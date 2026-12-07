@@ -48,6 +48,9 @@ export interface ActivityView {
   readonly status: string;
   /** ISO-8601; rendered in the participant's timezone when one is set. */
   readonly at: string;
+  /** The order's Alpaca `client_order_id`, when the submitter stamped one. A desk close stamps the
+   *  buy it closes there (`trading/close-order-id.ts`, #5967); `fillsFrom` reads it back out. */
+  readonly clientOrderId?: string;
 }
 
 /** One participant's account state at a point in time — a row on the dashboard. */
@@ -196,6 +199,7 @@ async function readActivity(client: AlpacaTradingClient): Promise<ActivityView[]
       ...(order.filled_avg_price ? { price: Number(order.filled_avg_price) } : {}),
       status: order.status,
       at: order.filled_at ?? order.submitted_at ?? new Date().toISOString(),
+      ...(order.client_order_id ? { clientOrderId: order.client_order_id } : {}),
     }));
   } catch {
     return [];
