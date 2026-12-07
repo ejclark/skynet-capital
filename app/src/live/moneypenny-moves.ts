@@ -5,7 +5,7 @@ import { FOLLOWUP_CHIPS } from "./moneypenny-followup";
 import { linkPieces, pivotOf } from "./moneypenny-links";
 import { RESEARCH_ASK_CHIPS } from "./moneypenny-research";
 import { PLAY_SCENE, sceneChoiceMoves } from "./moneypenny-scene";
-import { type Chip, chipsFor, type Flow } from "./moneypenny-script";
+import { type Chip, chipsFor, FILING_ASK, type Flow } from "./moneypenny-script";
 
 /**
  * HER MOVES AND HER LATEST LINE, AS DATA (#7487 slice 2, the dock). The rail worked these out
@@ -59,6 +59,8 @@ export interface MoveState {
   /** The issue the member filed a moment ago in this conversation (`justFiled`), when she can draft
    *  a follow-up on it: the filing moves then name what each does (#8674). */
   readonly justFiled?: number;
+  /** The member asked to file and no card has landed yet (`inFiling`): the canned moves wait. */
+  readonly filing?: boolean;
 }
 
 const say = (c: Chip): Move => ({ kind: "say", label: c.label, msg: c.msg });
@@ -82,7 +84,9 @@ export function movesFor(s: MoveState): readonly Move[] {
     return s.inScene && s.latest?.role === "mp"
       ? [...sceneChoiceMoves(s.latest.text), BACK_TO_MAIN]
       : [BACK_TO_MAIN];
-  if (s.flow !== "idle") return [];
+  // A scripted feedback beat, or a filing under way with her live (#7668): "How am I doing?" and
+  // "File feedback" are not moves of a filing already started, so the row stays empty until her card.
+  if (s.flow !== "idle" || s.filing) return [];
   const pivot = s.latest?.role === "mp" ? pivotOf(s.latest.text) : undefined;
   // The first one or two places she names also become moves, a thumb-sized way there beside the
   // link in her text. A pivot already covers the rows it names, so it wins.
@@ -127,6 +131,29 @@ export function justFiled(messages: readonly MpMessage[]): number | undefined {
     if (m?.role === "draft") return m.filing?.state === "filed" ? m.filing.number : undefined;
   }
   return undefined;
+}
+
+/** How many of the member's own lines a filing with her may run to before the usual moves come
+ *  back without a card: the ask, then her questions (the coach asks one or two). Past it the
+ *  conversation has moved on, and a row left empty for good would strand the member. */
+const FILING_TURNS = 3;
+
+/**
+ * The member is filing with her right now (#7668): one of their last `FILING_TURNS` lines asked to
+ * file (`FILING_ASK`), and no card has landed since. The scripted path says the same with its `fb`
+ * flow; the live chat keeps no flow, so the conversation itself is read.
+ */
+export function inFiling(messages: readonly MpMessage[]): boolean {
+  let turns = 0;
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m?.role === "draft") return false;
+    if (m?.role !== "user") continue;
+    if (FILING_ASK.test(m.text.trim())) return true;
+    turns += 1;
+    if (turns >= FILING_TURNS) return false;
+  }
+  return false;
 }
 
 /** Her voice in the dock: her own lines, a drafted card, a system note — never the member's. */

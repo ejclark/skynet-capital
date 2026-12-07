@@ -4,6 +4,7 @@
 //   moneypenny-filing-draft  an earlier card filed and being built, one dropped, and a fresh draft
 //                            of hers waiting on the member's tap, its consent line above Submit
 //   moneypenny-filing-filed  the same pane after the tap: "Filed as issue #N · waiting to be picked"
+//   moneypenny-filing-asking the member asks to file again: her question, and no canned moves (#7668)
 // Also the frame for the chat's buttons and chips (#8674, #7668, #7543): same surface.
 // Usage: npm run build --prefix app && npm run shoot:moneypenny-filing [outdir]
 import { profileStubs } from "./profile-fixture.mjs";
@@ -83,8 +84,17 @@ await page.route("**/api/feedback", (route) => {
     json: { ok: true, number: 840, url: "https://github.com/example/app/issues/840" },
   });
 });
-await page.route("**/api/companion/chat", (route) =>
-  route.fulfill({
+let turn = 0;
+await page.route("**/api/companion/chat", (route) => {
+  turn += 1;
+  // the second turn: the member asked to file again, and she asks her first question
+  if (turn > 1)
+    return route.fulfill({
+      status: 200,
+      headers: { "content-type": "text/event-stream" },
+      body: 'event: delta\ndata: {"text":"happy to file it. what is missing, and where?"}\n\nevent: done\ndata: {}\n\n',
+    });
+  return route.fulfill({
     status: 200,
     headers: { "content-type": "text/event-stream" },
     body: [
@@ -96,8 +106,8 @@ await page.route("**/api/companion/chat", (route) =>
       'event: delta\ndata: {"text":"here is the draft. nothing is filed until you tap."}\n\n',
       "event: done\ndata: {}\n\n",
     ].join(""),
-  }),
-);
+  });
+});
 
 const card = (title, details, stamp) => ({
   role: "draft",
@@ -147,5 +157,11 @@ await pane
   .waitFor();
 await page.waitForTimeout(2400);
 await shoot("moneypenny-filing-filed");
+
+// #7668: the member asks to file again; while she asks her questions the row holds no canned moves.
+await page.getByRole("button", { name: /^File (new )?feedback$/ }).click();
+await pane.getByText(/what is missing, and where/).waitFor();
+await page.waitForTimeout(300);
+await shoot("moneypenny-filing-asking");
 
 await close();
