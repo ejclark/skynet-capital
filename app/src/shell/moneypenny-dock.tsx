@@ -4,7 +4,7 @@ import type { PointerEvent, ReactElement } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { myConvictionsKey } from "../live/member-convictions";
 import { formatTranscript, type MpMessage, useMoneypenny } from "../live/moneypenny";
-import { latestLine, type Move, movesFor } from "../live/moneypenny-moves";
+import { justFiled, latestLine, type Move, movesFor } from "../live/moneypenny-moves";
 import { isSceneKey } from "../live/moneypenny-scene";
 import { linesOf } from "../live/moneypenny-threads";
 import { stampTagged } from "../live/page-keys";
@@ -367,6 +367,8 @@ export function MoneypennyDock(): ReactElement {
   const waiting = typing || pending !== undefined;
   const busy = waiting || streaming;
   const latest = latestLine(messages);
+  // Only the live chat can draft a follow-up on a filing; the scripted path would file a new issue.
+  const filedNow = companionEnabled ? justFiled(messages) : undefined;
   const moves = movesFor({
     busy,
     inThread: thread !== undefined,
@@ -377,6 +379,7 @@ export function MoneypennyDock(): ReactElement {
     latest,
     gameMaster,
     inScene: isSceneKey(thread?.key),
+    ...(filedNow !== undefined ? { justFiled: filedNow } : {}),
   });
   // A parked card's exits go on the card; the row keeps everything else (#7614).
   const parkedCard = draft || view || followup || research;

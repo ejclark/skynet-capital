@@ -1,5 +1,6 @@
 import type { MpMessage } from "./moneypenny";
 import { CONVICTION_CHIPS } from "./moneypenny-conviction";
+import { SUBMIT } from "./moneypenny-filing";
 import { FOLLOWUP_CHIPS } from "./moneypenny-followup";
 import { linkPieces, pivotOf } from "./moneypenny-links";
 import { RESEARCH_ASK_CHIPS } from "./moneypenny-research";
@@ -55,6 +56,9 @@ export interface MoveState {
   readonly gameMaster?: boolean;
   /** The side thread on screen is a scene: its choices become moves. */
   readonly inScene?: boolean;
+  /** The issue the member filed a moment ago in this conversation (`justFiled`), when she can draft
+   *  a follow-up on it: the filing moves then name what each does (#8674). */
+  readonly justFiled?: number;
 }
 
 const say = (c: Chip): Move => ({ kind: "say", label: c.label, msg: c.msg });
@@ -93,6 +97,7 @@ export function movesFor(s: MoveState): readonly Move[] {
     draft: false,
     connected: s.connected,
     firstTradeDone: s.firstTradeDone,
+    ...(s.justFiled !== undefined ? { justFiled: s.justFiled } : {}),
   })
     .map(say)
     // One more move on the main conversation at rest, when the server offers scenes (#8191).
@@ -108,6 +113,20 @@ export function movesFor(s: MoveState): readonly Move[] {
         ...canned,
       ]
     : canned;
+}
+
+/**
+ * The issue the member filed a moment ago in this conversation (#8674): the newest filing card is
+ * stamped filed, and the member has said nothing since but the tap that filed it. Their next own
+ * words end the moment, and the usual moves come back.
+ */
+export function justFiled(messages: readonly MpMessage[]): number | undefined {
+  for (let i = messages.length - 1; i >= 0; i--) {
+    const m = messages[i];
+    if (m?.role === "user" && !SUBMIT.test(m.text.trim())) return undefined;
+    if (m?.role === "draft") return m.filing?.state === "filed" ? m.filing.number : undefined;
+  }
+  return undefined;
 }
 
 /** Her voice in the dock: her own lines, a drafted card, a system note — never the member's. */

@@ -128,4 +128,14 @@ describe("MoneypennyDock — where a filing's card stands", () => {
     await flush();
     expect(card()).toHaveTextContent("Not filed — this draft was never sent");
   });
+
+  // #8674: right after the tap, the row's filing moves say which they do.
+  it("offers 'Add to issue #N' and 'File new feedback' right after a filing, until the member speaks", async () => {
+    serve("open");
+    await draftIt();
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    expect(await screen.findByRole("button", { name: "Add to issue #42" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "File new feedback" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "File feedback" })).toBeNull();
+  });
 });
