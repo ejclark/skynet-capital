@@ -55,7 +55,9 @@ function botRowState(bot: OwnedAccount, fleetSuspended: boolean): BotRowState {
   if (bot.suspended === true) return { kind: "suspended" };
   if (fleetSuspended) return { kind: "suspended", why: "Held by the fleet-wide suspend" };
   if (bot.settings?.watchOnly) return { kind: "watching", why: "Its owner set it to watch only" };
-  if (bot.breaker) return { kind: "exits", why: `Held by the ${bot.breaker} breaker` };
+  // The server sends the whole phrase ("the daily-loss breaker", src/alerts/bot-watch.ts), so it
+  // prints as sent, the way bot-switch.tsx does; wrapping it again read "the the … breaker breaker".
+  if (bot.breaker) return { kind: "exits", why: `Held by ${bot.breaker}` };
   if (bot.settings?.holdOpens) return { kind: "exits", why: "Its owner stopped new positions" };
   return { kind: "trading" };
 }

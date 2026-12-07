@@ -260,12 +260,19 @@ describe("your bots in the member menu", () => {
       expect(within(bots).getByText("Its owner stopped new positions")).toBeInTheDocument();
     });
 
-    it("a tripped breaker reads ◐ Exits only and names the breaker", async () => {
-      own({ breaker: "daily loss limit" });
+    // The server sends the whole phrase, article and noun included (src/alerts/bot-watch.ts
+    // BREAKERS), so the row prints it as sent. These are the four names it can send (#9017).
+    it.each([
+      "the daily-loss breaker",
+      "the order-rate breaker",
+      "the errors breaker",
+      "the data-gap breaker",
+    ])("a tripped breaker reads ◐ Exits only and names %s once", async (breaker) => {
+      own({ breaker });
       const bots = await row();
       expect(within(bots).queryByText("Trading")).toBeNull();
       expect(within(bots).getByText("Exits only")).toBeInTheDocument();
-      expect(within(bots).getByText("Held by the daily loss limit breaker")).toBeInTheDocument();
+      expect(bots.querySelector(".mm-bot-note")?.textContent).toBe(`Held by ${breaker}`);
     });
 
     it("its own suspend still outranks watch only: ■ Suspended", async () => {
