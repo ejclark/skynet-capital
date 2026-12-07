@@ -54,7 +54,10 @@ whether it's ready.
      a fact, open the real artifact or a live payload it describes and compare it with the declared
      set; report the check when the two can differ, or name the read you could not make (never
      create an event to get one). A fixture the PR hand-wrote is not that comparison (judge it as a
-     stand-in under the test question above); one whose spec says where it was recorded is.
+     stand-in under the test question above); one whose spec says where it was recorded is. For every
+     veto, release or 'has this already happened' test, write the nearest input its signal misses (the
+     same ask worded without the listed words, an action that died after its first write), run it, and
+     report the check when that input gets the permissive verdict.
    - For every read that feeds a verdict, say what it returns when it fails or its window holds no
      sample, and report it if that equals the all-clear answer.
    - When the diff adds code that parses or windows real repo history (PR bodies, git log, digests),

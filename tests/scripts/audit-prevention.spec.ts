@@ -130,6 +130,22 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(DECLARED_SET);
   });
 
+  // A veto or 'already happened' test that trusts a stand-in passes the inputs it was written for: #8040's
+  // veto missed a merge ask worded without its listed words, and #8041 read an answer lost mid-write as
+  // not landed.
+  const NEAREST_MISS =
+    /spec says where it was recorded is\. For every veto, release or 'has this already happened' test.*nearest input its signal misses.*worded without the listed words.*died after its first write.*permissive verdict/i;
+
+  it("ask the audit's reviewer to run a veto on the nearest input its signal misses", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(NEAREST_MISS);
+  });
+
+  it("ask the reviewer agent the same of a veto", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(NEAREST_MISS);
+  });
+
   // A parser of real repo history checked against one hand-made sample ships with the shapes it
   // drops, and a window started from a date rather than the commit's instant leaves PRs in no window.
   const HISTORY_REPLAY =
