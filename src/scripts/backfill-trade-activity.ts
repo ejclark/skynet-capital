@@ -55,7 +55,7 @@ async function main(): Promise<void> {
         listOrders: (params) => client.listOrders(params),
       });
       console.log(
-        `[${participant.id}] ${result.fetched} order(s) read over ${result.pages} page(s) — ${result.appended} new ledger line(s), ${result.fetched - result.appended} already held.`,
+        `[${participant.id}] ${result.fetched} order(s) read over ${result.pages} page(s) — ${result.appended} new ledger line(s); the rest were already held.`,
       );
     } catch (error) {
       failures += 1;
