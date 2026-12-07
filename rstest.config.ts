@@ -11,6 +11,9 @@ import { defineConfig } from "@rstest/core";
 // Blank tokens and an empty gh config give every test, and every process a test spawns, CI's
 // signed-out `gh`: it refuses before any request. A spec that needs GitHub stubs `gh` itself.
 // tests/arch/no-live-github.spec.ts holds this in place.
+// GH_HOST (#8934): on a signed-in Mac, gh reads the keychain entry for github.com whatever config
+// dir it gets, so blank tokens alone still handed out a token there. Pointing gh at a host that
+// can't resolve leaves it no stored login to read, and any request it tries fails before it is sent.
 const noGithubConfig = join(tmpdir(), "rstest-no-github");
 mkdirSync(noGithubConfig, { recursive: true });
 export const NO_LIVE_GITHUB_ENV = {
@@ -19,6 +22,7 @@ export const NO_LIVE_GITHUB_ENV = {
   GH_ENTERPRISE_TOKEN: "",
   GITHUB_ENTERPRISE_TOKEN: "",
   GH_CONFIG_DIR: noGithubConfig,
+  GH_HOST: "no-live-github.invalid",
 };
 
 // On a Mac, scripts/verify-locked.sh caps a verify's test workers through SKYNET_TEST_WORKERS
