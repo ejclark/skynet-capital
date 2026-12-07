@@ -95,12 +95,20 @@ export interface FoldableFill {
   readonly orderId: string;
   readonly filledQuantity: number;
   readonly at: string;
+  /** A spread leg's parent order — kept across lines, never compared (see the fold). */
+  readonly parentOrderId?: string;
 }
 
 /**
  * `collapseActivity`'s fold, one batch at a time: lines folded in file order onto `byOrder`, a
  * later batch landing exactly as if it had been appended to the first. A held fold that advances
  * by `since` stays identical to a whole read because both go through here.
+ *
+ * A leg's parent is a fact about the order, not about how far it filled, and only the live stream
+ * writes it (`activitiesFromMessage`): the boot reconcile, the gap re-read and the backfill read the
+ * broker's flat order list, which names none. So whichever line wins, the held one keeps the parent
+ * any line of its order carried — a spread closed while the dashboard was restarting still scores
+ * as one close (#9057).
  */
 export function foldLatestPerOrder<T extends FoldableFill>(
   byOrder: Map<string, T>,
@@ -108,11 +116,15 @@ export function foldLatestPerOrder<T extends FoldableFill>(
 ): void {
   for (const record of records) {
     const held = byOrder.get(record.orderId);
-    if (
+    const wins =
       !held ||
       record.filledQuantity > held.filledQuantity ||
-      (record.filledQuantity === held.filledQuantity && record.at >= held.at)
-    ) {
+      (record.filledQuantity === held.filledQuantity && record.at >= held.at);
+    const kept = wins ? record : held;
+    const parentOrderId = kept.parentOrderId ?? (wins ? held?.parentOrderId : record.parentOrderId);
+    if (parentOrderId !== undefined && kept.parentOrderId === undefined) {
+      byOrder.set(record.orderId, { ...kept, parentOrderId });
+    } else if (wins) {
       byOrder.set(record.orderId, record);
     }
   }
