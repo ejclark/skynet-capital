@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // PROJECTS V2 VIEWS — idempotent, runs after projects-setup.mjs in projects-setup.yml. Creates the
 // Flow (kanban), Flow by priority (kanban with priority swimlanes), Backlog (table) and Roadmap
-// views; which ones and why lives beside VIEWS in projects.mjs. Needs the same GH_TOKEN as setup:
+// (Horizon columns, Priority swimlanes) views; which ones and why lives beside VIEWS in projects.mjs. Needs the same GH_TOKEN as setup:
 // Eric's classic PAT with `project` scope (the App token cannot see a personal-account project —
 // see projects-setup.mjs's header).
 //
@@ -23,13 +23,13 @@ const API_VERSION = "2022-11-28";
 // 2026-03-10. An endpoint added after 2022-11-28 can live only under the newer version, so a 404
 // is retried once there before it is reported. Wrong if the retry 404s too: then it is the token.
 const NEWER_VERSION = "2026-03-10";
-// #6883: the documented path takes the numeric user id, which every attempt so far used. The one
-// cheap variant nobody had tried is the username form every other user-project REST route takes
-// (`/users/{username}/projectsV2/{n}/fields` reads fine with this token), so a view refused on
-// both versions is tried once more there. Wrong if it 404s too: then only the token is left.
+// #6883, settled by setup run 47843785317 (2026-12-07): the numeric-id path GitHub documents 404'd
+// under both versions, and the username form every other user-project REST route takes created
+// Roadmap on its first try, same token. So the username path goes first; the documented one stays
+// as the fallback in case GitHub ever fixes the route to match its own description.
 const pathsFor = (userId, number) => [
-  `/users/${userId}/projectsV2/${number}/views`,
   `/users/${OWNER}/projectsV2/${number}/views`,
+  `/users/${userId}/projectsV2/${number}/views`,
 ];
 const gh = (args, opts) => withRetry(() => sh("gh", args, opts));
 const rest = (args, opts, version = API_VERSION) =>
@@ -91,10 +91,38 @@ const existing = JSON.parse(
 ).data.user.projectV2.views.nodes.map((v) => v.name);
 console.log(`existing views: ${existing.join(", ") || "(none)"}`);
 
+// What each view is grouped by, read-only: the API cannot regroup an existing view, so this is how
+// a run shows whether a hand-made view (the old Flow, "Kanban Board") already carries the lanes.
+// Diagnostic only: a refusal here is logged and the run carries on.
+try {
+  const fieldNames = "nodes{... on ProjectV2FieldCommon{name}}";
+  const layoutQuery = `query($login:String!,$n:Int!){user(login:$login){projectV2(number:$n){views(first:50){nodes{name number layout filter verticalGroupByFields(first:5){${fieldNames}} groupByFields(first:5){${fieldNames}}}}}}}`;
+  const views = JSON.parse(
+    gh([
+      "api",
+      "graphql",
+      "-f",
+      `query=${layoutQuery}`,
+      "-f",
+      `login=${OWNER}`,
+      "-F",
+      `n=${project.number}`,
+    ]),
+  ).data.user.projectV2.views.nodes;
+  const names = (c) => (c?.nodes ?? []).map((f) => f.name).join("+") || "none";
+  for (const v of views)
+    console.log(
+      `view ${v.number} "${v.name}" (${v.layout}): columns ${names(v.verticalGroupByFields)}, ` +
+        `lanes ${names(v.groupByFields)}, filter "${v.filter ?? ""}"`,
+    );
+} catch (err) {
+  console.log(`could not read view layouts (${whyItFailed(err)}) — carrying on`);
+}
+
 const failed = [];
 for (const { name, body } of viewsToCreate(existing, fieldIds)) {
   const tries = pathsFor(userId, project.number).flatMap((path, i) =>
-    (i === 0 ? [API_VERSION, NEWER_VERSION] : [NEWER_VERSION]).map((version) => ({
+    (i === 0 ? [NEWER_VERSION, API_VERSION] : [NEWER_VERSION]).map((version) => ({
       path,
       version,
     })),
