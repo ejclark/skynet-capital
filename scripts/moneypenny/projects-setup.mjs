@@ -20,6 +20,7 @@
 //   GH_TOKEN=<eric's classic PAT, project scope> node scripts/moneypenny/projects-setup.mjs
 import { sh, withRetry } from "./gh.mjs";
 import { FIELDS, PROJECT_TITLE, ROLE, statusFieldUpdate } from "./projects.mjs";
+import { readmeEdit } from "./projects-readme.mjs";
 import { readSeatRegistry, roleOptionNames } from "./projects-role.mjs";
 import { writeStatusOptions } from "./projects-sync.mjs";
 
@@ -83,6 +84,19 @@ function createField(projectNumber, field) {
   return created;
 }
 
+// #6871 slice 6: the sidebar README and the one-line description, from projects-readme.mjs. Written
+// only when the board's text differs, so a re-run is a single read.
+function writeReadme(projectNumber) {
+  const current = ghJson(["project", "view", String(projectNumber), "--owner", OWNER]);
+  const flags = readmeEdit(current);
+  if (!flags) {
+    console.log("README and short description already match, skipping");
+    return;
+  }
+  withRetry(() => sh("gh", ["project", "edit", String(projectNumber), "--owner", OWNER, ...flags]));
+  console.log(`wrote ${flags.filter((f) => f.startsWith("--")).join(" and ")}`);
+}
+
 function main() {
   console.log(`looking for project "${PROJECT_TITLE}" under ${OWNER}...`);
   let project = findProject(PROJECT_TITLE);
@@ -121,6 +135,7 @@ function main() {
     console.log(`field "${field.name}" already exists, skipping`);
   }
 
+  writeReadme(project.number);
   console.log(`done: ${project.url} — views are created next by projects-views.mjs`);
 }
 

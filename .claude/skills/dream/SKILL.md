@@ -38,8 +38,10 @@ sessions. Plan: #6470. The conductor: `.claude/workflows/dream.js`.
 7. **Score it.** Record taken, discarded, and recurrences session-time capture missed. Under 30%
    taken, or under 3 such recurrences, means do not schedule it. A result carrying `notRun` was not
    run, so record it as not run and re-run it, never as nothing taken (#6718). An `unchecked` list
-   with no `notRun` beside it means every stage finished, so score the run: the rows are a gap a
-   re-run cannot clear, never a reason to re-run (#7728).
+   with no `notRun` beside it means every stage finished, so score the run: those rows cite an
+   issue gh answered 404 or 410 for, a gap a re-run cannot clear (#7728). A row whose issue gh
+   could not reach (rate limit, no login, network) is named in `notRun` instead, so the run is
+   re-run (#8260).
 
 ## What this will not do
 
