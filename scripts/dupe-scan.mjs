@@ -53,6 +53,11 @@ const SCOPES = {
       // `parseRecord` is each store's private (unexported) validator for its own record shape
       // (authored play, campaign, chain, conviction) — same name, four different jobs; no shared body.
       "parseRecord",
+      // `refuse` is each module's private one-liner for its own refusal shape: a typed `{ ok: false,
+      // reason }` result (journal post, conviction steering, play target, option guard — four different
+      // unions, one of them a literal-reason union), a thrown paper-only host error, and an HTTP 200
+      // refusal responder. Same name, six jobs; a shared generic would couple unrelated modules.
+      "refuse",
     ]),
   },
   app: {

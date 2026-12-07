@@ -134,10 +134,13 @@ function fromC4(db) {
     title: db.getTitle() || undefined,
     level: db.getC4Type(),
     nodes: [...boundaries, ...shapes],
+    // `Rel_Back(a, b)` is drawn with its only arrowhead on `a` (Mermaid 11's c4 renderer gives
+    // rel_b a marker-start and no marker-end), so the page says b → a. The model's from/to follows
+    // the arrow, not the argument order, or every reader (arch-boundaries) would invert it.
     edges: db.getRels().map((r) =>
       compact({
-        from: r.from,
-        to: r.to,
+        from: r.type === "rel_b" ? r.to : r.from,
+        to: r.type === "rel_b" ? r.from : r.to,
         label: text(r.label),
         kind: r.type,
         technology: text(r.techn),

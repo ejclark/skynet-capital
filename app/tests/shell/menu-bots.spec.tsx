@@ -26,6 +26,7 @@ interface Account {
   kind: "human" | "bot";
   suspended?: boolean;
   breaker?: string;
+  watching?: string;
   settings?: { watchOnly: boolean; holdOpens: boolean; maxBetaPicks: number; changes: [] };
 }
 
@@ -266,6 +267,23 @@ describe("your bots in the member menu", () => {
       expect(within(bots).queryByText("Trading")).toBeNull();
       expect(within(bots).getByText("Exits only")).toBeInTheDocument();
       expect(within(bots).getByText("Held by the daily loss limit breaker")).toBeInTheDocument();
+    });
+
+    // #9018: the house mode and the readiness gate are said by the server, in the Bots screen's words.
+    it("a house that only watches reads ◐ Watching, never ● Trading", async () => {
+      own({ watching: "the house mode places no orders" });
+      const bots = await row();
+      expect(within(bots).queryByText("Trading")).toBeNull();
+      expect(within(bots).getByText("Watching").parentElement).toHaveTextContent("◐ Watching");
+      expect(within(bots).getByText("The house mode places no orders")).toBeInTheDocument();
+    });
+
+    it("a bot its readiness gate holds says so on its row", async () => {
+      own({ watching: "not cleared by its readiness gate" });
+      const bots = await row();
+      expect(within(bots).queryByText("Trading")).toBeNull();
+      expect(within(bots).getByText("Watching")).toBeInTheDocument();
+      expect(within(bots).getByText("Not cleared by its readiness gate")).toBeInTheDocument();
     });
 
     it("its own suspend still outranks watch only: ■ Suspended", async () => {

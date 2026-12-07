@@ -31,7 +31,8 @@ import { dialWindows, type Leg, renderTable, summarize } from "../../scripts/dia
 // empty, unreadable, still open or unpriced, and the row must print unknown, "at least" or a count
 // of what it missed, never the answer a clean read gives. A new row of that kind gets a case here.
 // Not a gate on new rows: the #6590 reviewer question asks that; promote this only if a later
-// audit confirms the same cause again.
+// audit confirms the same cause again. Sibling: tests/scripts/read-failure-rows.spec.ts holds the
+// memory review's and the lens replay's rows (#6724).
 
 const MIN = 60000;
 const at = (iso: string) => Date.parse(iso);

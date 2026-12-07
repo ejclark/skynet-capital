@@ -73,7 +73,9 @@ export class SyntheticMarket implements AlpacaTradingTransport {
   quote(symbol: string): Quote | undefined {
     if (!isOccSymbol(symbol)) {
       const mark = this.marks.get(symbol);
-      return mark === undefined ? undefined : { bid: cents(mark - 0.01), ask: cents(mark + 0.01) };
+      return mark === undefined
+        ? undefined
+        : { bid: nearestCent(mark - 0.01), ask: nearestCent(mark + 0.01) };
     }
     const parts = parseOccSymbol(symbol);
     if (!parts) return undefined;
@@ -95,7 +97,7 @@ export class SyntheticMarket implements AlpacaTradingTransport {
         symbol,
         latestTrade: { p: mark, t },
         latestQuote: { bp: q.bid, ap: q.ask, t },
-        prevDailyBar: { c: cents(mark / 1.004) },
+        prevDailyBar: { c: nearestCent(mark / 1.004) },
       });
     }
     if (route === "/v2/options/contracts") return ok(this.contracts(query));
@@ -172,7 +174,7 @@ export class SyntheticMarket implements AlpacaTradingTransport {
       tradable: true,
       status: "active",
       open_interest: "1000",
-      close_price: value ? String(cents(value.price)) : null,
+      close_price: value ? String(nearestCent(value.price)) : null,
     };
   }
 
@@ -272,13 +274,17 @@ function tradingDay(friday: Date): string {
 }
 
 const iso = (d: Date): string => d.toISOString().slice(0, 10);
-const cents = (n: number): number => Math.round((n + Number.EPSILON) * 100) / 100;
+/** To the cent, nudged by `Number.EPSILON` so a half-cent rounds up (not the plain `cents` in `domain/cents.ts`). */
+const nearestCent = (n: number): number => Math.round((n + Number.EPSILON) * 100) / 100;
 const round4 = (n: number): number => Math.round(n * 10_000) / 10_000;
 
 /** A quoted market around a theoretical value: 4% wide, never under a nickel, bid floored at 0. */
 function spread(mid: number): Quote {
   const width = Math.max(0.05, mid * 0.04);
-  return { bid: cents(Math.max(0, mid - width / 2)), ask: cents(Math.max(0.01, mid + width / 2)) };
+  return {
+    bid: nearestCent(Math.max(0, mid - width / 2)),
+    ask: nearestCent(Math.max(0.01, mid + width / 2)),
+  };
 }
 
 function split(path: string): [string, URLSearchParams] {

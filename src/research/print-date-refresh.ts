@@ -311,7 +311,9 @@ export async function fetchEarningsDate(symbol: string, deps: FetchDeps): Promis
 /**
  * EARS 1: for each playbook or campaign symbol with no print in the next `lookaheadDays`, the next
  * estimate — 13 weeks on from its latest row on or before today, stepped on while its window is
- * wholly past (the table went stale), and moved to the next session when it lands on a closed day (#8252). Skipped when
+ * wholly past (the table went stale), and moved to the next session when it lands on a closed day (#8252). A
+ * cadence date already past with its window open is dated on the window's last day instead, so no
+ * fill is ever written dated behind today (#8987). Skipped when
  * that estimate sits on top of a row already on file further out, or when the symbol has no row to
  * step from (a fund never reports).
  */
@@ -335,23 +337,41 @@ export function cadenceFills(
       .sort((a, b) => b.date.localeCompare(a.date))[0];
     if (covered || !base) continue;
 
-    let date = shift(base.date, CADENCE_DAYS);
+    let cadence = shift(base.date, CADENCE_DAYS);
     // Step on past only while the estimate's whole window is behind today: a date just gone by with
     // its window still open may not have printed yet (AVGO, 2026-12-07: stepping by the date alone
     // jumped 12-02 to 03-03 and dropped the ~Dec 10 print from its option blackout).
-    while (daysUntil(at(today), shift(date, FILL_WINDOW.after)) < 0)
-      date = shift(date, CADENCE_DAYS);
+    while (daysUntil(at(today), shift(cadence, FILL_WINDOW.after)) < 0)
+      cadence = shift(cadence, CADENCE_DAYS);
     // A company reports on a session: 13 weeks from MRVL's 08-27 lands on Thanksgiving (#8252).
+    if (!isSession(cadence)) cadence = nextSession(cadence);
+    const window = {
+      start: shift(cadence, -FILL_WINDOW.before),
+      end: shift(cadence, FILL_WINDOW.after),
+    };
+    // NEVER BORN PAST-DATED (#8987). A cadence date already behind today, its window still open, is
+    // a print the table does not know happened. Every reader keyed on `date` would take it as one
+    // that did: event-scan dispatched a close-out of AVGO's 12-02 the day the row was written, and
+    // `nextPrint` showed "No earnings date on file" two days before the real 12-09. So the row is
+    // dated on the window's last day, the one date that stays ahead for as long as the window is
+    // open: the date-keyed readers then agree with the window-keyed guards (S2, the option
+    // blackout) about when the print is behind us. The window still starts where cadence put it,
+    // so the safety reading is unchanged; the confirm half moves the date once the company names it.
+    const passed = daysUntil(at(today), cadence) < 0;
+    let date = passed ? window.end : cadence;
     if (!isSession(date)) date = nextSession(date);
     const onFile = rows.some((p) => Math.abs(daysUntil(at(p.date), date)) <= FILL_DEDUPE_DAYS);
     if (onFile) continue;
 
+    const why = passed
+      ? ` put it on ${cadence}, already past with its window open, so dated on the window's last day`
+      : "";
     fills.push({
       symbol,
       date,
       status: "estimate",
-      source: `EST: auto cadence — 13 weeks after the ${base.date} print (confirm-print-dates, ${today}); unconfirmed`,
-      window: { start: shift(date, -FILL_WINDOW.before), end: shift(date, FILL_WINDOW.after) },
+      source: `EST: auto cadence — 13 weeks after the ${base.date} print${why} (confirm-print-dates, ${today}); unconfirmed`,
+      window: { start: window.start, end: date > window.end ? date : window.end },
     });
   }
   return fills;
