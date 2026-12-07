@@ -18,7 +18,7 @@ import {
   // @ts-expect-error plain .mjs script, no declarations
 } from "../../scripts/agent-meter/failure-to-fix.mjs";
 // @ts-expect-error plain .mjs script, no declarations
-import { defectIssues, searchIssues } from "../../scripts/agent-meter/github.mjs";
+import { auditBugIssues, defectIssues, searchIssues } from "../../scripts/agent-meter/github.mjs";
 // @ts-expect-error plain .mjs script, no declarations
 import { failureToFix } from "../../scripts/agent-meter/render.mjs";
 import { hermeticGitEnv } from "../support/hermetic-git.js";
@@ -144,6 +144,24 @@ describe("the issue searches", () => {
     const rest = paged([0]);
     defectIssues(rest, at("2026-11-01T00:00:00Z"));
     expect(decodeURIComponent(rest.paths[0] ?? "")).toContain("is:issue");
+  });
+
+  // #8572: the filer's issues carry `### Found in PR #N` and no Introduced in cell.
+  it("finds the audit's bug issues in both shapes, each once", () => {
+    const paths: string[] = [];
+    const rest = {
+      api: (path: string) => {
+        paths.push(decodeURIComponent(path));
+        return {
+          items: path.includes("Introduced")
+            ? [{ number: 1 }, { number: 2 }]
+            : [{ number: 2 }, { number: 3 }],
+        };
+      },
+    };
+    const found = auditBugIssues(rest, at("2026-11-01T00:00:00Z"));
+    expect(found.map((i: { number: number }) => i.number)).toEqual([1, 2, 3]);
+    expect(paths.some((p) => p.includes('"Found in PR" in:body is:issue'))).toBe(true);
   });
 });
 

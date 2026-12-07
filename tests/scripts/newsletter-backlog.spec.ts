@@ -1,6 +1,8 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "@rstest/core";
+// @ts-expect-error plain .mjs script, no declarations
+import { bugCapsule } from "../../scripts/audit-file.mjs";
 import {
   backlogFlow,
   backlogStock,
@@ -253,6 +255,69 @@ describe("rework — a fix that closes the audit's bug issue pairs with the PR i
     expect(rework(prs, W47, AS_OF, files, "unavailable: search: 403")).toBe(
       "unavailable: search: 403",
     );
+  });
+});
+
+// #8572: scripts/audit-file.mjs files every audit bug now, and its capsule carries no Introduced in
+// cell, only a `### Found in PR #N` heading. WHEN a fix names an issue the filer wrote, the fix SHALL
+// pair with the PR under that heading. This is W48's real case: fix #8501 closed #8355, filed from
+// #8277, and both PRs changed journal-composer.tsx. The body below comes from the filer itself, so
+// the spec fails if the filer's wording drifts away from what the reader reads.
+describe("rework — a fix that closes an issue scripts/audit-file.mjs filed pairs with its PR", () => {
+  const AS_OF_W48 = Date.parse("2026-11-30T00:05:00Z");
+  const W48 = windowOf("2026-W48", AS_OF_W48);
+  const filed = bugCapsule(
+    {
+      pr: 8277,
+      file: "app/src/shell/journal-composer.tsx",
+      line: 40,
+      summary: "The draft is lost when the composer closes",
+      failure_scenario: "Close the composer with a draft, reopen it: the draft is gone.",
+      severity: "medium",
+    },
+    { fastTrack: true },
+  );
+  const audit = { number: 8355, created_at: "2026-11-24T09:00:00Z", body: filed.body };
+  const pr = (number: number, title: string, mergedAt: string, body = "") => ({
+    number,
+    title,
+    author: "claude[bot]",
+    headRef: `feedback/${number}`,
+    mergedAt,
+    refs: refsOf(title, body),
+  });
+  const prs = [
+    pr(8277, "feat(journal): write a journal entry", "2026-11-24T07:19:00Z"),
+    pr(
+      8501,
+      "fix(journal): keep the draft (#8355) (#8501)",
+      "2026-11-25T21:30:00Z",
+      "Closes #8355",
+    ),
+  ];
+  const composer = "app/src/shell/journal-composer.tsx";
+  const files = { 8277: [composer], 8501: [composer] };
+
+  it("files the capsule the way the reader expects: a heading, and no Introduced in cell", () => {
+    expect(filed.body).toContain("### Found in PR #8277");
+    expect(filed.body).not.toContain("Introduced in");
+  });
+
+  it("pairs the fix with the PR the issue was found in", () => {
+    expect(prs[1]?.refs).not.toContain(8277);
+    expect(reworkCandidates(prs, W48, AS_OF_W48, [audit])).toEqual([
+      { decision: 8277, by: 8501, revert: false },
+    ]);
+    const r = rework(prs, W48, AS_OF_W48, files, [audit]);
+    expect(r.items).toEqual([{ number: 8277, kind: "code", how: "fix-forward", by: 8501 }]);
+  });
+
+  it("lets an Introduced in cell decide when a body has both: 'before #N' still blames no one", () => {
+    const both = {
+      ...audit,
+      body: `| **Introduced in** | before #8277 |\n\n### Found in PR #8277\n`,
+    };
+    expect(reworkCandidates(prs, W48, AS_OF_W48, [both])).toEqual([]);
   });
 });
 
