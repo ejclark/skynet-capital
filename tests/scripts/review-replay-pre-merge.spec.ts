@@ -101,6 +101,8 @@ describe("what the pre-merge reviewer is told", () => {
     expect(long).toContain("src/a.ts | 9");
     expect(long).toContain("git diff b1 h1 -- <path>");
     expect(long).toContain(rules.trim());
+    // Read by the reviewer itself, so one that cannot read it says so instead of finding nothing (#6723).
+    expect(long).toMatch(/cannot read it[^.]*\), stop and return "ran": false with no findings/);
   });
 
   it("closes the doors to the answer, the review folder included", () => {

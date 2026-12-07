@@ -72,7 +72,7 @@ export function preMergePrompt({ base, head, diff, stat, rules }) {
   const change =
     diff.length <= DIFF_CAP
       ? `\`git diff ${base} ${head}\`:\n\n\`\`\`diff\n${diff}\n\`\`\``
-      : `The diff is ${diff.length} characters, too long to print here. Its stat:\n\n\`\`\`\n${stat}\n\`\`\`\n\nRead all of it before anything else, file by file: \`git diff ${base} ${head} -- <path>\`.`;
+      : `The diff is ${diff.length} characters, too long to print here. Its stat:\n\n\`\`\`\n${stat}\n\`\`\`\n\nRead all of it before anything else, file by file: \`git diff ${base} ${head} -- <path>\`. If git cannot read it (bad object or unknown revision), stop and return "ran": false with no findings: a change you could not read is unknown, never clean.`;
   return `Review one pull request before it merges. Read-only: write no file, and return only the schema you were given. ${FILE_FORM}
 
 ## The change
