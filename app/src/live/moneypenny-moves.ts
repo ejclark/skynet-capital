@@ -145,22 +145,25 @@ export const FILING_WINDOW_MS = 30 * 60 * 1000;
 
 /**
  * The member is filing with her right now (#7668): one of their last `FILING_TURNS` lines asked to
- * file (`FILING_ASK`) within `FILING_WINDOW_MS`, no card has landed since, and her latest line is
- * not a failed answer (#9003: a throttle, a dropped connection or an error frame means the filing
- * never started, and the retry should stay one tap). The scripted path says the same with its `fb`
- * flow; the live chat keeps no flow, so the conversation itself is read. A line with no `at` cannot
- * show it is recent, so it holds nothing.
+ * file (`FILING_ASK`) within `FILING_WINDOW_MS`, no card has landed since, and none of her lines
+ * since that ask is a failed answer (#9003: a throttle, a dropped connection or an error frame means
+ * the filing never started, and the retry should stay one tap). Any of her lines, not only her
+ * newest (#9072): once the member asks something else, or she says "hi again." on expand, the
+ * failure is no longer her latest line, and the filing it stopped has still not started. Asking
+ * again starts a fresh hold, since the scan stops at the newest ask. The scripted path says the same
+ * with its `fb` flow; the live chat keeps no flow, so the conversation itself is read. A line with
+ * no `at` cannot show it is recent, so it holds nothing.
  */
 export function inFiling(messages: readonly MpMessage[], now: number = Date.now()): boolean {
   let turns = 0;
-  let herLatest: MpMessage | undefined;
+  let failedSince = false;
   for (let i = messages.length - 1; i >= 0; i--) {
     const m = messages[i];
     if (m?.role === "draft") return false;
-    if (m?.role === "mp") herLatest ??= m;
+    if (m?.role === "mp" && isAnswerFailed(m.text)) failedSince = true;
     if (m?.role !== "user") continue;
     if (FILING_ASK.test(m.text.trim())) {
-      if (herLatest && isAnswerFailed(herLatest.text)) return false;
+      if (failedSince) return false;
       return m.at !== undefined && now - m.at < FILING_WINDOW_MS;
     }
     turns += 1;
