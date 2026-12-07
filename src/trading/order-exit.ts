@@ -41,10 +41,11 @@ export interface ExitEntry {
   readonly timeInForce?: "day" | "gtc";
 }
 
-const cents = (dollars: number): number => Math.round(dollars * 100);
+/** Dollars as integer cents (not the dollars-to-two-decimals `cents` in `domain/cents.ts`). */
+const wholeCents = (dollars: number): number => Math.round(dollars * 100);
 /** Printed through the same cent rounding the rules use, so a sentence never names a price the
  *  rule didn't judge (49.995 is judged as $50.00, and says so). */
-const usd = (dollars: number): string => `$${(cents(dollars) / 100).toFixed(2)}`;
+const usd = (dollars: number): string => `$${(wholeCents(dollars) / 100).toFixed(2)}`;
 const positive = (n: number | undefined): n is number =>
   n !== undefined && Number.isFinite(n) && n > 0;
 
@@ -68,14 +69,14 @@ function entryRefusals(entry: ExitEntry, refusals: string[]): void {
 function priceRefusals(exit: TicketExit, limit: number | undefined, refusals: string[]): void {
   if (!positive(exit.takeProfit)) {
     refusals.push("Enter a take-profit price greater than zero.");
-  } else if (positive(limit) && cents(exit.takeProfit) < cents(limit) + 1) {
+  } else if (positive(limit) && wholeCents(exit.takeProfit) < wholeCents(limit) + 1) {
     refusals.push(
       `The take-profit (${usd(exit.takeProfit)}) must be at least $0.01 above the limit (${usd(limit)}).`,
     );
   }
   if (!positive(exit.stop)) {
     refusals.push("Enter a stop price greater than zero.");
-  } else if (positive(limit) && cents(exit.stop) > cents(limit) - 1) {
+  } else if (positive(limit) && wholeCents(exit.stop) > wholeCents(limit) - 1) {
     refusals.push(
       `The stop (${usd(exit.stop)}) must be at least $0.01 below the limit (${usd(limit)}).`,
     );
@@ -102,8 +103,8 @@ export function reviewExit(
   return {
     takeProfit: exit.takeProfit,
     stop: exit.stop,
-    takeProfitDollars: ((cents(exit.takeProfit) - cents(limit)) * shares) / 100,
-    stopDollars: ((cents(exit.stop) - cents(limit)) * shares) / 100,
+    takeProfitDollars: ((wholeCents(exit.takeProfit) - wholeCents(limit)) * shares) / 100,
+    stopDollars: ((wholeCents(exit.stop) - wholeCents(limit)) * shares) / 100,
   };
 }
 
@@ -117,10 +118,10 @@ export function stopLimitWarning(
   stop: number,
   limit: number,
 ): string | undefined {
-  if (action === "buy" && cents(limit) < cents(stop)) {
+  if (action === "buy" && wholeCents(limit) < wholeCents(stop)) {
     return `The limit (${usd(limit)}) is below the stop (${usd(stop)}) — once the stop triggers, this buy may not fill.`;
   }
-  if (action === "sell" && cents(limit) > cents(stop)) {
+  if (action === "sell" && wholeCents(limit) > wholeCents(stop)) {
     return `The limit (${usd(limit)}) is above the stop (${usd(stop)}) — once the stop triggers, this sell may not fill.`;
   }
   return undefined;

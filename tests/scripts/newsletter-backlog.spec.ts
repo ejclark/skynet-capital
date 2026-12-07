@@ -49,6 +49,13 @@ describe("backlogStock — the open pile at the moment of the run", () => {
     expect(s.feedback).toEqual({ unready: 1, oldestDays: 16 });
   });
 
+  it("leaves a filing matched to a known IA problem out, as the flip's trigger does", () => {
+    // The weekly page calls this on every open issue; flip-due's pile once dropped ia-U* before the
+    // call, so the page read one more waiting issue than the number that fires the flip.
+    const ia = { number: 9, labels: ["feedback", "ia-U3"], createdAt: ago(40), updatedAt: ago(1) };
+    expect(backlogStock([...issues, ia], AS_OF).feedback).toEqual({ unready: 1, oldestDays: 16 });
+  });
+
   it("reads no feedback age when the pool is empty, never 0 days", () => {
     expect(backlogStock([], AS_OF).feedback).toEqual({ unready: 0, oldestDays: null });
   });

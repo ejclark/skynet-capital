@@ -19,6 +19,14 @@
 // Zero sub-issues is not "every sub-issue closed" — 66 of 85 open plans had none (projects.mjs
 // `isStartedPlan`), and for those the criterion has nothing to read.
 //
+// WHY IT READS EACH SLICE'S CLOSE REASON (#9040). GitHub's `sub_issues_summary.completed` counts every
+// CLOSED sub-issue, not-planned ones included: #3971 read 5/5 with every slice declined, and this lane
+// closed it `completed`. `src/server/plan-fix-built.ts` trusts that reason, so a member whose filing
+// matched the plan was told "Fixed — try it" for work that never shipped. So a finished plan's slices
+// are read once (`builtSlices`, the count closed `completed`), and a plan with none built closes
+// `not_planned`. An unreadable slice list skips the plan this tick: a close a sweep can retry costs a
+// push, a wrong reason tells a member something untrue.
+//
 // SHAPE — decide/do, like relay.mjs: `planCloseVerdict`/`routePlanClose` are pure, `gatherPlanCloseDeps`
 // is the one read (a comments page, only for a plan that is held), `executePlanClose` the writes, both
 // injected so a spec drives every branch. Specced in tests/scripts/moneypenny/plan-close.spec.ts.
@@ -65,7 +73,12 @@ export function planCloseVerdict(issue) {
     ...held.map((l) => `it carries \`${l}\``),
     ...(unchecked.length ? [`its body has ${unchecked.length} unchecked criterion(s)`] : []),
   ];
-  return why.length ? { action: "hold", why, unchecked } : { action: "close", why: [] };
+  if (why.length) return { action: "hold", why, unchecked };
+  return {
+    action: "close",
+    why: [],
+    reason: issue?.builtSlices === 0 ? "not_planned" : "completed",
+  };
 }
 
 /**
@@ -82,7 +95,8 @@ export function routePlanClose(deps = {}) {
         kind: "close-plan",
         issueNumber: issue.number,
         title: issue.title,
-        body: closeBody(issue),
+        reason: verdict.reason,
+        body: verdict.reason === "not_planned" ? declinedBody(issue) : closeBody(issue),
       });
     } else if (verdict.action === "hold" && !issue.heldNoted) {
       intents.push({
@@ -118,6 +132,19 @@ function closeBody(issue) {
   ].join("\n");
 }
 
+function declinedBody(issue) {
+  const { total } = subIssueCounts(issue);
+  return [
+    `🗂 **No slice of this plan was built** — all ${total} sub-issues are closed, and none of them closed as completed. Closing it as not planned, so nothing reads it as shipped.`,
+    "",
+    "If the work is still wanted, reopen it and add `next-slice` — the sweep leaves a plan carrying that label open.",
+    "",
+    "— Moneypenny",
+    "",
+    FOOTER,
+  ].join("\n");
+}
+
 function holdBody(issue, verdict) {
   const { total } = subIssueCounts(issue);
   const unchecked = verdict.unchecked.slice(0, 3).map((c) => `  - ${c}`);
@@ -141,23 +168,49 @@ export function heldAlreadyNoted(comments = []) {
   );
 }
 
+/** How many of these sub-issues closed as built — `completed`, not declined or a duplicate. */
+export function countBuiltSlices(subIssues = []) {
+  return subIssues.filter((s) => s?.state === "closed" && s?.state_reason === "completed").length;
+}
+
 /**
- * The sweep's one read. `open` is the open-issue list the router already paged; a comments page is
- * fetched ONLY for a plan whose verdict is `hold`, so a quiet repo pays nothing. A failed read counts
- * as "already told": a skipped comment retries on the next push, a duplicate cannot be unsaid, and
- * this runs inside `gatherDeps`, where a throw would take the whole tick down with it.
+ * The sweep's reads. `open` is the open-issue list the router already paged; a comments page is
+ * fetched ONLY for a plan whose verdict is `hold`, and the sub-issue list ONLY for one whose verdict
+ * is `close`, so a quiet repo pays nothing. A failed comments read counts as "already told": a
+ * skipped comment retries on the next push, a duplicate cannot be unsaid, and this runs inside
+ * `gatherDeps`, where a throw would take the whole tick down with it. A failed sub-issue read drops
+ * the plan for this tick, for the reason in the header.
  */
-export function gatherPlanCloseDeps(open = [], { readComments = defaultReadComments } = {}) {
+export function gatherPlanCloseDeps(
+  open = [],
+  { readComments = defaultReadComments, readSubIssues = defaultReadSubIssues } = {},
+) {
   const out = [];
   for (const issue of open) {
     const { action } = planCloseVerdict(issue);
     if (action === "skip") continue;
-    out.push(
-      action === "hold" ? { ...issue, heldNoted: noted(issue.number, readComments) } : issue,
-    );
+    if (action === "hold") {
+      out.push({ ...issue, heldNoted: noted(issue.number, readComments) });
+      continue;
+    }
+    const builtSlices = built(issue.number, readSubIssues);
+    if (builtSlices !== undefined) out.push({ ...issue, builtSlices });
   }
   return out;
 }
+
+function built(number, readSubIssues) {
+  try {
+    return countBuiltSlices(readSubIssues(number));
+  } catch (err) {
+    console.log(
+      `::warning::plan close — could not read #${number}'s sub-issues (${String(err?.message).slice(0, 160)}); leaving it open this tick.`,
+    );
+    return undefined;
+  }
+}
+
+const defaultReadSubIssues = (number) => ghRestAll(`issues/${number}/sub_issues`);
 
 function noted(number, readComments) {
   try {
@@ -178,14 +231,18 @@ export function executePlanClose(intent, { run = sh } = {}) {
     run("gh", ["issue", "comment", String(intent.issueNumber), "--body", intent.body]);
     return `⏸ left #${intent.issueNumber} open — \`${intent.title}\` is fully sliced but something says more remains`;
   }
+  // `gh issue close --reason` takes "not planned" with a space, where REST says `not_planned`.
+  const declined = intent.reason === "not_planned";
   run("gh", [
     "issue",
     "close",
     String(intent.issueNumber),
     "--reason",
-    "completed",
+    declined ? "not planned" : "completed",
     "--comment",
     intent.body,
   ]);
-  return `🏁 closed #${intent.issueNumber} — \`${intent.title}\`, every sub-issue done`;
+  return declined
+    ? `🗂 closed #${intent.issueNumber} as not planned — \`${intent.title}\`, no sub-issue was built`
+    : `🏁 closed #${intent.issueNumber} — \`${intent.title}\`, every sub-issue done`;
 }

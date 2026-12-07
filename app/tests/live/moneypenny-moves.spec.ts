@@ -1,4 +1,3 @@
-import type { MpMessage } from "../../src/live/moneypenny";
 import { CONVICTION_CHIPS } from "../../src/live/moneypenny-conviction";
 import { FOLLOWUP_CHIPS } from "../../src/live/moneypenny-followup";
 import {
@@ -12,6 +11,7 @@ import {
 } from "../../src/live/moneypenny-moves";
 import { RESEARCH_ASK_CHIPS } from "../../src/live/moneypenny-research";
 import { answerFailed } from "../../src/live/moneypenny-script";
+import type { MpMessage } from "../../src/live/moneypenny-types";
 
 /**
  * HER MOVES AND HER LATEST LINE (#7487 slice 2): the dock draws whatever these say. Precedence is
