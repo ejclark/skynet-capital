@@ -49,6 +49,11 @@ export const FB_OPEN =
   "Moneypenny · happy to file it. what's confusing, broken, or missing? a sentence or two is plenty.";
 export const FB_QUESTION =
   "Moneypenny · got it. one question — where in the app does this bite you, and what would a good outcome look like?";
+/** A question about a filing already made, answered as a check, never as a new filing (#7543):
+ *  "file" is the word for sending something new, "check" the word for asking where one stands, and
+ *  this line says which one happened. Her Journal (`/feedback`) shows every filing's status. */
+export const STATUS_CHECK =
+  "Moneypenny · checking, not filing: nothing new was filed. every filing you've made shows where it stands in your [Journal](/feedback): waiting to be picked, up next, being built or shipped. the card in this chat that filed it says the same.";
 export const NUDGE =
   "Moneypenny · i can help you get set up, explain how it works, answer questions, or file your feedback. tell me what's on your mind — or tap a suggestion below.";
 export const FEEDBACK_OFF =
@@ -194,6 +199,15 @@ const BARE_FEEDBACK = /^i (want|would like|'?d like) to (file|give|leave|send)/i
 export const FILING_ASK =
   /^i (want|would like|'?d like) to (file|give|leave|send|add something to issue)\b/i;
 const SETUP = /key|secret|alpaca|balance|connect|paper|onboard|set ?up|sign|account/i;
+/** Asking where a filing stands: a status word, and a filing named (#N, an issue, a bug, feedback). */
+const STATUS_WORDS =
+  /\b(status|update on|news on|progress|where(?:'s| is| are| does| do)|what happened|any word|been (built|fixed|picked)|is it (built|fixed|done|shipped)|check on)\b/i;
+const FILING_NOUN = /#\d+|\b(issue|bug|feedback|filing|request|report|wish|idea|feature)s?\b/i;
+
+/** A status check, not a filing: never routed into the feedback questions. */
+export function isStatusCheck(text: string): boolean {
+  return STATUS_WORDS.test(text) && FILING_NOUN.test(text) && !BARE_FEEDBACK.test(text.trim());
+}
 
 export type Routed =
   | { readonly kind: "say"; readonly lines: readonly string[]; readonly flow: Flow }
@@ -214,6 +228,9 @@ export function routeNote(note: string, flow: Flow): Routed {
       ? { kind: "say", lines: SETUP_PATH_PLANT, flow: "idle" }
       : { kind: "say", lines: [SETUP_DECLINED], flow: "idle" };
   }
+  // Asked where a filing stands: answered as a check, before "issue" or "bug" reads as a new one.
+  if (flow !== "fb" && isStatusCheck(text))
+    return { kind: "say", lines: [STATUS_CHECK], flow: "idle" };
   if (flow === "fb" || FEEDBACK.test(text)) {
     if (flow !== "fb" && (BARE_FEEDBACK.test(text) || text.length < 25))
       return { kind: "say", lines: [FB_OPEN], flow: "fb" };

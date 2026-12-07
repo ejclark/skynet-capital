@@ -11,11 +11,13 @@ import {
   inferKind,
   introLines,
   isSetupAnswer,
+  isStatusCheck,
   MESSAGE_OPS_LINE,
   NUDGE,
   OPS_LINE,
   routeNote,
   SETUP_PATH,
+  STATUS_CHECK,
   scriptedDraft,
 } from "../../src/live/moneypenny-script";
 
@@ -258,5 +260,43 @@ describe("filing helpers", () => {
   it("the message ops line names the M·02 unlock and never claims shipped", () => {
     expect(MESSAGE_OPS_LINE).toMatch(/M·02 is now unlocked/);
     expect(MESSAGE_OPS_LINE).not.toMatch(/shipped/);
+  });
+});
+
+// #7543: a question about a filing already made is a check, never a new filing. "file" is the word
+// for sending something new; "check" the word for where one stands, and her line says which.
+describe("a status check is not a filing", () => {
+  it.each([
+    "what's the status of my issue?",
+    "where is my feedback at?",
+    "any update on #8673?",
+    "what happened to the bug I filed",
+    "has my feature request been built yet? is it shipped",
+  ])("%s → answered as a check, nothing filed", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    expect(routeNote(note, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+  });
+
+  it("says it checked, says nothing was filed, and links the Journal", () => {
+    expect(STATUS_CHECK).toMatch(/^Moneypenny · checking, not filing: nothing new was filed\./);
+    expect(linkPieces(STATUS_CHECK)).toContainEqual({
+      kind: "place",
+      text: "Journal",
+      path: "/feedback",
+    });
+  });
+
+  it.each([
+    "I want to file feedback",
+    "the status bar overlaps the chart",
+    "where do I find my alpaca key?",
+    "the ladder page loads blank on my phone",
+  ])("%s → not a status check", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+
+  it("an answer inside the feedback questions stays the filing's answer", () => {
+    expect(routeNote("where is my status bar? it's gone", "fb")).toMatchObject({ kind: "ask" });
+    expect(routeNote("the issue's status never updates", "fb2")).toMatchObject({ kind: "file" });
   });
 });
