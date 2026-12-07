@@ -289,6 +289,22 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(NEAREST_MISS);
   });
 
+  // #9073, from #9071 and #9072. A conversation rule checked only on the PR's named cases: #9016 cut
+  // a match the parent accepted for common wordings, and #9015's guard read only her newest line, so
+  // one more answer hid the failure it was built to show.
+  const PARENT_AND_ONE_LATER =
+    /changes a rule that classifies a message or reads state off a conversation, a log or a window.*every input the parent commit's version accepted.*near wordings.*report any verdict that changed.*one event later.*one more turn, one more answer, the window slid by one.*verdict that flips/i;
+
+  it("ask the audit's reviewer to run a changed conversation rule on the parent's inputs and one event later", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(PARENT_AND_ONE_LATER);
+  });
+
+  it("ask the reviewer agent the same of a changed conversation rule", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(PARENT_AND_ONE_LATER);
+  });
+
   // #8062, both directions of one cause. A meter that counts a fix only when it names the PR it fixes
   // misses the fix that names only the bug issue (#8038's rework refs join). A member-facing state read
   // off a field takes values that field has without the effect: a plan closed as a duplicate read as
