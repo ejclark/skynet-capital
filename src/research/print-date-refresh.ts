@@ -144,6 +144,23 @@ const MOVE_NOTE = " · CAL: Nasdaq calls ";
  */
 const movedByRun = (p: EarningsPrint): boolean => p.source.includes(MOVE_NOTE);
 
+/** The note a fill born past-dated carries, naming the cadence date it was moved off (#8987). */
+const PASSED_NOTE = / put it on (\d{4}-\d{2}-\d{2}), already past with its window open/;
+
+/**
+ * The day the next quarter's cadence steps from (#9083). A fill born past-dated (#8987) is dated on
+ * its window's LAST day, a display date its source says cadence never chose ("put it on <day>").
+ * Stepping from that date shifted AVGO's next quarter 14 days late: 12-16 + 13 weeks = 03-17, its
+ * window 03-10..03-31, leaving a real print near 03-03 outside the S2 guard and the option
+ * blackout. So such a row chains from the cadence date it recorded; every other row from its date,
+ * a row the confirm half moved included (its date is then the company's word, not a display date).
+ * Not "confirmed rows only": AVGO's 09-02 is an `estimate` too (a company PR, its IR fetch
+ * blocked), and skipping it would leave AVGO with no base at all.
+ */
+const cadenceAnchor = (p: EarningsPrint): string =>
+  (p.status === "estimate" && !movedByRun(p) ? p.source.match(PASSED_NOTE)?.[1] : undefined) ??
+  p.date;
+
 /** The estimates worth checking today: still ahead (window included) and inside the lookahead. */
 export function confirmCandidates(
   prints: readonly EarningsPrint[],
@@ -310,7 +327,8 @@ export async function fetchEarningsDate(symbol: string, deps: FetchDeps): Promis
 
 /**
  * EARS 1: for each playbook or campaign symbol with no print in the next `lookaheadDays`, the next
- * estimate — 13 weeks on from its latest row on or before today, stepped on while its window is
+ * estimate — 13 weeks on from its latest row on or before today (from the cadence date it recorded,
+ * for a fill dated on its window's last day: `cadenceAnchor`, #9083), stepped on while its window is
  * wholly past (the table went stale), and moved to the next session when it lands on a closed day (#8252). A
  * cadence date already past with its window open is dated on the window's last day instead, so no
  * fill is ever written dated behind today (#8987). Skipped when
@@ -336,8 +354,9 @@ export function cadenceFills(
       .filter((p) => daysUntil(at(today), p.date) <= 0)
       .sort((a, b) => b.date.localeCompare(a.date))[0];
     if (covered || !base) continue;
+    const anchor = cadenceAnchor(base);
 
-    let cadence = shift(base.date, CADENCE_DAYS);
+    let cadence = shift(anchor, CADENCE_DAYS);
     // Step on past only while the estimate's whole window is behind today: a date just gone by with
     // its window still open may not have printed yet (AVGO, 2026-12-07: stepping by the date alone
     // jumped 12-02 to 03-03 and dropped the ~Dec 10 print from its option blackout).
@@ -363,6 +382,11 @@ export function cadenceFills(
     const onFile = rows.some((p) => Math.abs(daysUntil(at(p.date), date)) <= FILL_DEDUPE_DAYS);
     if (onFile) continue;
 
+    // Never name a shifted estimate as a print that happened (#9083): say whose cadence date it is.
+    const after =
+      anchor === base.date
+        ? `the ${base.date} print`
+        : `${anchor} (the cadence date behind the unconfirmed ${base.date} estimate)`;
     const why = passed
       ? ` put it on ${cadence}, already past with its window open, so dated on the window's last day`
       : "";
@@ -370,7 +394,7 @@ export function cadenceFills(
       symbol,
       date,
       status: "estimate",
-      source: `EST: auto cadence — 13 weeks after the ${base.date} print${why} (confirm-print-dates, ${today}); unconfirmed`,
+      source: `EST: auto cadence — 13 weeks after ${after}${why} (confirm-print-dates, ${today}); unconfirmed`,
       window: { start: window.start, end: date > window.end ? date : window.end },
     });
   }
