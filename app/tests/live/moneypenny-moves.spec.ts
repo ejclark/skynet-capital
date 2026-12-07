@@ -10,7 +10,7 @@ import {
   movesFor,
 } from "../../src/live/moneypenny-moves";
 import { RESEARCH_ASK_CHIPS } from "../../src/live/moneypenny-research";
-import { answerFailed } from "../../src/live/moneypenny-script";
+import { answerFailed, HI_AGAIN } from "../../src/live/moneypenny-script";
 import type { MpMessage } from "../../src/live/moneypenny-types";
 
 /**
@@ -240,6 +240,25 @@ describe("inFiling — a filing under way with her live", () => {
     const failed: MpMessage = { role: "mp", text: answerFailed("Lots of chatting just now") };
     expect(inFiling([ask, failed, ask, her("what's confusing?")])).toBe(true);
     expect(inFiling([ask, failed, ask, failed])).toBe(false);
+  });
+
+  // #9072: the failure stays a failure once it is no longer her newest line.
+  it("stays off after the failure, whatever she says next, until the member asks again", () => {
+    const ask = you("I want to file feedback");
+    const failed: MpMessage = { role: "mp", text: answerFailed("Lots of chatting just now") };
+    // A different question after the failure, and her answer to it.
+    expect(inFiling([ask, failed, you("How am I doing on my account?")])).toBe(false);
+    expect(
+      inFiling([ask, failed, you("How am I doing on my account?"), her("up 3% this week.")]),
+    ).toBe(false);
+    // Her intro when the dock opens again after the failure.
+    const hiAgain: MpMessage = { role: "mp", text: HI_AGAIN, at: now };
+    expect(inFiling([ask, failed, hiAgain])).toBe(false);
+    expect(inFiling([ask, failed, hiAgain, you("hello"), her("hey.")])).toBe(false);
+    // A failure partway through a filing also stops the hold for good.
+    expect(
+      inFiling([ask, her("what's confusing?"), you("the chips overlap"), failed, her("go on.")]),
+    ).toBe(false);
   });
 
   it("is off once the ask is older than the filing window, or carries no time", () => {
