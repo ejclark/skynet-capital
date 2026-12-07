@@ -1,10 +1,11 @@
 import { useRouter } from "@tanstack/react-router";
 import type { MouseEvent, ReactElement, ReactNode } from "react";
 import { Fragment } from "react";
-import { type MpMessage, useMoneypenny } from "../live/moneypenny";
+import { useMoneypenny } from "../live/moneypenny";
 import { linkPieces, pivotOf } from "../live/moneypenny-links";
 import { type Run, readMarkdown } from "../live/moneypenny-markdown";
 import { settledCard } from "../live/moneypenny-script";
+import type { MpMessage } from "../live/moneypenny-types";
 import { forwardCampaignPath } from "./campaign-forward";
 import { requestLight } from "./eye-light";
 import { FilingStamp } from "./mp-filing-stamp";

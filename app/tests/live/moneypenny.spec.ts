@@ -1,4 +1,4 @@
-import { formatTranscript, type MpMessage } from "../../src/live/moneypenny";
+import { formatTranscript, type MpMessage } from "../../src/live/moneypenny-types";
 
 /**
  * `formatTranscript` — the plain-text rendering the rail's copy control writes to the clipboard
