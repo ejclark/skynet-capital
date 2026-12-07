@@ -8,7 +8,8 @@
  *     `ledgerId` kept) and report it — with every other company date it did not confirm — as
  *     NEEDS IR;
  *   - add a cadence estimate for a playbook symbol (S1-NVDA, G1-GOOG) or a house campaign's name with
- *     no print in ~100 days, dated on a session (#8252).
+ *     no print in ~100 days, dated on a session (#8252) — even when the source is unreachable, since
+ *     this half fetches nothing (#4479).
  *
  * It only ever edits a checked-in, reviewed table — never credentials, never an order — and its
  * output ships as an ordinary auto-merge-on-green PR, like any other plumbing change.
@@ -80,11 +81,11 @@ async function main(): Promise<void> {
   if (result.outcome === "unreachable") {
     console.error(
       `[confirm-print-dates] SOURCE UNREACHABLE — all ${result.attempts} earnings-date fetches failed. ` +
-        "Nothing was checked; do not treat this run as a clean pass.",
+        "Nothing was checked; do not treat this run as a clean pass. Cadence estimates below need no fetch.",
     );
-    finish(result.outcome, exitCode);
-    return;
   }
+  // The cadence half reads only the table, so a dead source no longer leaves a playbook symbol with
+  // nothing ahead (#4479: the live freshness spec reds a week after that happens).
 
   const fills = cadenceFills(UPCOMING_PRINTS, FILL_SYMBOLS, today);
   for (const f of fills)

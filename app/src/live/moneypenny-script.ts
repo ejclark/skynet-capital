@@ -108,7 +108,9 @@ function similarLine(issue: {
   return `- ${ref} ${title}`;
 }
 
-/** The draft as the member sees it before anything files — kind, title, details, the two exits. */
+/** The draft as the member sees it before anything files — kind, title, details, and the one
+ *  line of consent. Its exits are the card's own buttons (#7614), so the text never lists them
+ *  again (#7541: the same choice said twice, and still saying "reply submit" after it was answered). */
 export function draftCard(draft: {
   readonly kind: string;
   readonly title: string;
@@ -129,7 +131,7 @@ export function draftCard(draft: {
   const similar = draft.similar?.length
     ? `\n\nMight already be filed:\n${draft.similar.map(similarLine).join("\n")}`
     : "";
-  return `[${draft.kind}] ${draft.title}\n\n${draft.details}${known}${similar}\n\n— reply "submit" to file it, or "never mind" to drop it.`;
+  return `[${draft.kind}] ${draft.title}\n\n${draft.details}${known}${similar}\n\n— nothing is filed until you send it.`;
 }
 
 /** The intro, three beats: who she is, the open question, and the onboarding steer that fits.
