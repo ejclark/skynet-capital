@@ -25,6 +25,8 @@ export interface WatchVerdict {
   bucket: string;
   windows: WindowVerdict[];
   otherBuckets: number;
+  /** The unread window that keeps the overall verdict off `held` (#9066), or null. */
+  blockedBy?: WindowVerdict | null;
 }
 export const WINDOW_SECONDS: number;
 export const FALSIFIER_MINUTE: number;
