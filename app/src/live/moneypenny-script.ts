@@ -211,9 +211,13 @@ const BARE_FEEDBACK = /^i (want|would like|'?d like) to (file|give|leave|send)/i
 export const FILING_ASK =
   /^i (want|would like|'?d like) to (file|give|leave|send|add something to issue)\b/i;
 const SETUP = /key|secret|alpaca|balance|connect|paper|onboard|set ?up|sign|account/i;
-/** Asking where a filing stands: a status word, and a filing the member already made. */
-const STATUS_WORDS =
-  /\b(status|update on|news on|progress|where(?:'s| is| are| does| do)|what happened|any word|been (built|fixed|picked)|is it (built|fixed|done|shipped)|check on)\b/i;
+/** Asking where a filing stands: a status word, and a filing the member already made. #9065 added
+ *  the nearest wordings: the plural "updates on", "been resolved/shipped", and "<done word> yet". */
+const DONE = "(?:built|fixed|picked|done|shipped|resolved|closed)";
+const STATUS_WORDS = new RegExp(
+  `\\b(status|updates? on|news on|progress|where(?:'s| is| are| does| do)|what happened|any word|been ${DONE}|is it ${DONE}|${DONE} yet|check on)\\b`,
+  "i",
+);
 /** A filing that already exists, never a filing noun on its own (#9002): "a bug", "the status
  *  bar", "report" as a verb or in a market headline all hold the words and ask nothing about a
  *  filing. It must be an issue number, the member's own ("my bug report"), or one they say they
@@ -230,7 +234,9 @@ const OPENS_FILING =
 
 /** A status check, not a filing: never routed into the feedback questions. */
 export function isStatusCheck(text: string): boolean {
-  return STATUS_WORDS.test(text) && OWN_FILING.test(text) && !OPENS_FILING.test(text.trim());
+  // A phone keyboard types the curly apostrophe ("where’s", "I’d"); the composer passes it through.
+  const t = text.trim().replace(/[‘’]/g, "'");
+  return STATUS_WORDS.test(t) && OWN_FILING.test(t) && !OPENS_FILING.test(t);
 }
 
 export type Routed =

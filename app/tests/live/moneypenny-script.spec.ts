@@ -299,6 +299,27 @@ describe("a status check is not a filing", () => {
     expect(routeNote(note, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
   });
 
+  // #9065: the nearest wordings of the same question, each of which used to open the filing
+  // questions and end in a new issue. "where’s" is the curly apostrophe a phone keyboard types.
+  it.each([
+    "any updates on my issue?",
+    "where’s my feedback?",
+    "what’s the status of my bug report?",
+    "is my bug fixed yet?",
+    "has my issue been resolved?",
+    "has my feature request shipped yet?",
+    "is my issue resolved yet?",
+  ])("%s → answered as a check, nothing filed (#9065)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    expect(routeNote(note, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+  });
+
+  it("opening a filing stays a filing with a curly apostrophe too", () => {
+    expect(isStatusCheck("I’d like to add something to issue #12 — any updates on it?")).toBe(
+      false,
+    );
+  });
+
   it("says it checked, says nothing was filed, and links the Journal", () => {
     expect(STATUS_CHECK).toMatch(/^Moneypenny · checking, not filing: nothing new was filed\./);
     expect(linkPieces(STATUS_CHECK)).toContainEqual({
