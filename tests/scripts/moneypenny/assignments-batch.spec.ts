@@ -1,5 +1,5 @@
 import { describe, expect, it } from "@rstest/core";
-import { parseAsk } from "../../../scripts/moneypenny/ask-card.mjs";
+import { parseAsk } from "../../../scripts/moneypenny/ask-parse.mjs";
 import {
   ASSIGN_CAP,
   ASSIGN_MARKER,
