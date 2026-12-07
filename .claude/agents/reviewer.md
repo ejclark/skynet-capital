@@ -118,10 +118,11 @@ whether it's ready.
      value to a shared flag, enum or marker, grep every caller and reader of it, not only the one the
      task names, and say what each now returns for an input the task never mentioned. The twin: when
      the diff adds a guard, fix or refusal on one path to a state (one price cell, one command, one
-     window, one reader of a record), list every other path that reaches the same state (the other
-     taps and controls on that screen, a sibling command that calls the same helper, the roll-up above
-     a per-part verdict) and every reader that already refuses the same case (`scoreTakenQuest`
-     refusing an assigned trip); run each where you can and report each one the diff leaves open.
+     window), or adds a new path or reader to a state other paths already guard, list every other way
+     in: the other taps and controls on that screen, a sibling command or entry point, an earlier step
+     on the same path that reaches the state before the guard runs, the roll-up above a per-part
+     verdict, and the refusals other readers of the same record already make. Run each where you can,
+     and report each path left open and each refusal the new path skips.
    - When the diff drops or loosens an ownership or visibility check, or returns a field or runs a
      lookup for viewers who got none before, name every reader of that field (client links, section
      switches, caches) and where each lands for a viewer who does not own the account, and the path's

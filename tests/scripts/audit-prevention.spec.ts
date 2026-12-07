@@ -232,16 +232,19 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(SHARED_RULE);
   });
 
-  // The twin of a loosened rule: a guard added on one path leaves the others open. #8939 guarded the
-  // price cells but not the strike tap or the Side control, #8963 deepened the clone for one entry
-  // but not `platter adopt`, #8962 fixed each window but not the roll-up above them, and #8921's new
-  // reader skipped the assigned case `scoreTakenQuest` already refuses (#9068; LESSONS 2026-09-03).
-  // It extends the shared-rule sentence in the prompt and reviewer.md only: REVIEW.md and the
-  // adversarial lens sit at their 4,000-character budgets. Remove the clause (and these two specs)
-  // if the next three post-merge audit records on #4153 after 2026-12-07 show no confirmed finding
-  // of this shape that the PR's pre-merge review missed.
+  // The twin of a loosened rule: a guard added on one path leaves the others open (#9068; LESSONS
+  // 2026-09-03). #8939 guarded the price cells but not the strike tap or the Side control. #8963
+  // deepened the clone inside the board step, but `platter adopt` on an open platter merges main in
+  // an earlier step, still shallow. #8962 fixed each window but not the roll-up above them. #8921
+  // added a new reader that skipped the assigned case `scoreTakenQuest` already refuses (the broker
+  // lifecycle sentence covers that one too). The sentence extends the shared-rule one in the prompt
+  // and reviewer.md; REVIEW.md, which every code PR gets before merge, carries a short fourth
+  // question (the adversarial lens sits at its budget). Remove all three (and these specs) if the
+  // next three post-merge audit records on #4153 after 2026-12-07 still confirm a finding of this
+  // shape on a PR whose pre-merge review read REVIEW.md with the fourth question: then it catches
+  // nothing before merge, and the audit sentence alone was never the gap.
   const ONE_PATH_GUARD =
-    /input the task never mentioned\. The twin: .*adds a guard, fix or refusal on one path to a state.*list every other path that reaches the same state.*roll-up above a per-part verdict.*every reader that already refuses the same case.*report each one the (PR|diff) leaves open/i;
+    /input the task never mentioned\. The twin: .*adds a guard, fix or refusal on one path to a state.*or adds a new path or reader to a state other paths already guard.*an earlier step on the same path that reaches the state before the guard runs.*roll-up above a per-part verdict.*refusals other readers of the same record already make.*report each path left open and each refusal the new path skips/i;
 
   it("ask the audit's reviewer which other paths a one-path guard leaves open", async () => {
     const { calls } = await audit([], { causes: [] });
@@ -251,6 +254,12 @@ describe("the questions every correctness reviewer is asked", () => {
 
   it("ask the reviewer agent the same of a one-path guard", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(ONE_PATH_GUARD);
+  });
+
+  it("ask the pre-merge reviewer the same in REVIEW.md", () => {
+    expect(flat(readFileSync("docs/review/REVIEW.md", "utf8"))).toMatch(
+      /guards one path to a state, or adds a path others guard, list every other way in:.*an earlier step, a roll-up\. Report each one open/i,
+    );
   });
 
   // A question about the past answered from the present state drops what changed since: #8009 lost a
