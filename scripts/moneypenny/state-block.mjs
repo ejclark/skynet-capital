@@ -68,6 +68,23 @@ export function pickupLineOf(blockBody) {
 }
 
 /**
+ * The slices the block's diagram marks done — each `state "Done…: <what>"` label's text after the
+ * colon, in order. `docs/ISSUES.md` writes the canonical node as `state "Done: 1 <slice> · 2 <slice>"`,
+ * and live blocks date the later ones (`state "Done 11-10: claim 2a failed…"`, #5482). A label
+ * whose text names nothing (`Done: —`, `Done: none yet`) is not a done slice.
+ *
+ * The plan-close sweep reads this (#9082): a plan can ship every slice by PR while its sub-issues
+ * close declined, and a block naming done slices is the plan's own record that something shipped.
+ */
+export function doneSlicesOf(blockBody) {
+  const labels = String(blockBody ?? "").matchAll(/^\s*state\s+"done\b[^":]*:\s*([^"]*)"/gim);
+  return [...labels].map((m) => m[1].trim()).filter((text) => !NOTHING_DONE.test(text));
+}
+
+/** Done-label text that names no slice: empty, a dash, or a word saying nothing landed yet. */
+const NOTHING_DONE = /^(?:[-—–.\s]*|\(?\s*(?:none|nothing|n\/?a|tbd)\b.*)$/i;
+
+/**
  * A short, stable fingerprint of the state block — how criterion 10 answers "did the slice leave the
  * block unchanged?". A hash, not the comment's `updated_at`: the lane edits the block in place with
  * `gh api --method PATCH`, and an edit that rewrites the same text (a retry, a reformat) bumps the
