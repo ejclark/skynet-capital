@@ -89,10 +89,13 @@ export function wireAlertDelivery(options: {
   // sent-ledger and mail the same alert twice. An event that lands mid-pass is not dropped: it
   // earns ONE more pass after this one (#8251 — a watched order's fill can arrive while the pass
   // for its acceptance is still reading, and dropping it would lose the one email the tap asked for).
+  // Set by stop(). A pass already queued (an event that landed mid-pass, a sweep mid-loop) checks it
+  // too, so nothing derives or sends after the wiring is stopped.
+  let stopped = false;
   const inFlight = new Set<string>();
   const again = new Set<string>();
   const queue = (participantId: string): void => {
-    if (participantId === "") return;
+    if (stopped || participantId === "") return;
     if (inFlight.has(participantId)) {
       again.add(participantId);
       return;
@@ -126,7 +129,6 @@ export function wireAlertDelivery(options: {
   // unbroken uptime that may never come, and its fill ages out of the 24 h window unsent. It waits
   // for `ready` (the boot reconcile) so it reads the broker window's fills; the sent-ledger keeps a
   // pass that finds nothing new from mailing anything twice.
-  let stopped = false;
   void Promise.resolve(options.ready)
     .catch(() => undefined)
     .then(() => {
