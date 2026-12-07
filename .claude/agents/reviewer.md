@@ -73,7 +73,13 @@ whether it's ready.
      on, also list every stored input the real behaviour depends on (a bot's own switch, the fleet
      hold, watch-only, stop-opening, the breaker; for a conversation, whether an answer landed and
      how old the ask is), compare the word with what the same `/api` payload and the screen that
-     owns the record say for it, and report each input the derivation ignores.
+     owns the record say for it, and report each input the derivation ignores. For every label,
+     stamp, sentence or offered move the client shows about such a state (filed, sent, parked,
+     linked), name the stored or server-decided fact it asserts and the one place that decides it (a
+     server gate, the write that stores it); report it when the client reads a stand-in instead
+     (buttons showing, a chat flag, the last message in the list), and say what it reads during a
+     turn in flight, for a member with no linked account, after a reload mid-write, and when a reply
+     lands before the tap.
    - For every read that feeds a verdict, say what it returns when it fails or its window holds no
      sample, and report it if that equals the all-clear answer. Say too what it returns while still
      loading, and when its key is simply missing from a list the path does not treat as complete

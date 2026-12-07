@@ -201,6 +201,27 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(reviewer).toMatch(MEMBER_FLAG_AGE);
   });
 
+  // A card or offered move can state a filed, sent or linked fact from what the client happens to
+  // hold rather than from what the server decided (#9070): #8922's card read "never sent" whenever its
+  // buttons were hidden while the stamp was written only after the filing's closing beats, #8949's
+  // dock offered "Add to issue #N" on the chat flag where the server's canUseDesk needs a linked
+  // account, and its justFiled stopped at a member line said before the Submit tap. The clause
+  // extends PARTIAL_INPUTS rather than sitting beside it, so the two read as one question. Remove it
+  // (and these two specs) if the next three post-merge audit records on #4153 after 2026-12-07 show
+  // no confirmed finding of this shape that the PR's pre-merge review missed.
+  const CLIENT_STAND_IN =
+    /each input the derivation ignores\. For every label, stamp, sentence or offered move the client shows.*stored or server-decided fact it asserts and the one place that decides it.*client reads a stand-in.*turn in flight.*no linked account.*reload mid-write.*reply lands before the tap/i;
+
+  it("ask the audit's reviewer what decides a state the client shows, and when its stand-in differs", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(CLIENT_STAND_IN);
+  });
+
+  it("ask the reviewer agent the same of a state the client shows", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(CLIENT_STAND_IN);
+  });
+
   // Code that cuts or matches free text, checked only on samples its author wrote, ships the shapes it
   // mangles: #8540's headline cut inside a quote, #8543 read a table cell the filer no longer writes,
   // and #8568's trigger came back null on a sentence neither sibling pattern matched.
