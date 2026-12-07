@@ -116,10 +116,17 @@ if (args?.force === true) {
 
 // Where a wrong line costs money, state or access. Grown from where the deep pass found what the
 // standard pass missed; widen it when a later audit finds the same gap elsewhere.
+// The src/observatory/ rows are per module, never the folder (#8084): on 2026-11-23 the standard pass
+// found 1 of the 2 confirmed defects in the P0 capital-flow fix #7735, and the deep pass found both.
+// Each listed module does P&L, balance or position arithmetic; the folder's ~100 other files are
+// views and stay standard. A new money module there joins this list when it lands.
 const DEEP_ROOTS = [
   'src/trading/', 'src/options/', 'src/risk/', 'src/math/', 'src/engine/', 'src/playbooks/',
   'src/autonomous/', 'src/bots/', 'src/alpaca/', 'src/storage/', 'src/server/', 'src/scripts/',
   'app/src/live/', '.github/workflows/', 'scripts/bots-',
+  'src/observatory/capital-flow', 'src/observatory/broker-positions', 'src/observatory/broker-sync',
+  'src/observatory/booked-records', 'src/observatory/month-return-sync',
+  'src/observatory/option-fill-cost', 'src/observatory/history-metrics',
 ]
 const DOCS_ONLY = (f) => f.startsWith('docs/') || f.startsWith('src/domain/market-events/proposals/')
 const TIERS = {
