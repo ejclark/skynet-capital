@@ -60,9 +60,13 @@ whether it's ready.
      write) and run it; report the check when that input gets the permissive verdict, naming the
      option text or later step the test never reads.
    - For every read that feeds a verdict, say what it returns when it fails or its window holds no
-     sample, and report it if that equals the all-clear answer. Also name what the claim covers and
-     what the read can reach, and report it when a filter, a current-state query or a hard-coded
-     path leaves part of the claim unread.
+     sample, and report it if that equals the all-clear answer. Say too what it returns while still
+     loading, and when its key is simply missing from a list the path does not treat as complete
+     (read that list's own header or comment for a note like 'a miss is never a block' or a
+     known-gaps list); report it when a failed read, a pending one or a missing key gives the same
+     words or value as a definite negative ('no seat', 'names no stock', 'cleaned up', an empty list
+     with exit 0). Also name what the claim covers and what the read can reach, and report it when a
+     filter, a current-state query or a hard-coded path leaves part of the claim unread.
    - When the diff adds code that parses or windows real repo history (PR bodies, git log, digests),
      replay it over the last 20 to 50 real merged PRs or commits on `origin/main` and report any it
      drops, splits or leaves out of every window. A spec built from one hand-made shape, or a window
