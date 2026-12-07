@@ -79,15 +79,35 @@ describe("when a transition starts at [*] or ends at [*]", () => {
   });
 });
 
-describe("when the diagram names no system", () => {
-  it("uses the frontmatter title, then a visible blank — never a guessed name", () => {
-    const titled = diagramModel("---\ntitle: the plan lane\n---\nstateDiagram-v2\n  a --> b: go");
-    expect(earsFromStateModel(titled).lines[0]?.ears).toBe(
-      "WHILE `a`, WHEN go, the plan lane shall move to `b`.",
+describe("when no --system is given", () => {
+  // A frontmatter `title` here is a caption sentence ("One protected change, and what can undo it"),
+  // never a system name, so it is never read as the subject (#8478, found by the audit of #8467).
+  const CAPTIONED =
+    "---\ntitle: One protected change, and what can undo it\n---\nstateDiagram-v2\n  a --> b: go";
+
+  it("leaves a visible blank, titled or not — never a guessed name", () => {
+    for (const source of [CAPTIONED, "stateDiagram-v2\n  a --> b: go"]) {
+      const result = earsFromStateModel(diagramModel(source));
+      expect(result.system).toBe("<system>");
+      expect(result.lines[0]?.ears).toBe("WHILE `a`, WHEN go, the <system> shall move to `b`.");
+    }
+  });
+
+  it("warns on stderr about the blank when the CLI reads a caption-titled diagram", () => {
+    const r = run(["--stdin"], `\`\`\`mermaid\n${CAPTIONED}\n\`\`\`\n`);
+    expect(r.status).toBe(0);
+    expect(r.stdout).not.toContain("the One protected change, and what can undo it shall");
+    expect(r.stdout).toContain("the <system> shall");
+    expect(r.stderr).toContain('fill the "<system>" blank');
+  });
+
+  it("names the system --system gives, and stays quiet", () => {
+    const r = run(
+      ["--stdin", "--system", "the ship lane"],
+      `\`\`\`mermaid\n${CAPTIONED}\n\`\`\`\n`,
     );
-    const bare = diagramModel("stateDiagram-v2\n  a --> b: go");
-    expect(earsFromStateModel(bare).system).toBe("<system>");
-    expect(earsFromStateModel(bare).lines[0]?.ears).toContain("the <system> shall");
+    expect(r.stdout).toContain("WHILE `a`, WHEN go, the ship lane shall move to `b`.");
+    expect(r.stderr).toBe("");
   });
 });
 

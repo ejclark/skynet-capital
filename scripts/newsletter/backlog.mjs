@@ -99,16 +99,25 @@ const isDecision = (pr, w) => {
   return at >= w.sinceMs && at < w.untilMs && kind !== "dependabot" && kind !== "research";
 };
 
+/** The heading scripts/audit-file.mjs's bugCapsule closes its brief with: the PR the audit read. */
+const FOUND_IN = /^#{1,6}\s*Found in PR #(\d+)\b/m;
+
 /**
- * The decisions an audit bug issue blames, by issue number (#8061). The post-merge audit files each
- * defect with `| **Introduced in** | #A … |`, and the lane's fix names only that issue, so a fix
- * naming #B reworks #A. "before #A" says the defect predates #A, so it names no culprit.
+ * The decisions an audit bug issue blames, by issue number (#8061). The lane's fix names only the
+ * issue, so a fix naming #B reworks the PR #B blames. Two shapes say which PR (#8572): the hand-filed
+ * issues of early November carry `| **Introduced in** | #A … |`, and every issue
+ * scripts/audit-file.mjs files carries `### Found in PR #A` and no such cell. A cell wins when both
+ * are there, because "before #A" says the defect predates #A and so names no culprit at all.
  */
 function blamed(defects) {
   const by = new Map();
   for (const issue of Array.isArray(defects) ? defects : []) {
-    const introduced = introducedIn(issue.body ?? "");
-    if (issue.number && introduced && !introduced.floor) by.set(issue.number, introduced.prs);
+    const body = issue.body ?? "";
+    const introduced = introducedIn(body);
+    const found = introduced ? null : FOUND_IN.exec(body);
+    if (!issue.number) continue;
+    if (introduced && !introduced.floor) by.set(issue.number, introduced.prs);
+    if (found) by.set(issue.number, [Number(found[1])]);
   }
   return by;
 }
@@ -116,7 +125,7 @@ function blamed(defects) {
 /**
  * The candidate pairs: a decision merged in the week, and a later revert or `fix` merged within
  * 48h (and by the moment of the run) that names it, or names an audit issue (`defects`, as
- * `{ number, body }`) whose Introduced in cell names it. gather.mjs reads the changed files of
+ * `{ number, body }`) that blames it (`blamed`). gather.mjs reads the changed files of
  * these PRs only, so `rework` can keep the pairs that share one; a handful of calls a week.
  */
 export function reworkCandidates(prs, w, asOfMs, defects = []) {
@@ -155,7 +164,7 @@ export const candidatePrs = (pairs) =>
  * dilute the rate sevenfold. Its class is its PR kind (prKind).
  *
  * REWORK is a later merged PR, within 48h, that is a revert or a `fix`, names the decision in its
- * title or body (or names the audit issue whose Introduced in cell names it, #8061: the audit's
+ * title or body (or names the audit issue that blames it, #8061 and #8572:the audit's
  * fix-forwards close the bug issue and never name the PR), AND changes a file the decision changed. The file test is what keeps a fix that
  * names a PR only as the push that exposed a bug out of the count: on W47, #7773 named #7762 (a
  * research pulse whose push hit a spent API budget) and #7902 named #7900 (a digest whose commit

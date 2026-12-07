@@ -32,7 +32,10 @@
 // (`building › verify`); a composite's own `[*]` end reads "shall complete `building`".
 //
 // THE SYSTEM is the one word EARS insists on (/ears rule 2) and the diagram cannot know: `--system`,
-// else the diagram's title, else a visible `<system>` blank for the author to fill — never "the app".
+// else a visible `<system>` blank for the author to fill — never "the app". The frontmatter `title`
+// is NOT a fallback: in this repo a title is a caption sentence ("One protected change, and what can
+// undo it"), and using it as the subject wrote nonsense lines while switching the blank's warning
+// off (#8478, found by the audit of #8467).
 // Labels are the author's words (a `<br>` becomes a space); nothing is paraphrased.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -121,7 +124,7 @@ export function earsFromStateModel(model, { system } = {}) {
   if (!String(model?.type ?? "").startsWith("stateDiagram")) {
     throw new Error(`not a state diagram: ${model?.type ?? "no model"}`);
   }
-  const subject = clean(system) || clean(model.title) || "<system>";
+  const subject = clean(system) || "<system>";
   const s = stateReader(model);
   const transitions = (model.edges ?? []).filter((e) => s.isState(e.from) && s.isState(e.to));
   const lines = [];
@@ -233,7 +236,7 @@ function main() {
     });
   }
   if (results.some((r) => r.system === "<system>")) {
-    console.error('ears-lifecycle: no --system and no diagram title; fill the "<system>" blank');
+    console.error('ears-lifecycle: no --system given; fill the "<system>" blank');
   }
 }
 

@@ -38,7 +38,8 @@ describe("rest watch: the falsifier, read from samples", () => {
   });
 
   it("holds a window that ran dry only at or after minute 45, or never, once seen past it", () => {
-    expect(judge([at(2, 3000), at(FALSIFIER_MINUTE, 0)]).verdict).toBe("held");
+    // REST left at minute 45 itself, so the 0 read a minute later cannot have come earlier.
+    expect(judge([at(2, 3000), at(FALSIFIER_MINUTE, 10), at(46, 0)]).verdict).toBe("held");
     expect(judge([at(2, 3000), at(46, 120), at(59, 40)]).windows[0]).toMatchObject({
       emptyAt: null,
       verdict: "held",
@@ -50,6 +51,18 @@ describe("rest watch: the falsifier, read from samples", () => {
     const r = judge([at(3, 4000), at(30, 1200)]);
     expect(r.verdict).toBe("unread");
     expect(formatVerdict(r).split("\n")[0]).toMatch(/not read yet/);
+  });
+
+  it("says unread, not held, when nothing bounds an empty read from below at minute 45 (#8542)", () => {
+    // #8289's own window ran dry near minute 32; a watcher started at minute 47.5 first sees 0.
+    const lateStart = judge([at(47.5, 0)]);
+    expect(lateStart.verdict).toBe("unread");
+    expect(lateStart.windows[0]).toMatchObject({ emptyAt: 47.5, verdict: "unread" });
+    expect(formatVerdict(lateStart).split("\n")[0]).toMatch(/not read yet/);
+    // A gap: REST left at 7.5, 0 at 47.5, so it ran dry anywhere in (7.5, 47.5].
+    const gap = judge([at(7.5, 3000), at(47.5, 0)]);
+    expect(gap.verdict).toBe("unread");
+    expect(formatVerdict(gap)).not.toMatch(/falsifier: held/);
   });
 
   it("one wrong window outweighs held ones; windows are keyed by their reset", () => {
