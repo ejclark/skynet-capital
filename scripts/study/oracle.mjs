@@ -262,8 +262,14 @@ const LOSS_BEFORE =
   /\b(?:down|lost|losing|fell|dropped|declined|loss\s+of|in\s+the\s+red)(?:\s+(?:by|of))?(?:\s+(?:about|around|roughly|approximately|approx\.?|nearly|almost))?\s*$/i;
 // …or a loss word right AFTER the amount: "a $4 loss", "$4 down", "$4 in the red" (#8057). Only
 // when nothing stands between them, so "up $4, down from $10" keeps its +4; and "$10 down to $6"
-// is a price moving, not a $10 loss.
-const LOSS_AFTER = /^\s*(?:loss(?:es)?|down(?!\s+(?:to|from)\b)|in\s+the\s+red)\b/i;
+// is a price moving, not a $10 loss. Nor when the loss word opens the NEXT amount's own clause:
+// "worth $996,966 down $4 today" is a positive worth and a −$4 day, not a −$996,966 worth (#8474).
+const HEDGE = String.raw`(?:about|around|roughly|approximately|approx\.?|nearly|almost)`;
+const OPENS_NEXT_AMOUNT = String.raw`(?!(?:\s+(?:by|of))?(?:\s+${HEDGE})?\s*[-−+]?\s*[$€£]?\s*\d)`;
+const LOSS_AFTER = new RegExp(
+  String.raw`^\s*(?:loss(?:es)?|down(?!\s+(?:to|from)\b)|in\s+the\s+red)\b${OPENS_NEXT_AMOUNT}`,
+  "i",
+);
 
 /** A hit whose clause says it is a loss, signed so; any other hit as it was written. */
 const withWordSign = (clean, h) =>
