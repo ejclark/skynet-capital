@@ -410,6 +410,19 @@ describe("review-replay's workflow", () => {
     expect(result?.price).toEqual(CASES.price);
   });
 
+  // The set is scored repo-relative; the schema says so beside the prompt, so a reviewer that reads
+  // only the schema still answers in that form (#6719).
+  it("hands each reviewer a schema whose file field asks for a repo-relative path", async () => {
+    const { calls } = await run({ lens: "performance" }, reply());
+    const review = calls.find((c) => c.opts.label?.startsWith("review"));
+    const schema = review?.opts.schema as {
+      properties: { findings: { items: { properties: { file: { description?: string } } } } };
+    };
+    expect(schema.properties.findings.items.properties.file.description).toMatch(
+      /repo-relative.*never absolute.*:line/,
+    );
+  });
+
   it("refuses more than 40 cases at once, before it spends an agent", async () => {
     const ids = Array.from({ length: 41 }, (_, i) => `C${i}`);
     const { calls, error } = await run({ lens: "performance", ids }, reply());
