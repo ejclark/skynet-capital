@@ -66,7 +66,12 @@ whether it's ready.
    - When the diff adds code that parses or windows real repo history (PR bodies, git log, digests),
      replay it over the last 20 to 50 real merged PRs or commits on `origin/main` and report any it
      drops, splits or leaves out of every window. A spec built from one hand-made shape, or a window
-     start given as a date where a commit instant exists, is not that proof.
+     start given as a date where a commit instant exists, is not that proof. When it cuts, matches or
+     reads text that an issue, a filing or another script supplies, run it over at least 20 real
+     samples of that text and feed it what the producing script on origin/main writes today (call the
+     writer, never paste its old shape); report a cut that ends mid-quote, bracket or code span, a
+     match that finds none of the shapes the writer now writes, and a regex or lookup result used with
+     no null check where sibling patterns can disagree about the same text.
    - When the diff adds a new way to close, park, label or exempt something, grep every reader of that
      state and say what each now sees.
    - When the diff keys a record on an order or position id, or reads a closed or paid state off the
