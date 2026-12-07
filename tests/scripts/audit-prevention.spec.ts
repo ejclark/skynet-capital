@@ -194,6 +194,28 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(NEAREST_MISS);
   });
 
+  // #8062, both directions of one cause. A meter that counts a fix only when it names the PR it fixes
+  // misses the fix that names only the bug issue (#8038's rework refs join). A member-facing state read
+  // off a field takes values that field has without the effect: a plan closed as a duplicate read as
+  // "Fixed" (#8077), a `**resolved**` cell read as "waiting" (#8080).
+  const MARKER_FREE =
+    /meter, count or class that matches on words or references.*real effect and none of the marker.*names only the bug issue it closes, never the PR that introduced the bug.*run it.*left out/i;
+  const MARKER_WITHOUT_EFFECT =
+    /derives a state shown or said to a member from a field or text pattern.*other values that field or wording takes in the repo's live data.*closed as a duplicate.*remainder relayed.*`?\*\*resolved\*\*`? cell.*what each reads as.*wrong state/i;
+
+  it("ask the audit's reviewer for a meter's marker-free input and a member state's other live values", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(MARKER_FREE);
+    expect(prompt).toMatch(MARKER_WITHOUT_EFFECT);
+  });
+
+  it("ask the reviewer agent both directions too", () => {
+    const reviewer = flat(readFileSync(".claude/agents/reviewer.md", "utf8"));
+    expect(reviewer).toMatch(MARKER_FREE);
+    expect(reviewer).toMatch(MARKER_WITHOUT_EFFECT);
+  });
+
   // A parser of real repo history checked against one hand-made sample ships with the shapes it
   // drops, and a window started from a date rather than the commit's instant leaves PRs in no window.
   const HISTORY_REPLAY =
