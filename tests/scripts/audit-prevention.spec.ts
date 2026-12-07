@@ -106,6 +106,27 @@ describe("the questions every correctness reviewer is asked", () => {
     },
   );
 
+  // A PR's own words can say a missing input claims nothing while the repo already says unknown:
+  // #9024's spec pinned "nothing reported claims nothing", which the poll wire's own comment and
+  // the Bots screen read as not reported (#9084), and #9075 read all-declined sub-issues as "nothing
+  // built" past the merged slice PRs and the state block (#9082). The sentence sits right after the
+  // pending-read one, so the two read as one question. Its replay (D24, D25, 2026-12-07) showed no
+  // lift: the prompt without it already caught both. Remove this clause (and these two specs) if the
+  // next three post-merge audit records on #4153 after 2026-12-07 show no confirmed finding of this
+  // shape that the PR's pre-merge review missed.
+  const NONE_CLAIM =
+    /definite negative.*says a missing, unreported or empty input claims nothing.*grep the repo for its own rule on that input.*read every other source of the same fact.*says unknown or the opposite/i;
+
+  it("ask the audit's reviewer to check a 'claims nothing' sentence against the repo's own rule", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(NONE_CLAIM);
+  });
+
+  it("ask the reviewer agent the same of a 'claims nothing' sentence", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(NONE_CLAIM);
+  });
+
   // A notice can pass its own test and still never reach a person: #8345's read-failed sentence sat
   // behind a card that returns null with no option rows, and #8293's rate note was spent on a call
   // piped to /dev/null. Walking the failing input to the line shows both (#8395).
