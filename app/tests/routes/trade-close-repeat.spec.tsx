@@ -1,0 +1,248 @@
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+  Outlet,
+  RouterProvider,
+} from "@tanstack/react-router";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import * as actualResearch from "../../src/live/research" with { rstest: "importActual" };
+import { Route } from "../../src/routes/trade";
+
+/**
+ * A REPEAT CLOSE FOR THE SAME CONTRACT STILL LANDS (#8997, found by the post-merge audit of #8939).
+ *
+ * A held contract's Close on the ticket's chain (the badge, or a closing bid/ask tap) hands off to
+ * its close row through `?section=orders&manage=<occ>`. A second tap for the same contract
+ * navigates to the identical search, so before this fix nothing moved: the router jumped to the
+ * top, the row was neither scrolled to nor re-keyed, and a row left on "Sent and filled." after a
+ * partial close kept the last contract unclosable without a reload. Driven through the real page,
+ * docked (1280px+), with every scroll recorded in order.
+ */
+
+const OCC = "NVDA261218C00180000";
+let heldCount = "2";
+
+const position = (quantity: string) => ({
+  symbol: OCC,
+  display: "NVDA $180 call · Dec 18",
+  detail: "",
+  isOption: true,
+  quantity,
+  costPerShare: "$5.00",
+  price: "$6.00",
+  costBasis: "$1,000.00",
+  value: "$1,200.00",
+});
+
+rstest.mock("../../src/live/settings", () => ({
+  fetchSettings: () =>
+    Promise.resolve({
+      accounts: [{ id: "human-eric", name: "Eric", kind: "human", suspended: false }],
+    }),
+  ownsAccount: () => true,
+}));
+rstest.mock("../../src/live/options", () => ({
+  fetchPlays: () =>
+    Promise.resolve({
+      linked: true,
+      wheels: false,
+      plays: [
+        {
+          code: "302",
+          id: "302",
+          name: "Buy a long call",
+          tldr: "",
+          kind: "option",
+          side: "buy",
+          optionType: "call",
+          gloss: "",
+          locked: false,
+          earned: true,
+        },
+      ],
+    }),
+  fetchChain: (symbol: string, optionType: "call" | "put") =>
+    Promise.resolve({
+      symbol,
+      optionType,
+      expirations: ["2026-12-18"],
+      expiration: "2026-12-18",
+      spot: 181,
+      rows: [
+        {
+          strike: 180,
+          occSymbol: `NVDA261218${optionType === "call" ? "C" : "P"}00180000`,
+          premium: 6,
+          bid: 5.9,
+          ask: 6.1,
+        },
+      ],
+    }),
+  fetchOptionPositions: () =>
+    Promise.resolve({ available: false, reason: "unlinked", rows: [], book: undefined }),
+  reviewOption: (draft: { contracts?: number }) =>
+    Promise.resolve({
+      preview: {
+        ok: true,
+        contracts: draft.contracts ?? Number(heldCount),
+        side: "sell",
+        positionIntent: "sell_to_close",
+        orderType: "market",
+      },
+    }),
+  submitOption: () => {
+    heldCount = String(Number(heldCount) - 1);
+    return Promise.resolve({ ok: true, status: "filled" });
+  },
+}));
+rstest.mock("../../src/live/quote", () => ({
+  fetchQuote: () => Promise.resolve({ quoteNote: "Fixture quote note." }),
+}));
+rstest.mock("../../src/live/desk", () => ({
+  fetchDesk: () =>
+    Promise.resolve({ desk: { id: "human-eric", positions: [position(heldCount)] } }),
+  fetchDeskActivity: () => Promise.resolve({ available: true, activity: [] }),
+}));
+rstest.mock("../../src/live/orders", () => ({
+  fetchOrders: () =>
+    Promise.resolve({ available: false, reason: "unlinked", working: [], recent: [] }),
+  cancelOrder: () => Promise.reject(new Error("not used in this spec")),
+  replaceOrder: () => Promise.reject(new Error("not used in this spec")),
+}));
+rstest.mock("../../src/live/alerts", () => ({
+  fetchDeskAlerts: () =>
+    Promise.resolve({ available: false, reason: "unlinked", alerts: [], dismissable: false }),
+  dismissDeskAlert: () => Promise.reject(new Error("not used in this spec")),
+}));
+rstest.mock("../../src/live/research", () => ({
+  ...actualResearch,
+  fetchResearch: () => Promise.reject(new Error("the calendar never reads the whole shelf")),
+  fetchResearchCalendar: () => Promise.resolve({ events: [], closures: [], calls: [] }),
+}));
+rstest.mock("../../src/live/bars", () => ({
+  fetchBars: () => Promise.resolve({ barsNote: "Fixture bars note." }),
+}));
+
+/** Every scroll, in order: the window's own (the router's jump to the top) and each element's. */
+let scrolls: Array<{ readonly kind: "window" } | { readonly kind: "el"; readonly el: Element }> =
+  [];
+const isRow = (s: (typeof scrolls)[number] | undefined) =>
+  s?.kind === "el" && s.el.classList.contains("tkt-close-row");
+const rowScrolls = () => scrolls.filter(isRow).length;
+/** Lets a hand-off finish: the navigation resolves, and the row lands a frame later. */
+const settle = () => new Promise((resolve) => setTimeout(resolve, 150));
+
+beforeEach(() => {
+  heldCount = "2";
+  scrolls = [];
+  // Docked: `useBenchWidth` reads the bench query; every other query (reduced motion) answers no.
+  Object.defineProperty(window, "matchMedia", {
+    configurable: true,
+    writable: true,
+    value: (query: string) => ({
+      matches: query.includes("min-width"),
+      addEventListener: () => undefined,
+      removeEventListener: () => undefined,
+    }),
+  });
+  Object.defineProperty(Element.prototype, "scrollIntoView", {
+    configurable: true,
+    writable: true,
+    value(this: Element) {
+      scrolls.push({ kind: "el", el: this });
+    },
+  });
+  Object.defineProperty(window, "scrollTo", {
+    configurable: true,
+    writable: true,
+    value: () => scrolls.push({ kind: "window" }),
+  });
+});
+
+afterEach(() => {
+  Reflect.deleteProperty(window, "matchMedia");
+  Reflect.deleteProperty(Element.prototype, "scrollIntoView");
+});
+
+function mountTrade(initialPath: string) {
+  const rootRoute = createRootRoute({ component: () => <Outlet /> });
+  const tradeRoute = Route.update({
+    id: "/trade",
+    path: "/trade",
+    getParentRoute: () => rootRoute,
+  } as never);
+  const router = createRouter({
+    routeTree: rootRoute.addChildren([tradeRoute]),
+    history: createMemoryHistory({ initialEntries: [initialPath] }),
+  });
+  const client = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  render(
+    <QueryClientProvider client={client}>
+      <RouterProvider router={router} />
+    </QueryClientProvider>,
+  );
+  return router;
+}
+
+/** The handed-off close row, queried fresh: a re-keyed row is a new element. */
+const closeRow = () => {
+  const row = document.querySelector<HTMLElement>(".tkt-close-row[data-focus]");
+  if (!row) throw new Error("no handed-off close row");
+  return row;
+};
+
+/** The first hand-off, landed and settled: what a repeat is measured against. */
+async function firstHandOff() {
+  fireEvent.click(await screen.findByRole("button", { name: "Close your 2 NVDA $180 calls" }));
+  await waitFor(() => expect(rowScrolls()).toBeGreaterThan(0));
+  await settle();
+  return rowScrolls();
+}
+
+describe("/trade — a repeat Close for the same held contract still lands (#8997)", () => {
+  it("lands on the close row again when the badge is tapped a second time", async () => {
+    const router = mountTrade("/trade?play=302&symbol=NVDA");
+    const before = await firstHandOff();
+    expect(router.state.location.search).toMatchObject({ section: "orders", manage: OCC });
+    const href = router.state.location.href;
+
+    fireEvent.click(screen.getByRole("button", { name: "Close your 2 NVDA $180 calls" }));
+    await waitFor(() => expect(rowScrolls()).toBeGreaterThan(before));
+    await settle();
+    // the URL did not change, and the row's landing came after the router's jump to the top
+    expect(router.state.location.href).toBe(href);
+    expect(isRow(scrolls.at(-1))).toBe(true);
+  });
+
+  it("lands on the close row when the held call's bid is tapped after the badge's hand-off", async () => {
+    mountTrade("/trade?play=302&symbol=NVDA");
+    const before = await firstHandOff();
+
+    fireEvent.click(screen.getByRole("button", { name: "Pick the 180 call bid" }));
+    await waitFor(() => expect(rowScrolls()).toBeGreaterThan(before));
+    await settle();
+    expect(isRow(scrolls.at(-1))).toBe(true);
+  });
+
+  it("brings a row left on 'Sent and filled.' back to Close… when the last contract is asked for", async () => {
+    mountTrade("/trade?play=302&symbol=NVDA");
+    await firstHandOff();
+
+    // close 1 of the 2 from the handed-off row
+    fireEvent.change(within(closeRow()).getByLabelText("Contracts to close"), {
+      target: { value: "1" },
+    });
+    fireEvent.click(within(closeRow()).getByRole("button", { name: "Close 1 of 2…" }));
+    fireEvent.click(await within(closeRow()).findByRole("button", { name: /^Confirm/ }));
+    expect(await within(closeRow()).findByText("Sent and filled.")).toBeInTheDocument();
+
+    // the desk now holds 1: the chain's Close for it re-opens the row, ready to close again
+    fireEvent.click(await screen.findByRole("button", { name: "Close your 1 NVDA $180 call" }));
+    await waitFor(() =>
+      expect(within(closeRow()).getByRole("button", { name: "Close…" })).toBeEnabled(),
+    );
+    expect(within(closeRow()).queryByText("Sent and filled.")).not.toBeInTheDocument();
+  });
+});
