@@ -80,11 +80,16 @@ whether it's ready.
      (read that list's own header or comment for a note like 'a miss is never a block' or a
      known-gaps list); report it when a failed read, a pending one or a missing key gives the same
      words or value as a definite negative ('no seat', 'names no stock', 'cleaned up', an empty list
-     with exit 0). Also name what the claim covers and what the read can reach, and report it when a
-     filter, a current-state query or a hard-coded path leaves part of the claim unread. When the
-     read compares or looks up a path that came from another tool, a scan or an agent, name every
-     form it can arrive in (absolute, root- or src-relative, with a `:line` suffix) and the fixture
-     case for each, and report any form that falls through to no match.
+     with exit 0). When a spec, a comment or the PR body says a missing, unreported or empty input
+     claims nothing, counts as none or means nothing was done, grep the repo for its own rule on that
+     input (a comment, doc or acceptance line saying what an unreported value reads as) and read
+     every other source of the same fact (merged PRs, a state block, a live poll, another screen
+     showing it); report it when the diff gives the none or positive reading and any of those says
+     unknown or the opposite. Also name what the claim covers and what the read can reach, and
+     report it when a filter, a current-state query or a hard-coded path leaves part of the claim
+     unread. When the read compares or looks up a path that came from another tool, a scan or an
+     agent, name every form it can arrive in (absolute, root- or src-relative, with a `:line`
+     suffix) and the fixture case for each, and report any form that falls through to no match.
    - For every message, log line, sentence or card the diff adds so a person can see a failure or a
      state, walk the failing input from its real entry point to that line, and report it when an
      earlier guard, filter or early return stops first, or when the call site discards the output
