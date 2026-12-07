@@ -35,6 +35,15 @@ counts those against each entry's prevention type (the "Did the fix hold?" loop,
 
 ---
 
+### The calendar refresh computed the right rows for two weeks and 403'd on every push
+- **SHA:** 37d6315   **DATE:** 2026-12-07   **STATUS:** closed
+- **COVERS:** 30aaa7f c0d8566 2a68eba 426aee5 4e6d1f9 ecd0787 8d9cb21 a379f54 4de46df
+- **RECURS:** A green, armed PR sat blocked for 5 days behind a check suite that never ran a job
+- **SIGNAL:** 10 red weekday runs of `Earnings calendar refresh` → `refresh` on `main`, 2026-11-23 to 12-04 ([47431744933](https://github.com/ejclark/skynet-capital/actions/runs/47431744933)). Nothing watched the workflow, so it surfaced only when a fast-track build (#4479) asked why G1-GOOG still had no next print: 40 days after GOOG's 10-28 report, with armed S1/G1 idle in silence.
+- **ROOT CAUSE:** the #3334 mechanism a third time. `print-dates.yml` checks out with the default `persist-credentials`, so the job's GITHUB_TOKEN header beats the App token the step puts in the remote URL; the job grants `contents: read`, so `git push` 403s as `github-actions[bot]`. The script itself worked: each run logged the 7 cadence rows, GOOG's 2027-01-27 among them. #3334 fixed one file and the ghost-suite entry three named jobs; its side quest (2), a repo-wide rule, sat in docs/IDEAS.md unbuilt. `paper-checks.yml` carried the same latent bug, and `moneypenny-events.yml`'s `route` pushed as the bot only because its file grants `contents: write`.
+- **PREVENTION:** gate + spec. `tests/arch/workflows.spec.ts` now holds every job in every workflow that puts `x-access-token:` in a remote URL to `persist-credentials: false` (it caught `route` on its first run); the three files are fixed and the refresh workflow joins the repair lane's watch list (held workflow PR). Independently of the workflow, `tests/research/calendar-freshness.spec.ts` reds `verify` when a playbook symbol has had nothing ahead for more than a week past its last print, and `confirm-print-dates` fills cadence rows even when the source is unreachable, so the fix is one offline command (#8918).
+- **SIDE QUESTS:** a scheduled workflow with no watcher can stay red forever; the repair lane's watch list is hand-kept. A spec that every `schedule:` workflow appears there (or is listed as deliberately unwatched) would close the class → docs/IDEAS.md.
+
 ### `route` red on main: skip route, peek and wake reads on a spent api budget, not fail route (#6942)
 - **SHA:** 454741f   **DATE:** 2026-11-24   **STATUS:** closed
 - **COVERS:** 26bd132 866a7ae d0211ed 619e2d8 bf3b0b6 a37c46e cc6e9fe 02ac1d5 5659e49 ba57c50 5244473 14c0624 53c7cdc 24d6233 bef1015 0ed233c a5d384a 7d4ed05 48e15e8
