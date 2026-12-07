@@ -42,7 +42,7 @@ describe("the 1M metric", () => {
 
   it("formats a synced value as a signed percent and an unsynced one as a dash", () => {
     expect(metricText(snap("a", 3.456), "month")).toBe("+3.46%");
-    expect(metricText(snap("a", -1.2), "month")).toBe("-1.20%");
+    expect(metricText(snap("a", -1.2), "month")).toBe("\u22121.20%");
     expect(metricText(snap("a"), "month")).toBe("—");
   });
 

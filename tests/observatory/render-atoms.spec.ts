@@ -83,12 +83,20 @@ describe("formatSignedPercent", () => {
     expect(formatSignedPercent(3.4)).toBe("+3.40%");
   });
 
-  it("keeps the minus sign for a negative percentage", () => {
-    expect(formatSignedPercent(-3.4)).toBe("-3.40%");
+  it("leads a negative percentage with a real minus (U+2212), never a hyphen", () => {
+    expect(formatSignedPercent(-3.4)).toBe("−3.40%");
   });
 
-  it("prefixes zero with a plus sign", () => {
-    expect(formatSignedPercent(0)).toBe("+0.00%");
+  it("prints a move that rounds to zero unsigned, from either side", () => {
+    expect(formatSignedPercent(0)).toBe("0.00%");
+    expect(formatSignedPercent(0.004)).toBe("0.00%");
+    expect(formatSignedPercent(-0.004)).toBe("0.00%");
+  });
+
+  it("rounds to the digits asked for, applying the same sign rule", () => {
+    expect(formatSignedPercent(-116.4, 0)).toBe("−116%");
+    expect(formatSignedPercent(250.2, 0)).toBe("+250%");
+    expect(formatSignedPercent(0.4, 0)).toBe("0%");
   });
 });
 

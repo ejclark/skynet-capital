@@ -1,6 +1,6 @@
 import { participantReturnPct, participantUnrealized } from "./participant-card.js";
 import type { ParticipantSnapshot } from "./participant-snapshot.js";
-import { formatCurrency, formatSigned } from "./render-atoms.js";
+import { formatCurrency, formatSigned, formatSignedPercent } from "./render-atoms.js";
 
 /**
  * The ranked metric behind Standings' field ladder — parsing, valuing and formatting, in one place.
@@ -66,8 +66,7 @@ export function metricValue(snapshot: ParticipantSnapshot, metric: LeaderMetric)
 }
 
 export function formatMetric(value: number, metric: LeaderMetric): string {
-  if (metric === "return" || metric === "month")
-    return `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`;
+  if (metric === "return" || metric === "month") return formatSignedPercent(value);
   if (metric === "pl" || metric === "realized") return formatSigned(value);
   return formatCurrency(value);
 }
