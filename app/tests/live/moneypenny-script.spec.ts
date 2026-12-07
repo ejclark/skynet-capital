@@ -317,6 +317,46 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(false);
   });
 
+  // #9002: a status word and a filing noun in the same note is not enough. A new report, a
+  // how-to-file question and a market question each go where they went before #8953.
+  it.each([
+    "bug: the status bar overlaps the chart",
+    "I want to report a bug: where is my fill?",
+    "I'd like to file a bug about the order status",
+  ])("%s → a new report, into the filing question", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  it("where do I report a bug? → opens a filing", () => {
+    const note = "where do I report a bug?";
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "say", lines: [FB_OPEN], flow: "fb" });
+  });
+
+  it("where do I request the paper balance? → the setup answer", () => {
+    const note = "where do I request the paper balance?";
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "chat", fallback: SETUP_PATH });
+  });
+
+  it("a row ask about a market report → the nudge, not the filing line", () => {
+    const note = 'About "ADP National Employment Report" (Dec 2): what happened last time?';
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "chat", fallback: [NUDGE] });
+  });
+
+  it.each(["where's the bug report I sent?", "any news on the issue we filed"])(
+    "%s → the member's own filing, so a check",
+    (note) => {
+      expect(isStatusCheck(note)).toBe(true);
+    },
+  );
+
+  it("opening a filing on an issue is never a check, contraction and all", () => {
+    expect(isStatusCheck("I'd like to add something to issue #12 — any update on it?")).toBe(false);
+  });
+
   it("an answer inside the feedback questions stays the filing's answer", () => {
     expect(routeNote("where is my status bar? it's gone", "fb")).toMatchObject({ kind: "ask" });
     expect(routeNote("the issue's status never updates", "fb2")).toMatchObject({ kind: "file" });
