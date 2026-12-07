@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
 import { type ReactElement, useCallback, useId, useState } from "react";
 import { fetchOnboarding } from "../live/onboarding";
+import { MenuBots } from "./menu-bots";
 import { useDismiss } from "./use-dismiss";
 
 /**
@@ -18,6 +19,10 @@ import { useDismiss } from "./use-dismiss";
  * unlike the status line's panel, it covers nothing in the flow and moves no content when it goes.
  * The initial comes from the session's own name on the `["onboarding"]` read the Profile page
  * already makes; with no name (an open dev server, a study world) it is a person glyph.
+ *
+ * YOUR BOTS (#7673, shape B) head the open menu for a member who owns one: each bot's Suspend and,
+ * for the fleet owner, the halt with its confirming step (`menu-bots.tsx`). This is the one control
+ * on every page, so the safety switch is two taps from anywhere on a phone.
  *
  * Named "Member menu", not "Account": the word "Account" belongs to the account picker (the
  * Profile page's combobox, and the bar's planned switcher — #5037 round 2, question 3), and two
@@ -99,13 +104,14 @@ export function MemberMenu(): ReactElement {
         aria-expanded={open}
         aria-controls={menuId}
         aria-label="Member menu"
-        title="Settings and sign out"
+        title="Your bots, settings and sign out"
         onClick={() => setOpen((was) => !was)}
       >
         {initial ? <span aria-hidden="true">{initial}</span> : <PersonIcon />}
       </button>
       {open ? (
         <nav className="member-menu" id={menuId} aria-label="Member menu">
+          <MenuBots onLeave={close} />
           <Link
             to="/settings"
             className="member-menu-item"
