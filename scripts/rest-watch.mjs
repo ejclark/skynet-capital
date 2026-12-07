@@ -22,9 +22,12 @@
 //
 // THE WINDOW. A REST window lasts an hour from its first call, and every sample in it carries the
 // same `reset`; the window opened at `reset - 3600`. The falsifier asks, per window, at which
-// minute `remaining` first read 0. Sampling is a minute apart, so a window that ran dry between
-// samples is caught at the next one, never earlier: the verdict errs toward "held" by at most a
-// minute, and says how many minutes of the window it actually saw.
+// minute `remaining` first read 0. A 0 read at or after minute 45 only proves the window held when
+// the sample before it, in the same window, still had REST left at or after minute 45. A watcher
+// started late, or a gap between samples, leaves the dry minute anywhere since the last reading,
+// and that is `unread`, never `held` (#8542: #8289's own window ran dry near minute 32, and a
+// watcher started at 47.5 would have called it held). With samples a minute apart the bound is
+// exact to a minute; the verdict says how many minutes of the window it actually saw.
 import { spawnSync } from "node:child_process";
 import { appendFileSync, existsSync, mkdirSync, readFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -63,9 +66,10 @@ export function bucketOf({ status, stdout = "", stderr = "" }) {
 /**
  * Pure: the falsifier, read window by window.
  *
- * A window is `wrong` when REST first read 0 before FALSIFIER_MINUTE; `held` when it read 0 only
- * at or after that minute, or never did and a sample at or after it shows so; `unread` when no
- * sample reached that minute and none read 0 (the log cannot tell). Only the `bucket` asked for
+ * A window is `wrong` when REST first read 0 before FALSIFIER_MINUTE; `held` when a sample at or
+ * after that minute still had REST left (whether or not a later one read 0); `unread` otherwise —
+ * no sample reached that minute, or the first 0 came with no earlier sample past the line to bound
+ * it from below (a late start or a gap, #8542), so the log cannot tell. Only the `bucket` asked for
  * counts (the personal one by default): the App's bucket is not the allowance #8289 measures.
  *
  * @param {ReturnType<typeof toSample>[]} samples
@@ -90,12 +94,17 @@ export function judge(samples, { bucket = "user" } = {}) {
       const opened = reset - WINDOW_SECONDS;
       const minuteOf = (s) => Math.max(0, (Date.parse(s.at) / 1000 - opened) / 60);
       const sorted = [...list].sort((a, b) => Date.parse(a.at) - Date.parse(b.at));
-      const empty = sorted.find((s) => s.core.remaining === 0);
+      const emptyIndex = sorted.findIndex((s) => s.core.remaining === 0);
+      const empty = emptyIndex === -1 ? null : sorted[emptyIndex];
+      // The last reading with REST left before the first 0: the dry minute's lower bound.
+      const before = emptyIndex > 0 ? sorted[emptyIndex - 1] : null;
       const firstMinute = minuteOf(sorted[0]);
       const lastMinute = minuteOf(sorted[sorted.length - 1]);
       const emptyMinute = empty ? minuteOf(empty) : null;
       let verdict;
-      if (emptyMinute !== null) verdict = emptyMinute < FALSIFIER_MINUTE ? "wrong" : "held";
+      if (emptyMinute !== null && emptyMinute < FALSIFIER_MINUTE) verdict = "wrong";
+      else if (emptyMinute !== null)
+        verdict = before && minuteOf(before) >= FALSIFIER_MINUTE ? "held" : "unread";
       else verdict = lastMinute >= FALSIFIER_MINUTE ? "held" : "unread";
       return {
         opened: new Date(opened * 1000).toISOString(),
@@ -122,7 +131,7 @@ export function formatVerdict({ verdict, bucket, windows, otherBuckets }) {
   const head = {
     wrong: `#8289 falsifier: WRONG — REST read 0 at minute ${wrong[0]?.emptyAt} of the window opened ${wrong[0]?.opened} (line: ${FALSIFIER_MINUTE}).`,
     held: `#8289 falsifier: held — ${held.length} window(s) read past minute ${FALSIFIER_MINUTE} with REST left (${bucket} bucket).`,
-    unread: `#8289 falsifier: not read yet — no ${bucket}-bucket window was sampled to minute ${FALSIFIER_MINUTE}.`,
+    unread: `#8289 falsifier: not read yet — no ${bucket}-bucket window was seen with REST left at minute ${FALSIFIER_MINUTE} or later, or empty before it.`,
   }[verdict];
   const lines = [head];
   for (const w of windows) {
