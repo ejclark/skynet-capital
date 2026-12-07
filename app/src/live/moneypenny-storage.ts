@@ -1,7 +1,7 @@
 import type { CoachMessage, FeedbackKind } from "./feedback";
-import type { MpMessage } from "./moneypenny";
 import type { Flow } from "./moneypenny-script";
 import { isThread, type MpThread } from "./moneypenny-threads";
+import type { MpMessage } from "./moneypenny-types";
 
 /**
  * THE THREAD'S PERSISTENCE — split from `moneypenny.ts` at the 300-line cap. One blob per MEMBER

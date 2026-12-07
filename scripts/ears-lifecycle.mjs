@@ -2,7 +2,7 @@
 // EARS lifecycle — a plan's state diagram, read as requirements: one EARS line per guarded
 // transition, and the spec scaffold each line maps to.
 //
-//   gh issue view <n> --json body --jq .body | node scripts/ears-lifecycle.mjs --stdin
+//   gh api repos/{owner}/{repo}/issues/<n> --jq .body | node scripts/ears-lifecycle.mjs --stdin
 //   node scripts/ears-lifecycle.mjs <file.md> [--system "the plan lane"] [--spec] [--json]
 //
 // WHY (plan #3748 slice 9, #4342). A plan issue that draws its lifecycle as a `stateDiagram-v2`
@@ -32,7 +32,10 @@
 // (`building › verify`); a composite's own `[*]` end reads "shall complete `building`".
 //
 // THE SYSTEM is the one word EARS insists on (/ears rule 2) and the diagram cannot know: `--system`,
-// else the diagram's title, else a visible `<system>` blank for the author to fill — never "the app".
+// else a visible `<system>` blank for the author to fill — never "the app". The frontmatter `title`
+// is NOT a fallback: in this repo a title is a caption sentence ("One protected change, and what can
+// undo it"), and using it as the subject wrote nonsense lines while switching the blank's warning
+// off (#8478, found by the audit of #8467).
 // Labels are the author's words (a `<br>` becomes a space); nothing is paraphrased.
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";
@@ -121,7 +124,7 @@ export function earsFromStateModel(model, { system } = {}) {
   if (!String(model?.type ?? "").startsWith("stateDiagram")) {
     throw new Error(`not a state diagram: ${model?.type ?? "no model"}`);
   }
-  const subject = clean(system) || clean(model.title) || "<system>";
+  const subject = clean(system) || "<system>";
   const s = stateReader(model);
   const transitions = (model.edges ?? []).filter((e) => s.isState(e.from) && s.isState(e.to));
   const lines = [];
@@ -160,7 +163,12 @@ export function specScaffold(results) {
   return `import { describe, it } from "@rstest/core";\n\n${body}\n`;
 }
 
-/** Every state diagram's model in a markdown text, read through the lint CLI (the --ast harness). */
+/**
+ * Every state diagram's model in a markdown text, read through the lint CLI (the --ast harness).
+ * Only a block that does not PARSE is fatal: mermaid-lint also exits 1 on house-policy findings
+ * (a rule-11 classDef colour, say) in blocks that parse, and its JSON still carries every parsed
+ * model — throwing on those cost #3786 its whole lifecycle over a flowchart's colour (#8477).
+ */
 export function stateModels(markdown) {
   let out;
   try {
@@ -173,12 +181,17 @@ export function stateModels(markdown) {
       },
     );
   } catch (error) {
-    const stdout = /** @type {{ stdout?: string }} */ (error).stdout;
-    const problems = stdout ? JSON.parse(stdout).problems : [String(error)];
-    throw new Error(`a mermaid block does not lint:\n${problems.join("\n")}`);
+    out = /** @type {{ stdout?: string }} */ (error).stdout;
+    if (!out) throw new Error(`a mermaid block does not parse:\n${String(error)}`);
   }
-  return JSON.parse(out)
-    .diagrams.map((d) => d.model)
+  const { problems, diagrams } = JSON.parse(out);
+  const broken = diagrams.filter((d) => !d.ok).map((d) => `line ${d.line}:`);
+  if (broken.length) {
+    const own = problems.filter((p) => broken.some((at) => p.startsWith(at)));
+    throw new Error(`a mermaid block does not parse:\n${(own.length ? own : problems).join("\n")}`);
+  }
+  return diagrams
+    .map((d) => d.model)
     .filter((m) => String(m?.type ?? "").startsWith("stateDiagram"));
 }
 
@@ -223,7 +236,7 @@ function main() {
     });
   }
   if (results.some((r) => r.system === "<system>")) {
-    console.error('ears-lifecycle: no --system and no diagram title; fill the "<system>" blank');
+    console.error('ears-lifecycle: no --system given; fill the "<system>" blank');
   }
 }
 

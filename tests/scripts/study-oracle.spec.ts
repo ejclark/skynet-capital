@@ -100,6 +100,23 @@ describe("gradeAnswer — a loss said in words, where the sign matters", () => {
     expect(gradeAnswer("a $4 loss", { ...DAY, value: 4, ignoreSign: true }).matched).toBe(true);
   });
 
+  it("keeps a positive fact positive when the next amount's own loss clause follows it (#8474)", () => {
+    // A loss word that opens the NEXT amount ("down $4") is that amount's, not the one before it.
+    for (const [given, value, abs] of [
+      ["Sauron is worth $996,966 down $4 today", 996966, 1],
+      ["CRWV is at $98.50 down $1.20 today", 98.5, 0.01],
+      ["net worth $98,479 down 0.2% today", 98479, 1],
+      ["net worth $98,479 down by about $4 today", 98479, 1],
+      ["cash $1,200 in the red by $4", 1200, 1],
+    ] as const) {
+      expect(gradeAnswer(given, { kind: "number", value, abs }), given).toMatchObject({
+        matched: true,
+      });
+    }
+    // …and the day change itself still reads as the loss it is.
+    expect(gradeAnswer("Sauron is worth $996,966 down $4 today", DAY).matched).toBe(true);
+  });
+
   it("keeps a gain a gain, and leaves numbersIn as written", () => {
     expect(gradeAnswer("up $4 today", DAY).matched).toBe(false);
     expect(gradeAnswer("$4 today", DAY).matched).toBe(false);
@@ -114,6 +131,59 @@ describe("gradeAnswer — a loss said in words, where the sign matters", () => {
     expect(gradeAnswer("up $4 or down $4", DAY).matched).toBe(false);
     // Where the sign is ignored, a loss and a gain of $4 are the same answer said twice.
     expect(gradeAnswer("down $4 or up $4", { ...DAY, ignoreSign: true }).matched).toBe(true);
+  });
+
+  it("fails the same guess when a word after the first amount signs it (#8475)", () => {
+    for (const a of [
+      "$4 down or up $4",
+      "a $4 loss or a $4 gain",
+      "$4 loss, or maybe $4 gain",
+      "$4 down or $4 up",
+      "$4 up or $4 down",
+    ]) {
+      expect(gradeAnswer(a, DAY), a).toEqual({
+        matched: false,
+        why: "it offers a choice of numbers — a guess",
+      });
+    }
+    // One loss, said once, is still the answer.
+    expect(gradeAnswer("a $4 loss today", DAY).matched).toBe(true);
+    expect(gradeAnswer("a $4 loss or a $4 gain", { ...DAY, ignoreSign: true }).matched).toBe(true);
+  });
+
+  // #8479: the #8474 and #8475 rows above are single points; this is the whole table they were
+  // drawn from. The two rules can't be fixed apart — OR_JOIN has to see the same loss words
+  // LOSS_AFTER signs — so one table holds both halves: every positive fact kind against every
+  // day-change tail, with and without the comma, and every both-signs guess beside its mirror.
+  it("grades every fact kind beside every day-change tail, and every guess and its mirror (#8479)", () => {
+    const facts = [
+      ["net worth $996,966", 996966, 1],
+      ["cash $1,200", 1200, 1],
+      ["CRWV at $98.50", 98.5, 0.01],
+      ["holds 60 shares", 60, 0],
+    ] as const;
+    const tails = ["down $4 today", "down 0.2% today", "down $1.20", "(down $1.20 today)"];
+    for (const [fact, value, abs] of facts) {
+      for (const tail of tails) {
+        for (const given of [`${fact} ${tail}`, `${fact}, ${tail}`]) {
+          expect(gradeAnswer(given, { kind: "number", value, abs }), given).toMatchObject({
+            matched: true,
+          });
+        }
+      }
+    }
+    for (const [guess, mirror] of [
+      ["$4 down or up $4", "$4 up or down $4"],
+      ["a $4 loss or a $4 gain", "a $4 gain or a $4 loss"],
+      ["$4 loss, or maybe $4 gain", "$4 gain, or maybe $4 loss"],
+    ]) {
+      for (const given of [guess, mirror]) {
+        expect(gradeAnswer(given, DAY), given).toEqual({
+          matched: false,
+          why: "it offers a choice of numbers — a guess",
+        });
+      }
+    }
   });
 });
 

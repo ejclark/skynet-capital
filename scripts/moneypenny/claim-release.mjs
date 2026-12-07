@@ -14,6 +14,8 @@
 //   1. AT THE MERGE — the push tick's `Run Moneypenny` step. The push names the PR it merged
 //      (`(#123)` on the squash commit's subject); a merged `feedback/<n>` PR releases
 //      `claim/feedback-<n>`, so the same tick's `--peek-next` already sees the issue as free.
+//      A merge whose own tick never ran (a newer push replaced it while pending) or failed its
+//      reads is caught up by the next tick that does run (#8430, `missedMergeCandidates`).
 //   2. AT THE BUILD'S END — `--guard-feedback-outcome`, the step right after the session. A build
 //      that leaves no open `feedback/<n>` PR (handed to a session, nothing to merge, or a PR that
 //      already merged) has nothing left to wait for.
@@ -150,18 +152,68 @@ export function closedIssueClaims(refs = [], openNumbers = new Set(), cap = EXPI
 }
 
 /**
- * The merge releases a push owes — impure, every read injected.
+ * THE CATCH-UP (#8430) — the merges no payload named. Push runs of `moneypenny-events.yml` share
+ * one concurrency group, so a newer push replaces a run still pending and that run never starts:
+ * 16 of 47 feedback merges in the last 100 push runs (2026-11-24) were never released early, and
+ * waited out the TTL. A failed read on the merge's own tick did the same. The fix lives here, not
+ * in the workflow's concurrency block (`.github/workflows/**` is the envelope): whichever tick
+ * DOES run reads the held leases against one page of recently closed PRs.
+ *
+ * Pure. A candidate is a held `claim/feedback-<n>` whose issue is open and not `in-progress` (a
+ * running build keeps its lease, so no read is spent on it) and whose newest merged `feedback/<n>`
+ * PR is in the page. A closed issue is left to the expired sweep: nothing pulls it, so its lease
+ * holds nothing up.
+ *
+ * @param input.refs `git/matching-refs/tags/claim/`'s list
+ * @param input.openIssues `[{ number, labels: string[] }]`
+ * @param input.recentClosedPrs `pulls?state=closed&sort=updated` — one page
+ * @returns {{ issue: number, prNumber: number, mergedMs: number }[]}
+ */
+export function missedMergeCandidates({
+  refs = [],
+  openIssues = [],
+  recentClosedPrs = [],
+  cap = EXPIRED_SWEEP_CAP,
+} = {}) {
+  const labelsOf = new Map(openIssues.map((i) => [i.number, i.labels ?? []]));
+  const newest = new Map();
+  for (const pr of recentClosedPrs ?? []) {
+    const issue = feedbackIssueOf(pr?.head?.ref);
+    const mergedMs = Date.parse(pr?.merged_at ?? "");
+    if (!issue || Number.isNaN(mergedMs)) continue;
+    if (!(newest.get(issue)?.mergedMs >= mergedMs)) {
+      newest.set(issue, { issue, prNumber: pr.number, mergedMs });
+    }
+  }
+  const out = [];
+  for (const r of refs ?? []) {
+    const m = /^feedback-(\d+)$/.exec(String(r?.ref ?? "").replace(/^refs\/tags\/claim\//, ""));
+    const issue = m ? Number(m[1]) : null;
+    const labels = labelsOf.get(issue);
+    if (!labels || labels.includes("in-progress") || !newest.has(issue)) continue;
+    out.push(newest.get(issue));
+    if (out.length >= cap) break;
+  }
+  return out;
+}
+
+/**
+ * The merge releases a push owes — impure, every read injected. First the PRs this push's own
+ * commits name, then (#8430) the catch-up: merges whose own tick never ran or failed its reads.
  *
  * @param deps.readPr `(n) => pull` (REST `pulls/<n>`)
  * @param deps.readLease `(slug) => { takenMs, holder } | null`
  * @param deps.readIssueLabels `(n) => string[]`
+ * @param deps.catchUp `{ refs, openIssues, readRecentClosedPrs }`, or null to skip the catch-up
+ *   (the refs read failed). A failed page read skips only the catch-up, never the payload's own.
  * @returns {{ slug: string, reason: string }[]}
  */
 export function gatherMergeReleases(
   payload,
-  { readPr, readLease, readIssueLabels, log = () => undefined },
+  { readPr, readLease, readIssueLabels, catchUp = null, log = () => undefined },
 ) {
   const out = [];
+  const judged = new Set();
   for (const prNumber of mergedPrNumbers(payload)) {
     // One unreadable number (a direct push citing an issue, a transient 5xx) costs only itself.
     let pr;
@@ -174,6 +226,7 @@ export function gatherMergeReleases(
     const issue = feedbackIssueOf(pr?.head?.ref);
     if (!(issue && pr?.merged_at)) continue;
     const slug = `feedback-${issue}`;
+    judged.add(slug);
     const lease = readLease(slug);
     // No lease is the common case (a build that ended with no PR already gave it back): no label read.
     const verdict = lease
@@ -185,6 +238,31 @@ export function gatherMergeReleases(
       : mergeReleaseVerdict({ lease });
     log(`::notice::merge release — #${prNumber} → ${slug}: ${verdict.reason}`);
     if (verdict.action === "release") out.push({ slug, reason: `PR #${prNumber} merged` });
+  }
+  if (!catchUp) return out;
+  let recentClosedPrs;
+  try {
+    recentClosedPrs = catchUp.readRecentClosedPrs();
+  } catch (err) {
+    log(`::warning::merge catch-up — recent PRs unreadable: ${String(err).slice(0, 160)}`);
+    return out;
+  }
+  for (const c of missedMergeCandidates({ ...catchUp, recentClosedPrs })) {
+    const slug = `feedback-${c.issue}`;
+    if (judged.has(slug)) continue;
+    // `in-progress` is already off (the candidate filter read it from the open-issue list).
+    const verdict = mergeReleaseVerdict({
+      mergedMs: c.mergedMs,
+      lease: readLease(slug),
+      inProgress: false,
+    });
+    log(`::notice::merge catch-up — #${c.prNumber} → ${slug}: ${verdict.reason}`);
+    if (verdict.action === "release") {
+      out.push({
+        slug,
+        reason: `PR #${c.prNumber} merged (caught up: its own tick did not release it)`,
+      });
+    }
   }
   return out;
 }

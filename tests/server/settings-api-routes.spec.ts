@@ -256,6 +256,52 @@ describe("serveSettingsApi bot-control (#738 phase 9b)", () => {
     expect(parsed.fleetSuspended).toBe(false);
   });
 
+  // #9018: the house mode and the readiness gate live only in the bots process, so the index says
+  // them in the Bots screen's words, or the member menu reads "Trading" over a bot that watches.
+  it("names the house mode or the readiness gate holding a bot to watching, and nothing else", async () => {
+    const indexUnder = async (processMode: string | undefined, verdicts: unknown[]) => {
+      const config = configWith({
+        controls: controlsWith([]),
+        resolveOwnerIds: () => ["bot-mine", "bot-free", "human-eric"],
+        hub: {
+          getState: () => ({
+            participants: [
+              { id: "bot-mine", displayName: "Mine", kind: "bot" },
+              { id: "bot-free", displayName: "Free", kind: "bot" },
+              eric,
+            ],
+          }),
+        } as never,
+        readBotsStanding: () => ({
+          processMode,
+          verdicts,
+          suspendedReason: () => null,
+          opensHeldReason: () => null,
+        }),
+      });
+      const { res, out } = fakeRes();
+      await serveSettingsApi(get(), res, "/api/settings", config, session);
+      const parsed = JSON.parse(out.body ?? "{}") as { accounts: Record<string, unknown>[] };
+      return Object.fromEntries(parsed.accounts.map((a) => [a.id, a.watching]));
+    };
+    const pinned = { id: "bot-mine", ready: false, reason: "r", wanted: "live", mode: "observe" };
+    const owner = { id: "bot-mine", ready: true, reason: "r", wanted: "observe", mode: "observe" };
+    const free = { id: "bot-free", ready: true, reason: "r", wanted: "live", mode: "live" };
+    expect(await indexUnder("observe", [])).toEqual({
+      "bot-mine": "the house mode places no orders",
+      "bot-free": "the house mode places no orders",
+      "human-eric": undefined,
+    });
+    expect(await indexUnder("live", [pinned, free])).toEqual({
+      "bot-mine": "not cleared by its readiness gate",
+      "bot-free": undefined,
+      "human-eric": undefined,
+    });
+    // Its owner's own watch only rides `settings`; nothing reported claims nothing.
+    expect((await indexUnder("live", [owner]))["bot-mine"]).toBeUndefined();
+    expect((await indexUnder(undefined, [pinned]))["bot-mine"]).toBeUndefined();
+  });
+
   it("keeps the fleet hold owner-tier when the session owns no bot", async () => {
     const config = configWith({
       controls: {

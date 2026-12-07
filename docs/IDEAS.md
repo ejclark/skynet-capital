@@ -18,6 +18,18 @@ Eric-sourced.
 
 ## Inbox (captured, not yet started)
 
+- **Flag test spawns that hand a child the ambient git env.** Under a git hook in a linked worktree an
+  inherited `GIT_DIR` outranks `cwd`, so a spec that spawns with `...process.env` reads the pusher's repo:
+  `rest-budget.spec.ts` refused a governed-cycle rep's push on a diff it never touched (fixed in #9028), and
+  at least four sibling specs scrub `GIT_*` by hand. A spec in `tests/arch/` that every spawn in `tests/`
+  spreading `process.env` goes through `hermeticGitEnv()` (or names why not) closes the class.
+  _(src: Claude · while: governor cycle 18, 2026-12-07)_
+- **Let a dedupe rep read the last rep's call on the same symbol.** Two reps on `refuse` six hours apart
+  disagreed: cycle 18's consolidated it into `src/domain/refusal.ts` and renamed two different-job copies;
+  cycle 19's judged all six unrelated and added the name to `ignore`. The drill's same-job call is not
+  reproducible across reps; having the drill write its per-copy job table into the ignore comment or the
+  ledger row, and read the previous one first, would make the second rep confirm or overturn on evidence.
+  _(src: Claude · while: governor cycles 18–19, 2026-12-07)_
 - **Hold every scheduled workflow to a watcher.** A `schedule:` workflow missing from the repair
   lane's `workflow_run` list can stay red forever unseen (the calendar refresh, 10 runs, #4479). A spec
   in `tests/arch/workflows.spec.ts` that every scheduled workflow is watched, or listed as deliberately

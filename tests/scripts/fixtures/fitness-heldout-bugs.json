@@ -158,35 +158,35 @@
   },
   {
     "id": "report-open-label",
-    "file": "scripts/fitness.mjs",
+    "file": "scripts/fitness-issue-actions.mjs",
     "find": "\"--label\",\n            \"bug\",\n            ...(a.assign ? [\"--assignee\", OWNER] : []),\n            \"--body\",\n            issueBody(a.result),",
     "replace": "\"--label\",\n            \"enhancement\",\n            ...(a.assign ? [\"--assignee\", OWNER] : []),\n            \"--body\",\n            issueBody(a.result),",
     "why": "the report lists open issues by the bug label, so the issue it opened is never found again and a new one opens every tick"
   },
   {
     "id": "report-no-assignee",
-    "file": "scripts/fitness.mjs",
+    "file": "scripts/fitness-issue-actions.mjs",
     "find": "...(a.assign ? [\"--assignee\", OWNER] : []),\n            \"--body\",\n            issueBody(a.result),",
     "replace": "\"--body\",\n            issueBody(a.result),",
     "why": "an unassigned issue reaches no phone or inbox, which is the whole reason the contract files one"
   },
   {
     "id": "report-compare-keeps-digits",
-    "file": "scripts/fitness.mjs",
+    "file": "scripts/fitness-issue-actions.mjs",
     "find": ".replace(/\\d+/g, \"N\")",
     "replace": ".replace(/\\s+/g, \" \")",
     "why": "the minutes in a detail change every tick, so a standing failure comments every 15 minutes (70 comments in the 10-22 replay)"
   },
   {
     "id": "report-touches-blind-issue",
-    "file": "scripts/fitness.mjs",
+    "file": "scripts/fitness-issue-actions.mjs",
     "find": "const issue = find(issueTitle(r.id));",
     "replace": "const issue = find(blindTitle(r.reads));",
     "why": "a failing contract comments on the unassigned cannot-read issue, or opens a duplicate of its own every tick because it never finds the one it opened"
   },
   {
     "id": "report-pass-never-closes",
-    "file": "scripts/fitness.mjs",
+    "file": "scripts/fitness-issue-actions.mjs",
     "find": "} else if (r.status === \"pass\" && issue)",
     "replace": "} else if (r.status === \"passed\" && issue)",
     "why": "a recovered contract never closes its issue, so the owner keeps an alarm that is no longer true"
@@ -228,7 +228,7 @@
   },
   {
     "id": "assign-at-first-failure",
-    "file": "scripts/fitness.mjs",
+    "file": "scripts/fitness-issue-actions.mjs",
     "find": "kind: \"open\", result: r, assign: assignsAtOnce(r)",
     "replace": "kind: \"open\", result: r, assign: true",
     "why": "the bug this slice removes: every failing contract emails him before anything has tried to fix it"
@@ -305,7 +305,7 @@
   },
   {
     "id": "reopen-keeps-the-owner",
-    "file": "scripts/fitness.mjs",
+    "file": "scripts/fitness-issue-actions.mjs",
     "find": "...(a.removeOwner ? [removeOwner(a.number)] : []),",
     "replace": "...[],",
     "why": "reopening mails him as assignee before this failure's rung says so"

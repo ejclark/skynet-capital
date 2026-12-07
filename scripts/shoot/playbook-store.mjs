@@ -39,7 +39,8 @@
 //                mode or compounding, and its subscribed row ("places no orders"), a FIXTURE.
 //   · `scorecard` — #5482 slice 5: "steered by: AI-dip view · check … · pass / fail / pending" on the
 //                CRWV pair rows, opened to its claims. The first frame is the record as it stands (the
-//                server's own view: nothing is due yet); the second is a FIXTURE with some claims
+//                server's own view, read on today's market day, so a pending claim past its day reads
+//                "was due … · no reading yet"); the third is a FIXTURE with some claims
 //                decided, to show how a pass and a fail wear a glyph and a word.
 // FRAMES=<group> runs one group; unset runs them all.
 // JPEG ≤100KB (docs/PICTURES.md).

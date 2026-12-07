@@ -1,3 +1,4 @@
+import { SUBMIT } from "../../src/live/moneypenny-filing";
 import { linkPieces } from "../../src/live/moneypenny-links";
 import { readMarkdown } from "../../src/live/moneypenny-markdown";
 import {
@@ -11,12 +12,15 @@ import {
   inferKind,
   introLines,
   isSetupAnswer,
+  isStatusCheck,
   MESSAGE_OPS_LINE,
   NUDGE,
   OPS_LINE,
   routeNote,
   SETUP_PATH,
+  STATUS_CHECK,
   scriptedDraft,
+  settledCard,
 } from "../../src/live/moneypenny-script";
 
 // Moneypenny's script (handoff 2026-09-03 §6) — the pure half of the rail. Every branch of the
@@ -172,8 +176,28 @@ describe("failure and draft lines", () => {
     const card = draftCard({ kind: "bug", title: "Fix it", details: "It breaks." });
     expect(card).toContain("[bug] Fix it");
     expect(card).toContain("It breaks.");
-    expect(card).toMatch(/— nothing is filed until you send it\.$/);
+    expect(card).toMatch(/— nothing is filed until you submit it\.$/);
     expect(card).not.toMatch(/"submit"|"never mind"/);
+  });
+  // #8989: the card's consent line named "send", but only "submit" files (#7935). The verb the
+  // card names is the one word a member can type to file it, and no other.
+  it("the draft card's consent names the one word that files it (#7935, #8989)", () => {
+    const card = draftCard({ kind: "bug", title: "Fix it", details: "It breaks." });
+    const verb = /until you (\w+) it\.$/.exec(card)?.[1] ?? "";
+    expect(SUBMIT.test(verb)).toBe(true);
+    expect(card).not.toMatch(/\bsend\b/i);
+  });
+  it("a settled card drops its consent line, whichever wording it was saved with (#8673)", () => {
+    const body = "[bug] Fix it\n\nIt breaks.";
+    expect(settledCard(draftCard({ kind: "bug", title: "Fix it", details: "It breaks." }))).toBe(
+      body,
+    );
+    // saved between #8920 and #8989
+    expect(settledCard(`${body}\n\n— nothing is filed until you send it.`)).toBe(body);
+    // saved before #7541
+    expect(settledCard(`${body}\n\n— reply "submit" to file it, or "never mind" to drop it.`)).toBe(
+      body,
+    );
   });
   it("a draft matched to a known problem says what it adds to, before its consent (#8005)", () => {
     const card = draftCard({
@@ -258,5 +282,83 @@ describe("filing helpers", () => {
   it("the message ops line names the M·02 unlock and never claims shipped", () => {
     expect(MESSAGE_OPS_LINE).toMatch(/M·02 is now unlocked/);
     expect(MESSAGE_OPS_LINE).not.toMatch(/shipped/);
+  });
+});
+
+// #7543: a question about a filing already made is a check, never a new filing. "file" is the word
+// for sending something new; "check" the word for where one stands, and her line says which.
+describe("a status check is not a filing", () => {
+  it.each([
+    "what's the status of my issue?",
+    "where is my feedback at?",
+    "any update on #8673?",
+    "what happened to the bug I filed",
+    "has my feature request been built yet? is it shipped",
+  ])("%s → answered as a check, nothing filed", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    expect(routeNote(note, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+  });
+
+  it("says it checked, says nothing was filed, and links the Journal", () => {
+    expect(STATUS_CHECK).toMatch(/^Moneypenny · checking, not filing: nothing new was filed\./);
+    expect(linkPieces(STATUS_CHECK)).toContainEqual({
+      kind: "place",
+      text: "Journal",
+      path: "/feedback",
+    });
+  });
+
+  it.each([
+    "I want to file feedback",
+    "the status bar overlaps the chart",
+    "where do I find my alpaca key?",
+    "the ladder page loads blank on my phone",
+  ])("%s → not a status check", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+
+  // #9002: a status word and a filing noun in the same note is not enough. A new report, a
+  // how-to-file question and a market question each go where they went before #8953.
+  it.each([
+    "bug: the status bar overlaps the chart",
+    "I want to report a bug: where is my fill?",
+    "I'd like to file a bug about the order status",
+  ])("%s → a new report, into the filing question", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  it("where do I report a bug? → opens a filing", () => {
+    const note = "where do I report a bug?";
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "say", lines: [FB_OPEN], flow: "fb" });
+  });
+
+  it("where do I request the paper balance? → the setup answer", () => {
+    const note = "where do I request the paper balance?";
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "chat", fallback: SETUP_PATH });
+  });
+
+  it("a row ask about a market report → the nudge, not the filing line", () => {
+    const note = 'About "ADP National Employment Report" (Dec 2): what happened last time?';
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "chat", fallback: [NUDGE] });
+  });
+
+  it.each(["where's the bug report I sent?", "any news on the issue we filed"])(
+    "%s → the member's own filing, so a check",
+    (note) => {
+      expect(isStatusCheck(note)).toBe(true);
+    },
+  );
+
+  it("opening a filing on an issue is never a check, contraction and all", () => {
+    expect(isStatusCheck("I'd like to add something to issue #12 — any update on it?")).toBe(false);
+  });
+
+  it("an answer inside the feedback questions stays the filing's answer", () => {
+    expect(routeNote("where is my status bar? it's gone", "fb")).toMatchObject({ kind: "ask" });
+    expect(routeNote("the issue's status never updates", "fb2")).toMatchObject({ kind: "file" });
   });
 });

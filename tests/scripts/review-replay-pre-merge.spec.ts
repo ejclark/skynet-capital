@@ -101,6 +101,8 @@ describe("what the pre-merge reviewer is told", () => {
     expect(long).toContain("src/a.ts | 9");
     expect(long).toContain("git diff b1 h1 -- <path>");
     expect(long).toContain(rules.trim());
+    // Read by the reviewer itself, so one that cannot read it says so instead of finding nothing (#6723).
+    expect(long).toMatch(/cannot read it[^.]*\), stop and return "ran": false with no findings/);
   });
 
   it("closes the doors to the answer, the review folder included", () => {
@@ -319,6 +321,17 @@ describe("review-replay's workflow, pre-merge lens", () => {
     expect(reviews[0]?.opts).toMatchObject({ agentType: "worker", model: "fable" });
     expect(reviews[1]?.opts).toMatchObject({ agentType: "worker", model: "opus" });
     expect(reviews[0]?.prompt).toContain("prompt --lens pre-merge --head h1");
+  });
+
+  it("hands each reviewer a schema whose file field asks for a repo-relative path (#6719)", async () => {
+    const { calls } = await run(reply());
+    const review = calls.find((c) => c.opts.label?.startsWith("review"));
+    const schema = review?.opts.schema as {
+      properties: { findings: { items: { properties: { file: { description?: string } } } } };
+    };
+    expect(schema.properties.findings.items.properties.file.description).toMatch(
+      /repo-relative.*never absolute.*:line/,
+    );
   });
 
   it("spends no refuter on a PR with no findings", async () => {

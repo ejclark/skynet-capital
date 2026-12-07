@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { ladderRefusalFor } from "../domain/ladder-gate.js";
+import { ENTRY_ORDER_ID_PATTERN } from "../trading/close-order-id.js";
 import { EXIT_AT_ENTRY, exitAtEntryAdmits } from "../trading/exit-at-entry-flag.js";
 import {
   normalizeSymbol,
@@ -44,6 +45,7 @@ interface TradeApiBody {
   readonly stopPrice?: number;
   readonly timeInForce?: TicketTimeInForce;
   readonly exit?: TicketExit;
+  readonly closesEntryOrderId?: string;
 }
 
 const TRADE_BODY_CAP_BYTES = 8_192;
@@ -114,6 +116,14 @@ function parseTradeBody(raw: string, exitAtEntry = false): TradeApiBody | undefi
   // default it will send, so a stray value can't silently become a different order.
   const timeInForce =
     body.timeInForce === "day" || body.timeInForce === "gtc" ? body.timeInForce : undefined;
+  // The buy a sell closes (#5967): a broker order id or nothing. A malformed one is dropped, not
+  // refused — the sale is still the sale the member reviewed; it just pairs oldest-first.
+  const closesEntryOrderId =
+    action === "sell" &&
+    typeof body.closesEntryOrderId === "string" &&
+    ENTRY_ORDER_ID_PATTERN.test(body.closesEntryOrderId)
+      ? body.closesEntryOrderId
+      : undefined;
   return {
     participantId,
     symbol,
@@ -124,6 +134,7 @@ function parseTradeBody(raw: string, exitAtEntry = false): TradeApiBody | undefi
     ...(stopPrice !== undefined ? { stopPrice } : {}),
     ...(timeInForce ? { timeInForce } : {}),
     ...(exit ? { exit } : {}),
+    ...(closesEntryOrderId ? { closesEntryOrderId } : {}),
   };
 }
 

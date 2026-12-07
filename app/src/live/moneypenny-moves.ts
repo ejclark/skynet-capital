@@ -1,11 +1,11 @@
-import type { MpMessage } from "./moneypenny";
 import { CONVICTION_CHIPS } from "./moneypenny-conviction";
 import { SUBMIT } from "./moneypenny-filing";
 import { FOLLOWUP_CHIPS } from "./moneypenny-followup";
 import { linkPieces, pivotOf } from "./moneypenny-links";
 import { RESEARCH_ASK_CHIPS } from "./moneypenny-research";
 import { PLAY_SCENE, sceneChoiceMoves } from "./moneypenny-scene";
-import { type Chip, chipsFor, FILING_ASK, type Flow } from "./moneypenny-script";
+import { type Chip, chipsFor, FILING_ASK, type Flow, isAnswerFailed } from "./moneypenny-script";
+import type { MpMessage } from "./moneypenny-types";
 
 /**
  * HER MOVES AND HER LATEST LINE, AS DATA (#7487 slice 2, the dock). The rail worked these out
@@ -138,18 +138,34 @@ export function justFiled(messages: readonly MpMessage[]): number | undefined {
  *  conversation has moved on, and a row left empty for good would strand the member. */
 const FILING_TURNS = 3;
 
+/** How long an ask to file holds the row (#9003). The conversation is saved per member, so without
+ *  an age limit a member who taps "File feedback" and leaves finds the row empty days later, on
+ *  every page. A filing with her runs a few minutes; past this the member has walked away. */
+export const FILING_WINDOW_MS = 30 * 60 * 1000;
+
 /**
  * The member is filing with her right now (#7668): one of their last `FILING_TURNS` lines asked to
- * file (`FILING_ASK`), and no card has landed since. The scripted path says the same with its `fb`
- * flow; the live chat keeps no flow, so the conversation itself is read.
+ * file (`FILING_ASK`) within `FILING_WINDOW_MS`, no card has landed since, and none of her lines
+ * since that ask is a failed answer (#9003: a throttle, a dropped connection or an error frame means
+ * the filing never started, and the retry should stay one tap). Any of her lines, not only her
+ * newest (#9072): once the member asks something else, or she says "hi again." on expand, the
+ * failure is no longer her latest line, and the filing it stopped has still not started. Asking
+ * again starts a fresh hold, since the scan stops at the newest ask. The scripted path says the same
+ * with its `fb` flow; the live chat keeps no flow, so the conversation itself is read. A line with
+ * no `at` cannot show it is recent, so it holds nothing.
  */
-export function inFiling(messages: readonly MpMessage[]): boolean {
+export function inFiling(messages: readonly MpMessage[], now: number = Date.now()): boolean {
   let turns = 0;
+  let failedSince = false;
   for (let i = messages.length - 1; i >= 0; i--) {
     const m = messages[i];
     if (m?.role === "draft") return false;
+    if (m?.role === "mp" && isAnswerFailed(m.text)) failedSince = true;
     if (m?.role !== "user") continue;
-    if (FILING_ASK.test(m.text.trim())) return true;
+    if (FILING_ASK.test(m.text.trim())) {
+      if (failedSince) return false;
+      return m.at !== undefined && now - m.at < FILING_WINDOW_MS;
+    }
     turns += 1;
     if (turns >= FILING_TURNS) return false;
   }

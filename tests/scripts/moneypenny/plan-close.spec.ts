@@ -1,4 +1,5 @@
 import {
+  countBuiltSlices,
   executePlanClose,
   gatherPlanCloseDeps,
   HELD_MARKER,
@@ -66,6 +67,75 @@ describe("plan close — what the verdict reads", () => {
 
     expect(uncheckedCriteria(body)).toEqual([]);
     expect(planCloseVerdict(plan({ body })).action).toBe("close");
+  });
+});
+
+// #9040: GitHub's `sub_issues_summary.completed` counts a not-planned close as done, so #3971 read
+// 5/5 with every slice declined and closed `completed` — which the "try it" reader then trusted.
+describe("plan close — a plan whose every slice was declined (#9040)", () => {
+  const declined = plan({ number: 3971, sub_issues_summary: { total: 5, completed: 5 } });
+  const allDeclined = Array.from({ length: 5 }, () => ({
+    state: "closed",
+    state_reason: "not_planned",
+  }));
+
+  it("closes as not planned when no sub-issue closed as completed", () => {
+    const [issue] = gatherPlanCloseDeps([declined], { readSubIssues: () => allDeclined });
+
+    expect(planCloseVerdict(issue)).toMatchObject({ action: "close", reason: "not_planned" });
+  });
+
+  it("closes as completed when at least one slice was built", () => {
+    const [issue] = gatherPlanCloseDeps([declined], {
+      readSubIssues: () => [
+        ...allDeclined.slice(1),
+        { state: "closed", state_reason: "completed" },
+      ],
+    });
+
+    expect(planCloseVerdict(issue)).toMatchObject({ action: "close", reason: "completed" });
+  });
+
+  it("says no slice was built, and never claims every slice is done", () => {
+    const intent = only(routePlanClose({ openPlans: [{ ...declined, builtSlices: 0 }] }));
+
+    expect(intent.reason).toBe("not_planned");
+    expect(intent.body).toContain("No slice of this plan was built");
+    expect(intent.body).not.toContain("Every slice is done");
+    expect(intent.body).toContain("— Moneypenny");
+  });
+
+  it("hands gh the close reason it spells with a space", () => {
+    const calls: string[][] = [];
+    const intent = only(routePlanClose({ openPlans: [{ ...declined, builtSlices: 0 }] }));
+
+    const line = executePlanClose(intent, {
+      run: (_cmd, args) => {
+        calls.push(args);
+        return "";
+      },
+    });
+
+    expect(calls[0]).toEqual(
+      expect.arrayContaining(["issue", "close", "3971", "--reason", "not planned"]),
+    );
+    expect(line).toContain("not planned");
+  });
+
+  it("still holds a declined plan that says more remains", () => {
+    const issue = { ...declined, labels: ["plan", "next-slice"], builtSlices: 0 };
+
+    expect(planCloseVerdict(issue).action).toBe("hold");
+  });
+
+  it("counts an open, declined or duplicate slice as not built", () => {
+    expect(
+      countBuiltSlices([
+        { state: "open", state_reason: null },
+        { state: "closed", state_reason: "not_planned" },
+        { state: "closed", state_reason: "duplicate" },
+      ]),
+    ).toBe(0);
   });
 });
 
@@ -153,10 +223,53 @@ describe("plan close — the one read", () => {
           asked.push(n);
           return [];
         },
+        readSubIssues: () => [],
       },
     );
 
     expect(asked).toEqual([4056]);
+  });
+
+  it("reads sub-issues only for a closable plan — a held or open one costs nothing", () => {
+    const asked: number[] = [];
+
+    gatherPlanCloseDeps(
+      [plan(), held, plan({ number: 5, sub_issues_summary: { total: 4, completed: 1 } })],
+      {
+        readComments: () => [],
+        readSubIssues: (n) => {
+          asked.push(n);
+          return [];
+        },
+      },
+    );
+
+    expect(asked).toEqual([3651]);
+  });
+
+  it("counts only the slices closed as completed", () => {
+    const [issue] = gatherPlanCloseDeps(
+      [plan({ sub_issues_summary: { total: 3, completed: 3 } })],
+      {
+        readSubIssues: () => [
+          { state: "closed", state_reason: "completed" },
+          { state: "closed", state_reason: "not_planned" },
+          { state: "closed", state_reason: "duplicate" },
+        ],
+      },
+    );
+
+    expect(issue?.builtSlices).toBe(1);
+  });
+
+  it("leaves a plan open this tick when its sub-issues cannot be read", () => {
+    const out = gatherPlanCloseDeps([plan()], {
+      readSubIssues: () => {
+        throw new Error("502");
+      },
+    });
+
+    expect(out).toEqual([]);
   });
 
   it("remembers a bot's held comment", () => {

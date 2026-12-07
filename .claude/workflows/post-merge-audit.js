@@ -53,7 +53,7 @@
 export const meta = {
   name: 'post-merge-audit',
   description: 'Correctness-review merged PRs against current main, refute each high/medium finding twice, return the confirmed findings',
-  whenToUse: 'After a batch of PRs auto-merged (a surge wave, a governor cycle, a burn-down) and nobody read them for correctness first. Args: {prs: [number, ...], deep?: [number, ...], file?: true, through?: sha}. Money/state/auth/envelope PRs route to the deep tier automatically; docs-only PRs are skipped and listed. Read-only on GitHub; the reproduce refuter writes a throwaway spec in an isolated worktree. Returns {confirmed, refuted, low, reviewed, unreviewed, skipped, prevention, filing, deadAgents}. By default the run files nothing: file each confirmed finding as a bug + fast-track issue, and each row of prevention.proposals as one feedback issue through /issue, checking a row with a lesson against docs/LESSONS.md first. With file: true (and through: the sha scripts/audit-due.mjs printed) it files them and records the receipt itself, through scripts/audit-file.mjs.',
+  whenToUse: 'After a batch of PRs auto-merged (a surge wave, a governor cycle, a burn-down) and nobody read them for correctness first. Args: {prs: [number, ...], deep?: [number, ...], file?: true, through?: sha}. Money/state/auth/envelope PRs route to the deep tier automatically; docs-only PRs are skipped and listed. Read-only on GitHub; the reproduce refuter writes a throwaway spec in an isolated worktree. Returns {confirmed, refuted, low, reviewed, lenses, unreviewed, skipped, prevention, filing, deadAgents}. By default the run files nothing: file each confirmed finding as a bug + fast-track issue, and each row of prevention.proposals as one feedback issue through /issue, checking a row with a lesson against docs/LESSONS.md first. With file: true (and through: the sha scripts/audit-due.mjs printed) it files them and records the receipt itself, through scripts/audit-file.mjs.',
   phases: [
     { title: 'Triage', detail: 'list each PR\'s files and envelope status; route deep / standard / skip by rule' },
     { title: 'Review', detail: 'one correctness-only reviewer per merged PR, judged against current main' },
@@ -116,10 +116,17 @@ if (args?.force === true) {
 
 // Where a wrong line costs money, state or access. Grown from where the deep pass found what the
 // standard pass missed; widen it when a later audit finds the same gap elsewhere.
+// The src/observatory/ rows are per module, never the folder (#8084): on 2026-11-23 the standard pass
+// found 1 of the 2 confirmed defects in the P0 capital-flow fix #7735, and the deep pass found both.
+// Each listed module does P&L, balance or position arithmetic; the folder's ~100 other files are
+// views and stay standard. A new money module there joins this list when it lands.
 const DEEP_ROOTS = [
   'src/trading/', 'src/options/', 'src/risk/', 'src/math/', 'src/engine/', 'src/playbooks/',
   'src/autonomous/', 'src/bots/', 'src/alpaca/', 'src/storage/', 'src/server/', 'src/scripts/',
   'app/src/live/', '.github/workflows/', 'scripts/bots-',
+  'src/observatory/capital-flow', 'src/observatory/broker-positions', 'src/observatory/broker-sync',
+  'src/observatory/booked-records', 'src/observatory/month-return-sync',
+  'src/observatory/option-fill-cost', 'src/observatory/history-metrics',
 ]
 const DOCS_ONLY = (f) => f.startsWith('docs/') || f.startsWith('src/domain/market-events/proposals/')
 const TIERS = {
@@ -267,7 +274,7 @@ ${SHARED_TREE}
 
 Judge every finding against the code as it is on origin/main NOW (read the current files, not just the diff): a later merge may already have fixed it, or the PR may have broken a caller it never touched.
 
-For every check the PR adds or changes, name the signal it reads against the real effect it claims, and report it when the signal can be true while the effect is not. For every check that treats a declared list, event name, status string or field name as proof of a fact, open the real artifact or a live payload it describes and compare it with the declared set; report the check when the two can differ, or name the read you could not make (never create an event to get one). A fixture the PR hand-wrote is not that comparison; one whose spec says where it was recorded is. For every read that feeds a verdict, say what it returns when it fails or its window holds no sample, and report it if that equals the all-clear answer. When the PR adds code that parses or windows real repo history (PR bodies, git log, digests), replay it over the last 20 to 50 real merged PRs or commits on origin/main and report any it drops, splits or leaves out of every window; a spec built from one hand-made shape, or a window start given as a date where a commit instant exists, is not that proof. When the PR adds a new way to close, park, label or exempt something, grep every reader of that state and say what each now sees. When the PR relaxes a condition in a predicate several callers share, or adds a new kind or value to a shared flag, enum or marker, grep every caller and reader of it, not only the one the task names, and say what each now returns for an input the task never mentioned. For every test a diff uses to decide 'this is already done or in flight' (a file exists, an id was seen, an open PR holds the branch), say what re-opens it when the new request differs from the old and how long a stalled one can hold the slot, and report any marker with neither a re-open path nor an age limit. For every link or router call that jumps to an in-app hash (any call without hashScrollIntoView: false), name the view it lands on with the link's own query params, and report it when no element with that id renders there or the target has no scroll-margin-top clearing the sticky head (under the cockpit head, the measured --landing-clear that publishClearance writes in app/src/shell/landing.ts).
+For every check the PR adds or changes, name the signal it reads against the real effect it claims, and report it when the signal can be true while the effect is not. For every check that treats a declared list, event name, status string or field name as proof of a fact, open the real artifact or a live payload it describes and compare it with the declared set; report the check when the two can differ, or name the read you could not make (never create an event to get one). A fixture the PR hand-wrote is not that comparison; one whose spec says where it was recorded is. For a veto, release or "has this already happened" test, write the nearest input its signal misses (the same irreversible ask worded without the listed words; an action that died after its first write) and run it; report the check when that input gets the permissive verdict, naming the option text or later step the test never reads. When the PR changes a rule that classifies a message or reads state off a conversation, a log or a window, run every input the parent commit's version accepted, plus near wordings of each, through both versions and report any verdict that changed; then run the PR's own cases one event later (one more turn, one more answer, the window slid by one) and report any verdict that flips. For a meter, count or class that matches on words or references, build the input with the real effect and none of the marker (a fix PR that names only the bug issue it closes, never the PR that introduced the bug) and run it; report the check when that input is left out. The converse: where the PR derives a state shown or said to a member from a field or text pattern (an issue's closed state, a status cell's leading word), list the other values that field or wording takes in the repo's live data (closed as a duplicate, closed with its remainder relayed, a \`**resolved**\` cell) and say what each reads as; report it when one reads as the wrong state. For every read that feeds a verdict, say what it returns when it fails or its window holds no sample, and report it if that equals the all-clear answer. Say too what it returns while still loading, and when its key is simply missing from a list the path does not treat as complete (read that list's own header or comment for a note like 'a miss is never a block' or a known-gaps list); report it when a failed read, a pending one or a missing key gives the same words or value as a definite negative ('no seat', 'names no stock', 'cleaned up', an empty list with exit 0). Also name what the claim covers and what the read can reach, and report it when a filter, a current-state query or a hard-coded path leaves part of the claim unread. When the read compares or looks up a path that came from another tool, a scan or an agent, name every form it can arrive in (absolute, root- or src-relative, with a :line suffix) and the fixture case for each, and report any form that falls through to no match. For every message, log line, sentence or card the PR adds so a person can see a failure or a state, walk the failing input from its real entry point to that line, and report it when an earlier guard, filter or early return stops first, or when the call site discards the output (\`2>/dev/null\`, a once-per-run flag set by a call whose output nobody sees). When the PR adds code that parses or windows real repo history (PR bodies, git log, digests), replay it over the last 20 to 50 real merged PRs or commits on origin/main and report any it drops, splits or leaves out of every window; a spec built from one hand-made shape, or a window start given as a date where a commit instant exists, is not that proof. When it cuts, matches or reads text that an issue, a filing or another script supplies, run it over at least 20 real samples of that text and feed it what the producing script on origin/main writes today (call the writer, never paste its old shape); report a cut that ends mid-quote, bracket or code span, a match that finds none of the shapes the writer now writes, and a regex or lookup result used with no null check where sibling patterns can disagree about the same text. For every check that answers a 'since', 'added after', 'fixed after' or 'new' question from the present state (a path that exists now, a row that reads fixed now), name the two timestamps it compares, and report it when it compares none, or when a rename, a move or an item filed after the fix makes the present state differ from the state at that time. When the PR adds a new way to close, park, label or exempt something, grep every reader of that state and say what each now sees. When the PR keys a record on an order or position id, or reads a closed or paid state off the ledger, list every broker lifecycle step that changes the id or the outcome (replace, partial fill, cancel, expiry, assignment, exercise) and say what the record reads for each. Report any step that falls out of the join or reads as a clean win. The repo already carries the lineage in \`replaces\` (src/alpaca/alpaca-trading-client.ts) and in the OPASN journal lines. When the PR relaxes a condition in a predicate several callers share, or adds a new kind or value to a shared flag, enum or marker, grep every caller and reader of it, not only the one the task names, and say what each now returns for an input the task never mentioned. When the PR drops or loosens an ownership or visibility check, or returns a field or runs a lookup for viewers who got none before, name every reader of that field (client links, section switches, caches) and where each lands for a viewer who does not own the account, and the path's per-request cost now that every viewer pays it, against the 150 ms every-common-GET row of \`npm run stability:budget\`. Report any reader that breaks and any cost only owners paid before. For every test a diff uses to decide 'this is already done or in flight' (a file exists, an id was seen, an open PR holds the branch), say what re-opens it when the new request differs from the old and how long a stalled one can hold the slot, and report any marker with neither a re-open path nor an age limit. For every link or router call that jumps to an in-app hash (any call without hashScrollIntoView: false), name the view it lands on with the link's own query params, and report it when no element with that id renders there or the target has no scroll-margin-top clearing the sticky head (under the cockpit head, the measured --landing-clear that publishClearance writes in app/src/shell/landing.ts). For every URL search param the PR adds or reads as a one-shot hand-off (which contract to manage, how many shares, which section or play to open), say whether it leaves the URL once its effect has run. Then replay the same tap twice in a row, and a remount or a switch to another symbol with the param still set, and report any param that stays: a repeat that navigates to the identical URL re-keys nothing, and a remount re-seeds the value for a symbol or order it was not meant for. A RESETS reason in tests/arch/same-page-scroll.spec.ts is a claim to check against that replay, not proof.
 
 Report a finding only when you can name a concrete failure scenario. Severity: high = wrong money/P&L/state, data loss, crash on a common path, a broken gate or lane; medium = wrong on a real but narrower path; low = edge cases you are unsure anyone hits. Zero findings is a normal answer.`
 
@@ -302,11 +309,26 @@ const LENSES = [
 // from a different lens: the earlier row's report stands. Reports from one lens stay apart, because
 // that reviewer meant two things, and a report with no line cannot be said to be the same defect. Only
 // serious reports are compared, so a low never hides a high. A report folded here stays in the low
-// list with `sameAs`, so a wrong merge can be seen and counted rather than lost.
+// list with `sameAs`, and shares the verdict of the report it folded into in the result's `lenses`
+// tally, so a wrong merge can be seen and its lens still counts it.
+// sameDefect is the PLACE rule only, and scripts/pr-review/post.mjs keeps an equal copy
+// (tests/scripts/review-roots.spec.ts). The place is not the defect (#6722): a lens is told another
+// reviewer owns correctness, so its report beside a correctness report is usually another claim, and
+// folded on place alone it was never refuted, never filed, and missing from its lens's numbers. So a
+// fold also needs sameClaim: the two one-line summaries share most of their words. Doubt fails open,
+// toward two sets of refuters: a double payment costs tokens, a wrong fold costs a defect.
 const sameDefect = (f, g) => g.lens !== f.lens && g.file === f.file && Number.isInteger(f.line) && Number.isInteger(g.line) && Math.abs(g.line - f.line) <= 3
+const FILLER = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'to', 'in', 'on', 'at', 'by', 'for', 'with', 'from', 'is', 'are', 'it', 'its', 'this', 'that', 'be', 'as'])
+const claimWords = (f) => new Set(String(f.summary ?? '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !FILLER.has(w)))
+const sameClaim = (f, g) => {
+  const [a, b] = [claimWords(f), claimWords(g)]
+  const shared = [...a].filter((w) => b.has(w)).length
+  return shared * 2 > Math.max(a.size, b.size)
+}
+const oneDefect = (f, g) => sameDefect(f, g) && sameClaim(f, g)
 const oncePerDefect = (serious) => {
-  const kept = serious.filter((f, i) => !serious.slice(0, i).some((g) => sameDefect(f, g)))
-  const folded = serious.filter((f) => !kept.includes(f)).map((f) => ({ ...f, sameAs: kept.find((g) => sameDefect(f, g))?.lens }))
+  const kept = serious.filter((f, i) => !serious.slice(0, i).some((g) => oneDefect(f, g)))
+  const folded = serious.filter((f) => !kept.includes(f)).map((f) => ({ finding: f, into: kept.find((g) => oneDefect(f, g)) }))
   return { kept, folded }
 }
 const dialOfLens = (name) => LENSES.find((lens) => lens.name === name)?.dial
@@ -426,7 +448,7 @@ const results = await pipeline(
     const lost = returned.filter((r) => !r.merged).map((r) => `the ${r.lens} lens could not find the change${r.missing ? ` (${r.missing})` : ''}`)
     const gaps = [...missed, ...lost]
     const { kept: serious, folded } = oncePerDefect(findings.filter((f) => f.severity !== 'low'))
-    const low = [...findings.filter((f) => f.severity === 'low'), ...folded].map((f) => ({ pr: n, tier, ...f }))
+    const low = [...findings.filter((f) => f.severity === 'low'), ...folded.map(({ finding, into }) => ({ ...finding, sameAs: into.lens }))].map((f) => ({ pr: n, tier, ...f }))
     const judged = await parallel(
       serious.map((f, i) => async () => {
         const [trace, repro] = await parallel([
@@ -441,7 +463,10 @@ const results = await pipeline(
         return { pr: n, tier, ...f, confirmed: votes.every((v) => !v.refuted), ...(singleLens ? { singleLens } : {}), trace: votes[0].evidence, repro: votes[1].evidence }
       }),
     )
-    return { pr: n, tier, judged: judged.filter(Boolean), low, ...(gaps.length ? { unreviewed: `${gaps.join('; ')}: re-run this PR` } : {}) }
+    // A folded report shares the verdict of the one it folded into, so its own lens still counts it.
+    const folds = folded.map(({ finding, into }) => ({ lens: finding.lens, confirmed: judged[serious.indexOf(into)]?.confirmed }))
+    const read = returned.filter((r) => r.merged).map((r) => r.lens)
+    return { pr: n, tier, judged: judged.filter(Boolean), low, folds, read, ...(gaps.length ? { unreviewed: `${gaps.join('; ')}: re-run this PR` } : {}) }
   },
 )
 
@@ -524,6 +549,24 @@ const judged = done.flatMap((r) => r.judged ?? [])
 const confirmed = judged.filter((f) => f.confirmed).map(({ confirmed: _c, ...f }) => f)
 const prevention = await proposePrevention(confirmed)
 const reviewed = done.filter((r) => r.judged).map((r) => r.pr)
+// Each lens's own numbers (#6722; docs/process/LEARNING-LOOP.md keeps the performance lens on its
+// confirmed-per-PR and survival rates). `prs` is how many PRs it read, the per-PR denominator. A
+// folded report counts under its own lens in `folded`, and in `confirmed` or `refuted` by the verdict
+// of the report it folded into; `low` holds only reports that were low to begin with.
+const lensTally = () => {
+  const tally = {}
+  const row = (lens) => (tally[lens] = tally[lens] ?? { prs: 0, confirmed: 0, refuted: 0, folded: 0, low: 0 })
+  for (const r of done) {
+    for (const lens of r.read ?? []) row(lens).prs++
+    for (const f of r.judged ?? []) row(f.lens)[f.confirmed ? 'confirmed' : 'refuted']++
+    for (const f of r.folds ?? []) {
+      row(f.lens).folded++
+      if (typeof f.confirmed === 'boolean') row(f.lens)[f.confirmed ? 'confirmed' : 'refuted']++
+    }
+    for (const f of r.low ?? []) if (!f.sameAs) row(f.lens).low++
+  }
+  return tally
+}
 const out = {
   confirmed,
   refuted: judged.filter((f) => !f.confirmed).map(({ confirmed: _c, ...f }) => f),
@@ -535,6 +578,7 @@ const out = {
   ],
   skipped: done.filter((r) => r.skipped).map((r) => ({ pr: r.pr, why: r.skipped })),
   reviewed,
+  lenses: lensTally(),
   prevention,
   outputTokens: HAS_BUDGET ? Math.max(0, budget.spent() - TOKENS_AT_START) : null,
   deadAgents: await whatDeadAgentsLeft('Refute'),
@@ -547,6 +591,7 @@ const reviewedCount = done.filter((r) => r.judged).length
 const withDefect = new Set(out.confirmed.map((f) => f.pr)).size
 const singleLensCount = out.confirmed.filter((f) => f.singleLens).length
 log(`${out.confirmed.length} confirmed (${singleLensCount} on the trace alone) across ${withDefect} of ${reviewedCount} reviewed PRs · ${out.refuted.length} refuted · ${out.low.length} low (unverified) · ${out.unreviewed.length} unreviewed`)
+for (const [lens, t] of Object.entries(out.lenses)) log(`${lens}: ${t.prs} PRs read · ${t.confirmed} confirmed · ${t.refuted} refuted · ${t.folded} folded · ${t.low} low`)
 // The meter counts defects only beside how many PRs were audited (#6470): record this run's
 // receipt, or the week's defect number reads unknown. With file: true the filing step records it.
 // A marker moves past a PR nobody read for good, so --through is offered only when none is unreviewed.

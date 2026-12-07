@@ -45,6 +45,16 @@ counts those against each entry's prevention type (the "Did the fix hold?" loop,
 
 ---
 
+### `build plan issue` red on main: the App's REST budget ran out between the claim and the build (capsule #8128)
+- **SHA:** n/a   **DATE:** 2026-11-24   **STATUS:** closed
+- **COVERS:** 3b44f3c
+- **SIGNAL:** 1 failed run of `Moneypenny Events (event-research automation)` → `build plan issue` on `main`, [45295249180](https://github.com/ejclark/skynet-capital/actions/runs/45295249180), dispatched 00:12:29Z. It failed 14s into the claude-code-action step at 00:14:34Z. Repair capsule #8128 opened 00:23:19Z (9 minutes later). The repair lane closed it at 02:26Z after the job passed its next 3 runs. No merged PR closed it, so no root cause was written down until #8185. The capsule's quoted log tail held only the post-job cleanup. The error itself was in the failed step's annotations, the same gap as *The retry sweep put a build lane on a `push` run*. The stage 0 census (#8161) then put the cause down to "the same GitHub read outage as #8153". The run's own log says otherwise.
+- **ROOT CAUSE:** the GitHub App installation spent its hourly REST budget. GitHub was not down. claude-code-action's first call, `GET /users/skynet-envoy%5Bbot%5D`, got a 403 with `API rate limit exceeded for installation ID 157155153`. The step died before Claude Code started (no `execution-output.json`). `route` had claimed plan #4321 on that same budget about two minutes earlier, so the claim's reads still passed and only the build behind it ran dry. This is the night of 2026-11-24, when the installation sat at 0/5000 more than once (`tickOrSkip`'s header records 0/5000 until 01:55Z). It is the same class as *`route` red on main: skip route, peek and wake reads on a spent api budget* (#6942). The job's own post-steps released the lease and ended the build, so #4321 went back to the queue without anyone touching it.
+- **PREVENTION:** script, mostly landed, plus a ledger-only remainder. (1) #8159 (`454741f`, 02:14Z) and #8238 (`f0c2b0e`, 05:24Z) landed hours after this run: `route` and the retry sweep's claim reads now skip their tick on a spent budget, so a build is never claimed on a budget already at 0. (2) The remainder is ledger-only, on purpose: a budget that runs out in the minutes between a claim and the build's first call. Closing it would take a budget check inside `build-plan` before the action step, in `.github/workflows/moneypenny-events.yml`, which `envelope.json` protects. The run already recovers itself: the lease is released, the build is ended and the plan is re-queued. So one failure costs a red run and a capsule, never lost work. That does not justify a protected-file change. Revisit through `RECURS:` if a second build-lane run fails on this message.
+- **SIDE QUESTS:** none filed. A transient 403 capsule on a run that recovers itself costs a repair dispatch and a ledger ask. If it recurs, the capsule filer could recognise the spent-budget message, as `isRateLimited` in `scripts/moneypenny/gh.mjs` already does, and debounce the capsule. That is a note for the recurrence, not an idea filed now.
+
+---
+
 ### The calendar refresh computed the right rows for two weeks and 403'd on every push
 - **SHA:** 37d6315   **DATE:** 2026-12-07   **STATUS:** closed
 - **COVERS:** 30aaa7f c0d8566 2a68eba 426aee5 4e6d1f9 ecd0787 8d9cb21 a379f54 4de46df

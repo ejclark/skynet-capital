@@ -78,7 +78,7 @@ describe("MoneypennyDock — the drafted filing", () => {
     const card = inHistory()
       .getByText(/Onboarding step 2 never completes/)
       .closest(".mp-card") as HTMLElement;
-    expect(card).toHaveTextContent("nothing is filed until you send it.");
+    expect(card).toHaveTextContent("nothing is filed until you submit it.");
     expect(card).not.toHaveTextContent(/reply "submit"|never mind" to drop/);
     expect(card.querySelectorAll(".mp-card-moves button")).toHaveLength(2);
 

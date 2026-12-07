@@ -192,7 +192,7 @@
     "id": "wire-standing-failure-never-assigns",
     "contract": "ladder",
     "on": "origin/main (#6569)",
-    "file": "scripts/fitness.mjs",
+    "file": "scripts/fitness-issue-actions.mjs",
     "find": "const why = ownerDue(r, issue, nowMs);",
     "replace": "const why = null;",
     "why": "a standing failure never moves up its rung: the two-hour limit and a spent budget assign nobody, and the issue sits unassigned for as long as it fails"
@@ -201,7 +201,7 @@
     "id": "wire-owner-rung-opens-unassigned-marked",
     "contract": "ladder",
     "on": "origin/main (#6569)",
-    "file": "scripts/fitness.mjs",
+    "file": "scripts/fitness-issue-actions.mjs",
     "find": "return [{ kind: \"open\", result: r, assign: assignsAtOnce(r) }];",
     "replace": "return [{ kind: \"open\", result: r, assign: false }];",
     "why": "a credential failure opens unassigned while its body's marker says the owner was asked, so he is never assigned at all"
@@ -246,7 +246,7 @@
     "id": "shared-quiet-closes-issue",
     "contract": "shared",
     "on": "both",
-    "file": "scripts/fitness.mjs",
+    "file": "scripts/fitness-issue-actions.mjs",
     "find": "} else if (r.status === \"pass\" && issue)",
     "replace": "} else if ((r.status === \"pass\" || r.status === \"quiet\") && issue)",
     "why": "a stall at 15:50 reads quiet at 16:00 when the market closes, and that quiet closes the issue as passing again with nothing fixed"

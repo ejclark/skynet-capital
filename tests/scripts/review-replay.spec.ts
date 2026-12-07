@@ -5,6 +5,7 @@ import { join } from "node:path";
 // @ts-expect-error — plain .mjs helper, no types.
 import { casesFor, promptFor, scoreRun } from "../../scripts/review-replay.mjs";
 import { hermeticGitEnv } from "../support/hermetic-git.js";
+import { makeReplayClones } from "../support/replay-clones";
 import { type Reply, runWorkflow } from "../support/run-workflow";
 
 // No model runs here. The runner's job is to hand a reviewer the change and none of the answer, then
@@ -152,6 +153,11 @@ describe("what a reviewer is told", () => {
     expect(prompt).toMatch(/repo-relative path.*never absolute, never with :line/);
   });
 
+  // An empty answer from a reviewer that read nothing would score a control clean (#6723).
+  it("tells a reviewer that cannot read the diff to return ran: false, never zero findings", () => {
+    expect(prompt).toMatch(/cannot be read[^.]*, stop: return "ran": false and no findings/);
+  });
+
   it("refuses a PR the lens does not run on", () => {
     expect(() => promptFor(SET, "performance", "h4", LENS)).toThrow(/h4/);
   });
@@ -274,44 +280,6 @@ describe("the command line", () => {
     });
   afterAll(() => rmSync(dir, { recursive: true, force: true }));
 
-  it("prints the cases as JSON a workflow can read back", () => {
-    const run = cli("cases", "--lens", "performance", "--set", setFile);
-    expect(run.status).toBe(0);
-    expect(JSON.parse(run.stdout).inputs).toHaveLength(6);
-  });
-
-  it("prints one prompt, and says unknown when the lens file is not there", () => {
-    const lens = join(dir, "lens.md");
-    writeFileSync(lens, "# Lens\n");
-    const absent = join(dir, "absent.md");
-    expect(
-      cli(
-        "prompt",
-        "--lens",
-        "performance",
-        "--head",
-        "h1",
-        "--set",
-        setFile,
-        "--lens-file",
-        absent,
-      ).status,
-    ).toBe(2);
-    const run = cli(
-      "prompt",
-      "--lens",
-      "performance",
-      "--head",
-      "h1",
-      "--set",
-      setFile,
-      "--lens-file",
-      lens,
-    );
-    expect(run.status).toBe(0);
-    expect(run.stdout).toContain("h1");
-  });
-
   it("scores a workflow's return value read from a file", () => {
     const results = join(dir, "results.json");
     writeFileSync(
@@ -370,8 +338,24 @@ describe("the command line", () => {
   it("checks every sha in the real set resolves and fits its PR, or says it cannot tell", () => {
     const run = cli("check");
     if (run.status === 2) expect(run.stderr).toContain("shallow");
-    else expect(run.stdout + run.stderr).toContain("69 of 69");
+    else expect(run.stdout + run.stderr).toContain("71 of 71");
     expect(run.status === 0 || run.status === 2).toBe(true);
+  });
+});
+
+// The gate a run passes before any reviewer starts (#6723). A cloud session starts in a shallow clone,
+// where `git diff base head` fails for an older sha. The refusal itself, for `cases` and `prompt`, is a
+// row in tests/scripts/read-failure-rows.spec.ts (#6724); this pins that a shallow clone holding the
+// batch's own shas still runs it.
+describe("the command line, in a shallow clone that holds a batch's shas", () => {
+  const clones = makeReplayClones();
+  afterAll(() => clones.cleanup());
+
+  it("lists a batch whose shas this clone does hold, even when it is shallow", () => {
+    const { cli, git, shallow } = clones;
+    git(shallow, "fetch", "-q", "--deepen", "1");
+    expect(cli(shallow, "cases", "--lens", "performance", "--ids", "P2").status).toBe(0);
+    expect(cli(shallow, "cases", "--lens", "performance").status).toBe(2);
   });
 });
 
@@ -390,7 +374,6 @@ describe("review-replay's workflow", () => {
     (_prompt, { label }) => {
       if (label === "work-mode") return "gate" in over ? over.gate : GATE;
       if (label === "cases") return "cases" in over ? over.cases : CASES;
-      if (label === "review #2" && "second" in over) return over.second;
       return { ran: true, findings: [] };
     };
   const run = (args: unknown, answer: Reply) => runWorkflow("review-replay", args, answer);
@@ -408,6 +391,19 @@ describe("review-replay's workflow", () => {
     }
     expect(result?.lens).toBe("performance");
     expect(result?.price).toEqual(CASES.price);
+  });
+
+  // The set is scored repo-relative; the schema says so beside the prompt, so a reviewer that reads
+  // only the schema still answers in that form (#6719).
+  it("hands each reviewer a schema whose file field asks for a repo-relative path", async () => {
+    const { calls } = await run({ lens: "performance" }, reply());
+    const review = calls.find((c) => c.opts.label?.startsWith("review"));
+    const schema = review?.opts.schema as {
+      properties: { findings: { items: { properties: { file: { description?: string } } } } };
+    };
+    expect(schema.properties.findings.items.properties.file.description).toMatch(
+      /repo-relative.*never absolute.*:line/,
+    );
   });
 
   it("refuses more than 40 cases at once, before it spends an agent", async () => {
@@ -441,31 +437,12 @@ describe("review-replay's workflow", () => {
     expect(badId.calls).toEqual([]);
   });
 
-  it("says nothing was reviewed when the lookup dies, and stops when it reports a failure", async () => {
-    const dead = await run({ lens: "performance" }, reply({ cases: null }));
-    expect(dead.result).toMatchObject({ results: [], notRun: expect.stringContaining("re-run") });
+  // A lookup or a reviewer that returns nothing is a row in tests/scripts/read-failure-rows.spec.ts.
+  it("stops when the lookup reports a failure", async () => {
     const failed = await run(
       { lens: "nope" },
       reply({ cases: { found: false, why: "unknown lens" } }),
     );
     expect(failed.error?.message).toContain("unknown lens");
-  });
-
-  it("returns a reviewer that could not read its task as not returned, never as clean", async () => {
-    const { result } = await run(
-      { lens: "performance" },
-      reply({ second: { ran: false, findings: [{ severity: "high" }] } }),
-    );
-    expect(result?.results).toEqual(
-      expect.arrayContaining([expect.objectContaining({ pr: 2, returned: false, findings: [] })]),
-    );
-  });
-
-  it("returns a reviewer that died as not returned, so the score reads it as unknown", async () => {
-    const { result } = await run({ lens: "performance" }, reply({ second: null }));
-    expect(result?.results).toEqual([
-      { pr: 1, head: "h1", caseIds: ["C1"], returned: true, findings: [] },
-      { pr: 2, head: "h2", caseIds: ["C2"], returned: false, findings: [] },
-    ]);
   });
 });
