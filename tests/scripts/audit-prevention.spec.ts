@@ -84,6 +84,22 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(STALE_MARKER);
   });
 
+  // Code that cuts or matches free text, checked only on samples its author wrote, ships the shapes it
+  // mangles: #8540's headline cut inside a quote, #8543 read a table cell the filer no longer writes,
+  // and #8568's trigger came back null on a sentence neither sibling pattern matched.
+  const FREE_TEXT =
+    /is not that proof\. When it cuts, matches or reads text that an issue, a filing or another script supplies.*at least 20 real samples.*call the writer, never paste its old shape.*ends mid-quote, bracket or code span.*finds none of the shapes the writer now writes.*no null check where sibling patterns can disagree/i;
+
+  it("ask the audit's reviewer to run free-text code over real samples and the writer's current output", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(FREE_TEXT);
+  });
+
+  it("ask the reviewer agent the same of free-text code", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(FREE_TEXT);
+  });
+
   // A rule loosened for the one caller a task names still answers every other caller: #7724's relaxed
   // ack rule also ran on page open, and #7714's new `unchecked` rows fed a `notRun` read as "re-run".
   const SHARED_RULE =
