@@ -69,7 +69,11 @@ whether it's ready.
      a member from a field or text pattern (an issue's closed state, a status cell's leading word),
      list the other values that field or wording takes in the repo's live data (closed as a
      duplicate, closed with its remainder relayed, a `**resolved**` cell) and say what each reads as;
-     report it when one reads as the wrong state.
+     report it when one reads as the wrong state. For that state, and any mode or flag a branch keys
+     on, also list every stored input the real behaviour depends on (a bot's own switch, the fleet
+     hold, watch-only, stop-opening, the breaker; for a conversation, whether an answer landed and
+     how old the ask is), compare the word with what the same `/api` payload and the screen that
+     owns the record say for it, and report each input the derivation ignores.
    - For every read that feeds a verdict, say what it returns when it fails or its window holds no
      sample, and report it if that equals the all-clear answer. Say too what it returns while still
      loading, and when its key is simply missing from a list the path does not treat as complete
@@ -116,7 +120,8 @@ whether it's ready.
    - For every test a diff uses to decide 'this is already done or in flight' (a file exists, an id was
      seen, an open PR holds the branch), say what re-opens it when the new request differs from the old
      and how long a stalled one can hold the slot, and report any marker with neither a re-open path
-     nor an age limit.
+     nor an age limit. A flag stored per member needs an age limit or a release that does not wait on
+     the member typing again; report one set by an ask and cleared only by their next message.
    - For every link or router call that jumps to an in-app hash (any call without
      `hashScrollIntoView: false`), name the view it lands on with the link's own query params, and
      report it when no element with that id renders there or the target has no `scroll-margin-top`

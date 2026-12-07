@@ -158,6 +158,28 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(STALE_MARKER);
   });
 
+  // A status word built from some of the inputs that decide the real state says something false, and a
+  // flag a member's ask sets with no age limit outlives the ask (#9006): #8924's menu row read
+  // "● Trading" past watch-only and the breaker that the same /api/settings payload carried, and
+  // #8952's inFiling never checked that an answer landed, so a failed ask emptied a row indefinitely.
+  const PARTIAL_INPUTS =
+    /wrong state\. For that state, and any mode or flag a branch keys on, also list every stored input the real behaviour depends on.*fleet hold, watch-only, stop-opening, the breaker.*whether an answer landed and how old the ask is.*same `?\/api`? payload and the screen that owns the record.*each input the derivation ignores/i;
+  const MEMBER_FLAG_AGE =
+    /neither a re-open path nor an age limit\. A flag stored per member needs an age limit or a release that does not wait on the member typing again/i;
+
+  it("ask the audit's reviewer which inputs a status word ignores, and when a member's flag ages out", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(PARTIAL_INPUTS);
+    expect(prompt).toMatch(MEMBER_FLAG_AGE);
+  });
+
+  it("ask the reviewer agent both too", () => {
+    const reviewer = flat(readFileSync(".claude/agents/reviewer.md", "utf8"));
+    expect(reviewer).toMatch(PARTIAL_INPUTS);
+    expect(reviewer).toMatch(MEMBER_FLAG_AGE);
+  });
+
   // Code that cuts or matches free text, checked only on samples its author wrote, ships the shapes it
   // mangles: #8540's headline cut inside a quote, #8543 read a table cell the filer no longer writes,
   // and #8568's trigger came back null on a sentence neither sibling pattern matched.
