@@ -369,7 +369,10 @@ export function MoneypennyDock(): ReactElement {
   const busy = waiting || streaming;
   const latest = latestLine(messages);
   // Only the live chat can draft a follow-up on a filing; the scripted path would file a new issue.
-  const filedNow = companionEnabled ? justFiled(messages) : undefined;
+  // And only for a member with a linked account: the server hands draft_followup to no one else
+  // (DESKLESS_TOOLS in src/companion/companion-tools.ts), so without one "Add to issue #N" could
+  // only draft a second, new issue (#9063).
+  const filedNow = companionEnabled && connected ? justFiled(messages) : undefined;
   const moves = movesFor({
     busy,
     inThread: thread !== undefined,

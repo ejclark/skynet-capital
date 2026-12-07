@@ -80,7 +80,8 @@ export function afterFilingChips(issue: number): readonly Chip[] {
 /** The suggestion chips, from where the member is (NN/g: a suggestion earns its place only when
  *  it fits the moment) — a parked draft's two exits first; right after a filing, the two filing
  *  moves (`afterFilingChips`); then the next onboarding step. `justFiled` is the issue the member
- *  filed a moment ago, set only when she can draft a follow-up on it (the live chat is on). */
+ *  filed a moment ago, set only when she can draft a follow-up on it (the live chat is on and she
+ *  has a linked account, the only member the server gives the follow-up tool, #9063). */
 export function chipsFor(state: {
   readonly draft: boolean;
   readonly connected: boolean;
