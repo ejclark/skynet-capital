@@ -343,10 +343,12 @@ Not every play is a down-in/down-out defensive loop. Special teams are situation
 - **Incident response** — rollback drills, post-deploy failure handling (the pipeline's smoke → rollback is the mechanized first responder).
 - **Release verification** — periodic prod screenshot/probe beyond the smoke test.
 - **Config audit digest** — rides the secretary digest Routine (docs/ROUTINES.md): the digest's
-  session runs `node scripts/config-audit.mjs` and folds any non-empty section into the digest's
-  Needs-you tier — except ⑤, product/UX loop freshness (the 2026-10-18 loop census: the crawl,
-  its judge pass, coverage, the scenario headline), which is lane work and lands in Noise
-  absorbed. Deliberately claude.ai-side, not a periodic GitHub Actions workflow: the audit's
+  session runs `node scripts/config-audit.mjs` and folds any non-empty section into Noise
+  absorbed. The digest's Needs you is `node scripts/digest-scan.mjs --needs-you` and nothing else
+  (#5850, after #3818 criterion 12), so a finding that is a decision only Eric can make is filed
+  through `/issue` as a `needs-eric` issue, which the selector then lists; the rest, ⑤ product/UX
+  loop freshness included (the 2026-10-18 loop census: the crawl, its judge pass, coverage, the
+  scenario headline), is lane work. Deliberately claude.ai-side, not a periodic GitHub Actions workflow: the audit's
   most interesting check (recurring-intent clustering) reads `data/duel-log.jsonl`, which is
   `.gitignore`d machine-local session history a GHA runner's fresh checkout can never see — a
   workflow would silently run four of five checks forever. (Honest limit: a fresh Routine session
@@ -359,7 +361,8 @@ Not every play is a down-in/down-out defensive loop. Special teams are situation
   clock was folded into the digest's.
 - **Doctrine digest** (issue #2287, PR 8) — rides the secretary digest Routine, same shape as the
   config-audit ride-along above: the digest's session runs `node scripts/doctrine-scan.mjs --due`
-  and folds any due dossier into the Needs-you tier. Not a code-quality gate (the defensive roster
+  and folds any due dossier into Noise absorbed, under the same selector rule (a due check that
+  needs Eric's call is filed as a `needs-eric` issue). Not a code-quality gate (the defensive roster
   above is about this codebase's own structure; this is about a persona's TRADING doctrine — its
   stated rules, checked against the tape) — `scripts/doctrine-scan.mjs` reads `docs/BOTS-<PERSONA>.md`
   dossiers' append-only "Adaptation ledger" tables and flags a `Next check` date that's passed with
