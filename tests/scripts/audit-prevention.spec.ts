@@ -144,6 +144,27 @@ describe("the questions every correctness reviewer is asked", () => {
   it("ask the reviewer agent for the same replay", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(HISTORY_REPLAY);
   });
+
+  // A path that starts serving viewers it never served keeps every reader built for owners: a link
+  // that resolves only owned accounts, and a lookup per order that only the owner used to pay for.
+  const WIDENED_AUDIENCE =
+    /drops or loosens an ownership or visibility check.*runs a lookup for viewers who got none before.*name every reader of that field.*viewer who does not own the account.*per-request cost now that every viewer pays it.*150 ms.*any reader that breaks and any cost only owners paid before/i;
+
+  it("ask the audit's reviewer who reads a path that now serves more viewers, and what it costs", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(WIDENED_AUDIENCE);
+  });
+
+  it("ask the reviewer agent the same of a widened path", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(WIDENED_AUDIENCE);
+  });
+
+  it("ask the performance lens what a widened path now costs every viewer", () => {
+    expect(flat(readFileSync("docs/review/lenses/performance.md", "utf8"))).toMatch(
+      /drops or loosens an ownership or visibility check.*per-request cost every viewer now pays.*150 ms.*any cost only owners paid before/i,
+    );
+  });
 });
 
 describe("the audit's prevention step", () => {
