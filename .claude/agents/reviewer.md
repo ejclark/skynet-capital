@@ -72,6 +72,10 @@ whether it's ready.
      writer, never paste its old shape); report a cut that ends mid-quote, bracket or code span, a
      match that finds none of the shapes the writer now writes, and a regex or lookup result used with
      no null check where sibling patterns can disagree about the same text.
+   - For every check that answers a 'since', 'added after', 'fixed after' or 'new' question from the
+     present state (a path that exists now, a row that reads fixed now), name the two timestamps it
+     compares, and report it when it compares none, or when a rename, a move or an item filed after the
+     fix makes the present state differ from the state at that time.
    - When the diff adds a new way to close, park, label or exempt something, grep every reader of that
      state and say what each now sees.
    - When the diff keys a record on an order or position id, or reads a closed or paid state off the
