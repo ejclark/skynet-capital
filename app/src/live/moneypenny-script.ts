@@ -61,18 +61,33 @@ export interface Chip {
 
 const FILE_CHIP: Chip = { label: "File feedback", msg: "I want to file feedback" };
 
+/** Right after a filing, the two filing moves name what each does (#8674): one adds to the issue
+ *  just filed (her `draft_followup` card, posted only on the member's tap), the other starts a
+ *  new one. "File feedback" alone left a member unsure which of the two it would do. */
+export function afterFilingChips(issue: number): readonly Chip[] {
+  const n = `#${String(issue)}`;
+  return [
+    { label: `Add to issue ${n}`, msg: `I want to add something to issue ${n}` },
+    { label: "File new feedback", msg: "I want to file new feedback" },
+  ];
+}
+
 /** The suggestion chips, from where the member is (NN/g: a suggestion earns its place only when
- *  it fits the moment) — a parked draft's two exits first, then the next onboarding step. */
+ *  it fits the moment) — a parked draft's two exits first; right after a filing, the two filing
+ *  moves (`afterFilingChips`); then the next onboarding step. `justFiled` is the issue the member
+ *  filed a moment ago, set only when she can draft a follow-up on it (the live chat is on). */
 export function chipsFor(state: {
   readonly draft: boolean;
   readonly connected: boolean;
   readonly firstTradeDone: boolean;
+  readonly justFiled?: number;
 }): readonly Chip[] {
   if (state.draft)
     return [
       { label: "Submit", msg: "submit" },
       { label: "Never mind", msg: "never mind" },
     ];
+  if (state.justFiled !== undefined) return afterFilingChips(state.justFiled);
   if (!state.connected)
     return [{ label: "Help me get set up", msg: "How do I get set up?" }, FILE_CHIP];
   if (!state.firstTradeDone)

@@ -3,6 +3,7 @@ import { CONVICTION_CHIPS } from "../../src/live/moneypenny-conviction";
 import { FOLLOWUP_CHIPS } from "../../src/live/moneypenny-followup";
 import {
   BACK_TO_MAIN,
+  justFiled,
   latestLine,
   type MoveState,
   movesFor,
@@ -137,5 +138,54 @@ describe("latestLine — her voice in the dock", () => {
   it("is undefined for an empty conversation or one with only the member's lines", () => {
     expect(latestLine([])).toBeUndefined();
     expect(latestLine([{ role: "user", text: "anyone there?" }])).toBeUndefined();
+  });
+});
+
+// #8674: right after a filing, the filing moves name what each does — add to the issue just
+// filed, or file a new one — instead of one "File feedback" that could mean either.
+describe("justFiled and the filing moves after a filing", () => {
+  const card = (filing: MpMessage["filing"]): MpMessage => ({
+    role: "draft",
+    text: "[bug] Chips overlap",
+    ...(filing ? { filing } : {}),
+  });
+  const filed = card({ state: "filed", number: 42 });
+
+  it("names the issue filed a moment ago, while the member has said only 'submit' since", () => {
+    expect(
+      justFiled([
+        filed,
+        { role: "mp", text: "Moneypenny · drafted." },
+        { role: "user", text: "submit" },
+        { role: "mp", text: "Moneypenny · filed as issue #42" },
+        { role: "sys", text: "sauron·ops · filed" },
+      ]),
+    ).toBe(42);
+  });
+
+  it("ends the moment once the member says anything else", () => {
+    expect(justFiled([filed, { role: "user", text: "thanks!" }])).toBeUndefined();
+  });
+
+  it("is nothing when the newest card is not filed, or there is no card", () => {
+    expect(justFiled([filed, card({ state: "dropped" })])).toBeUndefined();
+    expect(justFiled([filed, card({ state: "draft" })])).toBeUndefined();
+    expect(justFiled([card(undefined)])).toBeUndefined();
+    expect(justFiled([{ role: "mp", text: "Moneypenny · hi" }])).toBeUndefined();
+  });
+
+  it("offers 'Add to issue #N' and 'File new feedback' in place of 'File feedback'", () => {
+    expect(movesFor(at({ justFiled: 42 }))).toEqual([
+      { kind: "say", label: "Add to issue #42", msg: "I want to add something to issue #42" },
+      { kind: "say", label: "File new feedback", msg: "I want to file new feedback" },
+    ]);
+    expect(labels(at({}))).toContain("File feedback");
+  });
+
+  it("a parked card's exits still win over the filing moves", () => {
+    expect(labels(at({ justFiled: 42, parked: { ...base.parked, draft: true } }))).toEqual([
+      "Submit",
+      "Never mind",
+    ]);
   });
 });
