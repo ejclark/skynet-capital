@@ -108,11 +108,18 @@ export const CHAT_DOWN =
   "Moneypenny · i couldn't reach your account just now — say that again in a moment and i'll pick it up.";
 export const DRAFT_DROPPED = "Moneypenny · dropped — nothing was filed.";
 
+const ANSWER_FAILED = "Moneypenny · i couldn't answer that just now: ";
+
 /** A failed live answer, in the failure's own words when it has any (the throttle's, the
  *  server's) — never a scripted stand-in that pretends nothing happened. */
 export function answerFailed(reason: string | undefined): string {
   const why = reason?.trim();
-  return why ? `Moneypenny · i couldn't answer that just now: ${why}` : CHAT_DOWN;
+  return why ? `${ANSWER_FAILED}${why}` : CHAT_DOWN;
+}
+
+/** Her line is `answerFailed`'s: she did not answer the line before it (#9003). */
+export function isAnswerFailed(text: string): boolean {
+  return text === CHAT_DOWN || text.startsWith(ANSWER_FAILED);
 }
 
 /** One similar open issue as a card line: its number links to its page when the server sent
