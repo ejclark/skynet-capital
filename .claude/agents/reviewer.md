@@ -65,6 +65,11 @@ whether it's ready.
      start given as a date where a commit instant exists, is not that proof.
    - When the diff adds a new way to close, park, label or exempt something, grep every reader of that
      state and say what each now sees.
+   - When the diff keys a record on an order or position id, or reads a closed or paid state off the
+     ledger, list every broker lifecycle step that changes the id or the outcome (replace, partial
+     fill, cancel, expiry, assignment, exercise) and say what the record reads for each. Report any
+     step that falls out of the join or reads as a clean win. The repo already carries the lineage in
+     `replaces` (src/alpaca/alpaca-trading-client.ts) and in the OPASN journal lines.
    - When the diff relaxes a condition in a predicate several callers share, or adds a new kind or
      value to a shared flag, enum or marker, grep every caller and reader of it, not only the one the
      task names, and say what each now returns for an input the task never mentioned.
