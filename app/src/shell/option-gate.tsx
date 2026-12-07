@@ -1,8 +1,8 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useEffect, useId, useRef, useState } from "react";
-import { parseOccSymbol } from "../../../src/trading/option-symbols";
 import { fetchDesk } from "../live/desk";
+import { closingTap, type HeldContract, heldOnChain } from "../live/held-contracts";
 import {
   fetchChain,
   type OptionDraft,
@@ -133,6 +133,7 @@ export function OptionGate({
   onStage,
   carriedContracts,
   onContractsCarry,
+  onCloseHeld,
 }: {
   readonly deskId: string;
   readonly play: PlayInfo;
@@ -196,6 +197,10 @@ export function OptionGate({
   readonly carriedContracts?: string;
   /** Reports the count on every edit; undefined once an order was sent. */
   readonly onContractsCarry?: (contracts: string | undefined) => void;
+  /** Close a contract the desk holds (#7669): the chain's held badge, and a price tap that trades
+   *  against a holding, hand the member here instead of opening a second position. The route sends
+   *  it to the Orders pane's existing close row (`?manage=`). Omitted, the badge stays a letter. */
+  readonly onCloseHeld?: (contract: HeldContract) => void;
 }): ReactElement {
   const [symbol, setSymbol] = useState(initialSymbol ?? "");
   const [chainSym, setChainSym] = useState(initialSymbol ?? "");
@@ -286,20 +291,9 @@ export function OptionGate({
    *  a row this table can even show. Reflects only real, filled holdings (never a draft in
    *  progress) — `submit`'s own `["desk", deskId]` invalidation below is what makes a JUST-filled
    *  position appear here without a reload (Eric, 2026-09-22). */
-  const heldBadges = new Map<number, string>();
-  if (chainData) {
-    const underlying = (chainSym || symbol).trim().toUpperCase();
-    for (const position of desk.data?.desk.positions ?? []) {
-      if (!position.isOption) continue;
-      const parts = parseOccSymbol(position.symbol);
-      if (!parts || parts.underlying !== underlying || parts.expiration !== chainData.expiration) {
-        continue;
-      }
-      const letter = parts.type === "call" ? "C" : "P";
-      const existing = heldBadges.get(parts.strike);
-      heldBadges.set(parts.strike, existing && existing !== letter ? "C/P" : letter);
-    }
-  }
+  const heldBadges = chainData
+    ? heldOnChain(desk.data?.desk.positions ?? [], chainSym || symbol, chainData.expiration)
+    : new Map<number, readonly HeldContract[]>();
 
   /** Withhold state (#2017 Phase 0 task 4d): idle → nothing, loading → a note, stopped → a note
    *  (genuine dead end), otherwise (resolved chain, or a degraded/unrecognized answer) → fields. */
@@ -353,6 +347,16 @@ export function OptionGate({
    *  same-rung behavior (fill and commit) for every click. */
   const onChainCellPick = (clickedStrike: number, side: "call" | "put", cell?: PickedCell) => {
     setLockedPickNote(undefined);
+    // A price tap that trades AGAINST a holding is a close, never a second opening (#7669): a held
+    // long call's bid used to preset a covered-call SELL TO OPEN on the very contract the member
+    // wanted out of. It goes to the existing close row instead, whose review step still stands.
+    const closing = onCloseHeld
+      ? closingTap(heldBadges.get(clickedStrike), side, cell?.price)
+      : undefined;
+    if (closing && onCloseHeld) {
+      onCloseHeld(closing);
+      return;
+    }
     const value = String(clickedStrike);
     // The tapped bid/ask beats the mid `pickStrike` seeds — that price is what the member chose.
     const pickAtCell = () => {
@@ -769,6 +773,7 @@ export function OptionGate({
           strike={strike}
           expirationField={expirationField}
           heldBadges={heldBadges}
+          onCloseHeld={onCloseHeld}
           pending={chain.isFetching}
           onPickStrike={pickStrikeAndCommit}
           onPickSide={onChainCellPick}
