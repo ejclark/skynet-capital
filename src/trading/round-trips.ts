@@ -69,8 +69,10 @@ export interface TradeFill {
   /**
    * The opening order id (`OpenLot.entryOrderId`) of the buy this sell closes (#5967), or of the
    * write a buy-to-close closes: the member picked it. The matcher takes the fill from that lot
-   * first and from the oldest lots for any remainder; with no such lot open it pairs oldest-first
-   * and marks the trips `closedChosenBuy: false`, so a row can say the choice missed. Absent on a
+   * first and from the oldest open lots for any remainder; with no such lot open it pairs
+   * oldest-first and marks the trips `closedChosenBuy: false`, so a row can say the choice missed.
+   * With nothing open at all there is no trip to mark: a stock sell then lands in
+   * `unmatchedSellQuantity` (`truncated`), which is the signal a row reads instead. Absent on a
    * close that names nothing (a bot's order, the trade form, backfilled history): oldest-first.
    */
   readonly closesEntryOrderId?: string;
@@ -149,8 +151,8 @@ export interface RoundTrip {
   /** Carried from the opening fill's `TradeFill.entryIntentId` (#2287 PR 7) — see that field. */
   readonly entryIntentId?: number;
   /** Present only when the closing fill named a buy (`TradeFill.closesEntryOrderId`, #5967): true
-   *  when this trip came out of that buy, false when it came out of the oldest buy instead (the
-   *  named one was already gone, or held fewer shares than the sale). */
+   *  when this trip came out of that lot, false when it came out of the oldest open lot instead
+   *  (the named one was already gone, or held fewer shares than the sale). */
   readonly closedChosenBuy?: boolean;
 }
 
@@ -300,7 +302,8 @@ function closesPosition(fill: TradeFill, direction: LotDirection): boolean {
 
 /**
  * Where a closing fill draws from, in order: the lot it names first (#5967), then the oldest.
- * The named lot is found by its opening order id among this symbol's open lots only.
+ * The named lot is found by its opening order id among this symbol's open lots only. Order ids
+ * are unique per lot because the desk feed folds each order to one row (`mergedDeskActivity`).
  */
 function nextLotIndex(lots: readonly Lot[], fill: TradeFill): number {
   const chosen = fill.closesEntryOrderId;
