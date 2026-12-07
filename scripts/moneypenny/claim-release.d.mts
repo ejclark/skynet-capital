@@ -35,12 +35,35 @@ export function closedIssueClaims(
   cap?: number,
 ): string[];
 
+export interface ClosedPr {
+  readonly number?: number;
+  readonly head?: { ref?: string };
+  readonly merged_at?: string | null;
+}
+
+export interface OpenIssue {
+  readonly number: number;
+  readonly labels: readonly string[];
+}
+
+export function missedMergeCandidates(input?: {
+  refs?: ReadonlyArray<{ ref?: string }>;
+  openIssues?: readonly OpenIssue[];
+  recentClosedPrs?: readonly ClosedPr[] | null;
+  cap?: number;
+}): { issue: number; prNumber: number; mergedMs: number }[];
+
 export function gatherMergeReleases(
   payload: unknown,
   deps: {
-    readPr: (n: number) => { head?: { ref?: string }; merged_at?: string | null } | null;
+    readPr: (n: number) => ClosedPr | null;
     readLease: (slug: string) => Lease | null;
     readIssueLabels: (n: number) => string[];
+    catchUp?: {
+      refs: ReadonlyArray<{ ref?: string }>;
+      openIssues: readonly OpenIssue[];
+      readRecentClosedPrs: () => readonly ClosedPr[] | null;
+    } | null;
     log?: (line: string) => void;
   },
 ): Release[];
