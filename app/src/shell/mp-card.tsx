@@ -64,7 +64,7 @@ export function ParkedCard({
 
   return (
     <div className="mp-card" data-live={live ? "" : undefined} ref={card}>
-      <Message m={m} />
+      <Message m={m} live={live} />
       {live ? (
         <ul className="mp-card-moves" aria-label="This card's choices">
           {moves.map((mv) => (

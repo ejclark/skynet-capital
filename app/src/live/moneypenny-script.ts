@@ -129,7 +129,16 @@ export function draftCard(draft: {
   const similar = draft.similar?.length
     ? `\n\nMight already be filed:\n${draft.similar.map(similarLine).join("\n")}`
     : "";
-  return `[${draft.kind}] ${draft.title}\n\n${draft.details}${known}${similar}\n\n— reply "submit" to file it, or "never mind" to drop it.`;
+  return `[${draft.kind}] ${draft.title}\n\n${draft.details}${known}${similar}${DRAFT_ASK}`;
+}
+
+/** The card's closing instruction — only while the draft waits on the member's word. */
+const DRAFT_ASK = `\n\n— reply "submit" to file it, or "never mind" to drop it.`;
+
+/** A card whose filing is settled (filed or dropped, #8673), without the instruction that asked
+ *  for it: the card's stamp says what happened instead. */
+export function settledCard(text: string): string {
+  return text.endsWith(DRAFT_ASK) ? text.slice(0, -DRAFT_ASK.length) : text;
 }
 
 /** The intro, three beats: who she is, the open question, and the onboarding steer that fits.

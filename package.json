@@ -121,6 +121,7 @@
     "shoot:moneypenny": "tsx scripts/shoot/moneypenny.mjs",
     "shoot:moneypenny-screenshots": "tsx scripts/shoot/moneypenny-screenshots.mjs",
     "shoot:moneypenny-conviction": "tsx scripts/shoot/moneypenny-conviction.mjs",
+    "shoot:moneypenny-filing": "tsx scripts/shoot/moneypenny-filing.mjs",
     "shoot:feedback": "tsx scripts/shoot/feedback.mjs",
     "shoot:bots": "tsx scripts/shoot/bots.mjs",
     "shoot:landing": "tsx scripts/shoot/landing.mjs",

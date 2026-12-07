@@ -38,6 +38,7 @@ import {
   isSetupAnswer,
   MESSAGE_OPS_LINE,
   routeNote,
+  settledCard,
 } from "./moneypenny-script";
 import { EMPTY, forgetOthers, keyFor, load, type Persisted, persist } from "./moneypenny-storage";
 import { linesOf, type MpThread, withThread } from "./moneypenny-threads";
@@ -75,6 +76,14 @@ const READ_FAILED: unique symbol = Symbol("read-failed");
 
 export type MpRole = "user" | "mp" | "sys" | "draft";
 
+/** Where a drafted filing's card stands (#8673): drafted and not sent yet, filed as issue #N, or
+ *  dropped. Stamped on the card's own line, so the conversation that made a filing keeps its
+ *  answer, across reloads too (the line is persisted; the parked draft never is). */
+export type CardFiling =
+  | { readonly state: "draft" }
+  | { readonly state: "filed"; readonly number: number; readonly url?: string }
+  | { readonly state: "dropped" };
+
 export interface MpMessage {
   readonly role: MpRole;
   readonly text: string;
@@ -85,6 +94,8 @@ export interface MpMessage {
   /** Ids of the screenshots a member attached to this line (#6007) — ids only, never bytes, so the
    *  saved conversation stays small; the picture is read back by id (`mp-screenshots.ts`). */
   readonly screenshots?: readonly string[];
+  /** On a filing's card only: where that filing stands (#8673). Absent on every other line. */
+  readonly filing?: CardFiling;
 }
 
 /** Plain-text rendering of the thread — the copy-to-clipboard affordance the rail offers before a
@@ -488,6 +499,7 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
             parkedIn: key,
           });
           append("draft", [draftCard(draft)]);
+          stampCard(get().messages.length - 1, { state: "draft" });
           // A filing lands on the public repo, outside the invite gate: it carries words only
           // (#6007 criterion 10), and a member who attached a picture is told so.
           if (linesOf(get().messages, key).some((m) => m.screenshots?.length))
@@ -547,6 +559,31 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     save({});
   };
 
+  /** The issue the last draft filed as, handed over by the lane's `filed` (#8673). */
+  let filedAs: { readonly number: number; readonly url?: string } | undefined;
+  /** The issue the lane last filed as, once: read and cleared, so no later tap reuses it. */
+  const takeFiled = () => {
+    const as = filedAs;
+    filedAs = undefined;
+    return as;
+  };
+
+  /** The newest filing card still waiting in conversation `key` (a thread's key, or the main one). */
+  const draftCardAt = (key: string | undefined): number =>
+    get().messages.findLastIndex(
+      (m) => m.role === "draft" && m.filing?.state === "draft" && m.thread === key,
+    );
+
+  /** Say where a filing's card stands, on the card's own line (#8673). Once it is settled, the
+   *  card's "reply submit" instruction goes: it would otherwise still ask for a tap already made. */
+  const stampCard = (at: number, filing: CardFiling) => {
+    const messages = get().messages;
+    const card = messages[at];
+    if (card?.role !== "draft") return;
+    const text = filing.state === "draft" ? card.text : settledCard(card.text);
+    save({ messages: messages.map((m, i) => (i === at ? { ...m, text, filing } : m)) });
+  };
+
   /** The filing lane — the only thing here that ever files (`moneypenny-filing.ts`). */
   const lane = createFilingLane({
     kind: () => get().kind,
@@ -555,7 +592,10 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     save,
     say,
     system: (line) => append("sys", [line]),
-    filed: () => set({ filedSeq: get().filedSeq + 1, draft: undefined }),
+    filed: (number, url) => {
+      filedAs = { number, ...(url ? { url } : {}) };
+      set({ filedSeq: get().filedSeq + 1, draft: undefined });
+    },
     beat: () => sleep(timing.opsMs),
   });
 
@@ -633,16 +673,20 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
       // still parked and file it again — one tap filed #7494–#7497, four copies in one second
       // (2026-11-12). A failed filing parks the same draft again, so "submit" still retries it.
       const before = get().filedSeq;
+      const at = draftCardAt(parkedIn);
       set({ draft: undefined, streaming: true });
       try {
         await lane.sendDraft(draft);
       } finally {
         set({ streaming: false });
+        const as = takeFiled();
         if (get().filedSeq === before) set({ draft });
+        else if (as) stampCard(at, { state: "filed", ...as });
       }
       return true;
     }
     if (draft && NEVER_MIND.test(note)) {
+      stampCard(draftCardAt(parkedIn), { state: "dropped" });
       set({ draft: undefined });
       save({ flow: "idle" });
       await say([DRAFT_DROPPED]);
