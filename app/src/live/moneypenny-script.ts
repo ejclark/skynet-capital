@@ -108,11 +108,18 @@ export const CHAT_DOWN =
   "Moneypenny · i couldn't reach your account just now — say that again in a moment and i'll pick it up.";
 export const DRAFT_DROPPED = "Moneypenny · dropped — nothing was filed.";
 
+const ANSWER_FAILED = "Moneypenny · i couldn't answer that just now: ";
+
 /** A failed live answer, in the failure's own words when it has any (the throttle's, the
  *  server's) — never a scripted stand-in that pretends nothing happened. */
 export function answerFailed(reason: string | undefined): string {
   const why = reason?.trim();
-  return why ? `Moneypenny · i couldn't answer that just now: ${why}` : CHAT_DOWN;
+  return why ? `${ANSWER_FAILED}${why}` : CHAT_DOWN;
+}
+
+/** Her line is `answerFailed`'s: she did not answer the line before it (#9003). */
+export function isAnswerFailed(text: string): boolean {
+  return text === CHAT_DOWN || text.startsWith(ANSWER_FAILED);
 }
 
 /** One similar open issue as a card line: its number links to its page when the server sent
@@ -204,14 +211,26 @@ const BARE_FEEDBACK = /^i (want|would like|'?d like) to (file|give|leave|send)/i
 export const FILING_ASK =
   /^i (want|would like|'?d like) to (file|give|leave|send|add something to issue)\b/i;
 const SETUP = /key|secret|alpaca|balance|connect|paper|onboard|set ?up|sign|account/i;
-/** Asking where a filing stands: a status word, and a filing named (#N, an issue, a bug, feedback). */
+/** Asking where a filing stands: a status word, and a filing the member already made. */
 const STATUS_WORDS =
   /\b(status|update on|news on|progress|where(?:'s| is| are| does| do)|what happened|any word|been (built|fixed|picked)|is it (built|fixed|done|shipped)|check on)\b/i;
-const FILING_NOUN = /#\d+|\b(issue|bug|feedback|filing|request|report|wish|idea|feature)s?\b/i;
+/** A filing that already exists, never a filing noun on its own (#9002): "a bug", "the status
+ *  bar", "report" as a verb or in a market headline all hold the words and ask nothing about a
+ *  filing. It must be an issue number, the member's own ("my bug report"), or one they say they
+ *  sent ("the issue I filed"). */
+const FILING = "(?:issue|bug|feedback|filing|request|report|ticket)s?";
+const OWN_FILING = new RegExp(
+  `#\\d+|\\b(?:my|our)\\s+(?:\\w+\\s+)?${FILING}\\b|\\b${FILING}\\s+(?:that\\s+)?(?:i|we)\\s+(?:filed|sent|submitted|reported|made|left|gave|opened)\\b`,
+  "i",
+);
+/** Opening a filing ("i'd like to file…", "i want to add something to issue #N"): never a check,
+ *  even with a status word in it. The contraction has no space after "i" ("i'd"). */
+const OPENS_FILING =
+  /^i(?:\s+(?:want|would like)|\s*'?d like)\s+to\s+(?:file|give|leave|send|report|add)\b/i;
 
 /** A status check, not a filing: never routed into the feedback questions. */
 export function isStatusCheck(text: string): boolean {
-  return STATUS_WORDS.test(text) && FILING_NOUN.test(text) && !BARE_FEEDBACK.test(text.trim());
+  return STATUS_WORDS.test(text) && OWN_FILING.test(text) && !OPENS_FILING.test(text.trim());
 }
 
 export type Routed =
