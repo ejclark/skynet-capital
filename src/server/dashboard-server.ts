@@ -50,6 +50,7 @@ import { serveOptionLifecycleApi } from "./option-lifecycle-route.js";
 import { serveOptionPositionsApi } from "./option-positions-route.js";
 import { servePlaybooksApi } from "./playbooks-api-routes.js";
 import { servePlaysApi } from "./plays-api-routes.js";
+import { servePositionReactionsApi } from "./position-reactions-routes.js";
 import { servePracticePuzzle } from "./practice-puzzle.js";
 import { serveQuestsApi } from "./quests-route.js";
 import { serveQuestsTakenApi } from "./quests-taken-route.js";
@@ -212,6 +213,8 @@ async function servePlaybookWrites(
   // Following a bot is a pin, not a subscription (#8254): it lives beside the playbook writes only
   // because it is a member write; it opens nothing.
   if (await serveBotsApi(req, res, path, config, session)) return true;
+  // A reaction on a league mate's position (#7820): a member write that opens nothing either.
+  if (await servePositionReactionsApi(req, res, path, config, session)) return true;
   return serveAuthoredPlaysApi(req, res, path, config, session);
 }
 

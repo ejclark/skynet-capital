@@ -70,6 +70,7 @@ import type {
 } from "./participant-service.js";
 import type { PartySeats } from "./party-seats.js";
 import type { PlayMilestoneLedger } from "./play-milestone-ledger.js";
+import type { PositionReactionsStore } from "./position-reactions-store.js";
 import type { PracticeData } from "./practice-puzzle.js";
 import type { ProgressionService } from "./progression-service.js";
 import type { QuoteStreamPort } from "./quote-stream-hub.js";
@@ -479,6 +480,12 @@ export interface DashboardServerConfig extends FeedbackRouteDeps, WireRouteDeps 
    * list answers with no follows and a follow answers "not wired in this deployment."
    */
   readonly memberFollows?: MemberFollowStore;
+  /**
+   * Members' reactions on each other's positions (#7820 slice A) — keyed by `opaqueMemberId`, read
+   * by its own route alone: no order, bot or standing reads it. Omit to disable (offline mode): the
+   * row's tallies answer empty and a reaction answers "not wired in this deployment."
+   */
+  readonly positionReactions?: PositionReactionsStore;
   /** What the bots process last reported on its `/controls` poll — the house mode and each bot's
    *  gate verdict — plus this app's Mission Control holds, for the Bots screen's standing words
    *  (#8254). Omit and every standing reads "not reported", never guessed. */
