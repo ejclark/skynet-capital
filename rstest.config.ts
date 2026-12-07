@@ -16,9 +16,6 @@ import { defineConfig } from "@rstest/core";
 // refuses every command; a spec's own stub dir, prepended, still wins. An unreachable GH_HOST would
 // not do it: most gh commands take the host from the repo's git remote, and the keychain has that.
 // tests/arch/no-live-github.spec.ts holds this in place.
-// GH_HOST (#8934): on a signed-in Mac, gh reads the keychain entry for github.com whatever config
-// dir it gets, so blank tokens alone still handed out a token there. Pointing gh at a host that
-// can't resolve leaves it no stored login to read, and any request it tries fails before it is sent.
 const noGithubConfig = join(tmpdir(), "rstest-no-github");
 mkdirSync(noGithubConfig, { recursive: true });
 export const NO_LIVE_GITHUB_ENV = {
@@ -27,7 +24,6 @@ export const NO_LIVE_GITHUB_ENV = {
   GH_ENTERPRISE_TOKEN: "",
   GITHUB_ENTERPRISE_TOKEN: "",
   GH_CONFIG_DIR: noGithubConfig,
-  GH_HOST: "no-live-github.invalid",
 };
 export const NO_LIVE_GITHUB_BIN = fileURLToPath(
   new URL("./tests/support/no-live-github-bin", import.meta.url),
