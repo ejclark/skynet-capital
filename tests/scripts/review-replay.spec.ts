@@ -338,7 +338,7 @@ describe("the command line", () => {
   it("checks every sha in the real set resolves and fits its PR, or says it cannot tell", () => {
     const run = cli("check");
     if (run.status === 2) expect(run.stderr).toContain("shallow");
-    else expect(run.stdout + run.stderr).toContain("69 of 69");
+    else expect(run.stdout + run.stderr).toContain("71 of 71");
     expect(run.status === 0 || run.status === 2).toBe(true);
   });
 });

@@ -58,10 +58,14 @@ whether it's ready.
      release or "has this already happened" test, write the nearest input its signal misses (the
      same irreversible ask worded without the listed words; an action that died after its first
      write) and run it; report the check when that input gets the permissive verdict, naming the
-     option text or later step the test never reads. For a meter, count or class that matches on
-     words or references, build the input with the real effect and none of the marker (a fix PR that
-     names only the bug issue it closes, never the PR that introduced the bug) and run it; report the
-     check when that input is left out. The converse: where the diff derives a state shown or said to
+     option text or later step the test never reads. When the diff changes a rule that classifies a
+     message or reads state off a conversation, a log or a window, run every input the parent
+     commit's version accepted, plus near wordings of each, through both versions and report any
+     verdict that changed; then run the diff's own cases one event later (one more turn, one more
+     answer, the window slid by one) and report any verdict that flips. For a meter, count or class
+     that matches on words or references, build the input with the real effect and none of the
+     marker (a fix PR that names only the bug issue it closes, never the PR that introduced the bug)
+     and run it; report the check when that input is left out. The converse: where the diff derives a state shown or said to
      a member from a field or text pattern (an issue's closed state, a status cell's leading word),
      list the other values that field or wording takes in the repo's live data (closed as a
      duplicate, closed with its remainder relayed, a `**resolved**` cell) and say what each reads as;
