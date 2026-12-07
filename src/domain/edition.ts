@@ -52,12 +52,12 @@ import { marketDayKey } from "./market-day.js";
 import { DATE_RE } from "./time.js";
 
 /** How a line knows what it says. `reported` renders as unconfirmed, `modeled` says so. */
-export const EDITION_MARKS = ["measured", "reported", "modeled", "call"] as const;
-export type EditionMark = (typeof EDITION_MARKS)[number];
+const EDITION_MARKS = ["measured", "reported", "modeled", "call"] as const;
+type EditionMark = (typeof EDITION_MARKS)[number];
 
 /** Which way a key fact moved: drawn ▲ ▼ ∿ beside its word, never by hue (docs/IA.md §5.9). */
-export const EDITION_MOVES = ["up", "down", "mixed"] as const;
-export type EditionMove = (typeof EDITION_MOVES)[number];
+const EDITION_MOVES = ["up", "down", "mixed"] as const;
+type EditionMove = (typeof EDITION_MOVES)[number];
 
 /** One key fact on a story's tile: what moved and by how much. */
 export interface EditionFact {
@@ -366,10 +366,10 @@ export function editions(): readonly Edition[] {
 // ── The read the page gets ───────────────────────────────────────────────────────────────────────
 
 /** A story's dated report, as the page reads it: `passed` once its day is behind today. */
-export type EditionReportView = EditionDate & { readonly passed?: true };
+type EditionReportView = EditionDate & { readonly passed?: true };
 
 /** One story as the page reads it: its reports kept, a passed one marked. */
-export type EditionStoryView = Omit<EditionStory, "reports"> & {
+type EditionStoryView = Omit<EditionStory, "reports"> & {
   readonly reports: readonly EditionReportView[];
 };
 
