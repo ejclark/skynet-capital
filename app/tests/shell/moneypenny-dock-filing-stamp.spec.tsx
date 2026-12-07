@@ -1,6 +1,6 @@
 import { fireEvent, screen, waitFor } from "@testing-library/react";
 import { timing, useMoneypenny } from "../../src/live/moneypenny";
-import { flush, inHistory, json, mount, showHistory } from "./moneypenny-dock-harness";
+import { flush, inHistory, json, mount, onboarding, showHistory } from "./moneypenny-dock-harness";
 
 // #8673: a filing's card says where it stands, so a member scrolling back can tell a draft still
 // waiting on their tap from one already filed (and what became of it) without filing it again.
@@ -17,10 +17,12 @@ describe("MoneypennyDock — where a filing's card stands", () => {
     globalThis.fetch = realFetch;
   });
 
-  /** A server whose chat drafts one filing and whose issue list says `status` for #42. */
-  const serve = (status?: string) => {
+  /** A server whose chat drafts one filing and whose issue list says `status` for #42. With
+   *  `connected`, the member owns a linked account (onboarding's connect step is done). */
+  const serve = (status?: string, connected = false) => {
     let filed = false;
     globalThis.fetch = ((url: string, init?: RequestInit) => {
+      if (url === "/api/onboarding") return Promise.resolve(json(onboarding(connected)));
       if (url === "/api/companion") return Promise.resolve(json({ enabled: true, disclosure: "" }));
       if (url === "/api/companion/chat")
         return Promise.resolve(
@@ -131,11 +133,24 @@ describe("MoneypennyDock — where a filing's card stands", () => {
 
   // #8674: right after the tap, the row's filing moves say which they do.
   it("offers 'Add to issue #N' and 'File new feedback' right after a filing, until the member speaks", async () => {
-    serve("open");
+    serve("open", true);
     await draftIt();
     fireEvent.click(screen.getByRole("button", { name: "Submit" }));
     expect(await screen.findByRole("button", { name: "Add to issue #42" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "File new feedback" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "File feedback" })).toBeNull();
+  });
+
+  // #9063: only a member with a linked account gets the follow-up tool from the server, so a
+  // member without one never sees a move that could only draft a second, new issue.
+  it("keeps 'Help me get set up' after a filing when the member has no linked account", async () => {
+    serve("open", false);
+    await draftIt();
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    await inHistory().findByRole("link", { name: "issue #42" });
+    expect(await screen.findByRole("button", { name: "Help me get set up" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "File feedback" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Add to issue #42" })).toBeNull();
+    expect(screen.queryByRole("button", { name: "File new feedback" })).toBeNull();
   });
 });

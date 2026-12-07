@@ -204,7 +204,7 @@ function announcedFor(config: DashboardServerConfig, session: Session): Readonly
   }
 }
 
-/** Record the fixes a completed reply was told to announce. Never throws into the stream. */
+/** Record the fixes a delivered reply was told to announce. Never throws into the stream. */
 function recordAnnounced(
   config: DashboardServerConfig,
   session: Session,
@@ -298,6 +298,16 @@ async function serveChat(
   const screenshotStore = config.companionScreenshots;
   openSseStream(res);
   let seq = 0;
+  // The announcement is the reply the member received, not the turn the server finished (#8211):
+  // a reload or a closed tab mid-turn drops the connection while the model keeps going, and
+  // recording that undelivered reply would silence the one announcement for good. So it counts
+  // only when she wrote reply text and the member's connection was still open when she finished.
+  let wroteReply = false;
+  let memberLeft = false;
+  res.once("close", () => {
+    memberLeft = true;
+  });
+  const stillConnected = () => !(memberLeft || res.destroyed || res.writableEnded);
   await config.companion(
     {
       messages,
@@ -314,11 +324,15 @@ async function serveChat(
     },
     {
       onText: (chunk) => {
+        if (chunk.trim() !== "" && stillConnected()) wroteReply = true;
         res.write(sseFrame(JSON.stringify({ text: chunk }), "delta", seq++));
       },
       onDone: () => {
-        // The reply that carried the announce line is the announcement: record it (#8078).
-        recordAnnounced(config, session, member?.announcing ?? []);
+        // The reply that carried the announce line is the announcement: record it (#8078), once
+        // it had text and reached a member still connected (#8211).
+        if (wroteReply && stillConnected()) {
+          recordAnnounced(config, session, member?.announcing ?? []);
+        }
         res.write(sseFrame("{}", "done", seq++));
         res.end();
       },
