@@ -67,12 +67,16 @@ whether it's ready.
      duplicate, closed with its remainder relayed, a `**resolved**` cell) and say what each reads as;
      report it when one reads as the wrong state.
    - For every read that feeds a verdict, say what it returns when it fails or its window holds no
-     sample, and report it if that equals the all-clear answer. Also name what the claim covers and
-     what the read can reach, and report it when a filter, a current-state query or a hard-coded
-     path leaves part of the claim unread. When the read compares or looks up a path that came from
-     another tool, a scan or an agent, name every form it can arrive in (absolute, root- or
-     src-relative, with a `:line` suffix) and the fixture case for each, and report any form that
-     falls through to no match.
+     sample, and report it if that equals the all-clear answer. Say too what it returns while still
+     loading, and when its key is simply missing from a list the path does not treat as complete
+     (read that list's own header or comment for a note like 'a miss is never a block' or a
+     known-gaps list); report it when a failed read, a pending one or a missing key gives the same
+     words or value as a definite negative ('no seat', 'names no stock', 'cleaned up', an empty list
+     with exit 0). Also name what the claim covers and what the read can reach, and report it when a
+     filter, a current-state query or a hard-coded path leaves part of the claim unread. When the
+     read compares or looks up a path that came from another tool, a scan or an agent, name every
+     form it can arrive in (absolute, root- or src-relative, with a `:line` suffix) and the fixture
+     case for each, and report any form that falls through to no match.
    - For every message, log line, sentence or card the diff adds so a person can see a failure or a
      state, walk the failing input from its real entry point to that line, and report it when an
      earlier guard, filter or early return stops first, or when the call site discards the output
