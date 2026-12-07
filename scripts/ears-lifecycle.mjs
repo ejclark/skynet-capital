@@ -2,7 +2,7 @@
 // EARS lifecycle — a plan's state diagram, read as requirements: one EARS line per guarded
 // transition, and the spec scaffold each line maps to.
 //
-//   gh issue view <n> --json body --jq .body | node scripts/ears-lifecycle.mjs --stdin
+//   gh api repos/{owner}/{repo}/issues/<n> --jq .body | node scripts/ears-lifecycle.mjs --stdin
 //   node scripts/ears-lifecycle.mjs <file.md> [--system "the plan lane"] [--spec] [--json]
 //
 // WHY (plan #3748 slice 9, #4342). A plan issue that draws its lifecycle as a `stateDiagram-v2`
