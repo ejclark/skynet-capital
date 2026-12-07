@@ -91,13 +91,17 @@ describe("readyPlanCandidate — the pure per-issue stall decision", () => {
     expect(readyPlanCandidate(planIssue(), reflipped, false, NOW)?.hoursSinceReady).toBe(60);
   });
 
-  it.each(["next-slice", "in-progress", "needs-eric", "needs-info", "needs-design"])(
-    "is null while the plan carries `%s` — something already spoke for it",
-    (label) => {
-      const issue = planIssue({ labels: [{ name: "plan" }, { name: label }] });
-      expect(readyPlanCandidate(issue, [readyComment(50)], false, NOW)).toBeNull();
-    },
-  );
+  it.each([
+    "next-slice",
+    "in-progress",
+    "needs-eric",
+    "needs-info",
+    "needs-design",
+    "needs-session",
+  ])("is null while the plan carries `%s` — something already spoke for it", (label) => {
+    const issue = planIssue({ labels: [{ name: "plan" }, { name: label }] });
+    expect(readyPlanCandidate(issue, [readyComment(50)], false, NOW)).toBeNull();
+  });
 
   it("is null without the plan label", () => {
     const issue = planIssue({ labels: [{ name: "enhancement" }] });
@@ -599,6 +603,11 @@ describe("owedAnswer — which feedback issues the stall audit pings", () => {
     expect(owedAnswer(issue(["feedback", "ready"], { state: "CLOSED" }))).toBe(false);
     expect(owedAnswer(issue(["feedback", "ready", "next-slice"]))).toBe(false);
   });
+
+  // #8005: a session holds it and the pull rule refuses it to every lane, so a re-label retries nothing.
+  it("stays quiet while `needs-session` hands it to an interactive session", () => {
+    expect(owedAnswer(issue(["feedback", "ready", "needs-session"]))).toBe(false);
+  });
 });
 
 // #6042 — every silent-feedback ping between #5680 and 2026-10-26 (10 of 10) landed 3–26 min after
@@ -637,6 +646,11 @@ describe("the silent-feedback clock and its clear (#6042)", () => {
         labeled("in-progress", 1),
       ];
       expect(waitingSince(timeline, at(500))).toBe(at(2));
+    });
+
+    it("restarts the clock when `needs-session` comes off — lanes may pull it from then", () => {
+      const timeline = [labeled("ready", 200), labeled("needs-session", 3, "unlabeled")];
+      expect(waitingSince(timeline, at(500))).toBe(at(3));
     });
 
     it("falls back when the timeline shows no wait starting", () => {
