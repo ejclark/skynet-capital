@@ -242,6 +242,13 @@ function TradePage(): ReactElement {
   // can't price a ticket the member reached some other way.
   const [preset, setPreset] = useState<ChainPreset | undefined>(undefined);
   const presetCounter = useRef(0);
+  // Every hand-off to a close row counts here (#8997): a repeat for the contract already in the
+  // URL navigates to the same search, so only this count tells the row it was asked for again.
+  // It moves once the navigation has resolved, never before: the router's jump to the top fires
+  // just ahead of that, so the row's landing comes after it, and the count never re-keys the row
+  // the URL is leaving.
+  const [handoffs, setHandoffs] = useState(0);
+  const handOff = () => setHandoffs((n) => n + 1);
   const stagePreset = (next: Omit<ChainPreset, "key">) =>
     setPreset({ ...next, key: ++presetCounter.current });
   useEffect(() => {
@@ -311,7 +318,7 @@ function TradePage(): ReactElement {
       pick.cell?.price,
     );
     if (closing) {
-      void navigate({ search: (prev) => manageSearch(prev, { occ: closing.occ }) });
+      void navigate({ search: (prev) => manageSearch(prev, { occ: closing.occ }) }).then(handOff);
       return;
     }
     const current = play ?? "101";
@@ -425,10 +432,11 @@ function TradePage(): ReactElement {
     onGuidanceUse,
     onOutlookUse,
     onWatchPick,
-    onManage: (call) => void navigate({ search: (prev) => manageSearch(prev, call) }),
+    onManage: (call) => void navigate({ search: (prev) => manageSearch(prev, call) }).then(handOff),
     // A held contract's Close on a chain (#7669): the same hand-off, with no roll.
-    onCloseHeld: (occ) => void navigate({ search: (prev) => manageSearch(prev, { occ }) }),
-    focus: focusFrom(manage, rollTo),
+    onCloseHeld: (occ) =>
+      void navigate({ search: (prev) => manageSearch(prev, { occ }) }).then(handOff),
+    focus: focusFrom(manage, rollTo, handoffs),
     onExpirationCommit: commitExpiration,
     onPreset: (code) =>
       void navigate({ resetScroll: false, search: (prev) => ({ ...prev, play: code }) }),
