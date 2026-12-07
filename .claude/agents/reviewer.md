@@ -73,6 +73,10 @@ whether it's ready.
      another tool, a scan or an agent, name every form it can arrive in (absolute, root- or
      src-relative, with a `:line` suffix) and the fixture case for each, and report any form that
      falls through to no match.
+   - For every message, log line, sentence or card the diff adds so a person can see a failure or a
+     state, walk the failing input from its real entry point to that line, and report it when an
+     earlier guard, filter or early return stops first, or when the call site discards the output
+     (`2>/dev/null`, a once-per-run flag set by a call whose output nobody sees).
    - When the diff adds code that parses or windows real repo history (PR bodies, git log, digests),
      replay it over the last 20 to 50 real merged PRs or commits on `origin/main` and report any it
      drops, splits or leaves out of every window. A spec built from one hand-made shape, or a window
