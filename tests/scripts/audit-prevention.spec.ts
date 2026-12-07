@@ -232,6 +232,27 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(SHARED_RULE);
   });
 
+  // The twin of a loosened rule: a guard added on one path leaves the others open. #8939 guarded the
+  // price cells but not the strike tap or the Side control, #8963 deepened the clone for one entry
+  // but not `platter adopt`, #8962 fixed each window but not the roll-up above them, and #8921's new
+  // reader skipped the assigned case `scoreTakenQuest` already refuses (#9068; LESSONS 2026-09-03).
+  // It extends the shared-rule sentence in the prompt and reviewer.md only: REVIEW.md and the
+  // adversarial lens sit at their 4,000-character budgets. Remove the clause (and these two specs)
+  // if the next three post-merge audit records on #4153 after 2026-12-07 show no confirmed finding
+  // of this shape that the PR's pre-merge review missed.
+  const ONE_PATH_GUARD =
+    /input the task never mentioned\. The twin: .*adds a guard, fix or refusal on one path to a state.*list every other path that reaches the same state.*roll-up above a per-part verdict.*every reader that already refuses the same case.*report each one the (PR|diff) leaves open/i;
+
+  it("ask the audit's reviewer which other paths a one-path guard leaves open", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(ONE_PATH_GUARD);
+  });
+
+  it("ask the reviewer agent the same of a one-path guard", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(ONE_PATH_GUARD);
+  });
+
   // A question about the past answered from the present state drops what changed since: #8009 lost a
   // part added then renamed, and #8026 read a problem already fixed when the member filed as fixed for them.
   const SINCE_QUESTION =
