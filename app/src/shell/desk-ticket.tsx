@@ -2,6 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useCallback, useId, useRef } from "react";
 import type { DraftLeg, NewLeg } from "../live/draft-order";
+import type { HeldContract } from "../live/held-contracts";
 import { fetchPlays, type PlayInfo } from "../live/options";
 import type { PlayCode } from "../live/plays";
 import type { OwnedAccount } from "../live/settings";
@@ -56,6 +57,7 @@ export function DeskTicket({
   accounts,
   onDeskChange,
   chartSlot,
+  onCloseHeld,
   incomingLeg,
   onIncomingLegHandled,
   onLegsChange,
@@ -101,6 +103,8 @@ export function DeskTicket({
   /** Forwarded to `OptionGate` alone (see its own doc comment) — a stock or spread ticket keeps
    *  today's behavior (chart as its own bench pane) unchanged. */
   readonly chartSlot?: ReactElement;
+  /** Forwarded to `OptionGate` alone (#7669): a held contract's Close on the ticket's chain. */
+  readonly onCloseHeld?: (contract: HeldContract) => void;
   /** Forwarded to `DraftOrderBuilder` alone (multi-leg) — a leg picked from the standalone Chain
    *  section pane while the Spread ticket is on screen (#3407). */
   readonly incomingLeg?: { readonly leg: NewLeg; readonly key: number };
@@ -227,6 +231,7 @@ export function DeskTicket({
           carryFits(contractCarry.current, initialSymbol) ? contractCarry.current?.count : undefined
         }
         onContractsCarry={keepContractCarry}
+        onCloseHeld={onCloseHeld}
       />
     );
   }

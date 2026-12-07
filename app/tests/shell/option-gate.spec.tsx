@@ -17,7 +17,7 @@ import { OptionGate } from "../../src/shell/option-gate";
 
 let chainResult: ChainAnswer = { chainNote: "unset", reason: "failed" };
 let chainNeverResolves = false;
-let deskPositions: readonly { symbol: string; isOption: boolean }[] = [];
+let deskPositions: readonly { symbol: string; isOption: boolean; quantity?: string }[] = [];
 
 rstest.mock("../../src/live/options", () => ({
   fetchChain: () =>
@@ -680,6 +680,72 @@ describe("OptionGate — held position badge (Eric, 2026-09-22)", () => {
 
     await waitFor(() => expect(fieldsPresent()).toBe(true));
     expect(document.querySelector(".straddle-held-badge:not(.straddle-held-empty)")).toBeNull();
+  });
+});
+
+/**
+ * Closing from the chain (#7669): the held badge is a Close button once the route wires
+ * `onCloseHeld`, and a price tap that would trade against a holding (a held long's bid, a held
+ * short's ask) hands off to the close instead of presetting a second opening. Never a one-tap close:
+ * the hand-off only opens the close row, whose own review stands.
+ */
+describe("OptionGate — closing a held contract from the chain (#7669)", () => {
+  function renderClosable(onCloseHeld: (occ: string) => void, onPreset?: (code: string) => void) {
+    const client = new QueryClient();
+    return (
+      <QueryClientProvider client={client}>
+        <OptionGate
+          deskId="desk-1"
+          play={unlockedCallPlay}
+          initialSymbol="NVDA"
+          plays={[unlockedCallPlay]}
+          onPreset={onPreset ?? (() => undefined)}
+          onCloseHeld={(c) => onCloseHeld(c.occ)}
+        />
+      </QueryClientProvider>
+    );
+  }
+
+  it("turns the held badge into a Close button naming the count", async () => {
+    chainResult = fullChain;
+    deskPositions = [{ symbol: "NVDA260918C00180000", isOption: true, quantity: "2" }];
+    const closed: string[] = [];
+    render(renderClosable((occ) => closed.push(occ)));
+
+    const close = await screen.findByRole("button", { name: "Close your 2 NVDA $180 calls" });
+    expect(close).toHaveTextContent("Close C");
+    fireEvent.click(close);
+    expect(closed).toEqual(["NVDA260918C00180000"]);
+    // the row's own strike pick did not fire underneath it
+    expect(screen.getByLabelText("Strike")).not.toHaveValue(180);
+  });
+
+  it("never routes a held long call's bid into a sell-to-open ticket", async () => {
+    chainResult = fullChain;
+    deskPositions = [{ symbol: "NVDA260918C00180000", isOption: true, quantity: "2" }];
+    const closed: string[] = [];
+    const presets: string[] = [];
+    render(
+      renderClosable(
+        (occ) => closed.push(occ),
+        (code) => presets.push(code),
+      ),
+    );
+
+    fireEvent.click(await screen.findByRole("button", { name: "Pick the 180 call bid" }));
+    expect(closed).toEqual(["NVDA260918C00180000"]);
+    expect(presets).toEqual([]);
+  });
+
+  it("leaves the ask on a held long alone: buying more is an opening, as before", async () => {
+    chainResult = fullChain;
+    deskPositions = [{ symbol: "NVDA260918C00180000", isOption: true, quantity: "2" }];
+    const closed: string[] = [];
+    render(renderClosable((occ) => closed.push(occ)));
+
+    fireEvent.click(await screen.findByRole("button", { name: "Pick the 180 call ask" }));
+    expect(closed).toEqual([]);
+    await waitFor(() => expect(screen.getByLabelText("Strike")).toHaveValue(180));
   });
 });
 

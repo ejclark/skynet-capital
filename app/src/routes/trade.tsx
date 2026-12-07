@@ -8,6 +8,7 @@ import { fetchDesk } from "../live/desk";
 import type { DraftLeg, NewLeg } from "../live/draft-order";
 import { normalizeExpiration } from "../live/expiration";
 import { carriedPlan, planSearch } from "../live/fast-track";
+import { closingTap, heldOnChain } from "../live/held-contracts";
 import { focusFrom, manageSearch, ROLL_TO } from "../live/manage-handoff";
 import { fetchPlays, type PlayInfo } from "../live/options";
 import { navForPlay } from "../live/plays";
@@ -300,6 +301,19 @@ function TradePage(): ReactElement {
       return;
     }
     if (isSpread) return;
+    // A price tap that trades AGAINST a holding is a close (#7669, the rule the ticket's own chain
+    // shares, `held-contracts.ts`): a held long call's bid never presets a covered-call sale on it.
+    const closing = closingTap(
+      heldOnChain(ownDesk.data?.desk.positions ?? [], symbol ?? "", pick.expiration).get(
+        Number(pick.strike),
+      ),
+      pick.side,
+      pick.cell?.price,
+    );
+    if (closing) {
+      void navigate({ search: (prev) => manageSearch(prev, { occ: closing.occ }) });
+      return;
+    }
     const current = play ?? "101";
     const target = chainPickTarget(current, pick.side, plays.data?.plays, pick.cell?.price);
     stagePreset(
@@ -374,6 +388,13 @@ function TradePage(): ReactElement {
   const activeDesk = (desk && accounts.some((a) => a.id === desk) ? desk : accounts[0]?.id) as
     | string
     | undefined;
+  // The account's own book, read under the same key the ticket's chain reads it (a cache hit): the
+  // chain pane checks a tap against it before presetting a ticket (#7669, `onChainPick`).
+  const ownDesk = useQuery({
+    queryKey: ["desk", activeDesk],
+    queryFn: () => fetchDesk(activeDesk ?? ""),
+    enabled: activeDesk !== undefined && symbol !== undefined,
+  });
   const foreignId = desk && settings.data && desk !== activeDesk ? desk : undefined;
   const foreign = useQuery({
     queryKey: ["desk", foreignId],
@@ -405,6 +426,8 @@ function TradePage(): ReactElement {
     onOutlookUse,
     onWatchPick,
     onManage: (call) => void navigate({ search: (prev) => manageSearch(prev, call) }),
+    // A held contract's Close on a chain (#7669): the same hand-off, with no roll.
+    onCloseHeld: (occ) => void navigate({ search: (prev) => manageSearch(prev, { occ }) }),
     focus: focusFrom(manage, rollTo),
     onExpirationCommit: commitExpiration,
     onPreset: (code) =>
