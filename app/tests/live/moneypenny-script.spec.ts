@@ -353,6 +353,52 @@ describe("a status check is not a filing", () => {
     },
   );
 
+  // #9071: #9016 narrowed the match to three shapes and these wordings fell back into the filing
+  // question, so with live chat off the member's next line filed a new issue.
+  const FILED_URL = filedLine(8673, "x", "https://github.com/ejclark/skynet-capital/issues/8673")
+    .match(/https:\S+/)?.[0]
+    ?.replace(/\.$/, "");
+  it.each([
+    "what's the status of the issue I just filed?",
+    "any news on the issue you filed for me?",
+    "where is the issue I've filed?",
+    "what's the status of my last feature request",
+    "any update on my last two bug reports?",
+    "what happened to my idea?",
+    "any update on issue 8673?",
+    `any update on ${FILED_URL}?`,
+    "has the bug been fixed?",
+    "any update on the issue?",
+  ])("%s → a check, and the next line files nothing", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    const first = routeNote(note, "idle");
+    expect(first).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    if (first.kind !== "say") throw new Error("unreachable");
+    expect(routeNote("it was about the chart freezing", first.flow).kind).not.toBe("file");
+  });
+
+  // The parent of #9016 (df5ca9891^) answered these as a check; replay them through the new match.
+  it.each([
+    "what's the status of my issue?",
+    "where is my feedback at?",
+    "any update on #8673?",
+    "what happened to the bug I filed",
+    "has my feature request been built yet? is it shipped",
+  ])("%s → still a check, as before #9016", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+  });
+
+  // A status word beside "the <filing>" claims nothing unless the word asks about a filing's news.
+  it.each([
+    "where's my ticket? the order didn't go through", // the order form, never a filing
+    "where's the ticket I sent?",
+    "any news on the jobs report?",
+    "the issue is the progress bar never fills",
+    "what happened to the bug fix in the chart, it's back",
+  ])("%s → not a status check", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+
   it("opening a filing on an issue is never a check, contraction and all", () => {
     expect(isStatusCheck("I'd like to add something to issue #12 — any update on it?")).toBe(false);
   });
