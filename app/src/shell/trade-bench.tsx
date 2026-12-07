@@ -66,6 +66,8 @@ export interface StageProps {
   readonly onWatchPick: (symbol: string) => void;
   /** A covered call the guidance's "Calls you've sold" handed off — opens it on the Orders pane. */
   readonly onManage: (call: ManageCall) => void;
+  /** A held contract's Close on the ticket's chain (#7669) — opens its close row on the Orders pane. */
+  readonly onCloseHeld: (occ: string) => void;
   /** The held contract `?manage=` names, when there is one (see `PositionFocus`). */
   readonly focus: PositionFocus | undefined;
   readonly onExpirationCommit: (expiration: string) => void;
@@ -184,6 +186,7 @@ function Pane({
       onDeskChange={props.onDeskChange}
       {...(props.notYours ? { notYours: props.notYours } : {})}
       chartSlot={docked && isOptionTicket(props) ? <ChartSection symbol={symbol} /> : undefined}
+      onCloseHeld={(contract) => props.onCloseHeld(contract.occ)}
     />
   );
 }

@@ -1,5 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { ReactElement, ReactNode } from "react";
+import type { HeldContract } from "../live/held-contracts";
 import { type ChainData, fetchChain } from "../live/options";
 import { ChainAsOf } from "./chain-as-of";
 import { type PickSide, StraddleView } from "./straddle-view";
@@ -21,6 +22,7 @@ export function ChainStraddle({
   onPickSide,
   expirationField,
   heldBadges,
+  onCloseHeld,
   pending,
   onRefresh,
 }: {
@@ -37,9 +39,11 @@ export function ChainStraddle({
   readonly markedStrikes?: readonly number[];
   /** Threaded straight through to `StraddleView` — see its own doc for why it lives here now. */
   readonly expirationField?: ReactNode;
-  /** A REAL, already-filled holding at a strike ("C"/"P"/"C/P") — threaded through to
+  /** The REAL, already-filled contracts held at each strike — threaded through to
    *  `StraddleView`; see `option-gate.tsx`'s header comment for where it's computed. */
-  readonly heldBadges?: ReadonlyMap<number, string>;
+  readonly heldBadges?: ReadonlyMap<number, readonly HeldContract[]>;
+  /** A held badge's Close (#7669) — threaded straight through to `StraddleView`. */
+  readonly onCloseHeld?: (contract: HeldContract) => void;
   /** The caller's OWN chain query's `isFetching` (Eric, 2026-09-22) — ORed with this
    *  component's own "other side" fetch below, since either one refetching on an expiration
    *  change is "the table you're looking at is a beat stale," not just one side of it. */
@@ -89,6 +93,7 @@ export function ChainStraddle({
         ) : undefined
       }
       heldBadges={heldBadges}
+      onCloseHeld={onCloseHeld}
       pending={refreshing}
     />
   );

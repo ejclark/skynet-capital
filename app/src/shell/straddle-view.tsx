@@ -1,5 +1,6 @@
 import type { ReactElement, ReactNode } from "react";
 import { useEffect, useRef, useState } from "react";
+import { closeLabel, type HeldContract, heldLetter } from "../live/held-contracts";
 import type { ChainQuoteCoverage, ChainRow } from "../live/options";
 import {
   dividerIndex,
@@ -89,6 +90,7 @@ export function StraddleView({
   expirationField,
   asOf,
   heldBadges,
+  onCloseHeld,
   pending,
 }: {
   readonly symbol: string;
@@ -121,7 +123,10 @@ export function StraddleView({
   /** A held-position badge per strike ("C"/"P"/"C/P") — a REAL, already-filled holding, distinct
    *  from `markedStrikes`'s draft-leg outline. Only the single-leg ticket passes this (Eric,
    *  2026-09-22); omitted, no badge column space is reserved and no other caller's layout shifts. */
-  readonly heldBadges?: ReadonlyMap<number, string>;
+  readonly heldBadges?: ReadonlyMap<number, readonly HeldContract[]>;
+  /** Close a held contract (#7669): given, each held badge is a "Close" button that hands the
+   *  member to the existing close row. Omitted, the badge stays a plain letter. */
+  readonly onCloseHeld?: (contract: HeldContract) => void;
   /** True while a new expiration's rows are still in flight and these are the OLD ones, held on
    *  screen by `placeholderData: keepPreviousData` on the caller's query (Eric, 2026-09-22 — a
    *  tab click used to drop straight to "Looking up options…" and collapse the whole table, then
@@ -240,6 +245,8 @@ export function StraddleView({
                 marked={markedStrikes?.includes(row.strike) ?? false}
                 held={heldBadges?.get(row.strike)}
                 showHeldSlot={heldBadges !== undefined}
+                symbol={symbol}
+                onCloseHeld={onCloseHeld}
                 onPick={onPickStrike}
                 onPickSide={onPickSide}
               />
@@ -296,6 +303,8 @@ function RowGroup({
   marked,
   held,
   showHeldSlot,
+  symbol,
+  onCloseHeld,
   onPick,
   onPickSide,
 }: {
@@ -306,12 +315,14 @@ function RowGroup({
   readonly marked: boolean;
   /** "C" / "P" / "C/P" when the desk holds a contract at this strike (this expiration), else
    *  undefined. */
-  readonly held?: string;
+  readonly held?: readonly HeldContract[];
   /** True whenever the caller passed `heldBadges` at all — reserves the badge's column space on
    *  EVERY row (held or not) so a badge appearing on one row never shifts the strike column for
    *  its neighbors. False for a caller that never passes `heldBadges` (no reserved space, no
    *  layout change from before this feature). */
   readonly showHeldSlot: boolean;
+  readonly symbol: string;
+  readonly onCloseHeld?: (contract: HeldContract) => void;
   readonly onPick?: (strike: number) => void;
   readonly onPickSide?: PickSide;
 }): ReactElement {
@@ -344,6 +355,8 @@ function RowGroup({
           selected={selected}
           held={held}
           showHeldSlot={showHeldSlot}
+          symbol={symbol}
+          onCloseHeld={onCloseHeld}
           onPick={onPick}
         />
         <SideCell row={row} side="put" price="bid" onPickSide={onPickSide} />
@@ -362,8 +375,9 @@ function RowGroup({
 /** " — you hold a call here" / "a put here" / "a call and a put here" — folded into the strike
  *  button's own `aria-label` (never a separate accessible name on the decorative badge span
  *  beside it, which has no role that supports one). Empty string when nothing's held. */
-function heldAriaSuffix(held: string | undefined): string {
-  if (!held) return "";
+function heldAriaSuffix(contracts: readonly HeldContract[] | undefined): string {
+  if (!contracts || contracts.length === 0) return "";
+  const held = heldLetter(contracts);
   const what = held === "C/P" ? "a call and a put" : held === "C" ? "a call" : "a put";
   return ` — you hold ${what} here`;
 }
@@ -376,26 +390,33 @@ function StrikeCell({
   selected,
   held,
   showHeldSlot,
+  symbol,
+  onCloseHeld,
   onPick,
 }: {
   readonly strike: number;
   readonly selected: boolean;
-  /** "C" / "P" / "C/P" when the desk holds a contract at this strike (this expiration). */
-  readonly held?: string;
+  /** The contracts the desk holds at this strike (this expiration), when any. */
+  readonly held?: readonly HeldContract[];
   /** True whenever the caller passed `heldBadges` at all — reserves the badge's column space on
    *  EVERY row (held or not) so a badge appearing on one row never shifts the column for its
    *  neighbors. False for a caller that never passes `heldBadges` (no layout change from before
    *  this feature). */
   readonly showHeldSlot: boolean;
+  readonly symbol: string;
+  /** Given (#7669), each held contract's badge is a "Close" button: the word carries the action,
+   *  the letter which side, and the accessible name the count ("Close your 2 NVDA $180 calls"). */
+  readonly onCloseHeld?: (contract: HeldContract) => void;
   readonly onPick?: (strike: number) => void;
 }): ReactElement {
+  const holding = held && held.length > 0 ? held : undefined;
   return (
     <td className="straddle-strike num">
       {onPick ? (
         <button
           type="button"
           className="straddle-pick"
-          aria-label={`Pick the ${strike} strike${heldAriaSuffix(held)}`}
+          aria-label={`Pick the ${strike} strike${heldAriaSuffix(holding)}`}
           aria-pressed={selected}
         >
           {strike}
@@ -403,12 +424,28 @@ function StrikeCell({
       ) : (
         strike
       )}
-      {showHeldSlot ? (
+      {holding && onCloseHeld ? (
+        holding.map((contract) => (
+          <button
+            key={contract.occ}
+            type="button"
+            className="straddle-held-badge straddle-held-close"
+            aria-label={closeLabel(contract, symbol)}
+            onClick={(event) => {
+              // Inside the row's own strike pick, like a price cell: only the close fires.
+              event.stopPropagation();
+              onCloseHeld(contract);
+            }}
+          >
+            {contract.short ? "Buy back" : "Close"} {contract.type === "call" ? "C" : "P"}
+          </button>
+        ))
+      ) : showHeldSlot ? (
         <span
-          className={held ? "straddle-held-badge" : "straddle-held-badge straddle-held-empty"}
+          className={holding ? "straddle-held-badge" : "straddle-held-badge straddle-held-empty"}
           aria-hidden="true"
         >
-          {held ?? ""}
+          {holding ? heldLetter(holding) : ""}
         </span>
       ) : null}
     </td>
