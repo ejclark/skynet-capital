@@ -8,6 +8,7 @@ import {
   refreshExitCode,
   rewriteCalendar,
   runConfirm,
+  staleSymbols,
 } from "../../src/research/print-date-refresh.js";
 
 /**
@@ -312,8 +313,14 @@ describe("cadenceFills", () => {
   });
 
   it("steps forward past today when the table has gone stale by more than a quarter", () => {
-    const [fill] = cadenceFills([est("GOOG", "2026-04-29")], ["GOOG"], "2026-11-02");
+    const [fill] = cadenceFills([est("GOOG", "2026-04-29")], ["GOOG"], "2026-11-12");
     expect(fill?.date).toBe("2027-01-27");
+  });
+
+  it("keeps a just-passed estimate while its window is still open: it may not have printed yet", () => {
+    const [fill] = cadenceFills([est("AVGO", "2026-09-02")], ["AVGO"], "2026-12-07");
+    expect(fill?.date).toBe("2026-12-02");
+    expect(fill?.window).toEqual({ start: "2026-11-25", end: "2026-12-16" });
   });
 
   it("moves an estimate that lands on a closed day to the next session (#8252: MRVL on Thanksgiving)", () => {
@@ -328,6 +335,40 @@ describe("cadenceFills", () => {
     expect(fills.map((f) => `${f.symbol} ${f.date}`)).toEqual([
       "AVGO 2026-12-02",
       "MRVL 2026-11-27",
+    ]);
+  });
+});
+
+describe("staleSymbols (#4479: a stale calendar fails loudly)", () => {
+  // EARS: WHILE a playbook symbol has had nothing ahead of it on the calendar for more than
+  // STALE_GRACE_DAYS past its last print, the freshness check SHALL name it. The 2026-11 failure:
+  // GOOG printed 10-28, the weekday refresh computed its next estimate every day and 403'd on the
+  // push, and G1-GOOG sat dark for five weeks with nothing turning red but an unwatched run.
+  it("names a symbol whose last print passed more than a week ago with nothing ahead", () => {
+    expect(staleSymbols([est("GOOG", "2026-10-28")], ["GOOG"], "2026-12-07")).toEqual([
+      { symbol: "GOOG", lastPrint: "2026-10-28", daysWithoutNext: 40 },
+    ]);
+  });
+
+  it("gives the weekday refresh a week to add the next row before it calls a symbol stale", () => {
+    expect(staleSymbols([est("GOOG", "2026-10-28")], ["GOOG"], "2026-11-04")).toEqual([]);
+    expect(staleSymbols([est("GOOG", "2026-10-28")], ["GOOG"], "2026-11-05")).toHaveLength(1);
+  });
+
+  it("counts from the end of an estimate's window, not its date", () => {
+    const wide = est("GOOG", "2026-10-28", { window: { start: "2026-10-21", end: "2026-11-11" } });
+    expect(staleSymbols([wide], ["GOOG"], "2026-11-18")).toEqual([]);
+    expect(staleSymbols([wide], ["GOOG"], "2026-11-19")).toHaveLength(1);
+  });
+
+  it("is fresh while any row is still ahead, estimate or confirmed", () => {
+    const prints = [est("NVDA", "2026-11-17", { status: "confirmed" }), est("NVDA", "2027-02-24")];
+    expect(staleSymbols(prints, ["NVDA"], "2026-12-07")).toEqual([]);
+  });
+
+  it("names a symbol with no row at all: nothing to step a cadence from is the worst kind of stale", () => {
+    expect(staleSymbols([], ["NVDA"], "2026-12-07")).toEqual([
+      { symbol: "NVDA", lastPrint: null, daysWithoutNext: null },
     ]);
   });
 });
