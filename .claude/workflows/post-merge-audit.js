@@ -53,7 +53,7 @@
 export const meta = {
   name: 'post-merge-audit',
   description: 'Correctness-review merged PRs against current main, refute each high/medium finding twice, return the confirmed findings',
-  whenToUse: 'After a batch of PRs auto-merged (a surge wave, a governor cycle, a burn-down) and nobody read them for correctness first. Args: {prs: [number, ...], deep?: [number, ...], file?: true, through?: sha}. Money/state/auth/envelope PRs route to the deep tier automatically; docs-only PRs are skipped and listed. Read-only on GitHub; the reproduce refuter writes a throwaway spec in an isolated worktree. Returns {confirmed, refuted, low, reviewed, unreviewed, skipped, prevention, filing, deadAgents}. By default the run files nothing: file each confirmed finding as a bug + fast-track issue, and each row of prevention.proposals as one feedback issue through /issue, checking a row with a lesson against docs/LESSONS.md first. With file: true (and through: the sha scripts/audit-due.mjs printed) it files them and records the receipt itself, through scripts/audit-file.mjs.',
+  whenToUse: 'After a batch of PRs auto-merged (a surge wave, a governor cycle, a burn-down) and nobody read them for correctness first. Args: {prs: [number, ...], deep?: [number, ...], file?: true, through?: sha}. Money/state/auth/envelope PRs route to the deep tier automatically; docs-only PRs are skipped and listed. Read-only on GitHub; the reproduce refuter writes a throwaway spec in an isolated worktree. Returns {confirmed, refuted, low, reviewed, lenses, unreviewed, skipped, prevention, filing, deadAgents}. By default the run files nothing: file each confirmed finding as a bug + fast-track issue, and each row of prevention.proposals as one feedback issue through /issue, checking a row with a lesson against docs/LESSONS.md first. With file: true (and through: the sha scripts/audit-due.mjs printed) it files them and records the receipt itself, through scripts/audit-file.mjs.',
   phases: [
     { title: 'Triage', detail: 'list each PR\'s files and envelope status; route deep / standard / skip by rule' },
     { title: 'Review', detail: 'one correctness-only reviewer per merged PR, judged against current main' },
@@ -302,11 +302,26 @@ const LENSES = [
 // from a different lens: the earlier row's report stands. Reports from one lens stay apart, because
 // that reviewer meant two things, and a report with no line cannot be said to be the same defect. Only
 // serious reports are compared, so a low never hides a high. A report folded here stays in the low
-// list with `sameAs`, so a wrong merge can be seen and counted rather than lost.
+// list with `sameAs`, and shares the verdict of the report it folded into in the result's `lenses`
+// tally, so a wrong merge can be seen and its lens still counts it.
+// sameDefect is the PLACE rule only, and scripts/pr-review/post.mjs keeps an equal copy
+// (tests/scripts/review-roots.spec.ts). The place is not the defect (#6722): a lens is told another
+// reviewer owns correctness, so its report beside a correctness report is usually another claim, and
+// folded on place alone it was never refuted, never filed, and missing from its lens's numbers. So a
+// fold also needs sameClaim: the two one-line summaries share most of their words. Doubt fails open,
+// toward two sets of refuters: a double payment costs tokens, a wrong fold costs a defect.
 const sameDefect = (f, g) => g.lens !== f.lens && g.file === f.file && Number.isInteger(f.line) && Number.isInteger(g.line) && Math.abs(g.line - f.line) <= 3
+const FILLER = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'to', 'in', 'on', 'at', 'by', 'for', 'with', 'from', 'is', 'are', 'it', 'its', 'this', 'that', 'be', 'as'])
+const claimWords = (f) => new Set(String(f.summary ?? '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !FILLER.has(w)))
+const sameClaim = (f, g) => {
+  const [a, b] = [claimWords(f), claimWords(g)]
+  const shared = [...a].filter((w) => b.has(w)).length
+  return shared * 2 > Math.max(a.size, b.size)
+}
+const oneDefect = (f, g) => sameDefect(f, g) && sameClaim(f, g)
 const oncePerDefect = (serious) => {
-  const kept = serious.filter((f, i) => !serious.slice(0, i).some((g) => sameDefect(f, g)))
-  const folded = serious.filter((f) => !kept.includes(f)).map((f) => ({ ...f, sameAs: kept.find((g) => sameDefect(f, g))?.lens }))
+  const kept = serious.filter((f, i) => !serious.slice(0, i).some((g) => oneDefect(f, g)))
+  const folded = serious.filter((f) => !kept.includes(f)).map((f) => ({ finding: f, into: kept.find((g) => oneDefect(f, g)) }))
   return { kept, folded }
 }
 const dialOfLens = (name) => LENSES.find((lens) => lens.name === name)?.dial
@@ -426,7 +441,7 @@ const results = await pipeline(
     const lost = returned.filter((r) => !r.merged).map((r) => `the ${r.lens} lens could not find the change${r.missing ? ` (${r.missing})` : ''}`)
     const gaps = [...missed, ...lost]
     const { kept: serious, folded } = oncePerDefect(findings.filter((f) => f.severity !== 'low'))
-    const low = [...findings.filter((f) => f.severity === 'low'), ...folded].map((f) => ({ pr: n, tier, ...f }))
+    const low = [...findings.filter((f) => f.severity === 'low'), ...folded.map(({ finding, into }) => ({ ...finding, sameAs: into.lens }))].map((f) => ({ pr: n, tier, ...f }))
     const judged = await parallel(
       serious.map((f, i) => async () => {
         const [trace, repro] = await parallel([
@@ -441,7 +456,10 @@ const results = await pipeline(
         return { pr: n, tier, ...f, confirmed: votes.every((v) => !v.refuted), ...(singleLens ? { singleLens } : {}), trace: votes[0].evidence, repro: votes[1].evidence }
       }),
     )
-    return { pr: n, tier, judged: judged.filter(Boolean), low, ...(gaps.length ? { unreviewed: `${gaps.join('; ')}: re-run this PR` } : {}) }
+    // A folded report shares the verdict of the one it folded into, so its own lens still counts it.
+    const folds = folded.map(({ finding, into }) => ({ lens: finding.lens, confirmed: judged[serious.indexOf(into)]?.confirmed }))
+    const read = returned.filter((r) => r.merged).map((r) => r.lens)
+    return { pr: n, tier, judged: judged.filter(Boolean), low, folds, read, ...(gaps.length ? { unreviewed: `${gaps.join('; ')}: re-run this PR` } : {}) }
   },
 )
 
@@ -524,6 +542,24 @@ const judged = done.flatMap((r) => r.judged ?? [])
 const confirmed = judged.filter((f) => f.confirmed).map(({ confirmed: _c, ...f }) => f)
 const prevention = await proposePrevention(confirmed)
 const reviewed = done.filter((r) => r.judged).map((r) => r.pr)
+// Each lens's own numbers (#6722; docs/process/LEARNING-LOOP.md keeps the performance lens on its
+// confirmed-per-PR and survival rates). `prs` is how many PRs it read, the per-PR denominator. A
+// folded report counts under its own lens in `folded`, and in `confirmed` or `refuted` by the verdict
+// of the report it folded into; `low` holds only reports that were low to begin with.
+const lensTally = () => {
+  const tally = {}
+  const row = (lens) => (tally[lens] = tally[lens] ?? { prs: 0, confirmed: 0, refuted: 0, folded: 0, low: 0 })
+  for (const r of done) {
+    for (const lens of r.read ?? []) row(lens).prs++
+    for (const f of r.judged ?? []) row(f.lens)[f.confirmed ? 'confirmed' : 'refuted']++
+    for (const f of r.folds ?? []) {
+      row(f.lens).folded++
+      if (typeof f.confirmed === 'boolean') row(f.lens)[f.confirmed ? 'confirmed' : 'refuted']++
+    }
+    for (const f of r.low ?? []) if (!f.sameAs) row(f.lens).low++
+  }
+  return tally
+}
 const out = {
   confirmed,
   refuted: judged.filter((f) => !f.confirmed).map(({ confirmed: _c, ...f }) => f),
@@ -535,6 +571,7 @@ const out = {
   ],
   skipped: done.filter((r) => r.skipped).map((r) => ({ pr: r.pr, why: r.skipped })),
   reviewed,
+  lenses: lensTally(),
   prevention,
   outputTokens: HAS_BUDGET ? Math.max(0, budget.spent() - TOKENS_AT_START) : null,
   deadAgents: await whatDeadAgentsLeft('Refute'),
@@ -547,6 +584,7 @@ const reviewedCount = done.filter((r) => r.judged).length
 const withDefect = new Set(out.confirmed.map((f) => f.pr)).size
 const singleLensCount = out.confirmed.filter((f) => f.singleLens).length
 log(`${out.confirmed.length} confirmed (${singleLensCount} on the trace alone) across ${withDefect} of ${reviewedCount} reviewed PRs · ${out.refuted.length} refuted · ${out.low.length} low (unverified) · ${out.unreviewed.length} unreviewed`)
+for (const [lens, t] of Object.entries(out.lenses)) log(`${lens}: ${t.prs} PRs read · ${t.confirmed} confirmed · ${t.refuted} refuted · ${t.folded} folded · ${t.low} low`)
 // The meter counts defects only beside how many PRs were audited (#6470): record this run's
 // receipt, or the week's defect number reads unknown. With file: true the filing step records it.
 // A marker moves past a PR nobody read for good, so --through is offered only when none is unreviewed.
