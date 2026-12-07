@@ -25,6 +25,8 @@ export function stateBlockOf(
 export function nextPickupOf(blockBody?: string): string | null;
 /** The next-pickup line as written, `none …` included; `null` when the block has none. */
 export function pickupLineOf(blockBody?: string): string | null;
+/** The text of each `state "Done…: <what>"` label in the block's diagram that names something. */
+export function doneSlicesOf(blockBody?: string): string[];
 export function blockFingerprint(blockBody?: string): string;
 export function receiptData(data: {
   runId?: string | number;

@@ -365,6 +365,24 @@ export function nextPrintRisk(
     .sort((a, b) => printSpan(a).start.localeCompare(printSpan(b).start))[0];
 }
 
+/**
+ * The print an option on `symbol` expiring `expiration` may live through, or undefined: the next
+ * print still possibly ahead whose FIRST plausible day falls on or before the expiration (same-day
+ * counts, the release comes after the close). The chain's per-expiry ⚡ reads this, not
+ * `nextPrint`, because a cadence fill whose date passed is dated on its window's LAST day (#8987):
+ * keyed on that date, an expiry inside the window (AVGO's 12-11 against 11-25..12-16) lost its
+ * mark while the print could still land before it (#9083). An estimate only ever widens.
+ */
+export function printBeforeExpiry(
+  symbol: string,
+  expiration: string,
+  asOfIso: string,
+  prints: readonly EarningsPrint[] = UPCOMING_PRINTS,
+): EarningsPrint | undefined {
+  const risk = nextPrintRisk(symbol, asOfIso, prints);
+  return risk && printSpan(risk).start <= expiration ? risk : undefined;
+}
+
 /** The days an option on `print.symbol` must not be open across — see `optionPrintBlackout`. */
 export interface PrintBlackout {
   readonly start: string;
