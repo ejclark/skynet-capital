@@ -319,6 +319,52 @@ describe("prFor — the held PR's body", () => {
     );
   });
 
+  it("counts every earlier hold, so a third failed claim's ask names two lines ahead of it", () => {
+    if (!found) throw new Error("no proposal");
+    const ledger: AdoptionLedger = {
+      "ai-dip-2026-10/1/CRWV-WHEEL": {
+        change: "stop-new-entries",
+        adoptedOn: "2026-11-09",
+        basis: "y",
+      },
+      "ai-dip-2026-10/7/CRWV-WHEEL": {
+        change: "stop-new-entries",
+        adoptedOn: "2026-11-24",
+        basis: "z",
+      },
+    };
+    const { body } = prFor(found, HOLD, undefined, ledger);
+    expect(body).toContain("as hold 3 on CRWV-WHEEL");
+    expect(body).toContain("while any of the 2 earlier lines stands");
+    expect(body).toContain("if those are reverted");
+    expect(body).not.toMatch(/second hold|the first line|that one/);
+    const two = prFor(found, HOLD, undefined, { "ai-dip-2026-10/1/CRWV-WHEEL": HOLD }).body;
+    expect(two).toContain("as hold 2 on CRWV-WHEEL");
+    expect(two).toContain("if that one is reverted");
+  });
+
+  it("keeps every proposal's Summary bullets within checkbody's 120 characters", () => {
+    const all = scoredAs(
+      Object.fromEntries(
+        ["1", "2a", "2b", "3", "4", "5", "6", "7", "8", "9"].map((l) => [l, "fail"]),
+      ),
+    );
+    const keys = proposalsOf([all]);
+    expect(keys.map((f) => f.key)).toContain("ai-dip-2026-10/2b/CRWV-LONG-CALL");
+    for (const f of keys) {
+      // Unheld, and held by one other line on the same pair (the longer "no trade change" bullet).
+      const heldByOther: AdoptionLedger = { [`ai-dip-2026-10/1/${f.proposal.pair}`]: HOLD };
+      for (const ledger of [{}, heldByOther]) {
+        const body = prFor(f, HOLD, undefined, ledger).body;
+        const bullets = body
+          .split("<details>")[0]
+          ?.split("\n")
+          .filter((l) => l.startsWith("- "));
+        for (const b of bullets ?? []) expect(b.length, b).toBeLessThanOrEqual(120);
+      }
+    }
+  });
+
   it("keeps the title within 100 characters for a long view id", () => {
     if (!found) throw new Error("no proposal");
     const long = { ...found, conviction: { ...found.conviction, id: "x".repeat(64) } };

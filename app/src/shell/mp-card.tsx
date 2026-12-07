@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { useLayoutEffect, useRef } from "react";
-import type { MpMessage } from "../live/moneypenny";
 import type { Move } from "../live/moneypenny-moves";
+import type { MpMessage } from "../live/moneypenny-types";
 import { Message } from "./mp-message";
 
 /**

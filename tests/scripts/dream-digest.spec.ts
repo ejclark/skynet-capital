@@ -1,21 +1,10 @@
-import { spawnSync } from "node:child_process";
-import {
-  chmodSync,
-  existsSync,
-  mkdirSync,
-  mkdtempSync,
-  readFileSync,
-  utimesSync,
-  writeFileSync,
-} from "node:fs";
+import { mkdtempSync, utimesSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { join, resolve } from "node:path";
+import { join } from "node:path";
 import { afterEach, describe, expect, it } from "@rstest/core";
 // @ts-expect-error plain .mjs script, no declarations
 import { digestLines, memoryClaims, recent, redact } from "../../scripts/dream-digest.mjs";
-import { hermeticGitEnv } from "../support/hermetic-git.js";
-
-const SCRIPT = resolve("scripts/dream-digest.mjs");
+import { runStaleReport } from "../support/dream-stale-report";
 
 const row = (value: unknown) => JSON.stringify(value);
 const typed = (text: string) =>
@@ -198,91 +187,18 @@ describe("memory review digest", () => {
   });
 });
 
-// End to end through the command line, so the wiring is in the test: a real git repo standing in for
-// origin/main, and a stub gh that says which issues are closed. No network, no real memory folder.
+// End to end through the command line (tests/support/dream-stale-report.ts). What each read says when
+// it fails (gh, origin/main, package.json) is a row in tests/scripts/read-failure-rows.spec.ts (#6724).
 describe("stale report on a memory folder", () => {
-  // A stub gh answers the REST read the report makes; "fails" stands in for no login, an expired
-  // token or a spent rate bucket, and logs each call so the spec can count them.
-  const GH_ANSWERS =
-    '#!/bin/sh\necho "$@" >> "$(dirname "$0")/calls"\ncase "$2" in */123) echo closed;; *) echo open;; esac\n';
-  const GH_FAILS =
-    '#!/bin/sh\necho "$@" >> "$(dirname "$0")/calls"\necho "HTTP 403: API rate limit exceeded" >&2\nexit 1\n';
-
-  function run(
-    memories: Record<string, string>,
-    { gh = GH_ANSWERS, main = true, packageJson = true } = {},
-  ) {
-    const root = mkdtempSync(join(tmpdir(), "dream-stale-"));
-    const repo = join(root, "repo");
-    const memory = join(root, "memory");
-    const bin = join(root, "bin");
-    mkdirSync(join(repo, "scripts"), { recursive: true });
-    mkdirSync(memory);
-    mkdirSync(bin);
-    if (packageJson)
-      writeFileSync(
-        join(repo, "package.json"),
-        JSON.stringify({
-          scripts: { live: "node scripts/live.mjs", nodejsless: "rstest run" },
-        }),
-      );
-    writeFileSync(join(repo, "scripts", "live.mjs"), 'const a = flag("real");\n');
-    const env = hermeticGitEnv({ PATH: `${bin}:${process.env.PATH}` });
-    const git = (...args: string[]) =>
-      spawnSync(
-        "git",
-        ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...args],
-        { cwd: repo, env, encoding: "utf8" },
-      );
-    git("init", "-q");
-    git("add", "-A");
-    git("commit", "-q", "-m", "base");
-    if (main) git("update-ref", "refs/remotes/origin/main", "HEAD");
-    // Only #123 is closed; every other number reads as open.
-    writeFileSync(join(bin, "gh"), gh);
-    chmodSync(join(bin, "gh"), 0o755);
-    for (const [name, text] of Object.entries(memories)) writeFileSync(join(memory, name), text);
-    const res = spawnSync("node", [SCRIPT, "--memory", memory], {
-      cwd: repo,
-      env,
-      encoding: "utf8",
-    });
-    expect(res.status).toBe(0);
-    const calls = existsSync(join(bin, "calls"))
-      ? readFileSync(join(bin, "calls"), "utf8").trim().split("\n")
-      : [];
-    return { rows: JSON.parse(res.stdout), stderr: res.stderr, calls };
-  }
-  const fixture = (memories: Record<string, string>) => run(memories).rows;
-
-  // #6717: a gh that failed read as "open", so a memory waiting on a closed issue came back clean.
-  it("lists an issue gh could not read as unread, never as open, and reads it once", () => {
-    const { rows, stderr, calls } = run(
-      { "a.md": "Wait until #6699 lands.", "b.md": "See #6699." },
-      { gh: GH_FAILS },
-    );
-    for (const row of rows) {
-      expect(row.unreadIssues).toEqual([6699]);
-      expect(row.closedIssues).toEqual([]);
-    }
-    expect(rows[0].futureOnClosedIssue).toEqual([]);
-    expect(calls).toHaveLength(1);
-    expect(stderr).toContain("#6699");
-    expect(stderr).toContain("HTTP 403");
-  });
+  const fixture = (memories: Record<string, string>) => runStaleReport(memories).rows;
 
   // #8260: a 404 here (another repo's issue) is a gap no re-run clears; a rate limit, a missing
   // login or a network error is gone on the next run. The report names which, by gh's own status,
   // so the review never has to guess from free text.
-  it("says why an issue was unread: could not reach for a passing failure", () => {
-    const { rows } = run({ "a.md": "See #6699." }, { gh: GH_FAILS });
-    expect(rows[0].unreadCauses).toEqual({ "6699": "could not reach" });
-  });
-
   it("says not found when gh answers 404 or 410, and keeps each memory to its own issues", () => {
     const gh =
       '#!/bin/sh\ncase "$2" in\n */404) echo "gh: Not Found (HTTP 404)" >&2; exit 1;;\n */410) echo "gh: This issue was deleted (HTTP 410)" >&2; exit 1;;\n */500) echo "gh: Server Error (HTTP 500)" >&2; exit 1;;\n *) echo open;;\nesac\n';
-    const [a, b, clean] = run(
+    const [a, b, clean] = runStaleReport(
       { "a.md": "See #404 and #410.", "b.md": "See #500.", "c.md": "See #456." },
       { gh },
     ).rows;
@@ -293,38 +209,9 @@ describe("stale report on a memory folder", () => {
   });
 
   it("reads an issue through REST, which answers where gh's GraphQL is refused", () => {
-    const { rows, calls } = run({ "a.md": "Once #123 has merged, do the other thing." });
+    const { rows, calls } = runStaleReport({ "a.md": "Once #123 has merged, do the other thing." });
     expect(rows[0]).toMatchObject({ closedIssues: [123], unreadIssues: [] });
     expect(calls).toEqual(["api repos/{owner}/{repo}/issues/123 --jq .state"]);
-  });
-
-  it("says unread, not nothing missing, when there is no origin/main to read", () => {
-    const [row] = run(
-      { "a.md": "Run `npm run live -- --real` and `node scripts/live.mjs --real`." },
-      { main: false },
-    ).rows;
-    expect(row).toMatchObject({
-      missingPaths: "unread: not checked, so not clean",
-      missingNpmScripts: "unread: not checked, so not clean",
-      flagsNotInScript: "unread: not checked, so not clean",
-    });
-  });
-
-  it("says unread on the npm rows when main has no package.json, and still checks paths", () => {
-    const [cites, quiet] = run(
-      {
-        "a.md": "Run `npm run live -- --real`, see `scripts/gone.mjs`.",
-        "b.md": "Nothing to run here.",
-      },
-      { packageJson: false },
-    ).rows;
-    expect(cites).toMatchObject({
-      missingPaths: ["scripts/gone.mjs"],
-      missingNpmScripts: "unread: not checked, so not clean",
-      flagsNotInScript: "unread: not checked, so not clean",
-    });
-    // A memory that cites no npm script has nothing left unchecked.
-    expect(quiet).toMatchObject({ missingNpmScripts: [], flagsNotInScript: [] });
   });
 
   it("lists a dead npm script, a dead flag and future tense on a closed issue", () => {

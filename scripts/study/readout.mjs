@@ -279,10 +279,15 @@ export function buildReadout(opts) {
   // At most FRAMES_SHOWN a problem (its first two before/after pairs): an expert's lead problem
   // can cite a whole batch, and the bot's-loop readout (2026-11-24) drew 24 frames in one row and
   // copied 259 files (9MB) into the repo, unreadable on a phone; every frame stays in the round.
+  // Missing files drop out before the cap, so a cited frame that was never written gives way to
+  // the next one that was instead of leaving the row short (#8227).
   const withFrames = (s) => ({
     ...s,
     frames: framed.has(s)
-      ? s.finding.frames.slice(0, FRAMES_SHOWN).map(evidenceShot).filter(Boolean)
+      ? s.finding.frames
+          .filter((rel) => existsSync(join(round, rel)))
+          .slice(0, FRAMES_SHOWN)
+          .map(evidenceShot)
       : [],
   });
   const structural = ranked.map(withFrames);

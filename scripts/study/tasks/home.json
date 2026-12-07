@@ -1,6 +1,6 @@
 {
   "area": "home",
-  "about": "The area config for one study round over the landing page with Me and the chat (#8005 slice 5; docs/IA.md §5.9: the page sign-in opens — the day's news, the member's question, the next step and the windows on the market, the calendar, quests and the party — and §5.6: the member's own channel to Moneypenny in the dock, their filings on the Profile's Feedback section, and their Settings). Read by scripts/study/round.mjs; everything area-specific lives here or in scripts/study/worlds/home-*. Worlds, all on bot-loop-today's league (the pin's Monday, the pin as corpus): home-today (the league as it stands; a member who owns nothing is asked to connect an account), home-filed (the owner's three filings, one shipped, one waiting on his answer, one up next, each classified by production's own reading of GitHub's answer) and home-first-day (an account linked this morning, nothing in it). Moneypenny's chat is in hand in every world. Phone first: 7 of the 10 frames are phones. Members start where sign-in lands, the app nav's Campaign. Census routes are links these pages build (Settings' own section links), never composed; the landing's windows open by buttons, so the census walks them as surfaces. `roles` is who each member is here, in plain words, read by the experts and the words pass instead of the cards (#5099), so it never quotes a card. No sealed key, framer or tasks yet: those come when the cross-feature round clears (#8005).",
+  "about": "The area config for one study round over the landing page with Me and the chat (#8005 slice 5; docs/IA.md §5.9: the page sign-in opens — the day's news, the member's question, the next step and the windows on the market, the calendar, quests and the party — and §5.6: the member's own channel to Moneypenny in the dock, their filings on the Profile's Feedback section, and their Settings). Read by scripts/study/round.mjs; everything area-specific lives here or in scripts/study/worlds/home-*. Worlds, all on bot-loop-today's league (the pin's Monday, the pin as corpus): home-today (the league as it stands; a member who owns nothing is asked to connect an account), home-filed (the owner's three filings, one shipped, one waiting on his answer, one up next, each classified by production's own reading of GitHub's answer) and home-first-day (an account linked this morning, nothing in it). Moneypenny's chat is in hand in every world. Phone first: 7 of the 10 frames are phones. Members start where sign-in lands, the app nav's Campaign. Census routes are links these pages build (Settings' own section links), never composed; the landing's windows open by buttons, so the census walks them as surfaces. home-filed's surfaces name only Me's Feedback, so one labels census walks its landing too: the thin cut starts there, and its task lint checks against the labels the censuses harvest (#8227). `roles` is who each member is here, in plain words, read by the experts and the words pass instead of the cards (#5099), so it never quotes a card. No sealed key, framer or tasks yet: those come when the cross-feature round clears (#8005).",
   "cutoff": "2026-11-23",
   "tasksPer": 3,
   "runs": 3,
@@ -94,6 +94,13 @@
       "viewer": "eric",
       "routes": ["/app/settings", "/app/accounts"],
       "for": ["handoff", "labels"]
+    },
+    {
+      "world": "home-filed",
+      "viewer": "eric",
+      "routes": ["/app/"],
+      "viewports": ["phone"],
+      "for": ["labels"]
     },
     { "world": "home-first-day", "viewer": "casey", "for": ["labels"] }
   ],

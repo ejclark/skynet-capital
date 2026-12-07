@@ -30,7 +30,12 @@ export type BridgeStatus = "armed" | "unreachable" | "unset";
 /** One bot's own pulse: when it last evaluated a cycle, and when it last placed an order. */
 export interface BotVitals {
   readonly id: string;
-  /** The newest decision record this bot emitted — every cycle emits one, idle or not. */
+  /**
+   * The newest decision record this bot emitted. A trading bot emits one every cycle, idle or
+   * not, so an old mark means it stopped. The scouts (`beta-scout`, `cond-scout`) emit one only
+   * when a cycle had intents, so theirs is "last acted": an old mark there is a quiet tape, not a
+   * dead scout, and a staleness rule must not read it as one.
+   */
   readonly lastEvalAt: string | null;
   /** The newest cycle in which this bot placed at least one order; null = none this boot. */
   readonly lastOrderAt: string | null;

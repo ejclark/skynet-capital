@@ -58,7 +58,14 @@ whether it's ready.
      release or "has this already happened" test, write the nearest input its signal misses (the
      same irreversible ask worded without the listed words; an action that died after its first
      write) and run it; report the check when that input gets the permissive verdict, naming the
-     option text or later step the test never reads.
+     option text or later step the test never reads. For a meter, count or class that matches on
+     words or references, build the input with the real effect and none of the marker (a fix PR that
+     names only the bug issue it closes, never the PR that introduced the bug) and run it; report the
+     check when that input is left out. The converse: where the diff derives a state shown or said to
+     a member from a field or text pattern (an issue's closed state, a status cell's leading word),
+     list the other values that field or wording takes in the repo's live data (closed as a
+     duplicate, closed with its remainder relayed, a `**resolved**` cell) and say what each reads as;
+     report it when one reads as the wrong state.
    - For every read that feeds a verdict, say what it returns when it fails or its window holds no
      sample, and report it if that equals the all-clear answer. Say too what it returns while still
      loading, and when its key is simply missing from a list the path does not treat as complete
@@ -66,7 +73,14 @@ whether it's ready.
      known-gaps list); report it when a failed read, a pending one or a missing key gives the same
      words or value as a definite negative ('no seat', 'names no stock', 'cleaned up', an empty list
      with exit 0). Also name what the claim covers and what the read can reach, and report it when a
-     filter, a current-state query or a hard-coded path leaves part of the claim unread.
+     filter, a current-state query or a hard-coded path leaves part of the claim unread. When the
+     read compares or looks up a path that came from another tool, a scan or an agent, name every
+     form it can arrive in (absolute, root- or src-relative, with a `:line` suffix) and the fixture
+     case for each, and report any form that falls through to no match.
+   - For every message, log line, sentence or card the diff adds so a person can see a failure or a
+     state, walk the failing input from its real entry point to that line, and report it when an
+     earlier guard, filter or early return stops first, or when the call site discards the output
+     (`2>/dev/null`, a once-per-run flag set by a call whose output nobody sees).
    - When the diff adds code that parses or windows real repo history (PR bodies, git log, digests),
      replay it over the last 20 to 50 real merged PRs or commits on `origin/main` and report any it
      drops, splits or leaves out of every window. A spec built from one hand-made shape, or a window

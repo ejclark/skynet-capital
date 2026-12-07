@@ -48,14 +48,14 @@ import type { CapitalFlow } from "./capital-flow.js";
  */
 
 /** When the shadow ledger started recording: #5836 (slice 1) merged. */
-export const FLOWS_RECORDED_FROM = "2026-10-19T08:04:49Z";
+const FLOWS_RECORDED_FROM = "2026-10-19T08:04:49Z";
 
 /** How much shadow time the issue asked for before the marks are trusted. */
-export const SHADOW_DAYS_WANTED = 7;
+const SHADOW_DAYS_WANTED = 7;
 
 /** Dollar floors the census tests, smallest first. $1,000 is today's floor; $5,000 is today's
  *  0.5% rule at the $1,000,000 starting line. */
-export const CANDIDATE_FLOORS: readonly number[] = [1_000, 5_000, 10_000, 25_000, 50_000];
+const CANDIDATE_FLOORS: readonly number[] = [1_000, 5_000, 10_000, 25_000, 50_000];
 
 export type WitnessVerdict = "agree" | "disagree" | "ungraded";
 
@@ -66,7 +66,7 @@ export type WitnessVerdict = "agree" | "disagree" | "ungraded";
  * line only when its cash matches the line's (`lifecycleExplains`), so the margin's width withholds
  * an all-clear only from a line a lifecycle row could have caused.
  */
-export const LIFECYCLE_MARGIN_MS = 24 * 60 * 60_000;
+const LIFECYCLE_MARGIN_MS = 24 * 60 * 60_000;
 
 /** More near rows than this and the combinations are not worth walking: the line disagrees. */
 const MAX_CASH_ROWS = 8;
@@ -95,7 +95,7 @@ function lifecycleCash(record: TradeActivityRecord): number | undefined {
  * either way, lands within `slack` of it — rows landing in one window move cash as one. A near row
  * whose cash cannot be known, or more near rows than `MAX_CASH_ROWS`, condemns the line outright.
  */
-export function lifecycleExplains(
+function lifecycleExplains(
   flow: CapitalFlow,
   journal: readonly TradeActivityRecord[],
   slack = 1_000,
@@ -139,7 +139,7 @@ export function witnesses(
   return Math.abs(flow.heldAfter) <= slack ? "agree" : "disagree";
 }
 
-export interface FloorRow {
+interface FloorRow {
   readonly floor: number;
   /** Lines both of whose witnesses clear the floor, by verdict. */
   readonly agree: number;
