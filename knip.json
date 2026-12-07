@@ -17,6 +17,7 @@
         "scripts/study/round.mjs",
         "scripts/study/grade.mjs",
         "scripts/study/readout.mjs",
+        "scripts/study/world-chat-server.mjs",
         "scripts/study/worlds/*.mjs",
         "scripts/redesign/shoot.mjs",
         "scripts/redesign/frames.mjs",
