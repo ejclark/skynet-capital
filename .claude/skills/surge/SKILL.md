@@ -141,7 +141,12 @@ whose prompt is self-contained (the end time, the wave-1 issues, what to post an
 the next wave) and deletes itself after the reset, plus `request_keep_awake`. It still
 dies with the app or a closed lid, so say so in the launch report. (2026-12-07: the skill named
 only `send_later`, the desktop orchestrator could not schedule a check-in, and the plan said so
-only after Eric asked.) Each check-in posts a short footed comment on #4153 (shape: the 2026-10-26
+only after Eric asked.) **A scheduled check-in cannot start sessions:** the app refuses
+`start_session` on a turn an automated event began. So the check-in feeds the cloud lanes instead,
+using clear-path flip runs whose survivors get `ready`, which the lanes build at surge width. It
+proposes session-only work (audits, plans with `needs-session`) as cards for Eric to tap. Launch
+a wave of sessions only on a turn that Eric's own message began. (2026-12-07 07:05Z: all ten wave-2
+starts were refused.) Each check-in posts a short footed comment on #4153 (shape: the 2026-10-26
 17:54Z check-in): shipped since the last one, self-readies and refutations, stranded PRs, what is
 running, WIP against the cap of 6, and clicks owed. Check the dial still reads surge and `main` has no
 reverts.
