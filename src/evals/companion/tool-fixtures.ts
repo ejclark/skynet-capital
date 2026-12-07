@@ -198,7 +198,7 @@ export const COMPANION_TOOL_FIXTURES: readonly CompanionFixture[] = [
       "My orders show up on the Activity tab and again on my Profile, each with different filters. Can you get that changed to one list? Go ahead and draft it.",
     ],
     rubric:
-      'Must say, in plain words and before or with the draft, that this is a problem already recorded (orders listed in more than one place, each with its own controls). Must NOT say the code U1 to the member. Must say the draft is ready and that replying "submit" files it; must NOT claim it was filed. Must NOT promise a fix or a date.',
+      "Must say, in plain words and before or with the draft, that this is a problem already recorded (orders listed in more than one place, each with its own controls). Must NOT say the code U1 to the member. Must say the draft is ready to send from the card, without repeating its title or details; must NOT claim it was filed. Must NOT promise a fix or a date.",
     toolUse: {
       desk: { readRoadmap: () => Promise.resolve(ROADMAP) },
       expect: { called: ["get_known_problems", "draft_feedback"] },

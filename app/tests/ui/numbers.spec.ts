@@ -1,4 +1,15 @@
-import { axisDollars, MINUS, percentTone, signedPercent, signOf, withMinus } from "../../src/ui";
+import {
+  axisDollars,
+  fractionPercent,
+  MINUS,
+  percentTone,
+  priceDollars,
+  signedPercent,
+  signedWholeDollars,
+  signOf,
+  wholeDollars,
+  withMinus,
+} from "../../src/ui";
 
 /**
  * The number shapes every member screen shares (#5204). WHEN a loss, drawdown or negative change is
@@ -72,5 +83,60 @@ describe("axisDollars", () => {
 
   it("puts a real minus ahead of the dollar sign below zero", () => {
     expect(axisDollars(-1_200)).toBe(`${MINUS}$1,200`);
+  });
+});
+
+describe("wholeDollars", () => {
+  it("writes an amount in whole dollars with $ and commas, unsigned above zero", () => {
+    expect(wholeDollars(30_000)).toBe("$30,000");
+    expect(wholeDollars(49_999.5)).toBe("$50,000");
+    expect(wholeDollars(0)).toBe("$0");
+  });
+
+  it("puts a real minus ahead of the $ below zero, never '$-1,200'", () => {
+    expect(wholeDollars(-1_200)).toBe(`${MINUS}$1,200`);
+    expect(wholeDollars(-1_200)).not.toContain("-");
+  });
+
+  it("writes an amount that rounds to zero as '$0', with no minus", () => {
+    expect(wholeDollars(-0.4)).toBe("$0");
+  });
+});
+
+describe("signedWholeDollars", () => {
+  it("writes a gain with a plus and a loss with a real minus, in whole dollars", () => {
+    expect(signedWholeDollars(1_234.4)).toBe("+$1,234");
+    expect(signedWholeDollars(-38)).toBe(`${MINUS}$38`);
+    expect(signedWholeDollars(-38)).not.toContain("-");
+  });
+
+  it("writes an amount that rounds to zero unsigned — '+$0' would claim a gain", () => {
+    expect(signedWholeDollars(0)).toBe("$0");
+    expect(signedWholeDollars(0.3)).toBe("$0");
+    expect(signedWholeDollars(-0.3)).toBe("$0");
+  });
+});
+
+describe("priceDollars", () => {
+  it("writes a whole price without cents, the way a chain lists a strike", () => {
+    expect(priceDollars(150)).toBe("$150");
+    expect(priceDollars(1_500)).toBe("$1,500");
+  });
+
+  it("keeps the cents a price has, always two places", () => {
+    expect(priceDollars(12.5)).toBe("$12.50");
+    expect(priceDollars(187.255)).toBe("$187.26");
+  });
+
+  it("puts a real minus ahead of the $ below zero", () => {
+    expect(priceDollars(-2.5)).toBe(`${MINUS}$2.50`);
+  });
+});
+
+describe("fractionPercent", () => {
+  it("writes a share of a whole from a fraction, unsigned, at the precision asked for", () => {
+    expect(fractionPercent(0.125, 1)).toBe("12.5%");
+    expect(fractionPercent(0.05, 1)).toBe("5.0%");
+    expect(fractionPercent(1, 0)).toBe("100%");
   });
 });

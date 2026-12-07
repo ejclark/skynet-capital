@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { useId, useState } from "react";
 import { allocationRequest, type StrategyAllocationView } from "../live/playbook-store";
-import { InlineResult } from "../ui";
+import { InlineResult, wholeDollars } from "../ui";
 
 /**
  * A STRATEGY'S ALLOCATION (#4469 slice 3c part 3b, criterion 5) — what the account gives one
@@ -16,14 +16,12 @@ import { InlineResult } from "../ui";
  * a forgotten one.
  */
 
-const dollars = (n: number): string => `$${Math.round(n).toLocaleString("en-US")}`;
-
 /** "$30,000 of $50,000 budgeted · $20,000 left" — or how far past it, which only an allocation
  *  lowered under a compounding budget can be. */
 export function allocationLine(allocation: StrategyAllocationView): string {
   const left = allocation.capitalAllocated - allocation.budgeted;
-  return `${dollars(allocation.budgeted)} of ${dollars(allocation.capitalAllocated)} budgeted · ${
-    left >= 0 ? `${dollars(left)} left` : `${dollars(-left)} over`
+  return `${wholeDollars(allocation.budgeted)} of ${wholeDollars(allocation.capitalAllocated)} budgeted · ${
+    left >= 0 ? `${wholeDollars(left)} left` : `${wholeDollars(-left)} over`
   }`;
 }
 

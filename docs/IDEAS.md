@@ -18,6 +18,10 @@ Eric-sourced.
 
 ## Inbox (captured, not yet started)
 
+- **Hold every scheduled workflow to a watcher.** A `schedule:` workflow missing from the repair
+  lane's `workflow_run` list can stay red forever unseen (the calendar refresh, 10 runs, #4479). A spec
+  in `tests/arch/workflows.spec.ts` that every scheduled workflow is watched, or listed as deliberately
+  unwatched with a reason, closes the class. _(src: Claude · while: #4479's push fix)_
 - **Commit a `scripts/research/lea-coupon-overweight.mjs` that rebuilds a Liquidity Enhancement print's
   coupon-weighted overweight from MOF's issue workbook and its "Issues Re-opened" page.** The 5-11y and 1-5y
   ledgers score it by hand each print (2026-11-28 close-out used a scratch parse, checked against three stored
