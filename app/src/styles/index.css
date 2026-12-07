@@ -70,6 +70,9 @@
 @import "./milestones.css";
 @import "./money-strip.css";
 @import "./moneypenny.css";
+@import "./mp-box.css";
+@import "./mp-entries.css";
+@import "./mp-threads.css";
 @import "./mp-card.css";
 @import "./motion.css";
 @import "./networth.css";
