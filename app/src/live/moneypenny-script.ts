@@ -131,7 +131,20 @@ export function draftCard(draft: {
   const similar = draft.similar?.length
     ? `\n\nMight already be filed:\n${draft.similar.map(similarLine).join("\n")}`
     : "";
-  return `[${draft.kind}] ${draft.title}\n\n${draft.details}${known}${similar}\n\n— nothing is filed until you send it.`;
+  return `[${draft.kind}] ${draft.title}\n\n${draft.details}${known}${similar}${DRAFT_ASK}`;
+}
+
+/** The card's one line of consent (#7541) — only while the draft waits on the member's tap. */
+const DRAFT_ASK = "\n\n— nothing is filed until you send it.";
+/** The line cards carried before #7541; saved conversations still hold it. */
+const OLD_DRAFT_ASK = `\n\n— reply "submit" to file it, or "never mind" to drop it.`;
+
+/** A card with a stamp (#8673), without its consent line: the stamp at its foot says where the
+ *  filing stands instead, so the card never says "nothing is filed" above "Filed as issue #N". */
+export function settledCard(text: string): string {
+  for (const ask of [DRAFT_ASK, OLD_DRAFT_ASK])
+    if (text.endsWith(ask)) return text.slice(0, -ask.length);
+  return text;
 }
 
 /** The intro, three beats: who she is, the open question, and the onboarding steer that fits.

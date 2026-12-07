@@ -92,6 +92,11 @@ const STATUS_VIEW: Record<
   "not-built": { words: "Closed, not built", track: null },
 };
 
+/** A status in the row's own words, for the other place a filing shows (Moneypenny's filing card,
+ *  #8673). "Filed — waiting to be picked" drops its "Filed —": the card already says "Filed as". */
+export const statusWords = (status: Status): string =>
+  status === "open" ? "waiting to be picked" : STATUS_VIEW[status].words;
+
 function StatusTrack({ steps }: { readonly steps: readonly Step[] }): ReactElement {
   const label = steps.map((step, i) => `${STEP_NAMES[i]}: ${STEP_WORDS[step]}`).join(" · ");
   return (

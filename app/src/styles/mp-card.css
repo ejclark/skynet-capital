@@ -35,3 +35,26 @@
   white-space: normal;
   text-align: left;
 }
+
+/* Where a filing's card stands (#8673, shell/mp-filing-stamp.tsx): one line at the card's foot,
+   under a dashed rule like the buttons' own, its shape (○ ● ✕) and words carrying the meaning with
+   no hue at all. Filed is the one that matters most after the fact, so it reads at full weight. */
+.mp-filing {
+  margin: 10px 0 0;
+  padding-top: 8px;
+  border-top: 1px dashed color-mix(in oklab, var(--accent) 45%, var(--border));
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+.mp-filing[data-state="filed"] {
+  color: var(--text);
+  font-weight: 600;
+}
+.mp-filing-status {
+  font-weight: 400;
+}
+.mp-filing-mark {
+  display: inline-block;
+  width: 1.4em;
+}

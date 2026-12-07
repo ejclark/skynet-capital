@@ -52,8 +52,9 @@ export interface FilingContext {
   readonly save: (patch: FilingPatch) => void;
   readonly say: (lines: readonly string[]) => Promise<void>;
   readonly system: (line: string) => void;
-  /** Bumps the store's `filedSeq` so the rail refreshes the gate-bearing queries. */
-  readonly filed: () => void;
+  /** Bumps the store's `filedSeq` so the rail refreshes the gate-bearing queries, and hands over
+   *  the issue it became, so the draft's card can say "Filed as #N" (#8673). */
+  readonly filed: (number: number, url?: string) => void;
   /** The beat before the desk's own word — `timing.opsMs` in the store. */
   readonly beat: () => Promise<void>;
 }
@@ -106,7 +107,7 @@ export function createFilingLane(ctx: FilingContext) {
     }
     ctx.save({ flow: "idle", note: "", coach: [] });
     await ctx.say([filedLine(answer.number, draft.title, answer.url)]);
-    ctx.filed();
+    ctx.filed(answer.number, answer.url);
     await ctx.beat();
     ctx.system(OPS_LINE);
   };

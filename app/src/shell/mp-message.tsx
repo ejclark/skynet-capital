@@ -4,8 +4,10 @@ import { Fragment } from "react";
 import { type MpMessage, useMoneypenny } from "../live/moneypenny";
 import { linkPieces, pivotOf } from "../live/moneypenny-links";
 import { type Run, readMarkdown } from "../live/moneypenny-markdown";
+import { settledCard } from "../live/moneypenny-script";
 import { forwardCampaignPath } from "./campaign-forward";
 import { requestLight } from "./eye-light";
+import { FilingStamp } from "./mp-filing-stamp";
 import { MessageShots } from "./mp-screenshot";
 
 /**
@@ -155,12 +157,29 @@ function PivotLine({ text }: { readonly text: string }): ReactElement | null {
 }
 
 /** The member's own words stay exactly as typed; hers (and system notes) get her formatting. */
-export function Message({ m }: { readonly m: MpMessage }): ReactElement {
+export function Message({
+  m,
+  live = false,
+}: {
+  readonly m: MpMessage;
+  /** A card's own buttons are showing (`mp-card.tsx`): a waiting draft then keeps its consent line. */
+  readonly live?: boolean;
+}): ReactElement {
+  // Filed, dropped, or a draft whose buttons are gone: the card's foot says where it stands.
+  const stamped =
+    m.role === "draft" && m.filing !== undefined && !(m.filing.state === "draft" && live);
   return (
     <div className={`mp-msg mp-${m.role}`}>
       {m.role === "user" ? <MessageShots ids={m.screenshots} /> : null}
-      {m.role === "user" ? linkify(m.text) : <Reply text={m.text} />}
+      {m.role === "user" ? (
+        linkify(m.text)
+      ) : (
+        // A stamp at a card's foot (#8673) replaces its consent line, never both: a live draft keeps
+        // the consent line above its buttons (#7541) and carries no stamp.
+        <Reply text={stamped ? settledCard(m.text) : m.text} />
+      )}
       {m.role === "mp" ? <PivotLine text={m.text} /> : null}
+      {stamped && m.filing ? <FilingStamp filing={m.filing} /> : null}
     </div>
   );
 }
