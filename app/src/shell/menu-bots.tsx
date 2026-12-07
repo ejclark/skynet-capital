@@ -87,12 +87,15 @@ function FleetHalt({
   allSuspended,
   botCount,
   busy,
+  halting,
   onHalt,
   onLeave,
 }: {
   readonly allSuspended: boolean;
   readonly botCount: number;
   readonly busy: boolean;
+  /** The halt itself is in flight (not a row's flip). */
+  readonly halting: boolean;
   readonly onHalt: () => void;
   readonly onLeave: () => void;
 }): ReactElement {
@@ -122,7 +125,7 @@ function FleetHalt({
         disabled={busy}
         onClick={() => setConfirming(true)}
       >
-        <span aria-hidden="true">■</span> Suspend every bot
+        <span aria-hidden="true">■</span> {halting ? "Suspending every bot…" : "Suspend every bot"}
       </button>
     );
   return (
@@ -141,7 +144,7 @@ function FleetHalt({
             onHalt();
           }}
         >
-          {busy ? "Suspending…" : "Yes, suspend all"}
+          Yes, suspend all
         </button>
         <button type="button" className="btn" disabled={busy} onClick={() => setConfirming(false)}>
           Cancel
@@ -161,8 +164,11 @@ export function MenuBots({ onLeave }: { readonly onLeave: () => void }): ReactEl
 
   const bots = switchableBots(settings.data?.accounts ?? []);
   const fleet = controls.data?.owner ? controls.data.fleet : undefined;
-  if (settings.isPending && controls.isPending)
-    return <p className="mm-bots-note">Checking your bots…</p>;
+  if (settings.isPending) return <p className="mm-bots-note">Checking your bots…</p>;
+  if (settings.isError && !fleet)
+    return (
+      <p className="mm-bots-note">Couldn't read your bots just now. Settings has the switch.</p>
+    );
   if (bots.length === 0 && !fleet) return null;
 
   const run = async (key: string, act: () => Promise<{ ok: boolean; message: string }>) => {
@@ -192,13 +198,14 @@ export function MenuBots({ onLeave }: { readonly onLeave: () => void }): ReactEl
     });
 
   return (
-    <section className="mm-bots" aria-label="Your bots" aria-live="polite">
+    <section className="mm-bots" aria-label="Your bots">
       <p className="mm-bots-eyebrow">Your bots</p>
       {fleet ? (
         <FleetHalt
           allSuspended={fleet.allSuspended}
           botCount={fleet.bots.length}
           busy={busy !== undefined}
+          halting={busy === "suspend-all"}
           onHalt={() => void run("suspend-all", () => postControlAction("suspend-all"))}
           onLeave={onLeave}
         />
@@ -216,11 +223,7 @@ export function MenuBots({ onLeave }: { readonly onLeave: () => void }): ReactEl
           ))}
         </ul>
       ) : null}
-      {note && !note.ok ? (
-        <InlineResult tone="err" live={false}>
-          {note.message}
-        </InlineResult>
-      ) : null}
+      {note && !note.ok ? <InlineResult tone="err">{note.message}</InlineResult> : null}
       <p className="mm-bots-note">Takes effect within ~30 seconds.</p>
     </section>
   );
