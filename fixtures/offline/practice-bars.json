@@ -1,5 +1,7 @@
 {
   "_why": "Offline/e2e bars for the newcomer puzzle (#8250, src/server/practice-puzzle.ts). Invented prices, served only on an offline boot and labelled 'Offline fixture bars, not market data' wherever they show. Production reads Alpaca's daily bars.",
+  "_asOf": "The day these bars were cut for (#9004). An offline boot with no pinned SKYNET_EDITION_NOW (the journey boots) reads the puzzle on this day, not the wall clock: a later confirmed report for a cast name has no bar here and would drop it. Kept equal to EDITION_CLOCK (e2e/determinism.ts) so every boot reads the same day; move both together, after the newest bar.",
+  "asOf": "2026-11-09T14:00:00Z",
   "bars": {
     "AMZN": [
       { "t": "2026-10-29T04:00:00Z", "o": 200, "h": 201, "l": 199, "c": 200, "v": 1 },

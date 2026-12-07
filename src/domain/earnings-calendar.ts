@@ -221,20 +221,22 @@ export const UPCOMING_PRINTS: readonly EarningsPrint[] = [
     window: { start: "2027-01-20", end: "2027-02-10" },
   },
   {
+    // Written 2026-12-07 dated 12-02, already past, by the fill rule #8987 fixed; the research lane
+    // closed that id out as VOID (avgo-2026-12-02-print), so this row takes a fresh id on purpose.
+    // Broadcom's own release listing names Wed Dec 9 too (read 2026-12-07; its IR page 403s).
     symbol: "AVGO",
-    date: "2026-12-02",
-    status: "estimate",
+    date: "2026-12-09",
+    status: "confirmed",
     source:
-      "EST: auto cadence — 13 weeks after the 2026-09-02 print (confirm-print-dates, 2026-12-07); unconfirmed",
-    window: { start: "2026-11-25", end: "2026-12-16" },
+      'CAL: Nasdaq earnings date (api.nasdaq.com/api/analyst/AVGO/earnings-date) says "expected", Zacks\' confirmed-date wording, checked 2026-12-07 — after market close',
   },
   {
+    // Written 2026-12-07 as an 11-27 estimate by the fill rule #8987 fixed; MRVL had reported 12-01.
     symbol: "MRVL",
-    date: "2026-11-27",
-    status: "estimate",
+    date: "2026-12-01",
+    status: "confirmed",
     source:
-      "EST: auto cadence — 13 weeks after the 2026-08-27 print (confirm-print-dates, 2026-12-07); unconfirmed",
-    window: { start: "2026-11-20", end: "2026-12-11" },
+      "CAL: Nasdaq earnings-surprise table — fiscal quarter ending Oct 2026 reported 12/1/2026 (read 2026-12-07)",
   },
   {
     symbol: "NBIS",
@@ -267,6 +269,14 @@ export const UPCOMING_PRINTS: readonly EarningsPrint[] = [
     source:
       "EST: auto cadence — 13 weeks after the 2026-10-21 print (confirm-print-dates, 2026-12-07); unconfirmed",
     window: { start: "2027-01-13", end: "2027-02-03" },
+  },
+  {
+    symbol: "MRVL",
+    date: "2027-03-02",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-12-01 print (confirm-print-dates, 2026-12-07); unconfirmed",
+    window: { start: "2027-02-23", end: "2027-03-16" },
   },
 ];
 

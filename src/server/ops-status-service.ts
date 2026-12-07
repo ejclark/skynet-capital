@@ -159,6 +159,10 @@ export function personaGateSignal(verdicts: readonly PersonaGateVerdict[] | unde
   };
 }
 
+/** Why a bot watches when the house switch holds every bot, and when its readiness gate holds it. */
+const HOUSE_HOLD = "the house mode places no orders";
+const READINESS_HOLD = "not cleared by its readiness gate";
+
 /** One bot's standing, in the words the card prints: never a bare "live", which would read as money.
  *  Judged under a house that places orders; `botStandingUnder` adds the house mode. */
 export function botStanding(
@@ -170,9 +174,7 @@ export function botStanding(
   if (gate === "owner") {
     return { placing: false, words: "watching: its owner set it to watch only" };
   }
-  if (gate === "readiness") {
-    return { placing: false, words: "watching: not cleared by its readiness gate" };
-  }
+  if (gate === "readiness") return { placing: false, words: `watching: ${READINESS_HOLD}` };
   // A suspend blocks every cycle (`suspendedReason` in bot-controls.ts), so a live bot under one
   // places nothing either, and saying "placing" over it would be the false claim this row exists
   // to stop.
@@ -196,7 +198,25 @@ export interface BotsStandingRead {
 }
 
 /** The house mode's words for every bot while it is `observe`: the house switch holds them all. */
-export const HOUSE_WATCHING_WORDS = "watching: the house mode places no orders";
+export const HOUSE_WATCHING_WORDS = `watching: ${HOUSE_HOLD}`;
+
+/**
+ * The hold on one bot that only the bots process knows (#9018): the house mode in `observe`, or a
+ * readiness gate that pinned it to watching. The member menu reads this from `/api/settings`; the
+ * app's own store already tells it a suspend, its owner's settings and a breaker. Same words as the
+ * Bots screen's standing, without its "watching: " lead, so the two surfaces never disagree. Null
+ * when neither holds it or nothing reported: the menu then claims nothing it cannot see.
+ */
+export function processHold(
+  processMode: BotMode | undefined,
+  verdict: PersonaGateVerdict | undefined,
+): string | null {
+  if (processMode === "observe") return HOUSE_HOLD;
+  if (processMode && verdict && modeGate(processMode, verdict) === "readiness") {
+    return READINESS_HOLD;
+  }
+  return null;
+}
 
 /**
  * One bot's standing under the house mode the bots process reported (the Bots screen, #8254), or
