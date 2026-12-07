@@ -50,21 +50,24 @@ When the plan, issue or doc already draws its lifecycle as a `stateDiagram-v2`, 
 the lines — the diagram is the source, and a hand copy drifts from it. Generate them:
 
 ```sh
-gh api repos/{owner}/{repo}/issues/<n> --jq .body | npm run -s ears:lifecycle -- --stdin --system "the <component>"
-npm run -s ears:lifecycle -- <file.md> --spec     # the describe/it.todo scaffold instead (step 3)
+gh api repos/{owner}/{repo}/issues/<n> --jq .body | npm run ears:lifecycle -s -- --stdin --system "the <component>"
+npm run ears:lifecycle -s -- <file.md> --spec     # the describe/it.todo scaffold instead (step 3)
 ```
 
-- **A plan's state block is a comment, not the body.** Pipe that comment instead:
-  `gh api repos/{owner}/{repo}/issues/comments/<id> --jq .body`. REST, not `gh issue view` —
-  cloud sessions refuse GraphQL. No diagram in the input exits 1 and says so.
+- **Feed it a system's lifecycle.** Drawn in a comment rather than the body? Pipe
+  `gh api 'repos/{owner}/{repo}/issues/<n>/comments?per_page=100' --jq '.[].body'`. REST, not
+  `gh issue view` — cloud sessions refuse GraphQL. No diagram in the input exits 1 and says so.
+  A plan's *state block* tracks slices (`Done --> S3: next pickup`), not a system: its lines are
+  not acceptance criteria.
 - **One line per guarded transition** — an arrow with a label. The label is the clause: `event`
   → WHEN, `event [guard]` → WHEN + IF/THEN, a `<<choice>>`'s arrows → IF/THEN (a choice carries
-  conditions, not events). The from-state is the WHILE; `[*] -->` reads "shall enter", `--> [*]`
-  "shall finish".
+  conditions, not events). The from-state is the WHILE (a choice's WHILE is the state feeding it;
+  a top-level `[*] -->` has none). `[*] -->` reads "shall enter"; `--> [*]` "shall finish", or
+  "shall complete `<composite>`" inside one. Exact mapping: the script's header.
 - **Unlabeled arrows get no line** and are listed under *unguarded*. Each one is a move with no
   trigger written — label it in the diagram (then re-run), or say why it needs none.
-- **Name the system** with `--system`, or a frontmatter `title:`; otherwise the lines carry a
-  visible `<system>` blank (rule 2 — never "the app").
+- **Name the system** with `--system`; otherwise the lines carry a visible `<system>` blank
+  (rule 2 — never "the app"). A frontmatter `title:` is a caption, never read as the name.
 - Then carry on at step 2 for what the diagram cannot say: the IF/THEN error paths no arrow draws.
 
 Mapping and its reasons: `scripts/ears-lifecycle.mjs` (plan #3748 slice 9); spec:
