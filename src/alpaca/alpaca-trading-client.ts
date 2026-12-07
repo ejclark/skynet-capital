@@ -122,6 +122,9 @@ export interface PlaceOrderParams {
   /** Day or good-till-cancelled. Omit and the client keeps its standing default: market → day,
    *  held (limit/stop) → gtc. The desk passes the member's own choice through (#3407 P1). */
   readonly time_in_force?: "day" | "gtc";
+  /** Sent only when given (a desk close naming its buy, `trading/close-order-id.ts`, #5967);
+   *  omitted, the body is byte-for-byte what it was before. */
+  readonly client_order_id?: string;
 }
 
 /** Shared by every Alpaca client wrapper: non-2xx becomes a typed AlpacaApiError. */
@@ -321,6 +324,7 @@ export class AlpacaTradingClient {
       time_in_force: params.time_in_force ?? (type === "market" ? "day" : "gtc"),
       ...(params.limit_price !== undefined ? { limit_price: params.limit_price } : {}),
       ...(params.stop_price !== undefined ? { stop_price: params.stop_price } : {}),
+      ...(params.client_order_id ? { client_order_id: params.client_order_id } : {}),
       // Alpaca's bracket shape: one order, two child legs it holds until the entry fills. Never
       // `extended_hours` — a bracket is refused outside regular hours, and its exits act only in them.
       ...(params.bracket

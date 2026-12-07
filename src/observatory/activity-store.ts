@@ -212,6 +212,7 @@ export function recordFromOrder(
     status: order.status,
     at,
     source,
+    ...(order.client_order_id ? { clientOrderId: order.client_order_id } : {}),
   };
 }
 

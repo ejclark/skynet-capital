@@ -61,8 +61,8 @@ export interface Choice {
   readonly label: string;
 }
 
-export const EXPLORE_TOPICS = ["moved-most", "together", "date", "evidence", "tested"] as const;
-export type ExploreTopic = (typeof EXPLORE_TOPICS)[number];
+const EXPLORE_TOPICS = ["moved-most", "together", "date", "evidence", "tested"] as const;
+type ExploreTopic = (typeof EXPLORE_TOPICS)[number];
 
 export interface ExploreEncounter {
   readonly kind: "explore";
@@ -81,7 +81,7 @@ export const NAME_CHOICES: readonly Choice[] = [
   { id: "stand-aside", label: "Stand aside" },
 ];
 
-export interface Check {
+interface Check {
   /** What was checked: "The house's record", "Price", "Next report", an instrument's name. */
   readonly label: string;
   readonly text: string;
@@ -106,13 +106,13 @@ export interface NameEncounter {
 export type Encounter = ExploreEncounter | NameEncounter | StrategyEncounter;
 
 /** Something a discovery checks again before it is shown as current. */
-export interface Recheck {
+interface Recheck {
   readonly subject: string;
   readonly why: string;
 }
 
 /** One instrument result for one symbol, from a symbol-sweep run (the find-names checks). */
-export interface SweepResult {
+interface SweepResult {
   readonly instrument: (typeof SWEEP_INSTRUMENTS)[number];
   readonly result: string;
   readonly on: string;
@@ -120,7 +120,7 @@ export interface SweepResult {
 }
 
 /** The symbol-sweep instruments a find-names candidate is checked by (.claude/workflows/symbol-sweep.js). */
-export const SWEEP_INSTRUMENTS = ["earnings-cycle", "intraday-edges"] as const;
+const SWEEP_INSTRUMENTS = ["earnings-cycle", "intraday-edges"] as const;
 
 export interface EncounterInputs {
   readonly landscape: Landscape;
