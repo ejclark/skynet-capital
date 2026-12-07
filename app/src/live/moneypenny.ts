@@ -38,7 +38,6 @@ import {
   isSetupAnswer,
   MESSAGE_OPS_LINE,
   routeNote,
-  settledCard,
 } from "./moneypenny-script";
 import { EMPTY, forgetOthers, keyFor, load, type Persisted, persist } from "./moneypenny-storage";
 import { linesOf, type MpThread, withThread } from "./moneypenny-threads";
@@ -574,14 +573,12 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
       (m) => m.role === "draft" && m.filing?.state === "draft" && m.thread === key,
     );
 
-  /** Say where a filing's card stands, on the card's own line (#8673). Once it is settled, the
-   *  card's "reply submit" instruction goes: it would otherwise still ask for a tap already made. */
+  /** Say where a filing's card stands, on the card's own line (#8673). The card's words stay as
+   *  drafted (#8920: her transcript reads them); the rail hides the consent line under a stamp. */
   const stampCard = (at: number, filing: CardFiling) => {
     const messages = get().messages;
-    const card = messages[at];
-    if (card?.role !== "draft") return;
-    const text = filing.state === "draft" ? card.text : settledCard(card.text);
-    save({ messages: messages.map((m, i) => (i === at ? { ...m, text, filing } : m)) });
+    if (messages[at]?.role !== "draft") return;
+    save({ messages: messages.map((m, i) => (i === at ? { ...m, filing } : m)) });
   };
 
   /** The filing lane — the only thing here that ever files (`moneypenny-filing.ts`). */
