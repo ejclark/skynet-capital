@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
-import { useCallback, useId, useRef } from "react";
+import { useCallback, useEffect, useId, useRef } from "react";
 import type { DraftLeg, NewLeg } from "../live/draft-order";
 import type { HeldContract } from "../live/held-contracts";
 import { fetchPlays, type PlayInfo } from "../live/options";
@@ -49,6 +49,7 @@ export function DeskTicket({
   onPreset,
   initialSymbol,
   initialShares,
+  onInitialSharesTaken,
   onSymbolCommit,
   initialStrike,
   onStrikeCommit,
@@ -82,6 +83,9 @@ export function DeskTicket({
   /** `?shares=` (#8250): a practice pick's count. It seeds the share ticket's carry for the same
    *  symbol, so the ticket opens filled and the member still reviews and submits it. */
   readonly initialShares?: number;
+  /** Called once, on mount, when `initialShares` seeded the carry: the route then spends the count
+   *  so a remount (a folded section switch, a new symbol) can't seed it again (#8998). */
+  readonly onInitialSharesTaken?: () => void;
   /** Committing a symbol in either gate writes it back to `?symbol=` (cockpit plan, red-team
    *  finding): both gates remount on every Instrument/Side switch (`key={info.code}` /
    *  `key={code}` below), which used to drop a hand-typed symbol on every switch. */
@@ -130,6 +134,11 @@ export function DeskTicket({
       ? { symbol: initialSymbol.trim().toUpperCase(), quantity: String(initialShares) }
       : undefined,
   );
+  const tookShares = useRef(shareCarry.current !== undefined);
+  // biome-ignore lint/correctness/useExhaustiveDependencies: reported once, for the mount's seed
+  useEffect(() => {
+    if (tookShares.current) onInitialSharesTaken?.();
+  }, []);
   const contractCarry = useRef<{ readonly symbol: string; readonly count: string } | undefined>(
     undefined,
   );
