@@ -66,9 +66,10 @@ export function LensSwitch({
   );
 }
 
-/** "+5.17%" → 5.17; anything unreadable → 0 (a neutral tile, never a made-up direction). */
-const returnOf = (p: DeskPosition): number => {
-  const n = Number(p.returnPct.replace(/[^0-9.+-]/g, ""));
+/** "+5.17%" → 5.17, "−5.17%" (the server's real minus, #8925) → -5.17; anything unreadable → 0
+ *  (a neutral tile, never a made-up direction). */
+export const returnOf = (p: DeskPosition): number => {
+  const n = Number(p.returnPct.replace(/−/g, "-").replace(/[^0-9.+-]/g, ""));
   return Number.isFinite(n) ? n : 0;
 };
 

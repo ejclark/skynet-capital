@@ -156,7 +156,7 @@ describe("the field — return % ranking", () => {
       ]),
       { metric: "return" },
     );
-    expect(html).toContain("+0.00%");
+    expect(html).toContain(">0.00%<");
     expect(html).not.toContain("NaN");
     expect(html).not.toContain("Infinity");
   });

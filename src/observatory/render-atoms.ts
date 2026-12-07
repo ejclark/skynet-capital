@@ -28,8 +28,15 @@ export function plClass(value: number): "pos" | "neg" | "flat" {
   return "flat";
 }
 
-export function formatSignedPercent(value: number): string {
-  return `${value >= 0 ? "+" : ""}${value.toFixed(2)}%`;
+/** A signed percent change: "+3.40%", "−3.40%" with a real minus (U+2212, #8925), and a plain
+ *  "0.00%" when the move rounds to zero at `digits` — the same rule as `formatSigned` beside it and
+ *  the client's `signedPercent` (`app/src/ui/numbers.ts`), so a day-change line never mixes a
+ *  hyphen with a minus, and "+0.00%" never claims a gain the figure does not show. Client parsers
+ *  read U+2212 as negative. */
+export function formatSignedPercent(value: number, digits = 2): string {
+  const magnitude = Math.abs(value).toFixed(digits);
+  if (Number(magnitude) === 0) return `${magnitude}%`;
+  return `${value > 0 ? "+" : "−"}${magnitude}%`;
 }
 
 export function formatTimestamp(iso: string): string {

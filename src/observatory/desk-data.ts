@@ -15,6 +15,7 @@ import {
   type TradeActivityRecord,
 } from "./activity-store.js";
 import type { ActivityView, ParticipantSnapshot } from "./participant-snapshot.js";
+import { formatSignedPercent } from "./render-atoms.js";
 
 /**
  * The adapter between the observatory's account snapshot and the pure trading layer. It exists so
@@ -221,11 +222,11 @@ export function formatRatio(value: number | null, suffix = ""): string {
   return value === null ? "—" : `${value.toFixed(2)}${suffix}`;
 }
 
-/** A percentage that renders "—" when unmeasurable rather than a confident 0%. */
+/** A percentage that renders "—" when unmeasurable rather than a confident 0%. Signed, it is
+ *  `formatSignedPercent`'s text (a real minus, a flat move unsigned, #8925). */
 export function formatPctOrDash(value: number | null, signed = false): string {
   if (value === null) return "—";
-  const sign = signed && value >= 0 ? "+" : "";
-  return `${sign}${value.toFixed(2)}%`;
+  return signed ? formatSignedPercent(value) : `${value.toFixed(2)}%`;
 }
 
 /** One label/value line on a review screen — shared by the share and option review views. */
