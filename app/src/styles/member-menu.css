@@ -74,3 +74,118 @@
     }
   }
 }
+
+/* YOUR BOTS (#7673) — `shell/menu-bots.tsx`: each owned bot's Suspend and the fleet owner's halt,
+ * at the head of the open menu. Sized to the 390 frame: the menu hangs from the bar's right gutter,
+ * so it caps at the viewport less both gutters. The state is a word with its own shape — ● Trading,
+ * ■ Suspended (bold) — and the hue only repeats it (docs/BRAND.md → Accessibility). Buttons keep
+ * the 44px row. */
+.member-menu:has(.mm-bots) {
+  width: min(320px, calc(100vw - 24px));
+}
+.mm-bots {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 6px 6px 10px;
+  margin-bottom: 4px;
+  border-bottom: 1px solid var(--border);
+}
+.mm-bots-eyebrow {
+  margin: 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.mm-bots-note {
+  margin: 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.mm-bot-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.mm-bot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-height: 44px;
+}
+.mm-bot-who {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+.mm-bot-name {
+  font-size: 13.5px;
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.mm-bot-state {
+  font-size: 12px;
+}
+.mm-bot-state--on {
+  color: var(--pos);
+}
+.mm-bot-state--halted {
+  color: var(--neg);
+  font-weight: 700;
+}
+.mm-bot-note {
+  font-size: 11.5px;
+  color: var(--muted);
+}
+.mm-bot-btn,
+.mm-fleet-btn,
+.mm-fleet-actions .btn {
+  width: auto;
+  min-height: 44px;
+  padding: 0 14px;
+  flex-shrink: 0;
+}
+.mm-fleet {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid color-mix(in oklab, var(--neg) 55%, var(--border));
+  border-radius: 8px;
+}
+.mm-fleet--held {
+  color: var(--neg);
+  border-width: 2px;
+}
+.mm-fleet-q {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+}
+.mm-fleet-actions {
+  display: flex;
+  gap: 8px;
+}
+.mm-fleet-link {
+  font-size: 13px;
+  color: var(--text);
+  text-decoration: underline;
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+}
+.mm-bots .btn.mc-danger {
+  color: var(--neg);
+  border-color: color-mix(in oklab, var(--neg) 55%, var(--border));
+}

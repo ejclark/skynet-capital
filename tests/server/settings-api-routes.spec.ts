@@ -219,6 +219,25 @@ describe("serveSettingsApi bot-control (#738 phase 9b)", () => {
     expect(JSON.parse(out.body ?? "{}").error).toContain("your own bot");
   });
 
+  // #7673 puts this switch in the member menu on every page; the door widens, the rule must not.
+  it("refuses a member who owns no bot at all, either way, before touching the store", async () => {
+    const calls: { id: string; editor: string; suspended: boolean }[] = [];
+    const config = configWith({
+      controls: controlsWith(calls),
+      resolveOwnerIds: () => ["human-eric"],
+    });
+    for (const action of ["suspend", "resume"]) {
+      const { res, out } = fakeRes();
+      const body = { id: "bot-mine", action };
+      await serveSettingsApi(post(body), res, "/api/settings/bot-control", config, session);
+      expect(JSON.parse(out.body ?? "{}")).toEqual({
+        ok: false,
+        error: "You can only control your own bot.",
+      });
+    }
+    expect(calls).toEqual([]);
+  });
+
   it("carries the switch state and the fleet hold on the settings index", async () => {
     const calls: { id: string; editor: string; suspended: boolean }[] = [];
     const config = configWith({
