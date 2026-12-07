@@ -333,6 +333,7 @@ async function main(): Promise<void> {
     memberCampaigns,
     memberChains,
     memberFollows,
+    positionReactions,
     discoveryQueue,
     campaignQuestions,
     memberConvictions,
@@ -495,6 +496,7 @@ async function main(): Promise<void> {
     memberCampaigns,
     memberChains,
     memberFollows,
+    positionReactions,
     // The Bots screen's standing words (#8254): the same poll and holds the ops panel reads.
     readBotsStanding: () => ({
       processMode: insightsBridge.botsProcessMode(),

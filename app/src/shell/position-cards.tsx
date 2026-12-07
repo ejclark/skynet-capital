@@ -7,6 +7,7 @@ import { held } from "../live/quantity";
 import { withMinus } from "../ui";
 import { greeksParts, type HoldingGreeks } from "./holding-decay";
 import { positionAnchor } from "./position-anchor";
+import { PositionReactions } from "./position-reactions";
 import {
   Bracketed,
   dayChange,
@@ -136,6 +137,15 @@ export function PositionCards({
               {greeks.theta || greeks.delta ? <GreeksLine {...greeks} /> : null}
             </Link>
             {guide?.(p)}
+            {/* The league's reactions, the phone's compact form (#7820): a sibling of the link,
+                like the guidance line, so its controls stay buttons. */}
+            <PositionReactions
+              deskId={deskId}
+              symbol={p.symbol}
+              display={p.display}
+              own={canTrade}
+              compact
+            />
           </li>
         );
       })}
