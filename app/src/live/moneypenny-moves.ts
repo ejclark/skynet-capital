@@ -1,4 +1,3 @@
-import type { MpMessage } from "./moneypenny";
 import { CONVICTION_CHIPS } from "./moneypenny-conviction";
 import { SUBMIT } from "./moneypenny-filing";
 import { FOLLOWUP_CHIPS } from "./moneypenny-followup";
@@ -6,6 +5,7 @@ import { linkPieces, pivotOf } from "./moneypenny-links";
 import { RESEARCH_ASK_CHIPS } from "./moneypenny-research";
 import { PLAY_SCENE, sceneChoiceMoves } from "./moneypenny-scene";
 import { type Chip, chipsFor, FILING_ASK, type Flow, isAnswerFailed } from "./moneypenny-script";
+import type { MpMessage } from "./moneypenny-types";
 
 /**
  * HER MOVES AND HER LATEST LINE, AS DATA (#7487 slice 2, the dock). The rail worked these out

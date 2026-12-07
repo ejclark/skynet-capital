@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { fetchFeedbackIndex } from "../live/feedback";
-import type { CardFiling } from "../live/moneypenny";
+import type { CardFiling } from "../live/moneypenny-types";
 import { statusWords } from "./feedback-recent";
 
 /**
