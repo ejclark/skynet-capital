@@ -1,4 +1,4 @@
-import type { MpMessage } from "../../src/live/moneypenny";
+import type { MpMessage } from "../../src/live/moneypenny-types";
 import { cardIndex, revealCard } from "../../src/shell/mp-card";
 
 // #7614: a parked card's buttons sit on the card, and the pane scrolls to a card it cannot see.
