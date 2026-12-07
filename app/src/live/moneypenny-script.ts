@@ -154,15 +154,20 @@ export function draftCard(draft: {
   return `[${draft.kind}] ${draft.title}\n\n${draft.details}${known}${similar}${DRAFT_ASK}`;
 }
 
-/** The card's one line of consent (#7541) — only while the draft waits on the member's tap. */
-const DRAFT_ASK = "\n\n— nothing is filed until you send it.";
-/** The line cards carried before #7541; saved conversations still hold it. */
-const OLD_DRAFT_ASK = `\n\n— reply "submit" to file it, or "never mind" to drop it.`;
+/** The card's one line of consent (#7541) — only while the draft waits on the member's tap. Its
+ *  verb is the one word that files (`SUBMIT`, #7935): "send" files nothing (#8989). */
+const DRAFT_ASK = "\n\n— nothing is filed until you submit it.";
+/** The lines cards carried before; saved conversations still hold them: before #7541, and
+ *  between #8920 and #8989. */
+const OLD_DRAFT_ASKS = [
+  `\n\n— reply "submit" to file it, or "never mind" to drop it.`,
+  "\n\n— nothing is filed until you send it.",
+];
 
 /** A card with a stamp (#8673), without its consent line: the stamp at its foot says where the
  *  filing stands instead, so the card never says "nothing is filed" above "Filed as issue #N". */
 export function settledCard(text: string): string {
-  for (const ask of [DRAFT_ASK, OLD_DRAFT_ASK])
+  for (const ask of [DRAFT_ASK, ...OLD_DRAFT_ASKS])
     if (text.endsWith(ask)) return text.slice(0, -ask.length);
   return text;
 }

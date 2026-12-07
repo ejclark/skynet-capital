@@ -10,7 +10,7 @@ import { statusWords } from "./feedback-recent";
  * could not tell, scrolling back, whether a card was still waiting on their tap or already filed,
  * so they asked whether to file it again. The card now ends with one line that says which:
  *
- * - **Waiting**: no stamp. The card's own consent line ("nothing is filed until you send it",
+ * - **Waiting**: no stamp. The card's own consent line ("nothing is filed until you submit it",
  *   #7541) and its Submit / Never mind buttons say it, once. Once the tap is gone (a reload drops
  *   the parked draft) the card reads **Not filed**: it never was.
  * - **Filed as issue #N**: the number links to the issue, and the words after it are the same

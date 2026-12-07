@@ -77,7 +77,7 @@ describe("MoneypennyDock — where a filing's card stands", () => {
   it("a waiting draft keeps its one consent line and buttons, and carries no stamp", async () => {
     serve();
     await draftIt();
-    expect(card()).toHaveTextContent("nothing is filed until you send it.");
+    expect(card()).toHaveTextContent("nothing is filed until you submit it.");
     expect(card()).not.toHaveTextContent("Not filed");
     expect(card()).not.toHaveTextContent("Filed as");
     expect(screen.getByRole("button", { name: "Submit" })).toBeInTheDocument();
