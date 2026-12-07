@@ -5,6 +5,7 @@ import type { AlpacaTradingTransport } from "../../src/alpaca/trading-transport.
 import type { JsonResponse } from "../../src/http/fetch-json.js";
 import type { Participant } from "../../src/participants/participant.js";
 import { resolveDeskTrading } from "../../src/server/account-identity-gate.js";
+import { closesEntryOrderIdOf } from "../../src/trading/close-order-id.js";
 
 /**
  * THE SHARE DESK'S EXECUTION SEAM — the review screen is a courtesy, this re-check is the gate:
@@ -216,5 +217,44 @@ describe("resolveDeskTrading", () => {
     await desk.submit({ participantId: "ann", symbol: "NVDA", quantity: 1, action: "sell" }, "ann");
     expect(audited[0]).toMatchObject({ code: "101", intent: "open", side: "buy" });
     expect(audited[1]).toMatchObject({ code: "102", intent: "close", side: "sell" });
+  });
+});
+
+describe("a sell that names the buy it closes (#5967)", () => {
+  const held = [{ symbol: "NVDA", qty: "10", avg_entry_price: "100", market_value: "1000" }];
+
+  it("stamps that buy's id into the order's client_order_id, and sells the same shares", async () => {
+    const { desk, orders } = makeService({ positions: held });
+    const result = await desk.submit(
+      {
+        participantId: "ann",
+        symbol: "NVDA",
+        quantity: 4,
+        action: "sell",
+        closesEntryOrderId: "buy-c",
+      },
+      "ann",
+    );
+    expect(result.ok).toBe(true);
+    const body = orders[0]?.body as { client_order_id?: string };
+    expect(body).toMatchObject({ symbol: "NVDA", qty: 4, side: "sell" });
+    expect(closesEntryOrderIdOf(body.client_order_id)).toBe("buy-c");
+  });
+
+  it("sends no client_order_id on a sell that names no buy, or on a buy", async () => {
+    const { desk, orders } = makeService({ positions: held });
+    await desk.submit({ participantId: "ann", symbol: "NVDA", quantity: 1, action: "sell" }, "ann");
+    await desk.submit(
+      {
+        participantId: "ann",
+        symbol: "NVDA",
+        quantity: 1,
+        action: "buy",
+        closesEntryOrderId: "buy-c",
+      },
+      "ann",
+    );
+    expect(orders).toHaveLength(2);
+    for (const order of orders) expect(order.body).not.toHaveProperty("client_order_id");
   });
 });
