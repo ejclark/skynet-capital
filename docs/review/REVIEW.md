@@ -3,7 +3,7 @@
 **Read by:** the pre-merge reviewer, on every code PR, from the base commit, so a PR cannot change
 its own rules. Docs-only PRs are not reviewed.
 
-**Size:** 3,531 characters, held under 4,000 by `tests/arch/review-rules.spec.ts`.
+**Size:** 3,746 characters, held under 4,000 by `tests/arch/review-rules.spec.ts`.
 
 Read the diff first, then the files it touches as they stand at the PR's head. Report what would go
 wrong after merge, with a concrete failure: the input or state, and the wrong result. Zero findings
@@ -17,7 +17,9 @@ meet, member copy that states something false. Ask three questions of every chan
 1. For every check the diff adds or changes, name the signal it reads against the real effect it
    claims. Report it when the signal can be true while the effect is not.
 2. For every read that feeds a verdict, say what it returns when it fails or its window holds no
-   sample. Report it if that equals the all-clear answer.
+   sample. Report it if that equals the all-clear answer. Say too what it returns while still
+   loading, and when its key is missing from a list that is not complete. Report it when any of
+   these reads as a definite negative ("no seat", "names no stock", "cleaned up").
 3. When the diff adds a new way to close, park, label or exempt something, grep every reader of that
    state and say what each now sees.
 
