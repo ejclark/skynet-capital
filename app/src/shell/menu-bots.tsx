@@ -21,8 +21,9 @@ import { InlineResult } from "../ui";
  * checks again. Settings keeps the full switch and the whole Mission Control panel (IA §5.2:
  * "Mission Control never leaves Settings" — the panel; only its one emergency switch is echoed).
  *
- * Halted reads by word and shape, never colour alone (docs/BRAND.md → Accessibility): `● Trading`
- * and `■ Suspended`, and the fleet hold heads the block as `■ ALL BOTS SUSPENDED`. The word is the
+ * Halted reads by word and shape, never colour alone (docs/BRAND.md → Accessibility): `● Trading`,
+ * `◐ Watching` / `◐ Exits only` (a hold short of a suspend, #8999) and `■ Suspended`, and the fleet
+ * hold heads the block as `■ ALL BOTS SUSPENDED`. The word is the
  * one Settings and Mission Control already use; "Paused" means a playbook that keeps its exits.
  *
  * The reads share the Settings page's query keys, so one flip refreshes both places, and they run
@@ -35,14 +36,42 @@ export function switchableBots(accounts: readonly OwnedAccount[]): readonly Owne
   return accounts.filter((a) => a.kind === "bot" && a.suspended !== undefined);
 }
 
-function StateMark({ halted }: { readonly halted: boolean }): ReactElement {
-  return halted ? (
-    <span className="mm-bot-state mm-bot-state--halted">
-      <span aria-hidden="true">■</span> Suspended
-    </span>
-  ) : (
-    <span className="mm-bot-state mm-bot-state--on">
-      <span aria-hidden="true">●</span> Trading
+/**
+ * What the row says the bot is doing — the strictest hold wins (#8999). "Trading" is a claim that
+ * the bot places orders, so it is said only when nothing holds it: its own suspend or the fleet
+ * hold ("Suspended"), its owner's watch only ("Watching", places nothing, exits included), or its
+ * owner's stop opening or a tripped breaker ("Exits only", still sells what it holds). The words
+ * are the Bots screen's own (src/server/ops-status-service.ts `botStanding`), so the two surfaces
+ * never disagree about one bot. The house mode is not in this menu's payloads, so a house watching
+ * every bot is said on the Bots screen, not here.
+ */
+type BotRowState =
+  | { readonly kind: "suspended"; readonly why?: string }
+  | { readonly kind: "watching"; readonly why: string }
+  | { readonly kind: "exits"; readonly why: string }
+  | { readonly kind: "trading" };
+
+function botRowState(bot: OwnedAccount, fleetSuspended: boolean): BotRowState {
+  if (bot.suspended === true) return { kind: "suspended" };
+  if (fleetSuspended) return { kind: "suspended", why: "Held by the fleet-wide suspend" };
+  if (bot.settings?.watchOnly) return { kind: "watching", why: "Its owner set it to watch only" };
+  if (bot.breaker) return { kind: "exits", why: `Held by the ${bot.breaker} breaker` };
+  if (bot.settings?.holdOpens) return { kind: "exits", why: "Its owner stopped new positions" };
+  return { kind: "trading" };
+}
+
+const MARKS: Record<BotRowState["kind"], { mark: string; word: string; tone: string }> = {
+  suspended: { mark: "■", word: "Suspended", tone: "halted" },
+  watching: { mark: "◐", word: "Watching", tone: "held" },
+  exits: { mark: "◐", word: "Exits only", tone: "held" },
+  trading: { mark: "●", word: "Trading", tone: "on" },
+};
+
+function StateMark({ state }: { readonly state: BotRowState }): ReactElement {
+  const { mark, word, tone } = MARKS[state.kind];
+  return (
+    <span className={`mm-bot-state mm-bot-state--${tone}`}>
+      <span aria-hidden="true">{mark}</span> {word}
     </span>
   );
 }
@@ -58,14 +87,14 @@ function BotRow({
   readonly busy: boolean;
   readonly onFlip: (bot: OwnedAccount) => void;
 }): ReactElement {
-  const halted = fleetSuspended || bot.suspended === true;
+  const state = botRowState(bot, fleetSuspended);
   return (
     <li className="mm-bot">
       <span className="mm-bot-who">
         <span className="mm-bot-name">{bot.name}</span>
-        <StateMark halted={halted} />
-        {fleetSuspended && !bot.suspended ? (
-          <span className="mm-bot-note">Held by the fleet-wide suspend</span>
+        <StateMark state={state} />
+        {state.kind !== "trading" && state.why ? (
+          <span className="mm-bot-note">{state.why}</span>
         ) : null}
       </span>
       <button
