@@ -468,8 +468,10 @@ echo '{"number":7}'
     const run = (left: string) =>
       spawnSync(process.execPath, [probe, "sweep"], {
         cwd: dir,
+        // hermetic: under the pre-push hook an inherited GIT_DIR outranks cwd, so the caller line
+        // would name the pusher's branch and miss the pattern below (governed cycle 18).
         env: {
-          ...process.env,
+          ...hermeticGitEnv(),
           PATH: `${dir}:${process.env.PATH}`,
           GH_TOKEN: "stub",
           GITHUB_REPOSITORY: "o/r",
