@@ -23,6 +23,14 @@ const API_VERSION = "2022-11-28";
 // 2026-03-10. An endpoint added after 2022-11-28 can live only under the newer version, so a 404
 // is retried once there before it is reported. Wrong if the retry 404s too: then it is the token.
 const NEWER_VERSION = "2026-03-10";
+// #6883: the documented path takes the numeric user id, which every attempt so far used. The one
+// cheap variant nobody had tried is the username form every other user-project REST route takes
+// (`/users/{username}/projectsV2/{n}/fields` reads fine with this token), so a view refused on
+// both versions is tried once more there. Wrong if it 404s too: then only the token is left.
+const pathsFor = (userId, number) => [
+  `/users/${userId}/projectsV2/${number}/views`,
+  `/users/${OWNER}/projectsV2/${number}/views`,
+];
 const gh = (args, opts) => withRetry(() => sh("gh", args, opts));
 const rest = (args, opts, version = API_VERSION) =>
   gh(["api", "-H", `X-GitHub-Api-Version: ${version}`, ...args], opts);
@@ -32,6 +40,20 @@ function whyItFailed(err) {
   const status = String(err?.stderr ?? "").trim() || String(err?.message ?? "").split("\n")[0];
   const body = String(err?.stdout ?? "").trim() || "(no body)";
   return `${status} — GitHub said: ${body}`;
+}
+
+// Which kind of token is this? A classic PAT answers with its scopes in `X-OAuth-Scopes`; a
+// fine-grained one sends no such header. Scope names are not secret; the token never prints.
+try {
+  const head = gh(["api", "-i", "/user"]).split(/\r?\n\r?\n/)[0];
+  const scopes = /^x-oauth-scopes:\s*(.*)$/im.exec(head)?.[1]?.trim();
+  console.log(
+    scopes === undefined
+      ? "token: no X-OAuth-Scopes header (not a classic PAT)"
+      : `token: classic PAT, scopes: ${scopes || "(none)"}`,
+  );
+} catch (err) {
+  console.log(`could not read the token's kind (${whyItFailed(err)}) — carrying on`);
 }
 
 try {
@@ -71,24 +93,32 @@ console.log(`existing views: ${existing.join(", ") || "(none)"}`);
 
 const failed = [];
 for (const { name, body } of viewsToCreate(existing, fieldIds)) {
-  const path = `/users/${userId}/projectsV2/${project.number}/views`;
-  const post = (version) =>
-    rest(["-X", "POST", path, "--input", "-"], { input: JSON.stringify(body) }, version);
+  const tries = pathsFor(userId, project.number).flatMap((path, i) =>
+    (i === 0 ? [API_VERSION, NEWER_VERSION] : [NEWER_VERSION]).map((version) => ({
+      path,
+      version,
+    })),
+  );
   let lastErr;
-  for (const version of [API_VERSION, NEWER_VERSION]) {
+  for (const { path, version } of tries) {
     try {
-      console.log(`created view "${name}" (API ${version}): ${post(version)}`);
+      const out = rest(
+        ["-X", "POST", path, "--input", "-"],
+        { input: JSON.stringify(body) },
+        version,
+      );
+      console.log(`created view "${name}" (POST ${path}, API ${version}): ${out}`);
       lastErr = undefined;
       break;
     } catch (err) {
       lastErr = err;
-      console.log(`view "${name}" refused under API ${version}: ${whyItFailed(err)}`);
+      console.log(`view "${name}" refused at ${path} under API ${version}: ${whyItFailed(err)}`);
       if (!/HTTP 404/.test(String(err?.stderr ?? ""))) break;
     }
   }
   if (lastErr) {
     failed.push(name);
-    console.log(`FAILED view "${name}": POST ${path}`);
+    console.log(`FAILED view "${name}" on every path tried`);
     console.log(`  body sent: ${JSON.stringify(body)}`);
   }
 }

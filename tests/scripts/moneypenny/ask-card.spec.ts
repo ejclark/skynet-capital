@@ -5,10 +5,9 @@ import {
   assignmentComment,
   cardOf,
   cardTwin,
-  missingParts,
   NO_DEFAULT_SILENCE,
-  parseAsk,
 } from "../../../scripts/moneypenny/ask-card.mjs";
+import { missingParts, parseAsk } from "../../../scripts/moneypenny/ask-parse.mjs";
 import { withLaneAsk } from "../../../scripts/moneypenny/decision-callout.mjs";
 
 // #6953 slice 3: the assignment comment carries the whole callout as a card, not its first line.
