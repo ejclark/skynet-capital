@@ -11,8 +11,8 @@ import {
   targetLine,
 } from "../live/book-health";
 import type { PlaybookMetricsView } from "../live/playbook-performance";
+import { signedMoney } from "../ui";
 import { PlayLink } from "./balance-findings";
-import { signedMoney } from "./option-preview";
 
 /**
  * ONE ROW PER PLAY, MOST IDLE FIRST (#5493 slice 3, AC 5: "then plays by idle share; the desktop

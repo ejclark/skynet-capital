@@ -1,8 +1,7 @@
 import type { ReactElement } from "react";
 import type { PlaybookFunnelRowView, PlaybookMetricsView } from "../live/playbook-performance";
 import { money } from "../live/ticket";
-import { EnvPill, signedPercent } from "../ui";
-import { signedMoney } from "./option-preview";
+import { EnvPill, signedMoney, signedPercent } from "../ui";
 
 /**
  * YOUR ACCOUNT ON THIS PLAYBOOK (#3665 slice 3) and THE HOUSE ON THIS PLAYBOOK (slice 4) — two

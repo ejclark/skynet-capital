@@ -4,7 +4,9 @@ import {
   MINUS,
   percentTone,
   priceDollars,
+  signedMoney,
   signedPercent,
+  signedPriceDollars,
   signedWholeDollars,
   signOf,
   wholeDollars,
@@ -130,6 +132,35 @@ describe("priceDollars", () => {
 
   it("puts a real minus ahead of the $ below zero", () => {
     expect(priceDollars(-2.5)).toBe(`${MINUS}$2.50`);
+  });
+});
+
+describe("signedMoney", () => {
+  it("writes a gain and a loss to the cent, the loss with a real minus", () => {
+    expect(signedMoney(18.4)).toBe("+$18.40");
+    expect(signedMoney(-5)).toBe(`${MINUS}$5.00`);
+    expect(signedMoney(-1_234.5)).toBe(`${MINUS}$1,234.50`);
+    expect(signedMoney(-5)).not.toContain("-");
+  });
+
+  it("signs from the cent it prints, so drift or a sub-cent move reads '$0.00'", () => {
+    expect(signedMoney(0)).toBe("$0.00");
+    expect(signedMoney(-0.004)).toBe("$0.00");
+    expect(signedMoney(0.004)).toBe("$0.00");
+    expect(signedMoney(-1e-17)).toBe("$0.00");
+  });
+});
+
+describe("signedPriceDollars", () => {
+  it("writes a gain or a loss like a price — cents only when it has them", () => {
+    expect(signedPriceDollars(-295)).toBe(`${MINUS}$295`);
+    expect(signedPriceDollars(200)).toBe("+$200");
+    expect(signedPriceDollars(5_512.4)).toBe("+$5,512.40");
+  });
+
+  it("signs from the cent it prints, so a sub-cent move never reads '−$0'", () => {
+    expect(signedPriceDollars(0)).toBe("$0");
+    expect(signedPriceDollars(-0.001)).toBe("$0");
   });
 });
 

@@ -3,7 +3,7 @@ import type { OptionPreview, OptionTicketResult } from "../live/options";
 import type { SentOrder } from "../live/order-receipt";
 import { daysToExpiry, expiresIn } from "../live/straddle";
 import { money, orderTypeLabel, tifLabel } from "../live/ticket";
-import { signOf } from "../ui";
+import { signedMoney } from "../ui";
 import { DisarmNote, GateHead, keepFocus } from "./gate-frame";
 import { PayoffChart } from "./payoff-chart";
 
@@ -71,15 +71,6 @@ function PayoffGrid({ preview }: { readonly preview: OptionPreview }): ReactElem
 export function percent(fraction: number): string {
   const pct = fraction * 100;
   return `${pct >= 10 || pct === 0 ? Math.round(pct) : pct.toFixed(1)}%`;
-}
-
-/** A signed dollar figure — the sign is a word-level cue, never a hue (a standing reader is
- *  red/green colourblind), so the plus is written out and a loss carries the real minus (#5204). */
-export function signedMoney(value: number): string {
-  // Signed from the cent it prints, like `signedPercent`: float drift (-1e-17) or a sub-cent move
-  // reads "$0.00", never "−$0.00" claiming a loss the figure does not show.
-  const cents = Math.round(value * 100) / 100;
-  return `${signOf(cents)}${money(Math.abs(cents))}`;
 }
 
 /** The contract's quoted greeks in the desk's own units, "—" where the feed had none. */

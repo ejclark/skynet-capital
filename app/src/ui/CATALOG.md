@@ -24,9 +24,9 @@ sentence, props read from the source (best-effort), first real call site, `@when
 
 - file: `app/src/ui/numbers.ts`
 - job: The real minus sign (U+2212), for any figure that is below zero.
-- exports: `MINUS`, `withMinus`, `signOf`, `signedPercent`, `percentTone`, `axisDollars`, `wholeDollars`, `signedWholeDollars`, `priceDollars`, `fractionPercent`
+- exports: `MINUS`, `withMinus`, `signOf`, `signedPercent`, `percentTone`, `axisDollars`, `wholeDollars`, `signedWholeDollars`, `priceDollars`, `signedMoney`, `signedPriceDollars`, `fractionPercent`
 - kind: `value`
-- importers: 29
+- importers: 33
 - usage: `return `${value < 0 ? MINUS : "+"}$${body}`;` — `app/src/live/order-facts.ts:53`
 - when not to use: the character is a range or a compound ("Sep 1–2", "S&P-500") — that is a dash or a hyphen, not a sign.
 

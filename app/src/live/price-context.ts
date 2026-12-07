@@ -1,3 +1,4 @@
+import { priceDollars } from "../ui/numbers";
 import type { Bar } from "./bars";
 import type { ChainRow } from "./options";
 
@@ -93,8 +94,7 @@ export const money2 = (x: number) =>
   `$${x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
 
 /** A strike reads as "$80", or "$82.50" when it has cents. */
-export const strikeMoney = (x: number) =>
-  Number.isInteger(x) ? `$${x.toLocaleString("en-US")}` : money2(x);
+export const strikeMoney = priceDollars;
 
 /** "3.2k", "940", "1.1M" — a contract count at a glance. */
 export const contractsText = (n: number) =>

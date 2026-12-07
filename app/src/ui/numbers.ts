@@ -111,6 +111,29 @@ export function priceDollars(value: number): string {
 }
 
 /**
+ * A gain or a loss to the cent with its sign written out: "+$18.40", "−$5.00". Signed from the cent
+ * it prints, like `signedPercent`: float drift (-1e-17) or a sub-cent move reads "$0.00", never
+ * "−$0.00" claiming a loss the figure does not show.
+ *
+ * @whenNot the figure reads in whole dollars (a scorecard, a budget) — use `signedWholeDollars`.
+ */
+export function signedMoney(value: number): string {
+  const cents = Math.round(value * 100);
+  return `${signOf(cents)}$${CENTS.format(Math.abs(cents) / 100)}`;
+}
+
+/**
+ * A gain or a loss written like a price, cents only when it has them: "−$295", "+$5,512.40", "$0".
+ * Signed from the cent it prints, so a sub-cent move never reads "−$0".
+ *
+ * @whenNot every figure in the column needs the same two places — use `signedMoney`.
+ */
+export function signedPriceDollars(value: number): string {
+  const cents = Math.round(value * 100);
+  return `${signOf(cents)}${priceDollars(Math.abs(cents) / 100)}`;
+}
+
+/**
  * A share of a whole, given as a fraction, unsigned: `fractionPercent(0.125, 1)` → "12.5%".
  *
  * @whenNot the figure is a change (a return, a move) — sign it with `signedPercent`, which takes
