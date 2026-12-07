@@ -12,6 +12,9 @@
 //
 // Grown from where the audit's deep pass found what the standard pass missed (2026-10-27: every
 // defect the deep tier alone caught sat under src/trading, src/storage, src/server or pipeline.yml).
+// The src/observatory/ rows came later (#8084, 2026-11-23): on the P0 capital-flow fix #7735 the
+// standard pass found 1 of 2 confirmed defects, the deep pass both. They name modules, never the
+// folder: each does P&L, balance or position arithmetic, and the folder's other files are views.
 
 /** Path prefixes where a wrong line costs money, state or access. */
 export const DEEP_ROOTS = [
@@ -30,6 +33,13 @@ export const DEEP_ROOTS = [
   "app/src/live/",
   ".github/workflows/",
   "scripts/bots-",
+  "src/observatory/capital-flow",
+  "src/observatory/broker-positions",
+  "src/observatory/broker-sync",
+  "src/observatory/booked-records",
+  "src/observatory/month-return-sync",
+  "src/observatory/option-fill-cost",
+  "src/observatory/history-metrics",
 ];
 
 /** Prefixes that hold no code: research ledgers and digests, and proposal JSON CI already validates. */
