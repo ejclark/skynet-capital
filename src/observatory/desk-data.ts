@@ -1,3 +1,4 @@
+import { closesEntryOrderIdOf } from "../trading/close-order-id.js";
 import { LIFECYCLE_STATUS } from "../trading/option-lifecycle.js";
 import { contractMultiplier } from "../trading/option-symbols.js";
 import type { TicketContext } from "../trading/order-ticket.js";
@@ -79,6 +80,9 @@ export function fillsFrom(
     .map((row) => {
       const scale = contractMultiplier(row.symbol);
       const tag = row.orderId ? playbookTags?.get(row.orderId) : undefined;
+      // A desk close stamped the buy it closes into its client order id (#5967); the matcher
+      // books the sale against that buy first. Any other id (a bot's, none) names nothing.
+      const closes = closesEntryOrderIdOf(row.clientOrderId);
       return {
         symbol: row.symbol,
         side: row.side as "buy" | "sell",
@@ -91,6 +95,7 @@ export function fillsFrom(
         ...(tag?.playbookMode ? { playbookMode: tag.playbookMode } : {}),
         ...(tag?.initiator ? { initiator: tag.initiator } : {}),
         ...(row.orderId ? { orderId: row.orderId } : {}),
+        ...(closes ? { closesEntryOrderId: closes } : {}),
       };
     });
 }
