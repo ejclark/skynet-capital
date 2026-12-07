@@ -50,6 +50,19 @@ const sample = (at: string, equity: number, cash: number): EquitySample => ({
   realizedPl: 0,
 });
 
+// A lifecycle row as production writes it: through the real parser and ledger writer, so a
+// date-only activity carries the end-of-day stamp.
+const lifecycleRow = (
+  activity_type: string,
+  symbol: string,
+  date: string,
+  qty = "1",
+): TradeActivityRecord => {
+  const parsed = parseLifecycleActivity({ id: "act-9", activity_type, symbol, qty, date });
+  if (!parsed) throw new Error("precondition: the row parses");
+  return lifecycleLedgerRecord(parsed, "human-dana");
+};
+
 describe("witnesses", () => {
   it("agrees when a top-up moves cash and equity together", () => {
     expect(witnesses(flow(300_000, 300_000))).toBe("agree");
@@ -229,17 +242,8 @@ describe("a covered call assigned away, flattening the book", () => {
 // reset's cash does not match. Driven through the real parser and ledger writer, so the rows carry
 // the end-of-day stamp production gives a date-only activity.
 describe("a genuine reset the day after an expiry or assignment (#8083)", () => {
-  const friday = (activity_type: string, symbol: string, qty = "1"): TradeActivityRecord => {
-    const parsed = parseLifecycleActivity({
-      id: "act-9",
-      activity_type,
-      symbol,
-      qty,
-      date: "2026-10-23",
-    });
-    if (!parsed) throw new Error("precondition: the row parses");
-    return lifecycleLedgerRecord(parsed, "human-dana");
-  };
+  const friday = (activity_type: string, symbol: string, qty = "1"): TradeActivityRecord =>
+    lifecycleRow(activity_type, symbol, "2026-10-23", qty);
   const expiry = friday("OPEXP", "AAPL261023P00420000");
   const assigned = friday("OPASN", "AAPL261023P00420000");
   // The issue's net-short refund: puts marked at −$320k, topped up to $1M on Saturday afternoon.
@@ -382,15 +386,96 @@ describe("censusMarkdown", () => {
 // for a net-short one. These genuine resets run through the detector itself, so the census grades
 // exactly the line production would record.
 describe("a genuine reset, as the detector records it", () => {
-  const reset = (equity: number, cash: number, to = 1_000_000): CapitalFlow => {
+  // `records` is the journal the detector reads, as production would hand it: fills in the window
+  // and lifecycle rows near it. The later sample is the reset's own: every position cleared, so
+  // equity and cash both sit at the new starting line whatever traded before it.
+  const reset = (
+    equity: number,
+    cash: number,
+    to = 1_000_000,
+    records: readonly TradeActivityRecord[] = [],
+  ): CapitalFlow => {
     const line = inferCapitalFlow(
       sample("2026-10-20T14:00:00.000Z", equity, cash),
       sample("2026-10-20T14:05:00.000Z", to, to),
-      [],
+      records,
     );
     if (!line) throw new Error("the detector recorded nothing");
     return line;
   };
+
+  // #7731 — every earlier fix here was proven on one clean scenario (a lone reset, an empty journal)
+  // and an ordinary companion event in the window still reached the old wrong verdict (#8064 a fill
+  // before the reset, #8083 an expiry the day before). So each genuine reset is crossed with each
+  // companion event a real window carries, all through the detector.
+  const fill = (side: "buy" | "sell", dollars: number, orderId: string): TradeActivityRecord => ({
+    orderId,
+    participantId: "human-dana",
+    symbol: "SPY",
+    side,
+    quantity: dollars / 500,
+    filledQuantity: dollars / 500,
+    price: 500,
+    status: "filled",
+    at: "2026-10-20T14:01:00.000Z",
+    source: "stream",
+  });
+  const resets = [
+    { book: "net-long, reset down", equity: 1_300_000, cash: 500_000 },
+    { book: "net-short, topped up", equity: 700_000, cash: 1_020_000 },
+    { book: "flat, topped up", equity: 700_000, cash: 700_000 },
+  ] as const;
+  const events: readonly { event: string; records: readonly TradeActivityRecord[] }[] = [
+    { event: "no companion event", records: [] },
+    { event: "a $50,000 buy before it", records: [fill("buy", 50_000, "m-buy-50k")] },
+    { event: "a $1,500 buy before it", records: [fill("buy", 1_500, "m-buy-1.5k")] },
+    { event: "a $200,000 sell before it", records: [fill("sell", 200_000, "m-sell-200k")] },
+    {
+      event: "an expiry the day before",
+      records: [lifecycleRow("OPEXP", "AAPL261019P00420000", "2026-10-19")],
+    },
+    {
+      event: "an assignment the day before",
+      records: [lifecycleRow("OPASN", "AAPL261019P00420000", "2026-10-19")],
+    },
+  ];
+  const matrix = resets.flatMap((r) => events.map((e) => ({ ...r, ...e })));
+
+  it.each(matrix)("agrees on a $book reset with $event", ({ equity, cash, records }) => {
+    const line = reset(equity, cash, 1_000_000, records);
+    expect(witnesses(line, records)).toBe("agree");
+  });
+
+  it("keeps the all-clear across the whole matrix, the journal read", () => {
+    const journal = events.flatMap((e) => e.records);
+    const lines = matrix.map(({ equity, cash, records }) =>
+      reset(equity, cash, 1_000_000, records),
+    );
+    const census = censusFlows(lines, weekIn, journal);
+    expect(census).toMatchObject({
+      lines: matrix.length,
+      agree: matrix.length,
+      disagree: 0,
+      lifecycleExplained: 0,
+      recommendedFloor: 1_000,
+      agreeDropped: 0,
+    });
+    const text = censusMarkdown(census);
+    expect(text).not.toContain("A disagreeing line clears");
+    expect(text).toContain("Every line's witnesses agree: keep today's rule.");
+  });
+
+  it("still withholds the all-clear when a real false line sits among them (the control)", () => {
+    // The #7730 put assignment on a down day is not capital: the matrix must not wash it out.
+    const journal = [...events.flatMap((e) => e.records), assignment];
+    const lines = [
+      ...matrix.map(({ equity, cash, records }) => reset(equity, cash, 1_000_000, records)),
+      assignedOnADownDay(),
+    ];
+    const census = censusFlows(lines, weekIn, journal);
+    expect(census).toMatchObject({ agree: matrix.length, disagree: 1, lifecycleExplained: 1 });
+    expect(censusMarkdown(census)).not.toContain("keep today's rule");
+  });
 
   it("agrees on a net-long book reset back down: cash rises while equity falls", () => {
     const line = reset(1_300_000, 500_000);
