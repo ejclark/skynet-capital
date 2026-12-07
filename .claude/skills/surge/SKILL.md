@@ -88,6 +88,12 @@ its prompt to cut and push only that branch. A child created without them has no
 to, and its own `add_repo` is refused by its permission classifier: on 2026-11-24 six children
 in a row (three at 03:29Z, three at 04:01Z) built or diagnosed, then stalled unable to push, and
 were respawned at 04:18Z.
+**Every child reports back on #4153.** End each brief with: "when done, post a footed
+`surge-report` comment on #4153 (`node scripts/issues.mjs update 4153 --comment-file <f>`):
+issue, PR, merged / armed / blocked, one line why." A cloud child sends the orchestrator no
+note when it ends, and a desktop orchestrator cannot message it back, so GitHub is the one channel
+both ends read; each check-in reads these comments next to the PR list. (2026-12-07: eight
+wave-1 children launched from a desktop session with no way back.)
 Sources, in pull order (`npm run rank`):
 
 - **The Ready queue** — `/work-issues` in each child, one issue per child. The orchestrator
@@ -128,7 +134,14 @@ findings (2026-10-27: one local batch + four children).
 
 ## 3. Check in every ~2h
 
-One `send_later` per check-in. Each posts a short footed comment on #4153 (shape: the 2026-10-26
+**Run the orchestrator in the cloud** (CLAUDE.md: sessions run in the cloud by default): there
+`send_later` schedules each check-in and the session survives the lid closing. A desktop session
+has no `send_later`; there, `CronCreate` one recurring job (every 2h, off the :00 and :30 marks)
+whose prompt is self-contained (the end time, the wave-1 issues, what to post and when to launch
+the next wave) and deletes itself after the reset, plus `request_keep_awake`. It still
+dies with the app or a closed lid, so say so in the launch report. (2026-12-07: the skill named
+only `send_later`, the desktop orchestrator could not schedule a check-in, and the plan said so
+only after Eric asked.) Each check-in posts a short footed comment on #4153 (shape: the 2026-10-26
 17:54Z check-in): shipped since the last one, self-readies and refutations, stranded PRs, what is
 running, WIP against the cap of 6, and clicks owed. Check the dial still reads surge and `main` has no
 reverts.
