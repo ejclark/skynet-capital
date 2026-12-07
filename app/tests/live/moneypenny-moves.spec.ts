@@ -3,6 +3,7 @@ import { CONVICTION_CHIPS } from "../../src/live/moneypenny-conviction";
 import { FOLLOWUP_CHIPS } from "../../src/live/moneypenny-followup";
 import {
   BACK_TO_MAIN,
+  inFiling,
   justFiled,
   latestLine,
   type MoveState,
@@ -184,6 +185,54 @@ describe("justFiled and the filing moves after a filing", () => {
 
   it("a parked card's exits still win over the filing moves", () => {
     expect(labels(at({ justFiled: 42, parked: { ...base.parked, draft: true } }))).toEqual([
+      "Submit",
+      "Never mind",
+    ]);
+  });
+});
+
+// #7668: while the member files with her live, the canned moves ("How am I doing?", "File
+// feedback") are not moves of the filing already under way, so the row waits for her card.
+describe("inFiling — a filing under way with her live", () => {
+  const you = (text: string): MpMessage => ({ role: "user", text });
+  const her = (text: string): MpMessage => ({ role: "mp", text: `Moneypenny · ${text}` });
+
+  it("is on from the member's ask to file until her card lands", () => {
+    expect(inFiling([you("I want to file feedback")])).toBe(true);
+    expect(inFiling([you("I want to file feedback"), her("what's confusing?")])).toBe(true);
+    expect(
+      inFiling([
+        you("I want to file feedback"),
+        her("what's confusing?"),
+        you("the chips overlap"),
+        her("where does it bite?"),
+        you("on my phone, the trade form"),
+      ]),
+    ).toBe(true);
+    expect(
+      inFiling([you("I want to file feedback"), { role: "draft", text: "[bug] Chips overlap" }]),
+    ).toBe(false);
+  });
+
+  it("covers the after-filing moves' words too", () => {
+    expect(inFiling([you("I want to file new feedback")])).toBe(true);
+    expect(inFiling([you("I want to add something to issue #42")])).toBe(true);
+  });
+
+  it("lets the usual moves back once the conversation moves past a few of the member's lines", () => {
+    expect(inFiling([you("I want to file feedback"), you("one"), you("two"), you("three")])).toBe(
+      false,
+    );
+  });
+
+  it("is off for ordinary questions", () => {
+    expect(inFiling([you("How am I doing on my account?")])).toBe(false);
+    expect(inFiling([])).toBe(false);
+  });
+
+  it("empties the row while on, as the scripted feedback beat does", () => {
+    expect(movesFor(at({ filing: true }))).toEqual([]);
+    expect(labels(at({ filing: true, parked: { ...base.parked, draft: true } }))).toEqual([
       "Submit",
       "Never mind",
     ]);

@@ -4,7 +4,7 @@ import type { PointerEvent, ReactElement } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { myConvictionsKey } from "../live/member-convictions";
 import { formatTranscript, type MpMessage, useMoneypenny } from "../live/moneypenny";
-import { justFiled, latestLine, type Move, movesFor } from "../live/moneypenny-moves";
+import { inFiling, justFiled, latestLine, type Move, movesFor } from "../live/moneypenny-moves";
 import { isSceneKey } from "../live/moneypenny-scene";
 import { linesOf } from "../live/moneypenny-threads";
 import { stampTagged } from "../live/page-keys";
@@ -380,6 +380,7 @@ export function MoneypennyDock(): ReactElement {
     gameMaster,
     inScene: isSceneKey(thread?.key),
     ...(filedNow !== undefined ? { justFiled: filedNow } : {}),
+    filing: thread === undefined && inFiling(messages),
   });
   // A parked card's exits go on the card; the row keeps everything else (#7614).
   const parkedCard = draft || view || followup || research;

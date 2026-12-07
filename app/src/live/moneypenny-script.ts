@@ -188,6 +188,11 @@ export function isSetupAnswer(text: string): boolean {
 const FEEDBACK =
   /feedback|bug|broken|wrong|doesn'?t work|error|crash|idea|feature|confus|missing|wish|issue|stuck|file (it|an issue|one)/i;
 const BARE_FEEDBACK = /^i (want|would like|'?d like) to (file|give|leave|send)/i;
+
+/** A member's line that opens a filing with her: the "File feedback" move's own words, a bare
+ *  "i want to file…", or "i want to add something to issue #N" (#8674's move). */
+export const FILING_ASK =
+  /^i (want|would like|'?d like) to (file|give|leave|send|add something to issue)\b/i;
 const SETUP = /key|secret|alpaca|balance|connect|paper|onboard|set ?up|sign|account/i;
 
 export type Routed =
