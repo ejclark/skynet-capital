@@ -484,7 +484,9 @@ rules) stays in R&D. **Carry the reversal flag in his words:** #3623 (2026-09-23
 view/view content to research") placed "Subscribe as" in Research; this is the sixth home in four
 weeks (#881→#885→#3343→#3623→the bot's page); his 2026-09-26 "bolt on off to the side" is the newer
 word. The own-bot switch: from the Settings account card → beside Heartbeat; **Mission Control
-never leaves Settings**.
+never leaves Settings**. **Amended 2026-12-07 (#7673, shape B):** the own-bot switch and Mission Control's
+"Suspend every bot" are also echoed in the member menu, two taps from any page on a phone; the panel
+itself (per-bot rows for the league, the companion model, lifting the hold) stays on Settings.
 
 **Settled 2026-10-05 — the subscription row stays on R&D** (#4642's settled fork "Homes: configure
 on R&D → Playbooks; observe on Activity + Heartbeat. No new route", built in #4649). The move above
@@ -892,7 +894,7 @@ entities that have no page.
 | Market session clock | date (today · the session · next open) — the broker's hours from `GET /api/market/clock`, drawn on a local 30-second tick by `app/src/live/market-session.ts` (#8248: holidays and half days as the exchange set them; the half day, the viewer's local time and a table fallback said one tap down) | `session-status.tsx` (`__root.tsx`) — the status line: the clock strip made compact, "MARKET OPEN · 1h 28m left" over the session's track; the full clock and the next open one tap down, in place, while the line says only "Hide" (#3689: "static information that should always be visible" — kept, only smaller: #5037 round 2, question 9, Eric 2026-10-10: "secondary"; the widget rather than a badge of words, and said in one spot: #5075) | joint 12 (the book's cards, the working orders, the ticket); closure × clock 11/6 |
 | Ops status (fleet health) | none (fleet-wide) | folded into the status line (`fleet-health.tsx:116`; #1296 → #5037 round 2): words on the line only when degraded or unreadable, the rows one tap past the panel's summary | Ops status × Heartbeat ("is it just Sauron, or the fleet?"); fails closed (#1307) |
 | Moneypenny dock | member (× browser today) | `moneypenny-dock.tsx` (`__root.tsx`), under every page — the right rail until #7487 slice 2 | Me (§5.6) — the dock is its channel; its pane holds the conversation |
-| Member menu | member | `member-menu.tsx` (`__root.tsx`): the top bar's gear and sign-out folded into one button wearing the member's initial (#5037 round 2, question 9) | Settings · sign out |
+| Member menu | member | `member-menu.tsx` (`__root.tsx`): the top bar's gear and sign-out folded into one button wearing the member's initial (#5037 round 2, question 9); since #7673 it opens on *Your bots* (`menu-bots.tsx`): each owned bot's Suspend, and for the fleet owner the halt with its confirming step, two taps from any page | Settings · sign out · the own-bot switch (§5.2) · the fleet halt (Mission Control's one emergency switch, echoed) |
 | Not found | none | the router's default Not Found under `/app/*`; a plain-text 404 elsewhere — an honest answer to a dead link, kept (#8005 slice 1) | none |
 | Fleet controls (Mission Control) | none (fleet-wide, env-allowlist) | `mission-control.tsx` (`settings.tsx:437`) — Settings, never a page | the own-bot switch is a *different* entity (§5.2) |
 
