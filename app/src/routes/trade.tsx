@@ -11,7 +11,7 @@ import { carriedPlan, planSearch } from "../live/fast-track";
 import { closingTap, heldOnChain } from "../live/held-contracts";
 import { focusFrom, manageSearch, ROLL_TO } from "../live/manage-handoff";
 import { fetchPlays, type PlayInfo } from "../live/options";
-import { navForPlay } from "../live/plays";
+import { chainTapSide, navForPlay } from "../live/plays";
 import { questSearch } from "../live/quest-link";
 import { fetchSettings } from "../live/settings";
 import { normalizeStrike } from "../live/strike";
@@ -308,14 +308,15 @@ function TradePage(): ReactElement {
       return;
     }
     if (isSpread) return;
-    // A price tap that trades AGAINST a holding is a close (#7669, the rule the ticket's own chain
-    // shares, `held-contracts.ts`): a held long call's bid never presets a covered-call sale on it.
+    // A tap that trades AGAINST a holding is a close (#7669, the rule the ticket's own chain
+    // shares, `held-contracts.ts`): a held long call's bid — or a bare strike tap while the ticket
+    // sits on a sell rung (#9060) — never presets a covered-call sale on it.
     const closing = closingTap(
       heldOnChain(ownDesk.data?.desk.positions ?? [], symbol ?? "", pick.expiration).get(
         Number(pick.strike),
       ),
       pick.side,
-      pick.cell?.price,
+      chainTapSide(play ?? "101", pick.cell?.price),
     );
     if (closing) {
       void navigate({ search: (prev) => manageSearch(prev, { occ: closing.occ }) }).then(handOff);
