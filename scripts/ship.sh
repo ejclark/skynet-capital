@@ -1185,16 +1185,31 @@ platter_board_item() {
     echo "ship platter: cannot fetch origin/main to check the item's base" >&2; exit 1; }
   git fetch --quiet origin "$item" || {
     echo "ship platter: cannot fetch origin/$item — push the item branch first" >&2; exit 1; }
-  git merge-base --is-ancestor "$(git merge-base FETCH_HEAD origin/main)" HEAD || {
+  # Held by sha from here on: the deepening fetch below rewrites FETCH_HEAD.
+  local before item_sha; before="$(git rev-parse HEAD)"; item_sha="$(git rev-parse FETCH_HEAD)"
+  # A cloud session clones shallow, and an item cut before the clone's cut-off shares no commit the
+  # clone can see with main: merge-base printed nothing, `--is-ancestor ""` died on "Not a valid
+  # object name", and the refusal below blamed a newer main (#8834: dependabot #8731, refused twice
+  # on 2026-12-03). Deepen first, as platter sync and rebuild do; an empty merge-base still refuses,
+  # under its own name.
+  if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+    git fetch --quiet --unshallow origin main "$item" ||
+      echo "ship platter: could not unshallow this clone — the base check below decides." >&2
+  fi
+  local item_base; item_base="$(git merge-base "$item_sha" origin/main || true)"
+  [ -n "$item_base" ] || {
+    echo "ship platter: $item shares no commit with origin/main that this clone can see — nothing boarded." >&2
+    echo "  In a shallow clone, deepen it (git fetch --unshallow origin), then re-board." >&2
+    exit 1; }
+  git merge-base --is-ancestor "$item_base" HEAD || {
     echo "ship platter: $item is based on a newer main than the platter — boarding it would fold" >&2
     echo "  those main commits into this one item. Catch the platter up first, then re-board:" >&2
     echo "  git merge origin/main --no-edit" >&2
     exit 1; }
 
-  local before item_sha; before="$(git rev-parse HEAD)"; item_sha="$(git rev-parse FETCH_HEAD)"
   # Default to the item's newest subject; --subject overrides, which is what a multi-commit item
   # branch wants (a squash has no subject of its own, and the newest one can under-describe it).
-  [ -n "$subject" ] || subject="$(git log -1 --format=%s FETCH_HEAD)"
+  [ -n "$subject" ] || subject="$(git log -1 --format=%s "$item_sha")"
   # A here-string, not `printf | npx commitlint`: the pipe's writer could lose a SIGPIPE race to a
   # commitlint that exits early, and pipefail then refused a valid subject with no lint output —
   # the board specs' parallel-verify flake (#7555; the trap is the one at checkbody).
@@ -1206,7 +1221,7 @@ platter_board_item() {
     echo "ship platter: the item's issue refs did not resolve (platter-refs says why, above) — the platter is unchanged." >&2
     exit 1; }
 
-  git merge --squash FETCH_HEAD || {
+  git merge --squash "$item_sha" || {
     git merge --abort >/dev/null 2>&1 || git reset --hard --quiet "$before"
     echo "ship platter: $item conflicts with the platter — the platter is unchanged." >&2
     echo "  Catch the item up on ITS OWN branch (git merge origin/main --no-edit), then re-board." >&2
@@ -1881,6 +1896,21 @@ Closing this one so the new platter is the one tap; its items' revert shas live 
   fi
 }
 
+# The first word after a Conventional Commit's type prefix, lowercased. Dependabot titles its PRs
+# "chore: Bump …" and offers no setting to change it. commitlint.config.js exempts that exact title,
+# but its pattern is anchored at the end of the whole message, so the platter commit (that title plus
+# its Platter-* trailers) no longer matched, and the commit-msg hook refused it as sentence-case
+# (#8834). Any other subject passes through as given: hand-written PR titles are already linted.
+# `tr`, not ${word,,}: macOS ships bash 3.2.
+platter_subject_lowercase() {
+  local s="$1" re='^([a-z]+(\([^)]*\))?!?: +)([^ ]+)(.*)$'
+  if [[ $s =~ $re ]]; then
+    printf '%s%s%s\n' "${BASH_REMATCH[1]}" "$(tr '[:upper:]' '[:lower:]' <<<"${BASH_REMATCH[3]}")" "${BASH_REMATCH[4]}"
+  else
+    printf '%s\n' "$s"
+  fi
+}
+
 cmd_platter_adopt() {
   local pr="${1:-}"; shift || true
   case "$pr" in ''|*[!0-9]*)
@@ -1908,7 +1938,7 @@ print("\x1f".join(str(x) for x in [v["adopt"], v["branch"], p.get("number", ""),
   fi
   # The PR's title is the item's subject: CI lints it, and a branch's newest commit can under-describe
   # the PR (#7711's head commit was a docs census, not the work-mode fix it carries).
-  flags+=(--subject "$title")
+  flags+=(--subject "$(platter_subject_lowercase "$title")")
   if [ -z "$pnum" ]; then
     echo "ship platter adopt: no platter is open — #$pr opens one."
     cmd_platter_open "$branch" "${flags[@]}"
