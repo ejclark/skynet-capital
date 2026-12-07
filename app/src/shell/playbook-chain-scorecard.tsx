@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
 import { nameOf } from "../../../src/playbooks/chain-form";
 import type { ChainScorecard } from "../../../src/playbooks/chain-scorecard";
+import { signedWholeDollars } from "../ui";
 
 /**
  * A CHAIN'S SCORECARD (#6959 slice 4, criterion 3) — what the chain's shadow replay found, under its
@@ -14,9 +15,6 @@ import type { ChainScorecard } from "../../../src/playbooks/chain-scorecard";
  *
  * A chain whose links were never replayed gets one plain line saying so, and no numbers.
  */
-
-const usd = (x: number): string =>
-  `${x < 0 ? "−" : "+"}$${Math.abs(Math.round(x)).toLocaleString("en-US")}`;
 
 export function ChainScorecardView({
   card,
@@ -40,7 +38,7 @@ export function ChainScorecardView({
                 "never owned one"
               ) : (
                 <>
-                  <b>{usd(link.mean)}</b> a contract, over {link.runs} runs
+                  <b>{signedWholeDollars(link.mean)}</b> a contract, over {link.runs} runs
                 </>
               )}
             </dd>
@@ -49,8 +47,8 @@ export function ChainScorecardView({
         <div className="pbc-row pbc-total">
           <dt>Chain total</dt>
           <dd>
-            <b>{usd(card.total.mean)}</b> a contract · ended ahead in {card.total.won} of{" "}
-            {card.runs}
+            <b>{signedWholeDollars(card.total.mean)}</b> a contract · ended ahead in{" "}
+            {card.total.won} of {card.runs}
           </dd>
         </div>
       </dl>

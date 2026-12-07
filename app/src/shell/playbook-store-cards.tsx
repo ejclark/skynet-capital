@@ -6,6 +6,7 @@ import type {
   PairRowView,
   PlaybookStoreCardView,
 } from "../live/playbook-store";
+import { fractionPercent } from "../ui";
 import { PairEvidence, readyPair } from "./playbook-evidence";
 import {
   AccountPlaybookMetrics,
@@ -106,8 +107,6 @@ function NewSubscription({
   );
 }
 
-const pct = (fraction: number): string => `${(fraction * 100).toFixed(1)}%`;
-
 /**
  * The facts the probe derives from the playbook's own code — window, target exposure per mode, and
  * the traits it proved — ported from the retired Plays cards (#3623) so they can never drift from
@@ -136,8 +135,8 @@ function PlaybookFacts({
           <div>
             <dt>Target exposure</dt>
             <dd className="num">
-              {pct(card.size.conservative)} · {pct(card.size.standard)} ·{" "}
-              {pct(card.size.aggressive)}
+              {fractionPercent(card.size.conservative, 1)} ·{" "}
+              {fractionPercent(card.size.standard, 1)} · {fractionPercent(card.size.aggressive, 1)}
             </dd>
             <dd className="pb-card-modes">
               conservative · standard · aggressive, before risk guards

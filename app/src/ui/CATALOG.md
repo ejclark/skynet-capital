@@ -5,7 +5,7 @@
 > extract a new primitive only by the rule in `app/src/ui/README.md`.
 
 Coverage: every module in `app/src/ui` (5) and every `app/src/shell` module
-imported by 5+ production files (13). Fields: job from the JSDoc's first
+imported by 5+ production files (17). Fields: job from the JSDoc's first
 sentence, props read from the source (best-effort), first real call site, `@whenNot` tag.
 
 ## Primitives (`app/src/ui`)
@@ -16,19 +16,19 @@ sentence, props read from the source (best-effort), first real call site, `@when
 - job: Says in one sentence how an action came out — saved, refused, failed — with a ✓ or ✕ before it.
 - exports: `ResultTone`, `InlineResult`
 - props: `{ tone: ResultTone; children: ReactNode; as?: "p" | "span"; live?: boolean; className?: string }`
-- importers: 29
-- usage: `<InlineResult tone="err">Couldn't load older trades — try again.</InlineResult>` — `app/src/routes/activity.tsx:329`
+- importers: 38
+- usage: `<InlineResult tone="err">Couldn't load older trades — try again.</InlineResult>` — `app/src/routes/activity.tsx:247`
 - when not to use: the state is the whole section's — a page or panel that could not load, an empty list, a loading line — that is a section state, not one action's result; and a number with a sign (P/L, a change) is a tone on the number (`tone-neg`), not a sentence.
 
-### withMinus
+### MINUS
 
 - file: `app/src/ui/numbers.ts`
-- job: Rewrites a server figure's leading hyphen as a real minus: "-$412" → "−$412".
-- exports: `MINUS`, `withMinus`, `signOf`, `signedPercent`, `percentTone`, `axisDollars`
-- signature: `(figure: string)`
-- importers: 15
-- usage: `text: withMinus(event.realizedPl),` — `app/src/live/ledger-entry.ts:159`
-- when not to use: the figure is a number you still hold — sign it with `signOf` as you format it rather than formatting with a hyphen and patching the string.
+- job: The real minus sign (U+2212), for any figure that is below zero.
+- exports: `MINUS`, `withMinus`, `signOf`, `signedPercent`, `percentTone`, `axisDollars`, `wholeDollars`, `signedWholeDollars`, `priceDollars`, `fractionPercent`
+- kind: `value`
+- importers: 29
+- usage: `return `${value < 0 ? MINUS : "+"}$${body}`;` — `app/src/live/order-facts.ts:53`
+- when not to use: the character is a range or a compound ("Sep 1–2", "S&P-500") — that is a dash or a hyphen, not a sign.
 
 ### KindChip
 
@@ -36,8 +36,8 @@ sentence, props read from the source (best-effort), first real call site, `@when
 - job: Says whether an account is a BOT or a HUMAN, in the same chip on every screen.
 - exports: `AccountKind`, `KindChip`
 - props: `{ kind: AccountKind; you?: boolean; plural?: boolean; detail?: ReactNode; className?: string }`
-- importers: 13
-- usage: `<KindChip kind={label === "Humans" ? "human" : "bot"} plural />` — `app/src/routes/leaderboard.tsx:72`
+- importers: 12
+- usage: `<KindChip kind={account.kind} />` — `app/src/routes/settings.tsx:296`
 - when not to use: the label is not an account's kind — a strategy, playbook or persona name wants its own chip style (#5365), and SIM / LIVE is `EnvPill`. Plain menu text ("Bot · SIM") is not a chip either.
 
 ### EnvPill
@@ -46,8 +46,8 @@ sentence, props read from the source (best-effort), first real call site, `@when
 - job: Labels the trading mode (SIM, LIVE) in one neutral pill, so a mode never borrows a kind chip's colour.
 - exports: `PAPER_WORD`, `EnvMode`, `EnvPill`
 - props: `{ mode?: EnvMode }`
-- importers: 9
-- usage: `<EnvPill />` — `app/src/shell/account-head.tsx:60`
+- importers: 10
+- usage: `<EnvPill />` — `app/src/shell/account-head.tsx:61`
 - when not to use: the label says who an account is (BOT / HUMAN) — that is `KindChip`; and a sentence that names the paper account in prose ("SIM account — simulated fill") stays text.
 
 ### FilterChip
@@ -56,7 +56,7 @@ sentence, props read from the source (best-effort), first real call site, `@when
 - job: Turns one item of a set on or off — a filter, a study, a symbol — drawn the same way on every screen.
 - props: `{ pressed: boolean; onPress: () => void; children: ReactNode; className?: string }`
 - importers: 8
-- usage: `<FilterChip` — `app/src/routes/activity.tsx:127`
+- usage: `<FilterChip` — `app/src/routes/activity.tsx:108`
 - when not to use: the control picks which view the page shows rather than narrowing a set — a section, a lens, a range, a segmented choice — that is `SectionSwitch` or `Toggle` (`shell/`); and a label nobody presses (an account's kind, a status) is a read-only chip such as `KindChip`. A filter group whose picks exclude each other (Buy vs Sell, one playbook or All) is still filter chips.
 
 ## Shared shell modules (5+ importers)
@@ -67,8 +67,18 @@ sentence, props read from the source (best-effort), first real call site, `@when
 - job: A media query as React state: read through `matchMedia` so a live resize re-renders, `false` wherever `matchMedia` is missing (a DOM without it, SSR) — the fol…
 - exports: `useMediaQuery`, `usePhoneWidth`
 - signature: `(query: string)`
-- importers: 11
+- importers: 13
 - usage: `const stacked = useMediaQuery(TABLET_QUERY);` — `app/src/shell/account-ledger.tsx:190`
+- when not to use:
+
+### PageFrame
+
+- file: `app/src/shell/frame.tsx`
+- job: The page frame: TWO DIMENSIONS — the TOPBAR is the app-level navigation dimension and the STAGE is the page.
+- category: navigation
+- props: `{ panels?: PanelsFor; controls?: ReactNode; children: ReactNode }`
+- importers: 12
+- usage: `<PageFrame>` — `app/src/routes/accounts.tsx:189`
 - when not to use:
 
 ### GlossaryTerm
@@ -81,16 +91,6 @@ sentence, props read from the source (best-effort), first real call site, `@when
 - usage: `<GlossaryTerm term="onPaper" />` — `app/src/shell/desk-tiles-grid.tsx:41`
 - when not to use:
 
-### PageFrame
-
-- file: `app/src/shell/frame.tsx`
-- job: The page frame: TWO DIMENSIONS — the TOPBAR is the app-level navigation dimension and the STAGE is the page.
-- category: navigation
-- props: `{ controls?: ReactNode; tower?: ReactNode; towerless?: boolean; children: ReactNode }`
-- importers: 9
-- usage: `<PageFrame>` — `app/src/routes/accounts.tsx:190`
-- when not to use:
-
 ### PageSection
 
 - file: `app/src/shell/sections.ts`
@@ -98,17 +98,7 @@ sentence, props read from the source (best-effort), first real call site, `@when
 - exports: `PageSection`, `resolveSection`
 - kind: `interface`
 - importers: 9
-- usage: `readonly sections: readonly PageSection<AccountsSection>[];` — `app/src/routes/accounts.tsx:435`
-- when not to use:
-
-### HoldingDecay
-
-- file: `app/src/shell/holding-decay.ts`
-- job: One held contract's time decay, from the option book's per-holding theta: the contract's theta × signed contracts × 100 (`src/server/option-positions-view.ts`).
-- exports: `HoldingDecay`, `decayBySymbol`, `deltaBySymbol`, `GreeksParts`, `greeksParts`
-- kind: `interface`
-- importers: 8
-- usage: `readonly decay?: HoldingDecay;` — `app/src/shell/blotter-row.tsx:39`
+- usage: `readonly sections: readonly PageSection<AccountsSection>[];` — `app/src/routes/accounts.tsx:438`
 - when not to use:
 
 ### flareTower
@@ -117,18 +107,18 @@ sentence, props read from the source (best-effort), first real call site, `@when
 - job: THE FLARE: something good just happened to the member, so every tower on the page — the head's crest while it runs, and the character card's frame when one is…
 - exports: `FlareKind`, `TowerMessage`, `Mood`, `DEFAULT_MOOD`, `FILTER_CONTROLS`, `REGARD_TARGETS`, `prefersStill`, `glanceMessage`, `regardMessage`, `postTo`, `useTowerBus`, `setVantageFrame`, `toVantage`, `replayToVantage`, `useCardFrame`, `flareTower`, `useTowerGlance`, `useTowerRegard`, `useTowerRun`, `useTowerMood`
 - signature: `(kind: FlareKind)`
-- importers: 7
+- importers: 8
 - usage: `flareTower("milestone");` — `app/src/shell/community-banner.tsx:34`
 - when not to use:
 
-### PHONE_QUERY
+### HoldingGreeks
 
-- file: `app/src/shell/widths.ts`
-- job: At or below the phone width — where content curates (the Profile head's switch folds to More).
-- exports: `WIDTHS`, `PHONE_QUERY`, `TABLET_QUERY`, `BENCH_QUERY`
-- kind: `value`
-- importers: 7
-- usage: `const phone = useMediaQuery(PHONE_QUERY);` — `app/src/shell/head-vitals.tsx:134`
+- file: `app/src/shell/holding-decay.ts`
+- job: One held contract's θ and Δ for the row: the feed's quote, else our model's estimate (`estimated`), else the reason there is neither (`missing`), so a cell nev…
+- exports: `HoldingDecay`, `HoldingGreeks`, `greeksBySymbol`, `GreeksParts`, `greeksParts`
+- kind: `interface`
+- importers: 8
+- usage: `readonly greeks?: HoldingGreeks;` — `app/src/shell/blotter-row.tsx:36`
 - when not to use:
 
 ### useLandOnHash
@@ -137,8 +127,48 @@ sentence, props read from the source (best-effort), first real call site, `@when
 - job: Land on the element the URL's hash points at once it renders, and again on every in-page hash change.
 - exports: `LANDED_MS`, `targetedAnchor`, `landingBlock`, `land`, `useLandOnHash`, `publishClearance`
 - signature: `(find: (hash: string) => HTMLElement | undefined, renderKey: string)`
+- importers: 8
+- usage: `useLandOnHash((hash) => openEditionTarget(document, hash), renderKey);` — `app/src/shell/edition-anchor.ts:38`
+- when not to use:
+
+### LockInFlag
+
+- file: `app/src/shell/locked-in.ts`
+- job: What the close remembers from the moment it was sent.
+- exports: `BuyCost`, `LockInFlag`, `LockedIn`, `lockInFlag`, `lockedIn`
+- kind: `interface`
 - importers: 7
-- usage: `useLandOnHash(findLedgerRow, rowKey(events));` — `app/src/shell/ledger-cards.tsx:45`
+- usage: `lockIn: LockInFlag | undefined,` — `app/src/shell/close-panel.tsx:80`
+- when not to use:
+
+### PHONE_QUERY
+
+- file: `app/src/shell/widths.ts`
+- job: At or below the phone width — where content curates (the Profile head's switch folds to More).
+- exports: `WIDTHS`, `PHONE_QUERY`, `TABLET_QUERY`, `PANELS_QUERY`, `BENCH_QUERY`
+- kind: `value`
+- importers: 7
+- usage: `const phone = useMediaQuery(PHONE_QUERY);` — `app/src/shell/head-vitals.tsx:145`
+- when not to use:
+
+### positionAnchor
+
+- file: `app/src/shell/position-anchor.ts`
+- job: LANDING ON A POSITION.
+- exports: `positionAnchor`, `targetedPosition`, `visiblePositionTarget`, `useLandOnPosition`, `useOpenWhenTargeted`
+- signature: `(symbol: string)`
+- importers: 7
+- usage: `<tr id={positionAnchor(position.symbol)} className={open ? "row-opened" : undefined}>` — `app/src/shell/blotter-row.tsx:48`
+- when not to use:
+
+### useNow
+
+- file: `app/src/shell/market-session.tsx`
+- job: The wall clock, re-read every 30s — the status line and the opened clock share one tick rate.
+- exports: `useNow`, `useMarketClockFeed`, `sessionTrackStyle`, `SessionWords`, `SessionTrack`, `MarketSession`
+- signature: `()`
+- importers: 6
+- usage: `const state = marketSession(useNow()).state;` — `app/src/shell/milestone-strip.tsx:159`
 - when not to use:
 
 ### ConnectLink
@@ -152,6 +182,17 @@ sentence, props read from the source (best-effort), first real call site, `@when
 - usage: `No account linked yet — <ConnectLink />.` — `app/src/shell/cockpit-head.tsx:159`
 - when not to use:
 
+### GateHead
+
+- file: `app/src/shell/gate-frame.tsx`
+- job: The pre-trade gate's shared frame — the merge-box status head and the disarm doctrine note, extracted from `trade-gate.tsx` so the share ticket and the options…
+- category: gates
+- exports: `GateHead`, `keepFocus`, `DisarmNote`
+- props: `{ tone: string; children: string }`
+- importers: 5
+- usage: `<GateHead tone={tone}>{headline}</GateHead>` — `app/src/shell/draft-order-builder.tsx:339`
+- when not to use:
+
 ### isWritten
 
 - file: `app/src/shell/position-row-spec.tsx`
@@ -159,17 +200,17 @@ sentence, props read from the source (best-effort), first real call site, `@when
 - exports: `ROW_KEY`, `dayChange`, `plural`, `isWritten`, `PositionHead`, `PositionSize`, `GreeksLine`, `Bracketed`
 - signature: `(p: DeskPosition)`
 - importers: 5
-- usage: `, return {isWritten(p) ? "on premium " : ""}` — `app/src/shell/position-cards.tsx:120`
+- usage: `, return {isWritten(p) ? "on premium " : ""}` — `app/src/shell/position-cards.tsx:131`
 - when not to use:
 
-### positionAnchor
+### LaneGlyphIcon
 
-- file: `app/src/shell/position-anchor.ts`
-- job: LANDING ON A POSITION.
-- exports: `positionAnchor`, `targetedPosition`, `visiblePositionTarget`, `useLandOnPosition`
-- signature: `(symbol: string)`
+- file: `app/src/shell/book-lanes.tsx`
+- job: The glyph as a drawn shape in the text colour — crisp at 12px in any font.
+- exports: `GLYPH_WORD`, `LaneGlyphIcon`, `BookLanesPicture`
+- props: `{ glyph: LaneGlyph | "closed" }`
 - importers: 5
-- usage: `<tr id={positionAnchor(position.symbol)} className={open ? "row-opened" : undefined}>` — `app/src/shell/blotter-row.tsx:53`
+- usage: `<LaneGlyphIcon glyph={glyphOf(event)} />` — `app/src/shell/events-agenda.tsx:102`
 - when not to use:
 
 ### readChartPalette
@@ -182,12 +223,12 @@ sentence, props read from the source (best-effort), first real call site, `@when
 - usage: `const mounted = mountBarsChart(el, bars, readChartPalette(), setHovered, {` — `app/src/shell/chart-section.tsx:96`
 - when not to use:
 
-### SectionSwitch
+### SentLockInClose
 
-- file: `app/src/shell/section-switch.tsx`
-- job: THE RAIL'S SECTION SWITCH — one mechanism, every page that has sections.
-- category: navigation
-- props: `{ label?: string; sections: PageSection<Id>[]; current: Id; onSelect: (section: Id) => void; variant?: "rail" | "horizontal"; fold?: number; divideBefore?: Id }`
+- file: `app/src/shell/lock-in-ceremony.tsx`
+- job: What a close remembers from the moment it was sent — `SentClose`'s shape, as `lockedIn` reads it.
+- exports: `LockInMoment`, `useLockInMoments`, `celebrateLockIn`, `SentLockInClose`, `useLockInMoment`, `LockInWatch`, `LockInCeremony`, `LockInMoments`
+- kind: `interface`
 - importers: 5
-- usage: `<SectionSwitch sections={SECTIONS} current={section} onSelect={onSection} />` — `app/src/routes/activity.tsx:149`
+- usage: `/** One remembered close: what the live path's `SentLockInClose` carries, and when it was sent. */` — `app/src/shell/lock-in-memory.ts:33`
 - when not to use:
