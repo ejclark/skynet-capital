@@ -241,6 +241,22 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(HASH_JUMP);
   });
 
+  // A one-shot hand-off left in the URL fires once and then misfires: #8939's second Close on the same
+  // contract navigated to the identical URL and re-keyed nothing, and #8288's ?shares= re-seeded the
+  // ticket on every remount after the order was sent. Only replaying the tap and the remount shows it.
+  const URL_HANDOFF =
+    /URL search param .* one-shot hand-off.*leaves the URL once its effect has run.*same tap twice in a row.*remount or a switch to another symbol.*identical URL re-keys nothing.*re-seeds the value.*RESETS`? reason .*same-page-scroll\.spec\.ts`? is a claim to check/i;
+
+  it("ask the audit's reviewer whether a hand-off param leaves the URL after it runs", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(URL_HANDOFF);
+  });
+
+  it("ask the reviewer agent to replay a hand-off param's tap and remount too", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(URL_HANDOFF);
+  });
+
   // A check built on a list or event name written from belief passes its own hand-written fixture
   // while the shipped file or the live payload says otherwise (a coverage list missing glyphs the
   // font lacks, an event that lands on a different issue than assumed).

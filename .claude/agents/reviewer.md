@@ -123,6 +123,13 @@ whether it's ready.
      report it when no element with that id renders there or the target has no `scroll-margin-top`
      clearing the sticky head (under the cockpit head, the measured `--landing-clear` that
      `publishClearance` writes in `app/src/shell/landing.ts`).
+   - For every URL search param the diff adds or reads as a one-shot hand-off (which contract to
+     manage, how many shares, which section or play to open), say whether it leaves the URL once its
+     effect has run. Then replay the same tap twice in a row, and a remount or a switch to another
+     symbol with the param still set, and report any param that stays: a repeat that navigates to the
+     identical URL re-keys nothing, and a remount re-seeds the value for a symbol or order it was not
+     meant for. A `RESETS` reason in `tests/arch/same-page-scroll.spec.ts` is a claim to check against
+     that replay, not proof.
    - Any new comment that narrates history instead of stating a non-obvious WHY — a bare issue/PR
      number, "used by X", "added for the Y flow" (docs/ENGINEERING.md's WHY-vs-narration split)? Flag
      it for deletion; git blame and the PR already carry that history.
