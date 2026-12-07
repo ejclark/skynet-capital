@@ -74,6 +74,13 @@ describe("MoneypennyDock — the drafted filing", () => {
     expect(
       await inHistory().findByText("Moneypenny · drafted — reply submit to file it."),
     ).toBeInTheDocument();
+    // #7541: the card says its choices once, as its own buttons; its text keeps only the consent
+    const card = inHistory()
+      .getByText(/Onboarding step 2 never completes/)
+      .closest(".mp-card") as HTMLElement;
+    expect(card).toHaveTextContent("nothing is filed until you send it.");
+    expect(card).not.toHaveTextContent(/reply "submit"|never mind" to drop/);
+    expect(card.querySelectorAll(".mp-card-moves button")).toHaveLength(2);
 
     fireEvent.change(box, { target: { value: "submit" } });
     fireEvent.click(screen.getByRole("button", { name: "Send" }));

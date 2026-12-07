@@ -168,13 +168,14 @@ describe("failure and draft lines", () => {
     );
     expect(answerFailed(undefined)).toBe(CHAT_DOWN);
   });
-  it("the draft card shows kind, title, details and both exits", () => {
+  it("the draft card shows kind, title, details and its consent, never its buttons' words (#7541)", () => {
     const card = draftCard({ kind: "bug", title: "Fix it", details: "It breaks." });
     expect(card).toContain("[bug] Fix it");
     expect(card).toContain("It breaks.");
-    expect(card).toMatch(/"submit".*"never mind"/);
+    expect(card).toMatch(/— nothing is filed until you send it\.$/);
+    expect(card).not.toMatch(/"submit"|"never mind"/);
   });
-  it("a draft matched to a known problem says what it adds to, before the exits (#8005)", () => {
+  it("a draft matched to a known problem says what it adds to, before its consent (#8005)", () => {
     const card = draftCard({
       kind: "idea",
       title: "One list",
@@ -182,11 +183,11 @@ describe("failure and draft lines", () => {
       match: { words: "a known problem: One history, three homes · plan #5206" },
     });
     expect(card).toContain("Adds to a known problem: One history, three homes · plan #5206");
-    expect(card.indexOf("Adds to a known problem")).toBeLessThan(card.indexOf('"submit"'));
+    expect(card.indexOf("Adds to a known problem")).toBeLessThan(card.indexOf("nothing is filed"));
     expect(draftCard({ kind: "idea", title: "t", details: "d" })).not.toContain("known problem");
   });
-  // #4286: similar open reports, listed before "submit", apart from the "Adds to" line.
-  it("a draft with similar open issues lists them, linked, before the exits", () => {
+  // #4286: similar open reports, listed before the consent line, apart from the "Adds to" line.
+  it("a draft with similar open issues lists them, linked, before its consent", () => {
     const card = draftCard({
       kind: "bug",
       title: "Chain hangs",
@@ -201,7 +202,7 @@ describe("failure and draft lines", () => {
       "\n\nMight already be filed:\n- [#101](https://github.com/x/y/issues/101) Chain spinner hangs\n- #202 Chain (mobile) stuck",
     );
     expect(card.indexOf("Adds to")).toBeLessThan(card.indexOf("Might already be filed"));
-    expect(card.indexOf("Might already be filed")).toBeLessThan(card.indexOf('"submit"'));
+    expect(card.indexOf("Might already be filed")).toBeLessThan(card.indexOf("nothing is filed"));
     // the card's text is read as markdown: the matches are one list, each number a link out
     const list = readMarkdown(card).find((b) => b.kind === "list");
     expect(list?.kind === "list" ? list.items.length : 0).toBe(2);
