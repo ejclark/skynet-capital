@@ -345,6 +345,36 @@ describe("cadenceFills", () => {
     }
   });
 
+  // #9083: once the 12-16 fill's day passed, it became the base and pushed the next quarter to
+  // 03-17 (window 03-10..03-31), so a real print near 03-03 fell outside S2 and the blackout.
+  it("chains the next quarter from the cadence date a window-end fill recorded, never from its shifted date", () => {
+    // The weekday refresh, day by day, with Nasdaq never confirming (Zacks' "estimated" only).
+    let rows: EarningsPrint[] = [est("AVGO", "2026-09-02")];
+    const written: string[] = [];
+    for (let d = 7; d <= 17; d++) {
+      const today = `2026-12-${String(d).padStart(2, "0")}`;
+      const fills = cadenceFills(rows, ["AVGO"], today);
+      for (const f of fills) written.push(`${today} ${f.date}`);
+      rows = [...rows, ...fills];
+    }
+    expect(written).toEqual(["2026-12-07 2026-12-16", "2026-12-17 2027-03-03"]);
+    const next = rows.at(-1);
+    expect(next?.window).toEqual({ start: "2027-02-24", end: "2027-03-17" });
+    expect(next?.source).toBe(
+      "EST: auto cadence — 13 weeks after 2026-12-02 (the cadence date behind the unconfirmed 2026-12-16 estimate) (confirm-print-dates, 2026-12-17); unconfirmed",
+    );
+  });
+
+  it("chains from a moved row's own date: the company's word outranks the cadence it was moved off", () => {
+    const moved = est("AVGO", "2026-12-10", {
+      source:
+        "EST: auto cadence — 13 weeks after the 2026-09-02 print put it on 2026-12-02, already past with its window open, so dated on the window's last day (confirm-print-dates, 2026-12-07); unconfirmed · CAL: Nasdaq calls 2026-12-10 the company's date (checked 2026-12-08) — a move off 2026-12-16, so held as an estimate until an IR read",
+      window: { start: "2026-11-25", end: "2026-12-16" },
+    });
+    const [fill] = cadenceFills([moved], ["AVGO"], "2026-12-17");
+    expect(fill?.date).toBe("2027-03-11");
+  });
+
   it("moves a window-end date off a holiday and widens the window to cover it", () => {
     // 13 weeks from 09-11 is Fri 12-11; its window ends Christmas Day, so the date moves to Mon 12-28.
     const [fill] = cadenceFills([est("AVGO", "2026-09-11")], ["AVGO"], "2026-12-14");

@@ -3,6 +3,8 @@ import {
   type EarningsPrint,
   nextPrint,
   PRINT_WINDOWS,
+  printBeforeExpiry,
+  printSpan,
   recentPrint,
   sessionsUntil,
   UPCOMING_PRINTS,
@@ -139,8 +141,9 @@ export function earningsBadge(
  * The per-expiration tell: a ⚡ on the expirations whose contracts are still alive on print day.
  * This is the question the chain header can't answer, because it is different for every row —
  * an option expiring the week BEFORE the print never sees it; the next one out is a bet on it.
- * Uses `nextPrint` (not the proximity windows) on purpose: a print 30 days out is irrelevant to
- * proximity and decisive for a 45-day contract.
+ * Uses `printBeforeExpiry` (not the proximity windows) on purpose: a print 30 days out is
+ * irrelevant to proximity and decisive for a 45-day contract. An estimate counts from its window's
+ * first day, so an expiry inside the window is marked too (#9083).
  */
 export function expirationPrintMark(
   symbol: string | undefined,
@@ -149,10 +152,12 @@ export function expirationPrintMark(
   calendar: readonly EarningsPrint[] = UPCOMING_PRINTS,
 ): string {
   if (!symbol) return "";
-  const next = nextPrint(symbol, asOfIso, calendar);
-  // ISO dates compare lexicographically; the print is after the close, so same-day counts as held.
-  if (!next || next.date > expiration) return "";
-  const verb = next.status === "estimate" ? "is expected to report" : "reports";
-  const why = `${symbol} ${verb} ${next.date} — on or before this expiration, so this contract lives through the print`;
+  const next = printBeforeExpiry(symbol, expiration, asOfIso, calendar);
+  if (!next) return "";
+  const span = printSpan(next);
+  const why =
+    span.start !== span.end
+      ? `${symbol} is expected to report between ${span.start} and ${span.end} — the window opens on or before this expiration, so this contract may live through the print`
+      : `${symbol} ${next.status === "estimate" ? "is expected to report" : "reports"} ${next.date} — on or before this expiration, so this contract lives through the print`;
   return `<span aria-label="lives through the earnings print" title="${escapeHtml(why)}" style="margin-left:4px">⚡</span>`;
 }
