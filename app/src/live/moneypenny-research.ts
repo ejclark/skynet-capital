@@ -47,12 +47,13 @@ export function researchAnswerFor(note: string): ResearchAnswer | undefined {
   return ANSWERS.find((a) => plain(a.chip.msg) === said)?.answer;
 }
 
-/** The card as the thread shows it: what it is about, the member's question, and the two exits. */
+/** The card as the thread shows it: what it is about, the member's question, and its consent. */
 export function researchAskCardText(draft: ResearchAskDraft): string {
   return [
     `Research question · ${draft.label}`,
     draft.question ? `“${draft.question}”` : "no question text",
-    `— tap “Ask the research desk” to put it on the house's research list, or “Not now”. nothing is asked until you tap.`,
+    // its exits are the card's own buttons (#7614); the text keeps only the consent (#7541)
+    "— nothing is asked until you tap.",
   ].join("\n\n");
 }
 

@@ -47,12 +47,13 @@ export function followupAnswerFor(note: string): FollowupAnswer | undefined {
   return ANSWERS.find((a) => plain(a.chip.msg) === said)?.answer;
 }
 
-/** The card as the thread shows it: which filing, the words to add, and the two exits. */
+/** The card as the thread shows it: which filing, the words to add, and its consent. */
 export function followupCardText(draft: FollowupDraft): string {
   return [
     `Follow-up on #${draft.issueNumber} · “${draft.title}”`,
     `“${draft.details}”`,
-    "— tap “Post the follow-up” to add it to your filing, or “Not now”. nothing is posted until you tap.",
+    // its exits are the card's own buttons (#7614); the text keeps only the consent (#7541)
+    "— nothing is posted until you tap.",
   ].join("\n\n");
 }
 

@@ -212,6 +212,62 @@ export const UPCOMING_PRINTS: readonly EarningsPrint[] = [
     source:
       'IR: nebius.com/newsroom "Nebius Group announces date of third quarter 2026 results and conference call" (2026-10-30) — results Thu Nov 12 BEFORE market open, call 8:00am ET; read first-hand 2026-11-03',
   },
+  {
+    symbol: "GOOG",
+    date: "2027-01-27",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-10-28 print (confirm-print-dates, 2026-12-07); unconfirmed",
+    window: { start: "2027-01-20", end: "2027-02-10" },
+  },
+  {
+    symbol: "AVGO",
+    date: "2026-12-02",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-09-02 print (confirm-print-dates, 2026-12-07); unconfirmed",
+    window: { start: "2026-11-25", end: "2026-12-16" },
+  },
+  {
+    symbol: "MRVL",
+    date: "2026-11-27",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-08-27 print (confirm-print-dates, 2026-12-07); unconfirmed",
+    window: { start: "2026-11-20", end: "2026-12-11" },
+  },
+  {
+    symbol: "NBIS",
+    date: "2027-02-11",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-11-12 print (confirm-print-dates, 2026-12-07); unconfirmed",
+    window: { start: "2027-02-04", end: "2027-02-25" },
+  },
+  {
+    symbol: "MSFT",
+    date: "2027-01-27",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-10-28 print (confirm-print-dates, 2026-12-07); unconfirmed",
+    window: { start: "2027-01-20", end: "2027-02-10" },
+  },
+  {
+    symbol: "AMZN",
+    date: "2027-01-28",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-10-29 print (confirm-print-dates, 2026-12-07); unconfirmed",
+    window: { start: "2027-01-21", end: "2027-02-11" },
+  },
+  {
+    symbol: "META",
+    date: "2027-01-20",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-10-21 print (confirm-print-dates, 2026-12-07); unconfirmed",
+    window: { start: "2027-01-13", end: "2027-02-03" },
+  },
 ];
 
 /** ET wall-clock "HH:MM" for an ISO timestamp — the whole market day is anchored on ET. */

@@ -310,8 +310,8 @@ export async function fetchEarningsDate(symbol: string, deps: FetchDeps): Promis
 
 /**
  * EARS 1: for each playbook or campaign symbol with no print in the next `lookaheadDays`, the next
- * estimate — 13 weeks on from its latest row on or before today, stepped past today if the table
- * went stale, and moved to the next session when it lands on a closed day (#8252). Skipped when
+ * estimate — 13 weeks on from its latest row on or before today, stepped on while its window is
+ * wholly past (the table went stale), and moved to the next session when it lands on a closed day (#8252). Skipped when
  * that estimate sits on top of a row already on file further out, or when the symbol has no row to
  * step from (a fund never reports).
  */
@@ -336,7 +336,11 @@ export function cadenceFills(
     if (covered || !base) continue;
 
     let date = shift(base.date, CADENCE_DAYS);
-    while (daysUntil(at(today), date) < 0) date = shift(date, CADENCE_DAYS);
+    // Step on past only while the estimate's whole window is behind today: a date just gone by with
+    // its window still open may not have printed yet (AVGO, 2026-12-07: stepping by the date alone
+    // jumped 12-02 to 03-03 and dropped the ~Dec 10 print from its option blackout).
+    while (daysUntil(at(today), shift(date, FILL_WINDOW.after)) < 0)
+      date = shift(date, CADENCE_DAYS);
     // A company reports on a session: 13 weeks from MRVL's 08-27 lands on Thanksgiving (#8252).
     if (!isSession(date)) date = nextSession(date);
     const onFile = rows.some((p) => Math.abs(daysUntil(at(p.date), date)) <= FILL_DEDUPE_DAYS);
@@ -351,6 +355,46 @@ export function cadenceFills(
     });
   }
   return fills;
+}
+
+/**
+ * How long a playbook symbol may sit with nothing ahead of it after its last print (window
+ * included) before the calendar counts as stale. The weekday refresh adds the cadence estimate the
+ * first run after a print, so a week of nothing means the refresh is broken, not slow (#4479).
+ */
+export const STALE_GRACE_DAYS = 7;
+
+/** A symbol the calendar has gone stale for: its last print (null = no row at all) and how long ago. */
+export interface StaleSymbol {
+  readonly symbol: string;
+  readonly lastPrint: string | null;
+  readonly daysWithoutNext: number | null;
+}
+
+/**
+ * The freshness rule (#4479): each symbol with no row still ahead (its window counts) whose last
+ * print ended more than `graceDays` ago, or that has no row at all. A symbol with any row ahead is
+ * fresh whatever its status — an unconfirmed date is the roll call's to show (EARS 4), not this.
+ */
+export function staleSymbols(
+  prints: readonly EarningsPrint[],
+  symbols: readonly string[],
+  today: string,
+  graceDays: number = STALE_GRACE_DAYS,
+): StaleSymbol[] {
+  const stale: StaleSymbol[] = [];
+  for (const symbol of [...new Set(symbols)]) {
+    const rows = prints.filter((p) => p.symbol === symbol);
+    if (rows.some((p) => daysUntil(at(today), printSpan(p).end) >= 0)) continue;
+    const last = rows.sort((a, b) => printSpan(b).end.localeCompare(printSpan(a).end))[0];
+    if (!last) {
+      stale.push({ symbol, lastPrint: null, daysWithoutNext: null });
+      continue;
+    }
+    const daysWithoutNext = -daysUntil(at(today), printSpan(last).end);
+    if (daysWithoutNext > graceDays) stale.push({ symbol, lastPrint: last.date, daysWithoutNext });
+  }
+  return stale;
 }
 
 const ARRAY_MARKER = "export const UPCOMING_PRINTS: readonly EarningsPrint[] = [";
