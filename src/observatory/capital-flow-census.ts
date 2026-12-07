@@ -31,7 +31,11 @@ import type { CapitalFlow } from "./capital-flow.js";
  * window could have moved disagrees, whatever its witnesses say. Only a row that could have moved
  * THAT cash condemns it (#8083): an expiry moves none, and an assignment or exercise moves its
  * share leg's notional, so a genuine reset the day after either still agrees. A row whose cash
- * cannot be known condemns the line, as every near row once did. Without the journal the census
+ * cannot be known condemns the line, as every near row once did. Rows in one window can move cash
+ * together, so their combined sums count too, but only while there are few of them: with
+ * `CROWDED_ROWS` or more, the sums cover most of the range and a genuine reset matches one by
+ * chance (#9042). There only one row's own cash condemns; a line that matches no more than a
+ * combination, and that its witnesses would pass, is `ungraded`. Without the journal the census
  * can still count, but it never prints the all-clear — it cannot rule that source out. What stays
  * uncaught even with the journal: a book-flattening cash event that leaves no lifecycle row, in a
  * window the market moved; and an assignment on an adjusted contract, whose deliverable is not 100
@@ -63,13 +67,29 @@ export type WitnessVerdict = "agree" | "disagree" | "ungraded";
  * How far from a line's window a lifecycle row still explains its cash. A row without a time of day
  * is stamped at the END of its date (`option-lifecycle.ts`), so the broker's cash move can sit most
  * of a day before the stamp; a day either side covers that. A row inside the margin condemns a
- * line only when its cash matches the line's (`lifecycleExplains`), so the margin's width withholds
+ * line only when its cash matches the line's (`lifecycleReading`), so the margin's width withholds
  * an all-clear only from a line a lifecycle row could have caused.
  */
 export const LIFECYCLE_MARGIN_MS = 24 * 60 * 60_000;
 
-/** More near rows than this and the combinations are not worth walking: the line disagrees. */
+/** More near rows than this and the combinations are not worth walking: the window is crowded. */
 const MAX_CASH_ROWS = 8;
+
+/**
+ * From this many near rows that move cash, a match that needs rows combined proves nothing (#9042).
+ * Each row paid, received or left out gives 3^n sums, and with a $1,000 slack either side they
+ * cover the range a reset's cash can land in: about 13% of it with 3 rows, 39% with 4, 67% with 5
+ * and 89% with 7 (five put assignments of $42k, $40k, $39k, $25k and $17.5k already make $99.5k, a
+ * genuine $100k top-up). One row's own cash still condemns a line at any count: that is 2n points,
+ * not 3^n sums, and it is the #7730 case itself.
+ */
+export const CROWDED_ROWS = 3;
+
+/** What the journal's lifecycle rows near a line's window say about its cash. `explains`: a row of
+ *  unknown cash, or one row's own cash, or (in an uncrowded window) a few rows' together, lands on
+ *  it. `crowded`: only a combination of rows lands on it, in a window holding so many rows that
+ *  some combination almost always would. `clear`: no row could have moved it. */
+export type LifecycleReading = "explains" | "crowded" | "clear";
 
 /**
  * The cash one lifecycle row's share leg moves, unsigned: 0 for an expiry (nothing changes hands),
@@ -91,15 +111,17 @@ function lifecycleCash(record: TradeActivityRecord): number | undefined {
 /**
  * Does the journal hold a lifecycle row (assignment, exercise, expiry) for this line's member near
  * its window that could have moved the line's unexplained cash? Then that cash has a known cause
- * that is not capital arriving. "Could have": the cash of some of the near rows together, each
- * either way, lands within `slack` of it — rows landing in one window move cash as one. A near row
- * whose cash cannot be known, or more near rows than `MAX_CASH_ROWS`, condemns the line outright.
+ * that is not capital arriving. "Could have": one row's cash, either way, lands within `slack` of
+ * it; or, in a window with fewer than `CROWDED_ROWS` rows that move cash, some of them together do
+ * — rows landing in one window move cash as one. A near row whose cash cannot be known explains the
+ * line outright. In a crowded window a match that needs rows combined is `crowded`, never
+ * `explains` (#9042): the sums cover most of the range, so a genuine reset lands on one by chance.
  */
-export function lifecycleExplains(
+export function lifecycleReading(
   flow: CapitalFlow,
   journal: readonly TradeActivityRecord[],
   slack = 1_000,
-): boolean {
+): LifecycleReading {
   const start = Date.parse(flow.from) - LIFECYCLE_MARGIN_MS;
   const end = Date.parse(flow.at) + LIFECYCLE_MARGIN_MS;
   const cash: number[] = [];
@@ -108,14 +130,28 @@ export function lifecycleExplains(
     const at = Date.parse(record.at);
     if (at < start || at > end) continue;
     const moved = lifecycleCash(record);
-    if (moved === undefined) return true;
+    if (moved === undefined) return "explains";
     if (moved > 0) cash.push(moved);
   }
-  if (cash.length > MAX_CASH_ROWS) return true;
+  const lands = (sum: number): boolean =>
+    sum !== 0 && Math.abs(flow.unexplainedCash - sum) <= slack;
+  if (cash.some((moved) => lands(moved) || lands(-moved))) return "explains";
+  const crowded = cash.length >= CROWDED_ROWS;
+  if (cash.length > MAX_CASH_ROWS) return "crowded";
   // Every sum some of the rows could make, each row left out, paid or received.
   let sums = [0];
   for (const moved of cash) sums = sums.flatMap((sum) => [sum, sum + moved, sum - moved]);
-  return sums.some((sum) => sum !== 0 && Math.abs(flow.unexplainedCash - sum) <= slack);
+  if (!sums.some(lands)) return "clear";
+  return crowded ? "crowded" : "explains";
+}
+
+/** A lifecycle row near the line's window could have moved its cash (`lifecycleReading`). */
+export function lifecycleExplains(
+  flow: CapitalFlow,
+  journal: readonly TradeActivityRecord[],
+  slack = 1_000,
+): boolean {
+  return lifecycleReading(flow, journal, slack) === "explains";
 }
 
 /**
@@ -127,13 +163,32 @@ export function lifecycleExplains(
  * clears every position whatever the cash then did), each give or take `slack` (the tolerance a
  * rounding or a fee is allowed). A line with no `heldAfter` that fails the cash test is
  * `ungraded`: it predates the witness that would tell a reset from a false line (#7729).
+ *
+ * A crowded window (#9042) neither condemns nor clears: a line the witnesses alone would pass is
+ * `ungraded`, since a combination of rows may have moved its cash and flattened its book, and a
+ * line they fail keeps that verdict, which never rested on the journal.
  */
 export function witnesses(
   flow: CapitalFlow,
   journal: readonly TradeActivityRecord[] = [],
   slack = 1_000,
 ): WitnessVerdict {
-  if (lifecycleExplains(flow, journal, slack)) return "disagree";
+  return grade(flow, journal, slack).verdict;
+}
+
+function grade(
+  flow: CapitalFlow,
+  journal: readonly TradeActivityRecord[],
+  slack: number,
+): { verdict: WitnessVerdict; crowded: boolean } {
+  const reading = lifecycleReading(flow, journal, slack);
+  if (reading === "explains") return { verdict: "disagree", crowded: false };
+  const alone = witnessesAlone(flow, slack);
+  if (reading === "crowded" && alone === "agree") return { verdict: "ungraded", crowded: true };
+  return { verdict: alone, crowded: false };
+}
+
+function witnessesAlone(flow: CapitalFlow, slack: number): WitnessVerdict {
   if (Math.abs(flow.unexplainedCash - flow.amount) <= slack) return "agree";
   if (flow.heldAfter === undefined) return "ungraded";
   return Math.abs(flow.heldAfter) <= slack ? "agree" : "disagree";
@@ -151,9 +206,12 @@ export interface FlowCensus {
   readonly participants: number;
   readonly agree: number;
   readonly disagree: number;
-  /** Lines recorded before `heldAfter` that only a reset or a false line could explain: out of the
-   *  floor table (#7729). */
+  /** Lines out of the floor table: recorded before `heldAfter` and only a reset or a false line
+   *  could explain them (#7729), or held out by a crowded window (`crowded`, #9042). */
   readonly ungraded: number;
+  /** Of `ungraded`, the lines the witnesses alone would pass whose cash only a combination of
+   *  several lifecycle rows near their window lands on (#9042). */
+  readonly crowded: number;
   /** Lines whose cash a lifecycle row near their window could have moved — each one counted in
    *  `disagree`. */
   readonly lifecycleExplained: number;
@@ -181,7 +239,7 @@ export function censusFlows(
   journal?: readonly TradeActivityRecord[],
 ): FlowCensus {
   const rows = journal ?? [];
-  const verdicts = flows.map((flow) => ({ flow, verdict: witnesses(flow, rows) }));
+  const verdicts = flows.map((flow) => ({ flow, ...grade(flow, rows, 1_000) }));
   const graded = verdicts.filter((v) => v.verdict !== "ungraded");
   const agree = graded.filter((v) => v.verdict === "agree").length;
   const floors = CANDIDATE_FLOORS.map((floor) => {
@@ -200,6 +258,7 @@ export function censusFlows(
     agree,
     disagree: graded.length - agree,
     ungraded: flows.length - graded.length,
+    crowded: verdicts.filter((v) => v.crowded).length,
     lifecycleExplained: flows.filter((flow) => lifecycleExplains(flow, rows)).length,
     journalRead: journal !== undefined,
     shadowDays,
@@ -220,7 +279,9 @@ function verdictLine(census: FlowCensus): string {
     return "No flows recorded. Nobody topped up or reset, and no false line appeared: keep today's rule.";
   }
   if (census.agree + census.disagree === 0) {
-    return "No line can be graded yet: every one predates the held-book witness (#7729). Wait for lines recorded since.";
+    return census.crowded === 0
+      ? "No line can be graded yet: every one predates the held-book witness (#7729). Wait for lines recorded since."
+      : "No line can be graded yet: each predates the held-book witness (#7729) or sits in a window crowded with assignments (#9042).";
   }
   if (census.disagree === 0) {
     // The all-clear needs the journal read (#7730) AND a graded line (checked above, #7729).
@@ -250,9 +311,14 @@ export function censusMarkdown(census: FlowCensus): string {
     census.journalRead
       ? `- Cash an assignment, exercise or settlement in the fill journal could have moved: ${census.lifecycleExplained} line(s), graded disagree.`
       : "- Fill journal: not read; lines were graded on their witnesses alone.",
-    ...(census.ungraded > 0
+    ...(census.ungraded > census.crowded
       ? [
-          `- Ungraded: ${census.ungraded}, recorded before lines carried the held book (#7729) and not a plain top-up, so only a reset or a false line could explain them. Left out of the floor table.`,
+          `- Ungraded: ${census.ungraded - census.crowded}, recorded before lines carried the held book (#7729) and not a plain top-up, so only a reset or a false line could explain them. Left out of the floor table.`,
+        ]
+      : []),
+    ...(census.crowded > 0
+      ? [
+          `- Ungraded: ${census.crowded}, the witnesses agree but ${CROWDED_ROWS} or more assignments, exercises or settlements near the window could together have moved the cash, and that many make almost any sum (#9042). Left out of the floor table.`,
         ]
       : []),
     `- Shadow time: ${census.shadowDays} day(s) since recording began.`,
