@@ -1030,3 +1030,39 @@ describe("claude — the human-directed lane never arms on a bot's comment", () 
     );
   });
 });
+
+// The same root cause, a third time (#4479): print-dates.yml's `refresh` computed the right
+// calendar rows every weekday from 2026-11-23 and 403'd on its push as `github-actions[bot]`,
+// because its checkout persisted the read-only GITHUB_TOKEN header that beats the App token in the
+// remote URL. #3334 fixed one file, #5589 three named jobs; this holds every job in every workflow:
+// a job that pushes with `x-access-token:` in the remote URL keeps no persisted checkout credential.
+describe("every job that pushes with an App token in the remote URL checks out without a persisted credential", () => {
+  const dir = ".github/workflows";
+  const files = readdirSync(dir).filter((f) => /\.ya?ml$/.test(f));
+  const jobsOf = (text: string): [string, string][] => {
+    const start = text.search(/^jobs:\s*$/m);
+    if (start === -1) return [];
+    const body = text.slice(start);
+    const heads = [...body.matchAll(/^ {2}([A-Za-z0-9_-]+):\s*$/gm)];
+    return heads.map((h, i) => [h[1] ?? "", body.slice(h.index, heads[i + 1]?.index)]);
+  };
+  const pushers = files.flatMap((file) =>
+    jobsOf(readFileSync(`${dir}/${file}`, "utf8"))
+      .filter(([, job]) => /set-url origin "https:\/\/x-access-token:/.test(job))
+      .map(([name, job]) => ({ file, name, job })),
+  );
+
+  it("finds the jobs it guards (a regex that matches nothing passes vacuously)", () => {
+    expect(pushers.map((p) => `${p.file}:${p.name}`)).toContain("print-dates.yml:refresh");
+  });
+
+  for (const { file, name, job } of pushers) {
+    it(`${file}:${name}`, () => {
+      const checkouts = [
+        ...job.matchAll(/- uses: actions\/checkout@[^\n]*\n(?:\s+with:\n((?:\s{10,}[^\n]*\n)+))?/g),
+      ];
+      for (const checkout of checkouts)
+        expect(checkout[1] ?? "").toMatch(/^\s+persist-credentials: false\b/m);
+    });
+  }
+});
