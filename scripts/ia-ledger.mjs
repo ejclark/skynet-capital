@@ -23,7 +23,9 @@
  *     "fixed" reads only a cell that OPENS with it in bold — "**fixed in #N**", "**done in #N**"
  *     or "**resolved** by #N" (U17's spelling, #8080) — because the word turns up in other statuses ("not fixed by #5448", "#5176 closed without
  *     a decision") and a loose read would have Moneypenny tell members a problem is fixed. `fixedBy`
- *     keeps that number. §10 does not name this spelling yet; #8005's log proposes it.
+ *     keeps that number, and `fixedOn` the day the fix landed when the opening clause writes it
+ *     ("… on 2026-11-11"), so the app tells only a member who asked BEFORE that day (#8423). §10
+ *     does not name this spelling yet; #8005's log proposes it.
  *
  * `npm run ia:ledger` rewrites the JSON; `--check` exits 1 when it is stale (the spec runs the
  * same comparison, so an edit to §10 without a regenerate fails with this command in the message).
@@ -152,6 +154,18 @@ function fixedByIn(status) {
   return m ? Number(m[1]) : undefined;
 }
 
+/** The day a fixed row's fix landed: the first YYYY-MM-DD in the cell's opening clause, before
+ *  its first " — " or " · " (U17: "**resolved** by #6952 slice 2b and #7034 on 2026-11-11 — …").
+ *  A date further along the cell is some later note's (U17's "§8.4 (2026-11-24)"), never the
+ *  fix's. Without it the app cannot tell a filing made before the fix from one made after, so a
+ *  fixed row with no date tells no member "fixed since you asked" (#8423). */
+function fixedOnIn(status) {
+  if (!FIXED_CELL.test(status)) return undefined;
+  const opening = status.split(/\s[—·]\s/)[0];
+  const day = opening.match(/\b(\d{4}-\d{2}-\d{2})\b/)?.[1];
+  return day && !Number.isNaN(Date.parse(`${day}T00:00:00Z`)) ? day : undefined;
+}
+
 function citedIn(status) {
   const m = status.match(/\((\d+) screens?\b/);
   return m ? Number(m[1]) : undefined;
@@ -168,6 +182,7 @@ export function rowOf(cells, registry) {
   const detail = clip(gloss, DETAIL_CHARS);
   const screens = screensIn(screensCell, registry);
   const fixedBy = fixedByIn(status);
+  const fixedOn = fixedOnIn(status);
   return {
     id,
     problem: plainWords(title).replace(/:$/, ""),
@@ -177,6 +192,7 @@ export function rowOf(cells, registry) {
     plans: plansIn(status),
     state: stateOf(status),
     ...(fixedBy ? { fixedBy } : {}),
+    ...(fixedOn ? { fixedOn } : {}),
   };
 }
 

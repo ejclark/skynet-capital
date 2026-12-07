@@ -11,6 +11,8 @@
  *   - IF a plan's issue or timeline cannot be read, THEN the system SHALL NOT mark it fixed.
  *   - WHEN a matched filing's plan has sub-issues and none closed as completed, the system SHALL
  *     NOT mark that filing fixed (#9040).
+ *   - WHEN a matched filing's plan was built before the filing, or has no readable close time, the
+ *     system SHALL NOT mark that filing fixed (#8423).
  *
  * The fixtures are the real shapes the post-merge audit of #8026 found: #3527 (closed duplicate),
  * #1211 (closed duplicate of #8008, then re-closed so its current reason reads completed), #4469
@@ -52,6 +54,8 @@ interface Plan {
   readonly timeline?: readonly Record<string, unknown>[];
   /** Each sub-issue's close reason; absent means the plan has none. */
   readonly slices?: readonly (string | null)[];
+  /** GitHub's `closed_at`; a closed plan defaults to a week after `entry`'s filing (#8423). */
+  readonly closed_at?: string | null;
 }
 
 const closed = (event: Record<string, unknown> = {}) => ({ event: "closed", ...event });
@@ -82,6 +86,12 @@ function github(plans: Record<number, Plan>, asked: string[] = []) {
       body: {
         state: plan.state,
         state_reason: plan.state_reason ?? null,
+        closed_at:
+          plan.closed_at !== undefined
+            ? plan.closed_at
+            : plan.state === "closed"
+              ? "2026-11-30T00:00:00Z"
+              : null,
         labels: (plan.labels ?? []).map((name) => ({ name })),
         sub_issues_summary: {
           total: plan.slices?.length ?? 0,
@@ -205,6 +215,24 @@ describe("a matched filing reads fixed only when its plan was built (#8077)", ()
     expect((await failing([10])).size).toBe(0);
   });
 
+  it("returns each built plan's close time, and leaves out a built plan with none (#8423)", async () => {
+    const read = reader({
+      5206: { state: "closed", state_reason: "completed", closed_at: "2026-11-28T09:00:00Z" },
+      5207: { state: "closed", state_reason: "completed", closed_at: null },
+    });
+    expect([...(await read([5206, 5207]))]).toEqual([[5206, "2026-11-28T09:00:00Z"]]);
+  });
+
+  it("does not mark a filing fixed when its plan was built before the member asked (#8423)", async () => {
+    const plans = reader({
+      5206: { state: "closed", state_reason: "completed", closed_at: "2026-11-20T00:00:00Z" },
+    });
+    const before = await knownProblemFixes([entry(9020, { match: { row: "U3" } })], plans);
+    expect(before.has(9020)).toBe(false);
+    const asked = entry(9021, { match: { row: "U3" }, filedAt: "2026-11-19T00:00:00Z" });
+    expect((await knownProblemFixes([asked], plans)).has(9021)).toBe(true);
+  });
+
   it("stops reading a plan built once its cache expires and GitHub cannot be read", async () => {
     const live = github({ 5206: { state: "closed", state_reason: "completed" } });
     let down = false;
@@ -214,11 +242,11 @@ describe("a matched filing reads fixed only when its plan was built (#8077)", ()
     rstest.useFakeTimers({ toFake: ["Date"] });
     try {
       rstest.setSystemTime(new Date("2026-11-24T12:00:00Z"));
-      expect([...(await read([5206]))]).toEqual([5206]);
+      expect([...(await read([5206])).keys()]).toEqual([5206]);
       down = true;
       // Inside five minutes the cached answer stands; past them an unread plan is unbuilt.
       rstest.setSystemTime(new Date("2026-11-24T12:04:00Z"));
-      expect([...(await read([5206]))]).toEqual([5206]);
+      expect([...(await read([5206])).keys()]).toEqual([5206]);
       rstest.setSystemTime(new Date("2026-11-24T12:06:00Z"));
       expect((await read([5206])).size).toBe(0);
     } finally {

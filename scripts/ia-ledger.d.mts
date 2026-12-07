@@ -16,6 +16,8 @@ export interface LedgerRow {
   plans: number[];
   state: "fixed" | "plan filed" | "ready for a plan" | "waiting";
   fixedBy?: number;
+  /** YYYY-MM-DD the fix landed, from the fixed cell's opening clause (#8423). */
+  fixedOn?: string;
 }
 
 export interface Ledger {
