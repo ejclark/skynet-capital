@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "@rstest/core";
 import { admitBuild, waitingPlans } from "../../../scripts/moneypenny/admission.mjs";
-import { parseAsk } from "../../../scripts/moneypenny/ask-card.mjs";
+import { parseAsk } from "../../../scripts/moneypenny/ask-parse.mjs";
 import {
   ASSIGN_MARKER,
   askOnce,

@@ -14,9 +14,9 @@ import {
 import {
   assignmentComment,
   cardOf,
-  parseAsk,
   UNASSIGN_MARKER,
 } from "../../../scripts/moneypenny/ask-card.mjs";
+import { parseAsk } from "../../../scripts/moneypenny/ask-parse.mjs";
 
 // #6953 slice 3: his reply, read on the push tick, clears the ask and scores the ledger.
 const CALLOUT = [
