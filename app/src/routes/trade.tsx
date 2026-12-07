@@ -431,6 +431,30 @@ function TradePage(): ReactElement {
   // link came back into the page head (#3816 slice 7): the topbar's Profile tab opens the DEFAULT
   // account, so a member trading any other one had no one-tap way back to it.
   const guidanceLink = docked ? <BenchDoors /> : null;
+  // THE FORM LEADS ON A PHONE (#7670, shape A): a ticket is a path workflow, and a path workflow
+  // leads with the next action (.claude/rules/member-surfaces.md, Eric 2026-11-09). At 390px the
+  // full ladder card above the form pushed its first field under the assistant dock, and a blind
+  // member's first move on every order scenario was to scroll looking for the form (faculty round,
+  // 2026-11-16). Folded, the ticket card already opens on `RungChip` (rung · state word · count ·
+  // "Trading ladder →"), so the ladder stays one tap away at the top of the form and the full card
+  // follows the bench. Docked (1280px+) nothing moves: the strip stays across the top, where Eric
+  // put it on 2026-09-22.
+  const ladder = plays.data ? (
+    <div className="trade-strip-row">
+      <MilestoneStrip
+        deskId={activeDesk ?? ""}
+        current={play ?? "101"}
+        plays={plays.data.plays}
+        wheels={plays.data.wheels}
+        gate={plays.data.gate}
+        nextUp={plays.data.nextUp}
+        linked={plays.data.linked}
+      />
+      {guidanceLink}
+    </div>
+  ) : (
+    guidanceLink
+  );
   // Priority+ on the folded switch (#5072, the Profile switch's own mechanism): at phone width the
   // sections past the fourth sit behind "More ▾" instead of past the screen's edge. Without it
   // Watchlist and Orders were cut off at 390px with no cue, and no blind member of the change study
@@ -459,27 +483,19 @@ function TradePage(): ReactElement {
           </Link>
         ) : null}
         <h1>Trade</h1>
+        {/* One line on a phone (#7670): the three-line version alone pushed the symbol field
+            under the assistant dock. Both say paper and reviewed; the long one adds the re-check. */}
         <p>
-          Paper account · the gate reviews every order before anything is sent, and re-checks your
-          paper account's buying power and positions at submit.
+          <span className="trade-intro-short">
+            Paper account · reviewed before anything is sent.
+          </span>
+          <span className="trade-intro-long">
+            Paper account · the gate reviews every order before anything is sent, and re-checks your
+            paper account's buying power and positions at submit.
+          </span>
         </p>
       </header>
-      {plays.data ? (
-        <div className="trade-strip-row">
-          <MilestoneStrip
-            deskId={activeDesk ?? ""}
-            current={play ?? "101"}
-            plays={plays.data.plays}
-            wheels={plays.data.wheels}
-            gate={plays.data.gate}
-            nextUp={plays.data.nextUp}
-            linked={plays.data.linked}
-          />
-          {guidanceLink}
-        </div>
-      ) : (
-        guidanceLink
-      )}
+      {docked ? ladder : null}
       {plan ? <FastTrackPlan plan={plan} /> : null}
       {/* A failed settings read has no `data`, so `accounts` is `[]`: ask "did it fail?" before
           "is it empty?", or a linked member is told no accounts are linked and sent to re-link
@@ -514,6 +530,7 @@ function TradePage(): ReactElement {
       ) : activeDesk ? (
         <Bench docked={docked} section={section} asked={askedSection} props={stageProps} />
       ) : null}
+      {docked ? null : ladder}
     </PageFrame>
   );
 }

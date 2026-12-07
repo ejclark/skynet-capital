@@ -6,7 +6,7 @@ import {
   Outlet,
   RouterProvider,
 } from "@tanstack/react-router";
-import { configure, render, screen, waitFor, within } from "@testing-library/react";
+import { cleanup, configure, render, screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import * as actualResearch from "../../src/live/research" with { rstest: "importActual" };
 import { Route } from "../../src/routes/trade";
@@ -181,7 +181,7 @@ describe("/trade section switch", () => {
     ).not.toBeInTheDocument();
   });
 
-  it("renders the milestone strip across the top of the page (Eric, 2026-09-22: back from /learn/trading)", async () => {
+  it("renders the milestone strip on the page (Eric, 2026-09-22: back from /learn/trading; its place by width is #7670's case below)", async () => {
     mountTrade("/trade");
     await waitFor(() =>
       expect(
@@ -285,6 +285,30 @@ describe("/trade the docked bench (#3407, Workbench slice 4b)", () => {
       // no switch: docked, there is nothing exclusive left to choose
       expect(screen.queryByRole("button", { name: "Chart" })).not.toBeInTheDocument();
       expect(screen.queryByText("On this page")).not.toBeInTheDocument();
+    } finally {
+      undock();
+    }
+  });
+
+  it("keeps the ladder card across the top when docked, and puts it after the form when folded (#7670)", async () => {
+    // Folded (a phone): the ticket leads, the ladder card follows the bench.
+    const first = mountTrade("/trade");
+    const ticket = await screen.findByRole("heading", { name: /The ladder is waiting on you/ });
+    const ladder = screen.getByRole("region", { name: "Trading ladder" });
+    expect(ticket.compareDocumentPosition(ladder) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    first.history.destroy();
+    cleanup();
+    // Docked (1280px+): unchanged, the strip sits above the bench (Eric, 2026-09-22).
+    const undock = dock(true);
+    try {
+      mountTrade("/trade?symbol=NVDA");
+      const dockedTicket = await screen.findByRole("heading", {
+        name: /The ladder is waiting on you/,
+      });
+      const strip = screen.getByRole("region", { name: "Trading ladder" });
+      expect(
+        dockedTicket.compareDocumentPosition(strip) & Node.DOCUMENT_POSITION_PRECEDING,
+      ).toBeTruthy();
     } finally {
       undock();
     }
