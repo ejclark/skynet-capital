@@ -162,20 +162,24 @@ export function Message({
   live = false,
 }: {
   readonly m: MpMessage;
-  /** A filing card's own buttons are showing (`mp-card.tsx`): its stamp reads "Not filed yet". */
+  /** A card's own buttons are showing (`mp-card.tsx`): a waiting draft then keeps its consent line. */
   readonly live?: boolean;
 }): ReactElement {
+  // Filed, dropped, or a draft whose buttons are gone: the card's foot says where it stands.
+  const stamped =
+    m.role === "draft" && m.filing !== undefined && !(m.filing.state === "draft" && live);
   return (
     <div className={`mp-msg mp-${m.role}`}>
       {m.role === "user" ? <MessageShots ids={m.screenshots} /> : null}
       {m.role === "user" ? (
         linkify(m.text)
       ) : (
-        // A stamped filing card's foot says what to tap (#8673), so its typed instruction goes.
-        <Reply text={m.filing ? settledCard(m.text) : m.text} />
+        // A stamp at a card's foot (#8673) replaces its consent line, never both: a live draft keeps
+        // the consent line above its buttons (#7541) and carries no stamp.
+        <Reply text={stamped ? settledCard(m.text) : m.text} />
       )}
       {m.role === "mp" ? <PivotLine text={m.text} /> : null}
-      {m.role === "draft" && m.filing ? <FilingStamp filing={m.filing} live={live} /> : null}
+      {stamped && m.filing ? <FilingStamp filing={m.filing} /> : null}
     </div>
   );
 }

@@ -101,7 +101,7 @@ export function fillsFrom(
  * activity store loses nothing — it just stays bounded by the broker's window.
  */
 function mergedDeskActivity(
-  snapshot: ParticipantSnapshot,
+  snapshot: Pick<ParticipantSnapshot, "id" | "activity">,
   durable?: readonly TradeActivityRecord[],
 ): readonly ActivityView[] {
   if (!durable || durable.length === 0) return snapshot.activity ?? [];
@@ -112,7 +112,7 @@ function mergedDeskActivity(
  *  else whatever fill window the snapshot holds. `playbookTags` (#885) is optional and additive —
  *  see `fillsFrom`. */
 export function deskLedger(
-  snapshot: ParticipantSnapshot,
+  snapshot: Pick<ParticipantSnapshot, "id" | "activity">,
   durable?: readonly TradeActivityRecord[],
   playbookTags?: PlaybookTagsByOrder,
 ): RoundTripLedger {

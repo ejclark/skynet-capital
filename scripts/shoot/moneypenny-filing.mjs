@@ -2,7 +2,7 @@
 // over a stub API. #8673 (a member: "did the filing go through? … should I file it again?"): every
 // filing card says where it stands. Two frames at 390px, the pane expanded:
 //   moneypenny-filing-draft  an earlier card filed and being built, one dropped, and a fresh draft
-//                            of hers waiting on the member's tap ("Not filed yet")
+//                            of hers waiting on the member's tap, its consent line above Submit
 //   moneypenny-filing-filed  the same pane after the tap: "Filed as issue #N · waiting to be picked"
 // Also the frame for the chat's buttons and chips (#8674, #7668, #7543): same surface.
 // Usage: npm run build --prefix app && npm run shoot:moneypenny-filing [outdir]
@@ -136,7 +136,7 @@ await pane.getByText(/Being built/).waitFor();
 const box = page.getByLabel("Message Moneypenny");
 await box.fill("the moves wrap to three rows on my phone");
 await box.press("Enter");
-await pane.getByText(/Not filed yet/).waitFor();
+await page.getByRole("button", { name: "Submit" }).waitFor();
 await page.waitForTimeout(300);
 await shoot("moneypenny-filing-draft");
 

@@ -74,13 +74,13 @@ describe("MoneypennyDock — where a filing's card stands", () => {
 
   const card = () => inHistory().getByText(/\[bug\] Chips overlap/);
 
-  it("reads 'Not filed yet' while the draft waits on the member's tap", async () => {
+  it("a waiting draft keeps its one consent line and buttons, and carries no stamp", async () => {
     serve();
     await draftIt();
-    expect(card()).toHaveTextContent("Not filed yet — tap Submit to file it");
-    // the stamp says what to tap, so the card's typed instruction does not say it twice
-    expect(card()).not.toHaveTextContent('reply "submit"');
+    expect(card()).toHaveTextContent("nothing is filed until you send it.");
+    expect(card()).not.toHaveTextContent("Not filed");
     expect(card()).not.toHaveTextContent("Filed as");
+    expect(screen.getByRole("button", { name: "Submit" })).toBeInTheDocument();
   });
 
   it("reads 'Filed as issue #N', linked, with the issue's status words once it is filed", async () => {
@@ -91,8 +91,8 @@ describe("MoneypennyDock — where a filing's card stands", () => {
     expect(link).toHaveAttribute("href", "https://github.com/x/y/issues/42");
     expect(card()).toHaveTextContent(/Filed as issue #42/);
     await waitFor(() => expect(card()).toHaveTextContent(/Filed as issue #42 · Being built/));
-    // the instruction that asked for the tap goes once the tap is made
-    expect(card()).not.toHaveTextContent('reply "submit"');
+    // a filed card never says "nothing is filed" above its stamp
+    expect(card()).not.toHaveTextContent("nothing is filed until");
     expect(card()).not.toHaveTextContent("Not filed");
   });
 
@@ -118,7 +118,7 @@ describe("MoneypennyDock — where a filing's card stands", () => {
     fireEvent.click(screen.getByRole("button", { name: "Never mind" }));
     await flush();
     expect(card()).toHaveTextContent("Dropped — nothing was filed");
-    expect(card()).not.toHaveTextContent('reply "submit"');
+    expect(card()).not.toHaveTextContent("nothing is filed until");
   });
 
   it("reads 'Not filed' on a draft whose tap is gone (a reload drops the parked draft)", async () => {

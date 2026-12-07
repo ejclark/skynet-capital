@@ -108,7 +108,9 @@ function similarLine(issue: {
   return `- ${ref} ${title}`;
 }
 
-/** The draft as the member sees it before anything files — kind, title, details, the two exits. */
+/** The draft as the member sees it before anything files — kind, title, details, and the one
+ *  line of consent. Its exits are the card's own buttons (#7614), so the text never lists them
+ *  again (#7541: the same choice said twice, and still saying "reply submit" after it was answered). */
 export function draftCard(draft: {
   readonly kind: string;
   readonly title: string;
@@ -132,13 +134,17 @@ export function draftCard(draft: {
   return `[${draft.kind}] ${draft.title}\n\n${draft.details}${known}${similar}${DRAFT_ASK}`;
 }
 
-/** The card's closing instruction — only while the draft waits on the member's word. */
-const DRAFT_ASK = `\n\n— reply "submit" to file it, or "never mind" to drop it.`;
+/** The card's one line of consent (#7541) — only while the draft waits on the member's tap. */
+const DRAFT_ASK = "\n\n— nothing is filed until you send it.";
+/** The line cards carried before #7541; saved conversations still hold it. */
+const OLD_DRAFT_ASK = `\n\n— reply "submit" to file it, or "never mind" to drop it.`;
 
-/** A card whose filing is settled (filed or dropped, #8673), without the instruction that asked
- *  for it: the card's stamp says what happened instead. */
+/** A card with a stamp (#8673), without its consent line: the stamp at its foot says where the
+ *  filing stands instead, so the card never says "nothing is filed" above "Filed as issue #N". */
 export function settledCard(text: string): string {
-  return text.endsWith(DRAFT_ASK) ? text.slice(0, -DRAFT_ASK.length) : text;
+  for (const ask of [DRAFT_ASK, OLD_DRAFT_ASK])
+    if (text.endsWith(ask)) return text.slice(0, -ask.length);
+  return text;
 }
 
 /** The intro, three beats: who she is, the open question, and the onboarding steer that fits.
