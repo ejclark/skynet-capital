@@ -73,6 +73,8 @@ describe("the audit's lens table", () => {
     expect(prompt).toContain("Zero findings is a normal answer");
   });
 
+  // Both reports carry summary "s", so they make the same claim; a different claim at one place is
+  // tests/scripts/audit-same-defect.spec.ts (#6722).
   it("refutes one defect once when two lenses report it, and twice when they do not", async () => {
     const same = await runWorkflow(
       "post-merge-audit",
