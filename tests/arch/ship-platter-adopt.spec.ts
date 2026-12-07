@@ -75,12 +75,13 @@ describe("ship platter adopt — a dependabot title boards as a valid subject (#
 
 describe("ship platter board — a shallow clone compares real shas (#8834)", () => {
   // Plays just enough GitHub for a board to finish: no item PR to read or close, the platter's PR #7
-  // whose head is the pushed sha. A board never reaches the real API from a spec.
+  // whose head is the pushed sha and whose commit count is the platter's real range past main. A
+  // board never reaches the real API from a spec.
   const STUB_CURL = `#!/usr/bin/env bash
 url=""
 for a in "$@"; do case "$a" in http*) url="$a" ;; esac; done
 case "$url" in
-  *"/pulls/7") out='{"commits":1,"head":{"sha":"'"$(git rev-parse HEAD)"'"}}' ;;
+  *"/pulls/7") out='{"commits":'"$(git rev-list --count origin/main..HEAD)"',"head":{"sha":"'"$(git rev-parse HEAD)"'"}}' ;;
   *"platter/"*) out='[{"number":7}]' ;;
   *"/pulls?"*) out='[]' ;;
   *) out='{}' ;;
@@ -99,12 +100,8 @@ printf '%s\\n__SHIP_HTTP__200' "$out"
     git(cwd, ["commit", "-q", "-m", subject]);
   };
 
-  /**
-   * Origin: main is seed → b → c, and the item branched from seed (the dependabot PR, opened before
-   * main moved on). The work clone is one commit deep, as a cloud session's 50 are against a busy
-   * main, and its platter is cut from main's tip, as `platter open` cuts it.
-   */
-  const setUp = (itemFromSeed = true) => {
+  /** An origin whose main holds one seed commit carrying this ship.sh; returns the seed checkout. */
+  const makeOrigin = () => {
     root = mkdtempSync(join(TMP, "ship-adopt-shallow-"));
     const bin = join(root, "bin");
     mkdirSync(bin);
@@ -128,6 +125,22 @@ printf '%s\\n__SHIP_HTTP__200' "$out"
     git(seed, ["add", "."]);
     git(seed, ["commit", "-q", "-m", "chore: seed"]);
     git(seed, ["push", "-q", "origin", "main"]);
+    return seed;
+  };
+  const cloneShallow = () => {
+    git(root, ["clone", "-q", "--depth", "1", `file://${join(root, "origin.git")}`, "work"]);
+    work = join(root, "work");
+    git(work, ["config", "user.email", "spec@example.com"]);
+    git(work, ["config", "user.name", "spec"]);
+  };
+
+  /**
+   * Origin: main is seed → b → c, and the item branched from seed (the dependabot PR, opened before
+   * main moved on). The work clone is one commit deep, as a cloud session's 50 are against a busy
+   * main, and its platter is cut from main's tip, as `platter open` cuts it.
+   */
+  const setUp = (itemFromSeed = true) => {
+    const seed = makeOrigin();
     if (itemFromSeed) git(seed, ["checkout", "-q", "-b", "fix/item"]);
     else git(seed, ["checkout", "-q", "--orphan", "fix/item"]);
     commit(seed, "item.txt", "fix: the item");
@@ -137,12 +150,36 @@ printf '%s\\n__SHIP_HTTP__200' "$out"
     commit(seed, "c.txt", "feat: and on");
     git(seed, ["push", "-q", "origin", "main"]);
 
-    git(root, ["clone", "-q", "--depth", "1", `file://${join(root, "origin.git")}`, "work"]);
-    work = join(root, "work");
-    git(work, ["config", "user.email", "spec@example.com"]);
-    git(work, ["config", "user.name", "spec"]);
+    cloneShallow();
     git(work, ["checkout", "-q", "-b", "platter/2026-12-03", "origin/main"]);
     git(work, ["push", "-q", "origin", "platter/2026-12-03"]);
+  };
+
+  /**
+   * #9067: the platter is already open on origin, cut at b with one item boarded, and main has moved
+   * on to d past the clone's one-commit cut-off, the normal state of a platter held for a week. The
+   * item branched from d. The clone then does what `cmd_platter_adopt` does with an open platter:
+   * fetch it and check it out from FETCH_HEAD. Neither side's history reaches a shared commit, so
+   * the catch-up merge refused "unrelated histories" before the board ever deepened the clone.
+   */
+  const setUpBehind = () => {
+    const seed = makeOrigin();
+    commit(seed, "b.txt", "feat: main moves on");
+    git(seed, ["push", "-q", "origin", "main"]);
+    git(seed, ["checkout", "-q", "-b", "platter/2026-12-01"]);
+    commit(seed, "boarded.txt", "fix: an item already boarded");
+    git(seed, ["push", "-q", "origin", "platter/2026-12-01"]);
+    git(seed, ["checkout", "-q", "main"]);
+    commit(seed, "c.txt", "feat: and on");
+    commit(seed, "d.txt", "feat: and on again");
+    git(seed, ["push", "-q", "origin", "main"]);
+    git(seed, ["checkout", "-q", "-b", "fix/item"]);
+    commit(seed, "item.txt", "fix: the item");
+    git(seed, ["push", "-q", "origin", "fix/item"]);
+
+    cloneShallow();
+    git(work, ["fetch", "-q", "origin", "platter/2026-12-01"]);
+    git(work, ["checkout", "-q", "-B", "platter/2026-12-01", "FETCH_HEAD"]);
   };
   afterEach(() => rmSync(root, { recursive: true, force: true }));
 
@@ -176,5 +213,20 @@ printf '%s\\n__SHIP_HTTP__200' "$out"
     expect(stderr).not.toContain("newer main than the platter");
     expect(stderr).not.toContain("Not a valid object name");
     expect(git(work, ["rev-parse", "HEAD"])).toBe(before);
+  });
+
+  it("catches up an open platter behind main before boarding, from a shallow clone (#9067)", () => {
+    setUpBehind();
+    expect(run("git", ["merge-base", "HEAD", "origin/main"], { cwd: work, env }).code).not.toBe(0);
+    const { code, stdout, stderr } = board();
+    expect(stderr).not.toContain("did not complete cleanly");
+    expect(stderr).not.toContain("unrelated histories");
+    expect(stdout).toContain("merged origin/main into the platter (2 commit(s))");
+    expect(stdout).toContain("boarded fix/item as");
+    expect(code).toBe(0);
+    expect(git(work, ["show", "--name-only", "--format=", "HEAD"]).trim()).toBe("item.txt");
+    expect(git(work, ["log", "--format=%s", "HEAD~1"]).split("\n")).toContain(
+      "fix: an item already boarded",
+    );
   });
 });
