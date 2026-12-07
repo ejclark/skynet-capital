@@ -37,7 +37,8 @@ import { isMain } from "../is-main.mjs";
 // SHAPE — decide/do, like every other lane here: `routeRelay()` is pure (closed issues and the open
 // titles in, intents out) and `gatherRelayDeps()` is the only part that reads GitHub. Every branch is
 // specced from data in tests/scripts/moneypenny/relay.spec.ts.
-import { ghRestAll, sh, sleepSync, withRetry } from "./gh.mjs";
+import { withAskLease } from "./assignments.mjs";
+import { ghRest, ghRestAll, sh, sleepSync, trustedComment, withRetry } from "./gh.mjs";
 import { ensureLabel, FOOTER, LABELS, labelNames } from "./labels.mjs";
 import { keywordIssuesOf, REPO } from "./pr-issues.mjs";
 
@@ -104,6 +105,10 @@ export function notRelayableReason(issue, { relayFrom = RELAY_FROM, backfill = f
   if (builtBy) {
     return `#${issue.number} was closed by #${builtBy}, a merged PR that says it closes #${issue.number} — the remainder is what it built`;
   }
+  const cited = shippedCloseCites(issue);
+  if (cited) {
+    return `#${issue.number} was closed with a comment saying it already shipped, citing ${cited} — there is no remainder left to carry`;
+  }
   return null;
 }
 
@@ -146,9 +151,18 @@ const REMAINDER_TEXT =
  *  Follow-ups comment says "…, the next slice." and every build PR that follows it keeps it (#6880). */
 const HTML_COMMENT = /<!--[\s\S]*?(?:-->|$)/g;
 
+/** "Nothing left to build" is the opposite of a remainder, but `left to build` sits inside it.
+ *  #8192's closing comment said "a clear-path judge found nothing left to build" (#9020). */
+const NOTHING_LEFT =
+  /\b(?:nothing|no (?:work|more|remainder))\s+(?:is\s+)?(?:left|remaining|still)\s+to\s+(?:be\s+)?(?:built|build|done|do)\b/gi;
+
 /** Does this PR body or comment state work still to build? */
 function statesRemainder(text) {
-  return REMAINDER_TEXT.test(String(text ?? "").replace(HTML_COMMENT, " "));
+  return REMAINDER_TEXT.test(
+    String(text ?? "")
+      .replace(HTML_COMMENT, " ")
+      .replace(NOTHING_LEFT, " "),
+  );
 }
 
 /** Does this PR body say `Part of #n` — the house contract's mark of a NON-final slice?
@@ -219,6 +233,57 @@ export function finalSliceBy(issue) {
   return restated ? null : closer.source.issue.number;
 }
 
+/** A comment saying the work has landed already. The verb has to be tied to the claim ("already
+ *  shipped", "shipped in", "landed as"), so a stray "shipped" in a sentence about something else
+ *  does not count. */
+const SHIPPED_TEXT =
+  /\b(?:already (?:shipped|landed|built|merged)|(?:shipped|landed|built) (?:in|by|as|with) )/i;
+
+/** What a shipped claim has to point at: a PR or issue (`#8129`), or a commit sha. A sha has to mix
+ *  digits and letters, so a hex-only word like "defaced" never counts as one. */
+const CITATION = /#\d+\b|\b(?=[0-9a-f]*\d)(?=[0-9a-f]*[a-f])[0-9a-f]{7,40}\b/i;
+
+/** The relay's own receipts never count as a person's word on the close. */
+const OWN_RECEIPT = /\*\*Remainder (?:relayed|label cleared)\*\*/;
+
+/**
+ * WAS THE ISSUE CLOSED AS ALREADY SHIPPED? Returns the PR or commit the closing comment cites, or
+ * null.
+ *
+ * #9020 (2026-12-07): #8192, a `needs-session` conflict hand-off, was closed as completed with the
+ * comment "**Already shipped:** #8129 merged 2026-11-24 as 0be1f7682". #8129 merged two weeks
+ * before the close, far outside `CLOSE_WINDOW_MS`, so `finalSliceBy` could not see it, and the
+ * relay filed a capture (twice: #9013 and #9014) for work a clear-path judge had just found fully
+ * built. The person closing it had already said so; this reads what they said.
+ *
+ * What counts as the closing comment, and why each limit is there:
+ *   - Written within `CLOSE_WINDOW_MS` of the close, before or after it. `gh issue close --comment`
+ *     posts in either order (#8192's came a second after the close).
+ *   - By a repo member or one of this repo's bots (`trustedComment`). The repo is public, and a
+ *     stranger's "already shipped #1" must not make a real remainder disappear.
+ *   - Says shipped AND cites a PR or a commit. A bare "done" is not evidence of where it landed.
+ *   - Does not also name work left (`statesRemainder`): "shipped in #9001; next slice: the stop leg"
+ *     still relays.
+ *
+ * Pure: reads `issue.timeline`, like `finalSliceBy`.
+ */
+export function shippedCloseCites(issue) {
+  const timeline = issue?.timeline;
+  if (!Array.isArray(timeline)) return null;
+  const closedMs = Date.parse(String(issue.closedAt ?? ""));
+  if (!Number.isFinite(closedMs)) return null;
+  for (const row of timeline) {
+    if (row?.event !== "commented" || !trustedComment(row)) continue;
+    const atMs = Date.parse(String(row.created_at ?? ""));
+    if (!Number.isFinite(atMs) || Math.abs(atMs - closedMs) > CLOSE_WINDOW_MS) continue;
+    const body = String(row.body ?? "").replace(HTML_COMMENT, " ");
+    if (OWN_RECEIPT.test(body) || !SHIPPED_TEXT.test(body) || statesRemainder(body)) continue;
+    const cited = CITATION.exec(body);
+    if (cited) return cited[0];
+  }
+  return null;
+}
+
 /**
  * Decide what to relay. Pure: no network, no disk, no clock.
  *
@@ -245,8 +310,9 @@ export function routeRelay(deps = {}) {
   for (const issue of closedWithRemainder) {
     if (cheapReason(issue, { relayFrom, backfill })) continue;
     const builtBy = finalSliceBy(issue);
-    if (builtBy) {
-      built.push({ issue, builtBy });
+    const cited = builtBy ? `#${builtBy}` : shippedCloseCites(issue);
+    if (cited) {
+      built.push({ issue, builtBy, cited });
       continue;
     }
     const title = relayTitle(issue.number, issue.title);
@@ -276,12 +342,16 @@ export function routeRelay(deps = {}) {
   }));
   // Same ceiling, its own count: a clear is two writes, and an exemption past the cap is simply
   // read again next tick — the cost this fixes, paid once more, never a remainder lost.
-  const clears = built.slice(0, relayCap).map(({ issue, builtBy }) => ({
+  // `builtBy` is the closing PR (#6888); null means the closing comment said it shipped (#9020).
+  const clears = built.slice(0, relayCap).map(({ issue, builtBy, cited }) => ({
     kind: "relay-clear-built",
     source: issue.number,
     builtBy,
+    cited,
     clearLabels: remainderLabels(issue.labels),
-    sourceComment: builtCommentBody(issue, builtBy),
+    sourceComment: builtBy
+      ? builtCommentBody(issue, builtBy)
+      : shippedCloseCommentBody(issue, cited),
   }));
   return [...relays, ...clears];
 }
@@ -365,6 +435,21 @@ export function builtCommentBody(issue, builtBy) {
   ].join("\n");
 }
 
+/** The receipt for an issue closed as already shipped (#9020). Same wording rule as
+ *  `builtCommentBody`: nothing in it reads as work left. */
+export function shippedCloseCommentBody(issue, cited) {
+  const carried = carriedList(issue.labels);
+  return [
+    `🧹 **Remainder label cleared** — #${issue.number} was closed with a comment saying the work`,
+    `already shipped (${cited}), so there is nothing to relay. ${carried}, left on at the close, is`,
+    "removed now so the relay stops re-checking this issue on every push.",
+    "",
+    "If work is in fact left, re-file it as its own issue with a link back here.",
+    "",
+    FOOTER,
+  ].join("\n");
+}
+
 /**
  * Read the closed issues that still carry a remainder. REST on the core bucket and paged, never
  * `gh issue list --json` (which compiles to GraphQL — gh.mjs's header has the day that cost us the
@@ -410,13 +495,17 @@ export function gatherRelayDeps({
   return [...byNumber.values()];
 }
 
-/** Only the fields `finalSliceBy` reads — a timeline row carries a whole actor and issue object. */
+/** Only the fields `finalSliceBy` and `shippedCloseCites` read — a timeline row carries a whole
+ *  actor and issue object. A comment keeps who wrote it, so `trustedComment` can judge it. */
 const trimTimelineRow = (row) => {
   const pr = row?.source?.issue;
+  const commented = row?.event === "commented";
   return {
     event: row?.event,
     created_at: row?.created_at,
-    body: row?.event === "commented" ? row.body : undefined,
+    body: commented ? row.body : undefined,
+    author_association: commented ? row.author_association : undefined,
+    user: commented && row.user ? { type: row.user.type } : undefined,
     source: pr
       ? {
           issue: {
@@ -437,11 +526,33 @@ const trimTimelineRow = (row) => {
  * simply retries, where removing first would drop the remainder on the floor for good. A relay
  * issue that got filed before a later step failed is caught by the title dedupe instead.
  *
+ * ONE SWEEP AT A TIME, AND ONLY IF THE LABEL IS STILL ON (#9020). A push sweep and a `scan`
+ * dispatch run in separate concurrency groups, so two of them can plan the same relay from reads
+ * taken before either wrote: #8192's remainder was filed as #9013 and again as #9014, four seconds
+ * apart. The fix is the one the asks already use (`withAskLease`, assignments.mjs): take the
+ * issue's lease, then re-read the source's labels under it. A sweep that planned from a stale read
+ * finds the remainder label gone, because the sweep before it removed that label before letting
+ * the lease go, and writes nothing. The re-read also covers the by-hand CLI, which takes no lease.
+ *
  * Lives here rather than in `index.mjs`'s `executeOne` so the CLI below needs no import of the
  * router (which imports this file — the cycle that would be). The router's branch delegates here.
  */
-export function executeRelay(intent, { run = sh, ensure = ensureLabel } = {}) {
-  if (intent.kind === "relay-clear-built") return executeClearBuilt(intent, run);
+export function executeRelay(
+  intent,
+  { run = sh, ensure = ensureLabel, read = ghRest, lease = null } = {},
+) {
+  return withAskLease(intent.source, lease, () => {
+    const now = labelNames(withRetry(() => read(`issues/${intent.source}`))?.labels);
+    if (!intent.clearLabels.some((l) => now.includes(l))) {
+      return `· #${intent.source} — another sweep already ${intent.kind === "relay-remainder" ? "relayed" : "cleared"} its remainder`;
+    }
+    if (intent.kind === "relay-clear-built") return executeClearBuilt(intent, run);
+    return fileRelay(intent, run, ensure);
+  });
+}
+
+/** The relay's three writes, in the order the comment on `executeRelay` explains. */
+function fileRelay(intent, run, ensure) {
   for (const name of intent.labels) ensure(LABELS_BY_NAME.get(name) ?? { name });
   const url = run("gh", [
     "issue",
@@ -478,7 +589,9 @@ function executeClearBuilt(intent, run) {
     "--remove-label",
     intent.clearLabels.join(","),
   ]);
-  return `🧹 cleared ${intent.clearLabels.join(" + ")} from #${intent.source} — #${intent.builtBy} built it`;
+  return intent.builtBy
+    ? `🧹 cleared ${intent.clearLabels.join(" + ")} from #${intent.source} — #${intent.builtBy} built it`
+    : `🧹 cleared ${intent.clearLabels.join(" + ")} from #${intent.source} — closed as already shipped (${intent.cited})`;
 }
 
 /** The registry keyed by name, so `executeRelay` upserts a label with its real color/description
@@ -507,7 +620,7 @@ function main(argv = process.argv.slice(2)) {
     `${intents.length} dropped remainder(s)${apply ? "" : " — nothing written (--list)"}:`,
   );
   for (const i of intents) {
-    console.log(`  #${i.source} → ${i.title ?? `clear the label, #${i.builtBy} built it`}`);
+    console.log(`  #${i.source} → ${i.title ?? `clear the label, shipped as ${i.cited}`}`);
   }
   if (!apply) {
     console.log("\nRun again with --apply to file them, oldest close first.");
