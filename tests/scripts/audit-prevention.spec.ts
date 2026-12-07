@@ -147,19 +147,19 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(DECLARED_SET);
   });
 
-  // A veto or 'already happened' test that trusts a stand-in passes the inputs it was written for: #8040's
-  // veto missed a merge ask worded without its listed words, and #8041 read an answer lost mid-write as
-  // not landed.
+  // A veto keyed on listed words passes the asks that use them and graduates the same irreversible ask
+  // worded otherwise; a "still pending" marker removed by an action's first write reads as done when
+  // the action dies before its last one. Only the input the signal misses shows either.
   const NEAREST_MISS =
-    /spec says where it was recorded is\. For every veto, release or 'has this already happened' test.*nearest input its signal misses.*worded without the listed words.*died after its first write.*permissive verdict/i;
+    /veto, release or "has this already happened" test.*nearest input its signal misses.*same irreversible ask worded without the listed words.*action that died after its first write.*run it.*permissive verdict.*option text or later step the test never reads/i;
 
-  it("ask the audit's reviewer to run a veto on the nearest input its signal misses", async () => {
+  it("ask the audit's reviewer to run the nearest input a veto's signal misses", async () => {
     const { calls } = await audit([], { causes: [] });
     const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
     expect(prompt).toMatch(NEAREST_MISS);
   });
 
-  it("ask the reviewer agent the same of a veto", () => {
+  it("ask the reviewer agent to run that input too", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(NEAREST_MISS);
   });
 
@@ -176,6 +176,22 @@ describe("the questions every correctness reviewer is asked", () => {
 
   it("ask the reviewer agent for the same replay", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(HISTORY_REPLAY);
+  });
+
+  // A record keyed on an order id and built for the plain order path loses the order the broker
+  // re-ids or closes another way: #7269's quest score dropped a replaced order (a replace issues a
+  // new id) and read an assigned put as closed, paid and +100% (assignment closes at $0).
+  const BROKER_LIFECYCLE =
+    /keys a record on an order or position id.*closed or paid state off the ledger.*every broker lifecycle step that changes the id or the outcome \(replace, partial fill, cancel, expiry, assignment, exercise\).*falls out of the join or reads as a clean win.*`?replaces`?.*OPASN/i;
+
+  it("ask the audit's reviewer what a record keyed on an order id reads at each broker step", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(BROKER_LIFECYCLE);
+  });
+
+  it("ask the reviewer agent the same of every broker lifecycle step", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(BROKER_LIFECYCLE);
   });
 });
 
