@@ -246,6 +246,22 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(HISTORY_REPLAY);
   });
 
+  // A spec fed hand-made input passes while production takes another path: #8921's trip with no
+  // orderId (every journaled expiry carries one) and its in-memory store, #8922's zeroed typing and
+  // ops delays, and the 2026-11-01 fold specs built on the bare log (docs/LESSONS.md).
+  const HAND_MADE_INPUT =
+    /drives a stand-in instead of what production passes.*Name each hand-made input's difference from what production produces.*hides the failing path.*field the real writer always sets \(build it through that writer and compare\).*store or clock that is not the one production wires.*in-memory log where production reads the file-backed one.*delays zeroed and events delivered in one chunk/i;
+
+  it("ask the audit's reviewer how each hand-made input differs from what production passes", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(HAND_MADE_INPUT);
+  });
+
+  it("ask the reviewer agent the same of each hand-made input", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(HAND_MADE_INPUT);
+  });
+
   // A record keyed on an order id and built for the plain order path loses the order the broker
   // re-ids or closes another way: #7269's quest score dropped a replaced order (a replace issues a
   // new id) and read an assigned put as closed, paid and +100% (assignment closes at $0).

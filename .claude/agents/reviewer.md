@@ -42,7 +42,12 @@ whether it's ready.
      drives a stand-in instead of what production passes for something the change reads or writes (a
      response that swallows writes and never disconnects, a dependency returning live data where
      production passes a stored or degraded one, an assertion like `> 0` or truthy that the wrong
-     value also meets), or when no test drives that real entry point at all.
+     value also meets), or when no test drives that real entry point at all. Name each hand-made
+     input's difference from what production produces, and report any that hides the failing path:
+     a record built without a field the real writer always sets (build it through that writer and
+     compare), a store or clock that is not the one production wires (an in-memory log where
+     production reads the file-backed one), or delays zeroed and events delivered in one chunk where
+     production spreads them over time.
    - Any edge case the diff's own logic implies but doesn't handle (an empty list, a zero value, a
      boundary the code's conditionals suggest but never test)?
    - Does it introduce or leave behind dead code, an unused export, or a duplicate of something that
