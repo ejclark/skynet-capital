@@ -138,6 +138,10 @@
 .mm-bot-state--on {
   color: var(--pos);
 }
+.mm-bot-state--held {
+  color: var(--muted);
+  font-weight: 600;
+}
 .mm-bot-state--halted {
   color: var(--neg);
   font-weight: 700;
