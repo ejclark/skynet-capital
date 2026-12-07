@@ -23,8 +23,7 @@ import { InlineResult } from "../ui";
  *
  * Halted reads by word and shape, never colour alone (docs/BRAND.md → Accessibility): `● Trading`,
  * `◐ Watching` / `◐ Exits only` (a hold short of a suspend, #8999), `○ Not reported` (#9084) and
- * `■ Suspended`, and the fleet
- * hold heads the block as `■ ALL BOTS SUSPENDED`. The word is the
+ * `■ Suspended`, and the fleet hold heads the block as `■ ALL BOTS SUSPENDED`. The word is the
  * one Settings and Mission Control already use; "Paused" means a playbook that keeps its exits.
  *
  * The reads share the Settings page's query keys, so one flip refreshes both places, and they run
