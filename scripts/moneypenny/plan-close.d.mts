@@ -10,17 +10,27 @@ export interface PlanIssue {
   readonly labels?: readonly LabelLike[];
   readonly sub_issues_summary?: { total?: number; completed?: number };
   readonly heldNoted?: boolean;
+  /** How many sub-issues closed `completed` — set by `gatherPlanCloseDeps` on a closable plan. */
+  readonly builtSlices?: number;
+}
+
+export type PlanCloseReason = "completed" | "not_planned";
+
+export interface SubIssueLike {
+  readonly state?: string;
+  readonly state_reason?: string | null;
 }
 
 export type PlanCloseVerdict =
   | { action: "skip"; why: string }
-  | { action: "close"; why: string[] }
+  | { action: "close"; why: string[]; reason: PlanCloseReason }
   | { action: "hold"; why: string[]; unchecked: string[] };
 
 export interface PlanCloseIntent {
   readonly kind: "close-plan" | "hold-plan-close";
   readonly issueNumber: number;
   readonly title?: string;
+  readonly reason?: PlanCloseReason;
   readonly body: string;
 }
 
@@ -37,10 +47,12 @@ export function routePlanClose(deps?: {
 export function heldAlreadyNoted(
   comments?: readonly { user?: { login?: string }; body?: string }[],
 ): boolean;
+export function countBuiltSlices(subIssues?: readonly SubIssueLike[]): number;
 export function gatherPlanCloseDeps(
   open?: readonly PlanIssue[],
   opts?: {
     readComments?: (number: number) => readonly { user?: { login?: string }; body?: string }[];
+    readSubIssues?: (number: number) => readonly SubIssueLike[];
   },
 ): PlanIssue[];
 export function executePlanClose(

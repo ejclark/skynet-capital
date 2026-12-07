@@ -295,6 +295,9 @@ function holdBody(
   const claim = claimOf(conviction, proposal.claim);
   const fence = proposal.narrowings.join("; ");
   const held = already.length > 0;
+  // heldBy returns every other hold on the pair, so a third failed claim has two lines ahead of
+  // it: the ask counts them instead of assuming there is exactly one.
+  const one = already.length === 1;
   const before = held
     ? `none: already held by ${already.join(", ")}`
     : `inside the view's fence (${fence})`;
@@ -311,16 +314,18 @@ function holdBody(
     "",
     "## Summary",
     "",
-    `- Adopts \`${key}\`: claim ${proposal.claim} of ${view} failed, so ${proposal.pair} opens nothing new under it.`,
+    // The key already names the pair; repeating it ran 2b/CRWV-LONG-CALL's bullet to 122 characters,
+    // over checkbody's 120 cap.
+    `- Adopts \`${key}\`: claim ${proposal.claim} of ${view} failed, so the pair opens nothing new under it.`,
     held
-      ? `- No trade change today: ${proposal.pair} is already shut to new entries; this line keeps it so if that one is reverted.`
+      ? `- No trade change today: ${proposal.pair} is already shut to new entries; this line keeps it so if ${one ? "that one is" : "those are"} reverted.`
       : "- Exits keep running. Deleting the ledger line undoes it. Paper only, SIM.",
     "- Part of #5482",
     "",
     "> [!IMPORTANT]",
     "> **Needs from you**",
     held
-      ? `> 1. Merge to record claim ${proposal.claim}'s failure as a second hold on ${proposal.pair}, or close — no trade changes either way while the first line stands.`
+      ? `> 1. Merge to record claim ${proposal.claim}'s failure as hold ${already.length + 1} on ${proposal.pair}, or close — no trade changes either way while ${one ? "the earlier line stands" : `any of the ${already.length} earlier lines stands`}.`
       : `> 1. Merge to stop new entries on ${proposal.pair}, or close to keep it running — claim ${proposal.claim} failed.`,
     "",
     "<details>",

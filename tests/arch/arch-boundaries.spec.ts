@@ -55,6 +55,18 @@ describe("the drawing compiles to an allowed-import matrix", () => {
     expect([...(writers.get("vol") ?? [])]).toEqual(["api"]);
   });
 
+  it("declares a Rel_Back the way its arrow points: Rel_Back(web, api) allows api → web", () => {
+    const back = declaredEdges(
+      [
+        diagramModel(
+          'C4Container\n    Container(web, "W")\n    Container(api, "A")\n    Rel_Back(web, api, "Pushes")',
+        ),
+      ],
+      ["web", "api"],
+    );
+    expect([...back.declared]).toEqual(["api>web"]);
+  });
+
   it("refuses a diagram that draws none of the map's containers", () => {
     expect(() => declaredEdges([diagramModel('C4Context\n    Person(p, "P")')], ids)).toThrow(
       /no C4Container diagram/,
