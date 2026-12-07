@@ -8,6 +8,7 @@ import {
 } from "../live/playbook-store";
 import type { OwnedAccount } from "../live/settings";
 import { DEFAULT_CAPITAL, defaultCheckOn } from "../live/subscribe-defaults";
+import { wholeDollars } from "../ui";
 import { ConvictionFields, convictionOf } from "./playbook-conviction";
 import { readyPair } from "./playbook-evidence";
 
@@ -34,8 +35,6 @@ import { readyPair } from "./playbook-evidence";
  */
 
 const botName = (bot: OwnedAccount): string => bot.profile?.displayName ?? bot.name;
-
-const dollars = (n: number): string => `$${n.toLocaleString("en-US")}`;
 
 /** Where a bot stands on one pair: free to tick, or why not. */
 type Standing =
@@ -222,7 +221,8 @@ export function SubscribeBots({
                 <span aria-hidden="true">{ok ? "✓" : "–"}</span> <b>{botName(bot)}</b>{" "}
                 {ok ? (
                   <>
-                    · {dollars(DEFAULT_CAPITAL)} · <a href={sizeHref(bot.id)}>set its size →</a>
+                    · {wholeDollars(DEFAULT_CAPITAL)} ·{" "}
+                    <a href={sizeHref(bot.id)}>set its size →</a>
                   </>
                 ) : (
                   <>· {error ?? "not subscribed"}</>
