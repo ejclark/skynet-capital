@@ -1434,18 +1434,32 @@ function gatherDeps(ctx) {
  *  expired leases on closed issues. Each half fails open on its own, so a refs read that fails
  *  never costs the merge release this tick exists for. */
 function gatherClaimReleases(payload, open) {
+  // Read once, shared by the merge catch-up (#8430) and the expired sweep. Not `ghRestAll`:
+  // matching-refs answers with the whole list and no paging. A failed read skips both, never the
+  // payload's own merge release.
+  const refs = gatherSafely("claim refs", () => ghRest("git/matching-refs/tags/claim/"));
   const merged = gatherSafely("merge release", () =>
     gatherMergeReleases(payload, {
       readPr: (n) => ghRest(`pulls/${n}`),
       readLease,
       readIssueLabels: (n) => labelNames(ghRest(`issues/${n}`).labels),
+      // #8430: a merge whose own push run was replaced while pending is released here. One page,
+      // the same read continuation.mjs makes; lease reads only for held leases it names.
+      catchUp: refs
+        ? {
+            refs,
+            openIssues: open.map((i) => ({ number: i.number, labels: labelNames(i.labels) })),
+            readRecentClosedPrs: () =>
+              ghRest("pulls?state=closed&sort=updated&direction=desc&per_page=100") ?? [],
+          }
+        : null,
       log: console.log,
     }),
   );
+  if (!refs) return merged ?? [];
   const expired = gatherSafely("expired-claim sweep", () =>
     gatherExpiredClaims({
-      // Not `ghRestAll`: matching-refs answers with the whole list and no paging.
-      readRefs: () => ghRest("git/matching-refs/tags/claim/"),
+      readRefs: () => refs,
       openNumbers: new Set(open.map((i) => i.number)),
       readLease,
       nowMs: Date.now(),
