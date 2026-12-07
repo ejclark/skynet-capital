@@ -178,6 +178,22 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(DECLARED_SET);
   });
 
+  // A veto keyed on listed words passes the asks that use them and graduates the same irreversible ask
+  // worded otherwise; a "still pending" marker removed by an action's first write reads as done when
+  // the action dies before its last one. Only the input the signal misses shows either.
+  const NEAREST_MISS =
+    /veto, release or "has this already happened" test.*nearest input its signal misses.*same irreversible ask worded without the listed words.*action that died after its first write.*run it.*permissive verdict.*option text or later step the test never reads/i;
+
+  it("ask the audit's reviewer to run the nearest input a veto's signal misses", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(NEAREST_MISS);
+  });
+
+  it("ask the reviewer agent to run that input too", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(NEAREST_MISS);
+  });
+
   // A parser of real repo history checked against one hand-made sample ships with the shapes it
   // drops, and a window started from a date rather than the commit's instant leaves PRs in no window.
   const HISTORY_REPLAY =
