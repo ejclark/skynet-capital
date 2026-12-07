@@ -99,6 +99,21 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(SHARED_RULE);
   });
 
+  // A question about the past answered from the present state drops what changed since: #8009 lost a
+  // part added then renamed, and #8026 read a problem already fixed when the member filed as fixed for them.
+  const SINCE_QUESTION =
+    /'since', 'added after', 'fixed after' or 'new' question from the present state.*name the two timestamps it compares.*compares none.*rename, a move or an item filed after the fix/i;
+
+  it("ask the audit's reviewer which two timestamps a 'since' check compares", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(SINCE_QUESTION);
+  });
+
+  it("ask the reviewer agent the same of a 'since' check", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(SINCE_QUESTION);
+  });
+
   // A hash link checked only by reading its own line ships a jump to nothing (the target never renders
   // under the link's query params) or under the sticky head (the target has no scroll-margin-top).
   const HASH_JUMP =

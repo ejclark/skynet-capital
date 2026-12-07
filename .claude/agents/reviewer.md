@@ -61,6 +61,10 @@ whether it's ready.
      replay it over the last 20 to 50 real merged PRs or commits on `origin/main` and report any it
      drops, splits or leaves out of every window. A spec built from one hand-made shape, or a window
      start given as a date where a commit instant exists, is not that proof.
+   - For every check that answers a 'since', 'added after', 'fixed after' or 'new' question from the
+     present state (a path that exists now, a row that reads fixed now), name the two timestamps it
+     compares, and report it when it compares none, or when a rename, a move or an item filed after the
+     fix makes the present state differ from the state at that time.
    - When the diff adds a new way to close, park, label or exempt something, grep every reader of that
      state and say what each now sees.
    - When the diff relaxes a condition in a predicate several callers share, or adds a new kind or
