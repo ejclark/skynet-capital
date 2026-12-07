@@ -24,6 +24,9 @@ export interface OwnedAccount {
   /** Why the bots process has this bot only watching, in the Bots screen's words — the house mode
    *  or its readiness gate (#9018). Absent when neither holds it or nothing has reported. */
   readonly watching?: string;
+  /** True while the bots process has not reported this bot's standing yet (#9084): no poll since a
+   *  restart, or no verdict for it. The menu then says so, never "Trading". */
+  readonly standingUnreported?: boolean;
   /** The bot's own settings and their change log (#4535 slice 3b) — same presence as `suspended`. */
   readonly settings?: BotSettings;
 }

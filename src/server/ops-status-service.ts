@@ -204,18 +204,28 @@ export const HOUSE_WATCHING_WORDS = `watching: ${HOUSE_HOLD}`;
  * The hold on one bot that only the bots process knows (#9018): the house mode in `observe`, or a
  * readiness gate that pinned it to watching. The member menu reads this from `/api/settings`; the
  * app's own store already tells it a suspend, its owner's settings and a breaker. Same words as the
- * Bots screen's standing, without its "watching: " lead, so the two surfaces never disagree. Null
- * when neither holds it or nothing reported: the menu then claims nothing it cannot see.
+ * Bots screen's standing, without its "watching: " lead, so the two surfaces never disagree.
+ *
+ * "Nothing holds it" and "nothing reported yet" are different answers (#9084): for 30 s or more
+ * after either process restarts there is no house mode or verdict, and reading that as clear made
+ * the menu say "Trading" while the Bots screen said "standing not reported yet". Not reported
+ * follows `botStandingUnder`'s rule (no house mode, or no verdict with a `mode` for this bot),
+ * except that a house in `observe` holds every bot whatever its verdict says.
  */
+export type ProcessHold =
+  | { readonly kind: "held"; readonly words: string }
+  | { readonly kind: "clear" }
+  | { readonly kind: "unreported" };
+
 export function processHold(
   processMode: BotMode | undefined,
   verdict: PersonaGateVerdict | undefined,
-): string | null {
-  if (processMode === "observe") return HOUSE_HOLD;
-  if (processMode && verdict && modeGate(processMode, verdict) === "readiness") {
-    return READINESS_HOLD;
-  }
-  return null;
+): ProcessHold {
+  if (processMode === "observe") return { kind: "held", words: HOUSE_HOLD };
+  if (!(processMode && verdict?.mode)) return { kind: "unreported" };
+  if (modeGate(processMode, verdict) === "readiness")
+    return { kind: "held", words: READINESS_HOLD };
+  return { kind: "clear" };
 }
 
 /**
