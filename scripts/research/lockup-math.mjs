@@ -178,7 +178,10 @@ export function parseProspectus(text) {
     sentences.find((s) => EARLY.test(s)) ??
     all.find((s) => LOCKUP_WORD.test(s) && BLACKOUT.test(s)) ??
     all.find((s) => LOCKUP_TERM.test(s) && EARNINGS_END.test(s));
-  const trigger = early && (EARLY.exec(early) ?? BLACKOUT.exec(early));
+  // Each branch above must name its own trigger here: the EARNINGS_END branch can pick a sentence
+  // that says only "quarterly results", which neither EARLY nor BLACKOUT matches, and a null trigger
+  // threw on `.index` and aborted the discovery run (#8573).
+  const trigger = early && (EARLY.exec(early) ?? BLACKOUT.exec(early) ?? EARNINGS_END.exec(early));
   const price = /public offering price (?:of the [\w ]{2,30}? )?(?:is|of) (?:US)?\$([\d,.]+)/i.exec(
     text,
   );
@@ -227,7 +230,7 @@ export function parseProspectus(text) {
     lockupDays,
     periods,
     lockupQuote: stating && quote(stating),
-    earlyRelease: early && quote(early, trigger.index),
+    earlyRelease: early && quote(early, trigger?.index),
     priceUsd,
     sharesOffered,
     sharesFrom: offering ? "offering" : shares ? "first-count" : undefined,
