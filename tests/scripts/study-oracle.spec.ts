@@ -132,6 +132,24 @@ describe("gradeAnswer — a loss said in words, where the sign matters", () => {
     // Where the sign is ignored, a loss and a gain of $4 are the same answer said twice.
     expect(gradeAnswer("down $4 or up $4", { ...DAY, ignoreSign: true }).matched).toBe(true);
   });
+
+  it("fails the same guess when a word after the first amount signs it (#8475)", () => {
+    for (const a of [
+      "$4 down or up $4",
+      "a $4 loss or a $4 gain",
+      "$4 loss, or maybe $4 gain",
+      "$4 down or $4 up",
+      "$4 up or $4 down",
+    ]) {
+      expect(gradeAnswer(a, DAY), a).toEqual({
+        matched: false,
+        why: "it offers a choice of numbers — a guess",
+      });
+    }
+    // One loss, said once, is still the answer.
+    expect(gradeAnswer("a $4 loss today", DAY).matched).toBe(true);
+    expect(gradeAnswer("a $4 loss or a $4 gain", { ...DAY, ignoreSign: true }).matched).toBe(true);
+  });
 });
 
 describe("gradeAnswer — the fact the member reports", () => {
