@@ -90,6 +90,26 @@ export function stubBody(stubs, path) {
   return typeof value === "function" ? value(path) : value;
 }
 
+/** The key the app records the last of its five apps under (app/src/shell/last-app.ts's `KEY`;
+ *  tests/scripts/shoot/landing-reopen.spec.ts fails if the two drift). */
+export const LAST_APP_KEY = "skynet.last-app";
+
+/**
+ * Load the home (`/app/`) and stay there (#8541). The app reopens the last app a member used on a
+ * fresh load of bare `/app/` (#8189 slice 2), and every `page.goto` is a fresh load, so a shoot
+ * that visited Campaign and then went to `/app/` landed back on Campaign. Clearing the record
+ * first is what a member who never left the home would have. The app's rule is untouched.
+ *
+ * On a page not yet on `origin` (a fresh `about:blank`) there is nothing recorded, and its storage
+ * cannot be read, so only the load happens.
+ */
+export async function goHome(page, origin) {
+  if (page.url().startsWith(origin)) {
+    await page.evaluate((key) => window.localStorage.removeItem(key), LAST_APP_KEY);
+  }
+  await page.goto(`${origin}/app/`);
+}
+
 /**
  * The rendered-string family: surfaces whose markup a module in `src/` produces directly (the login
  * page, Standings), with no server and no app shell in the loop. Each page is written to a real file

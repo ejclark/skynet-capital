@@ -26,6 +26,7 @@
 // Usage: npm run build --prefix app && npm run shoot:landing [outdir]
 import { campaignById } from "../../src/domain/campaigns.ts";
 import { editions, editionView } from "../../src/domain/edition.ts";
+import { goHome } from "./lib.mjs";
 import { openShell } from "./shell.mjs";
 
 const view = editionView(
@@ -33,6 +34,21 @@ const view = editionView(
   new Date("2026-11-08T15:00:00Z"),
   (id) => campaignById(id)?.title,
 );
+
+const held = (symbol, plainName, quantity, price, dayPct, dayTone, weightPct, pl, returnPct) => ({
+  symbol,
+  display: symbol,
+  plainName,
+  detail: "",
+  isOption: false,
+  quantity,
+  price,
+  dayPct,
+  dayTone,
+  totalPlRaw: pl,
+  returnPct,
+  weightPct,
+});
 
 const { page, origin, shoot, close } = await openShell({
   name: "landing",
@@ -48,10 +64,12 @@ const { page, origin, shoot, close } = await openShell({
         id: "paper-1",
         name: "Paper",
         kind: "human",
+        // The full position shape: the desktop side panels' held names read price, day move and
+        // weight, and crashed on the bare rows the phone home alone needed (#8541).
         positions: [
-          { symbol: "NVDA", isOption: false, quantity: "10", totalPlRaw: -42, returnPct: "-3.1%" },
-          { symbol: "AMD", isOption: false, quantity: "5", totalPlRaw: -12, returnPct: "-1.4%" },
-          { symbol: "AAPL", isOption: false, quantity: "3", totalPlRaw: 20, returnPct: "+2.0%" },
+          held("NVDA", "Shares of NVIDIA", "10", "$182.40", "−1.80%", "neg", 48, -42, "-3.1%"),
+          held("AMD", "Shares of AMD", "5", "$141.05", "−0.60%", "neg", 31, -12, "-1.4%"),
+          held("AAPL", "Shares of Apple", "3", "$228.90", "+0.40%", "pos", 21, 20, "+2.0%"),
         ],
       },
     },
@@ -67,6 +85,10 @@ const { page, origin, shoot, close } = await openShell({
         },
       ],
     },
+    // The desktop side panels (#8297) stand beside the home at 1280 and read the journal and the
+    // filings index; an unstubbed read answers `{}`, and the journal card crashed on it (#8541).
+    "/api/journal": { available: true, wishesEnabled: true, notes: [] },
+    "/api/feedback": { enabled: true, feedbackCount: 0, recent: [], celebrating: [] },
     // One question a member asked in the campaign, so the frame shows the list (#6949 slice 6).
     "/api/campaigns/questions": {
       campaign: "ai-buildout",
@@ -90,7 +112,7 @@ const { page, origin, shoot, close } = await openShell({
 const seg = (label, name) =>
   page.getByRole("group", { name: label }).getByRole("button", { name, exact: true });
 
-await page.goto(`${origin}/app/`);
+await goHome(page, origin);
 await page.locator(".home-need").first().waitFor();
 await page.waitForTimeout(500);
 await shoot("home-phone");
@@ -142,7 +164,7 @@ await page.locator(".story--lead .story-ask").scrollIntoViewIfNeeded();
 await shoot("landing-phone-ask");
 
 await page.setViewportSize({ width: 1280, height: 900 });
-await page.goto(`${origin}/app/`);
+await goHome(page, origin);
 await page.locator(".home-need").first().waitFor();
 await page.waitForTimeout(1500); // the tower frame compiles and lays over its box
 await shoot("home-desktop");
