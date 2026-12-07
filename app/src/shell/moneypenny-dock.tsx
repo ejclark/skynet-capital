@@ -12,6 +12,7 @@ import { taggedKeys, taggedLine, usePromptTags } from "../live/prompt-tags";
 import { cardIndex, ParkedCard } from "./mp-card";
 import { DockBox } from "./mp-composer";
 import { goToPlace, Message } from "./mp-message";
+import { useRewind } from "./mp-rewind";
 import { ThreadBar, ThreadIndex } from "./rail-threads";
 
 /**
@@ -200,10 +201,14 @@ function Conversation({
     if (waiting || pending !== undefined) el.scrollTop = el.scrollHeight;
     else if (grew && atEnd.current) el.scrollTop = el.scrollHeight;
   }, [messages.length, waiting, pending, size]);
+  // ↑ Earlier and the way back (#7542, `mp-rewind.ts`); declared after the anchor, so it measures
+  // the list where the anchor just put it.
+  const rewind = useRewind(list, messages.length, size);
   const onScroll = () => {
     const el = list.current;
     // a couple of px of slack: fractional layouts rarely land the end on an exact zero
     if (el) atEnd.current = el.scrollHeight - el.scrollTop - el.clientHeight <= 2;
+    rewind.onScroll();
   };
 
   // Best-effort: a clipboard failure costs nothing but the "Copied" confirmation.
@@ -229,6 +234,18 @@ function Conversation({
             ? `Thread · ${String(messages.length)} turns`
             : `Moneypenny · ${String(messages.length)} turns`}
         </span>
+        {minimized ? null : (
+          <button
+            type="button"
+            className="mp-convo-act mp-convo-earlier"
+            disabled={!rewind.canEarlier}
+            onClick={rewind.earlier}
+            aria-keyshortcuts="Alt+ArrowUp"
+          >
+            <span aria-hidden="true">↑</span>
+            <span className="mp-convo-word"> Earlier</span>
+          </button>
+        )}
         {expanded ? (
           <>
             <button
@@ -289,6 +306,16 @@ function Conversation({
           </div>
         ) : null}
         {waiting ? <div className="mp-typing num">Moneypenny · typing ···</div> : null}
+        {rewind.marked ? (
+          <button
+            type="button"
+            className="mp-rewind-back"
+            onClick={rewind.back}
+            aria-keyshortcuts="Alt+ArrowDown"
+          >
+            <span aria-hidden="true">↓ </span>Back to where you were
+          </button>
+        ) : null}
       </div>
       {disclosure && expanded ? <p className="mp-disclosure">{disclosure}</p> : null}
     </section>

@@ -125,6 +125,16 @@
   .mp-convo[data-size="expanded"] .mp-convo-act:first-of-type {
     margin-left: auto;
   }
+  /* ↑ Earlier (#7542) joins them, so there it is its arrow alone; its name stays "Earlier" for a
+     screen reader and the arrow's shape, not a tint, says which way it goes */
+  .mp-convo[data-size="expanded"] .mp-convo-earlier .mp-convo-word {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
 }
 /* the size toggle is a word and a chevron, never a tint alone (BRAND.md → Accessibility) */
 .mp-convo-size {
@@ -146,6 +156,29 @@
   .mp-convo .mp-list {
     transition: none;
   }
+}
+/* the way back after ↑ Earlier (#7542, mp-rewind.ts): the list's last child, stuck to the pane's
+   bottom-right while the member reads above, so it never covers the start of a line. A word and an
+   arrow on a solid chip, never a tint alone; above a card's sticky buttons when both show. */
+.mp-rewind-back {
+  position: sticky;
+  bottom: 4px;
+  z-index: 2;
+  align-self: flex-end;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgb(0 0 0 / 0.35);
+}
+.mp-rewind-back:hover {
+  border-color: var(--accent);
 }
 .mp-convo-empty {
   margin: 0;
