@@ -9,6 +9,8 @@
  *   - WHEN a matched filing's plan closed `completed` with no remainder and a clean timeline, the
  *     system SHALL mark that filing fixed, on the Feedback index and in Moneypenny's context.
  *   - IF a plan's issue or timeline cannot be read, THEN the system SHALL NOT mark it fixed.
+ *   - WHEN a matched filing's plan has sub-issues and none closed as completed, the system SHALL
+ *     NOT mark that filing fixed (#9040).
  *
  * The fixtures are the real shapes the post-merge audit of #8026 found: #3527 (closed duplicate),
  * #1211 (closed duplicate of #8008, then re-closed so its current reason reads completed), #4469
@@ -48,20 +50,28 @@ interface Plan {
   readonly state_reason?: string | null;
   readonly labels?: readonly string[];
   readonly timeline?: readonly Record<string, unknown>[];
+  /** Each sub-issue's close reason; absent means the plan has none. */
+  readonly slices?: readonly (string | null)[];
 }
 
 const closed = (event: Record<string, unknown> = {}) => ({ event: "closed", ...event });
 const relayReceipt = { event: "commented", body: `${RELAY_RECEIPT} — moved on` };
 
-/** A fake GitHub: `issues/<n>` answers the issue, `issues/<n>/timeline` its events. */
+/** A fake GitHub: `issues/<n>` answers the issue, `issues/<n>/timeline` its events,
+ *  `issues/<n>/sub_issues` its slices. */
 function github(plans: Record<number, Plan>, asked: string[] = []) {
   return (_method: string, url: string): Promise<JsonResponse> => {
     const path = url.replace(/^https:\/\/api\.github\.com\/repos\/x\/y\//, "");
     asked.push(path);
     const timeline = /^issues\/(\d+)\/timeline\?per_page=100&page=(\d+)$/.exec(path);
     const issue = /^issues\/(\d+)$/.exec(path);
-    const plan = plans[Number((timeline ?? issue)?.[1])];
+    const subIssues = /^issues\/(\d+)\/sub_issues\?per_page=100$/.exec(path);
+    const plan = plans[Number((timeline ?? issue ?? subIssues)?.[1])];
     if (!plan) return Promise.resolve({ status: 404, body: null });
+    if (subIssues) {
+      const body = (plan.slices ?? []).map((state_reason) => ({ state: "closed", state_reason }));
+      return Promise.resolve({ status: 200, body });
+    }
     if (timeline) {
       const page = Number(timeline[2]);
       const events = plan.timeline ?? [closed({ state_reason: "completed" })];
@@ -73,6 +83,10 @@ function github(plans: Record<number, Plan>, asked: string[] = []) {
         state: plan.state,
         state_reason: plan.state_reason ?? null,
         labels: (plan.labels ?? []).map((name) => ({ name })),
+        sub_issues_summary: {
+          total: plan.slices?.length ?? 0,
+          completed: plan.slices?.length ?? 0,
+        },
       },
     });
   };
@@ -191,6 +205,27 @@ describe("a matched filing reads fixed only when its plan was built (#8077)", ()
     expect((await failing([10])).size).toBe(0);
   });
 
+  it("stops reading a plan built once its cache expires and GitHub cannot be read", async () => {
+    const live = github({ 5206: { state: "closed", state_reason: "completed" } });
+    let down = false;
+    const read = createBuiltPlanReader({ token: "t", repo: "x/y" }, (method, url) =>
+      down ? Promise.reject(new Error("github down")) : live(method, url),
+    );
+    rstest.useFakeTimers({ toFake: ["Date"] });
+    try {
+      rstest.setSystemTime(new Date("2026-11-24T12:00:00Z"));
+      expect([...(await read([5206]))]).toEqual([5206]);
+      down = true;
+      // Inside five minutes the cached answer stands; past them an unread plan is unbuilt.
+      rstest.setSystemTime(new Date("2026-11-24T12:04:00Z"));
+      expect([...(await read([5206]))]).toEqual([5206]);
+      rstest.setSystemTime(new Date("2026-11-24T12:06:00Z"));
+      expect((await read([5206])).size).toBe(0);
+    } finally {
+      rstest.useRealTimers();
+    }
+  });
+
   it("is dark without the feedback token", () => {
     expect(resolveBuiltPlanReader({})).toBeUndefined();
     expect(resolveBuiltPlanReader({ SKYNET_FEEDBACK_GITHUB_TOKEN: "x" })).toBeInstanceOf(Function);
@@ -212,6 +247,53 @@ const recorded = (n: number): Record<string, unknown>[] =>
   JSON.parse(
     readFileSync(new URL(`../fixtures/plan-timelines/${n}.json`, import.meta.url), "utf8"),
   );
+
+// #9040: GitHub's sub-issue summary counts a not-planned close as done, so #3971 read 5/5 with
+// every slice declined. A plan closed `completed` over slices that were all declined is not built.
+describe("a plan whose every slice was declined is not built (#9040)", () => {
+  it("does not mark a filing fixed when every sub-issue closed as not planned (#3971)", async () => {
+    const asked: string[] = [];
+    const fixes = await knownProblemFixes(
+      [entry(9012, { match: { plan: 3971 } })],
+      reader(
+        {
+          3971: {
+            state: "closed",
+            state_reason: "completed",
+            slices: Array(5).fill("not_planned"),
+          },
+        },
+        asked,
+      ),
+    );
+    expect(fixes.has(9012)).toBe(false);
+    expect(asked).toContain("issues/3971/sub_issues?per_page=100");
+  });
+
+  it("marks a filing fixed when at least one slice closed as completed", async () => {
+    const fixes = await knownProblemFixes(
+      [entry(9013, { match: { plan: 3972 } })],
+      reader({
+        3972: {
+          state: "closed",
+          state_reason: "completed",
+          slices: ["not_planned", "duplicate", "completed"],
+        },
+      }),
+    );
+    expect(fixes.has(9013)).toBe(true);
+  });
+
+  it("reads no sub-issues for a plan that has none", async () => {
+    const asked: string[] = [];
+    const fixes = await knownProblemFixes(
+      [entry(9014, { match: { plan: 3973 } })],
+      reader({ 3973: { state: "closed", state_reason: "completed" } }, asked),
+    );
+    expect(fixes.has(9014)).toBe(true);
+    expect(asked.some((p) => p.includes("sub_issues"))).toBe(false);
+  });
+});
 
 describe("a duplicate close is read from the plan's own timeline (#8216)", () => {
   it("still counts a plan built when another issue was closed as its duplicate (#8008)", async () => {

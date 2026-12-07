@@ -74,7 +74,7 @@ describe("the questions every correctness reviewer is asked", () => {
   // only the laptop's transcripts. It extends the read sentence in the prompt and reviewer.md only;
   // the adversarial lens sits at its 4,000-character budget.
   const REACH_CLAUSE =
-    /all-clear answer\. Also name what the claim covers and what the read can reach.*filter, a current-state query or a hard-coded path leaves part of the claim unread/i;
+    /all-clear answer\..*Also name what the claim covers and what the read can reach.*filter, a current-state query or a hard-coded path leaves part of the claim unread/i;
 
   it("ask the audit's reviewer whether a read reaches everything its claim covers", async () => {
     const { calls } = await audit([], { causes: [] });
@@ -85,6 +85,26 @@ describe("the questions every correctness reviewer is asked", () => {
   it("ask the reviewer agent whether a read reaches everything its claim covers", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(REACH_CLAUSE);
   });
+
+  // A read that has not answered yet reads like a definite "no": #8328 showed a seated member "no seat"
+  // while the board read was still loading, #8329 said "names no stock" for a symbol missing from a
+  // directory that was never complete, and #8310 reported a failed orders read as "cleaned up". It
+  // extends the read sentence in the prompt, reviewer.md and REVIEW.md; the adversarial lens sits at
+  // its 4,000-character budget.
+  const UNKNOWN_READ = /all-clear answer\..*still loading.*missing from a list.*definite negative/i;
+
+  it("ask the audit's reviewer what a pending read or a missing key reads as", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(UNKNOWN_READ);
+  });
+
+  it.each([".claude/agents/reviewer.md", "docs/review/REVIEW.md"])(
+    "ask the same of a pending read or a missing key in %s",
+    (path) => {
+      expect(flat(readFileSync(path, "utf8"))).toMatch(UNKNOWN_READ);
+    },
+  );
 
   // A notice can pass its own test and still never reach a person: #8345's read-failed sentence sat
   // behind a card that returns null with no option rows, and #8293's rate note was spent on a call
@@ -197,6 +217,22 @@ describe("the questions every correctness reviewer is asked", () => {
 
   it("ask the reviewer agent where a hash link lands too", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(HASH_JUMP);
+  });
+
+  // A one-shot hand-off left in the URL fires once and then misfires: #8939's second Close on the same
+  // contract navigated to the identical URL and re-keyed nothing, and #8288's ?shares= re-seeded the
+  // ticket on every remount after the order was sent. Only replaying the tap and the remount shows it.
+  const URL_HANDOFF =
+    /URL search param .* one-shot hand-off.*leaves the URL once its effect has run.*same tap twice in a row.*remount or a switch to another symbol.*identical URL re-keys nothing.*re-seeds the value.*RESETS`? reason .*same-page-scroll\.spec\.ts`? is a claim to check/i;
+
+  it("ask the audit's reviewer whether a hand-off param leaves the URL after it runs", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(URL_HANDOFF);
+  });
+
+  it("ask the reviewer agent to replay a hand-off param's tap and remount too", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(URL_HANDOFF);
   });
 
   // A check built on a list or event name written from belief passes its own hand-written fixture

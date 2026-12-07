@@ -1,6 +1,7 @@
 import { cachedDateTimeFormat } from "../domain/intl-format.js";
 import { MARKET_TIMEZONE, marketDayKeyer } from "../domain/market-day.js";
 import type { RoundTrip, RoundTripLedger } from "../trading/round-trips.js";
+import { lifecycleActivityId } from "./option-lifecycle-activity.js";
 import { formatSigned, formatSignedPercent, plClass } from "./render-atoms.js";
 
 /**
@@ -14,8 +15,9 @@ import { formatSigned, formatSignedPercent, plClass } from "./render-atoms.js";
  *
  * - **A single close is one closing order**, summed across every FIFO lot it closed, with its return
  *   blended on the cost of all of them — the same reading `realizedByOrder` gives the ledger rows.
- *   A trip with no order id (an expiry the broker reported without one) is not a close a member
- *   placed, so it never becomes a single-close record.
+ *   An expiry or assignment is not a close a member placed, so it never becomes a single-close
+ *   record — whether it reached the ledger with no order id or with the lifecycle sweep's
+ *   `lifecycle:` one (#9056).
  * - **A booking day** is the sum of every trip's realized result closed that US/Eastern calendar
  *   day, order id or not: the ledger did book it. The day totals add up to the ledger's realized
  *   total exactly — specced.
@@ -90,15 +92,17 @@ export function bookingDays(
     .sort((a, b) => a.day.localeCompare(b.day));
 }
 
-/** Trips grouped by closing order, in ledger order. Trips with no order id are left out. A leg of a
- *  multi-leg order groups under its parent (`parentOf`), so a spread close is one close. */
+/** Trips grouped by closing order, in ledger order. A trip no member's order closed is left out:
+ *  one with no order id, or one the lifecycle sweep journaled under its `lifecycle:<activity id>`
+ *  (`lifecycleOrderId`) — every expiry and assignment in the durable ledger carries one (#9056).
+ *  A leg of a multi-leg order groups under its parent (`parentOf`), so a spread close is one close. */
 function closesOf(trips: readonly RoundTrip[], parentOf?: ReadonlyMap<string, string>): Close[] {
   const byOrder = new Map<
     string,
     { realized: number; basis: number; closedAt: string; symbols: string[] }
   >();
   for (const t of trips) {
-    if (!t.orderId) continue;
+    if (!t.orderId || lifecycleActivityId(t.orderId) !== undefined) continue;
     const key = parentOf?.get(t.orderId) ?? t.orderId;
     const c = byOrder.get(key);
     const basis = t.entryPrice * t.quantity;

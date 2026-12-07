@@ -67,12 +67,16 @@ whether it's ready.
      duplicate, closed with its remainder relayed, a `**resolved**` cell) and say what each reads as;
      report it when one reads as the wrong state.
    - For every read that feeds a verdict, say what it returns when it fails or its window holds no
-     sample, and report it if that equals the all-clear answer. Also name what the claim covers and
-     what the read can reach, and report it when a filter, a current-state query or a hard-coded
-     path leaves part of the claim unread. When the read compares or looks up a path that came from
-     another tool, a scan or an agent, name every form it can arrive in (absolute, root- or
-     src-relative, with a `:line` suffix) and the fixture case for each, and report any form that
-     falls through to no match.
+     sample, and report it if that equals the all-clear answer. Say too what it returns while still
+     loading, and when its key is simply missing from a list the path does not treat as complete
+     (read that list's own header or comment for a note like 'a miss is never a block' or a
+     known-gaps list); report it when a failed read, a pending one or a missing key gives the same
+     words or value as a definite negative ('no seat', 'names no stock', 'cleaned up', an empty list
+     with exit 0). Also name what the claim covers and what the read can reach, and report it when a
+     filter, a current-state query or a hard-coded path leaves part of the claim unread. When the
+     read compares or looks up a path that came from another tool, a scan or an agent, name every
+     form it can arrive in (absolute, root- or src-relative, with a `:line` suffix) and the fixture
+     case for each, and report any form that falls through to no match.
    - For every message, log line, sentence or card the diff adds so a person can see a failure or a
      state, walk the failing input from its real entry point to that line, and report it when an
      earlier guard, filter or early return stops first, or when the call site discards the output
@@ -114,6 +118,13 @@ whether it's ready.
      report it when no element with that id renders there or the target has no `scroll-margin-top`
      clearing the sticky head (under the cockpit head, the measured `--landing-clear` that
      `publishClearance` writes in `app/src/shell/landing.ts`).
+   - For every URL search param the diff adds or reads as a one-shot hand-off (which contract to
+     manage, how many shares, which section or play to open), say whether it leaves the URL once its
+     effect has run. Then replay the same tap twice in a row, and a remount or a switch to another
+     symbol with the param still set, and report any param that stays: a repeat that navigates to the
+     identical URL re-keys nothing, and a remount re-seeds the value for a symbol or order it was not
+     meant for. A `RESETS` reason in `tests/arch/same-page-scroll.spec.ts` is a claim to check against
+     that replay, not proof.
    - Any new comment that narrates history instead of stating a non-obvious WHY — a bare issue/PR
      number, "used by X", "added for the Y flow" (docs/ENGINEERING.md's WHY-vs-narration split)? Flag
      it for deletion; git blame and the PR already carry that history.

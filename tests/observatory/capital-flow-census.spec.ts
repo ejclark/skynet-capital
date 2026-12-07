@@ -3,6 +3,8 @@ import { type CapitalFlow, inferCapitalFlow } from "../../src/observatory/capita
 import {
   censusFlows,
   censusMarkdown,
+  lifecycleExplains,
+  lifecycleReading,
   parseFlowLines,
   parseJournalLines,
   witnesses,
@@ -302,6 +304,90 @@ describe("a genuine reset the day after an expiry or assignment (#8083)", () => 
     const row = lifecycleLedgerRecord(settled, "human-dana");
     expect(witnesses({ ...reset(), unexplainedCash: 20_000 }, [row])).toBe("disagree");
     expect(witnesses(reset(), [row])).toBe("disagree");
+  });
+});
+
+// #9042 — every sum a handful of rows can make, each paid, received or left out, covers most of the
+// range a reset's cash lands in (67% with five rows). The issue's own window: five single-contract
+// put assignments the day before a genuine $100k top-up, where $42k + $40k + $17.5k = $99.5k.
+describe("a genuine reset in a window crowded with assignments (#9042)", () => {
+  const put = (strike: string, qty = "1"): TradeActivityRecord =>
+    lifecycleRow("OPASN", `AAPL261023P00${strike}000`, "2026-10-23", qty);
+  const five = [put("420"), put("400"), put("390"), put("250"), put("175")];
+  const topUp = (): CapitalFlow => {
+    const line = inferCapitalFlow(
+      sample("2026-10-24T14:55:00.000Z", 900_000, 900_000),
+      sample("2026-10-24T15:00:00.000Z", 1_000_000, 1_000_000),
+      [],
+    );
+    if (!line) throw new Error("precondition: the detector records the top-up");
+    return line;
+  };
+
+  it("is a top-up the witnesses alone pass, and no single row's cash (the precondition)", () => {
+    expect(topUp()).toMatchObject({ amount: 100_000, unexplainedCash: 100_000, heldAfter: 0 });
+    expect(witnesses(topUp())).toBe("agree");
+    expect(lifecycleReading(topUp(), five)).toBe("crowded");
+  });
+
+  it("is ungraded, not disagree, when only a combination of the rows lands on its cash", () => {
+    expect(witnesses(topUp(), five)).toBe("ungraded");
+    expect(lifecycleExplains(topUp(), five)).toBe(false);
+  });
+
+  it("counts the line apart in the census and keeps it out of the floor table", () => {
+    const census = censusFlows([topUp(), flow(300_000, 300_000)], weekIn, five);
+    expect(census).toMatchObject({
+      agree: 1,
+      disagree: 0,
+      ungraded: 1,
+      crowded: 1,
+      lifecycleExplained: 0,
+      recommendedFloor: 1_000,
+    });
+    const text = censusMarkdown(census);
+    expect(text).toContain("Every graded line's witnesses agree: keep today's rule.");
+    expect(text).toContain("Ungraded: 1, the witnesses agree but 3 or more");
+    expect(text).not.toContain("recorded before lines carried the held book");
+  });
+
+  it("still disagrees when one row's own cash is the line's, however many rows are near", () => {
+    const line = { ...topUp(), amount: 39_000, unexplainedCash: 39_000 };
+    expect(witnesses(line, five)).toBe("disagree");
+    const nine = [...five, put("110"), put("120"), put("130"), put("140")];
+    expect(witnesses(line, nine)).toBe("disagree");
+  });
+
+  it("still disagrees on a combination when fewer than three rows move cash (the control)", () => {
+    // Two rows, $60k + $40k: few enough sums that a match is still evidence.
+    expect(lifecycleReading(topUp(), [put("600"), put("400")])).toBe("explains");
+    expect(witnesses(topUp(), [put("600"), put("400")])).toBe("disagree");
+    // Expiries move no cash, so they never crowd a window.
+    const expiries = ["420", "400", "390"].map((strike) =>
+      lifecycleRow("OPEXP", `AAPL261023P00${strike}000`, "2026-10-23"),
+    );
+    expect(witnesses(topUp(), [put("600"), put("400"), ...expiries])).toBe("disagree");
+  });
+
+  it("keeps a disagree the witnesses reach alone: a crowded window clears nothing", () => {
+    // Book still held, cash far from the equity move: never rested on the journal.
+    const line = flow(-7_000, -99_500);
+    expect(witnesses(line)).toBe("disagree");
+    const near = five.map((row) => ({ ...row, at: line.at }));
+    expect(lifecycleReading(line, near)).toBe("crowded");
+    expect(witnesses(line, near)).toBe("disagree");
+  });
+
+  it("holds a line out as crowded past the walk's cap when no single row matches", () => {
+    const nine = [...five, put("110"), put("120"), put("130"), put("140")];
+    expect(lifecycleReading(topUp(), nine)).toBe("crowded");
+    expect(witnesses(topUp(), nine)).toBe("ungraded");
+  });
+
+  it("says why when every line is held out by a crowded window", () => {
+    const text = censusMarkdown(censusFlows([topUp()], weekIn, five));
+    expect(text).toContain("No line can be graded yet");
+    expect(text).toContain("crowded with assignments (#9042)");
   });
 });
 
