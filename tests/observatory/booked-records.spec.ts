@@ -1,0 +1,151 @@
+import { bookedRecords, bookingDays } from "../../src/observatory/booked-records.js";
+import type { RoundTrip } from "../../src/trading/round-trips.js";
+
+/** A closed trip with the fields the records read; the rest are filler. */
+const trip = (
+  closedAt: string,
+  realized: number,
+  opts: { orderId?: string; symbol?: string; entryPrice?: number; quantity?: number } = {},
+): RoundTrip => {
+  const quantity = opts.quantity ?? 1;
+  const entryPrice = opts.entryPrice ?? 1_000;
+  return {
+    symbol: opts.symbol ?? "AAPL",
+    quantity,
+    entryPrice,
+    exitPrice: entryPrice + realized / quantity,
+    openedAt: "2026-11-02T15:00:00.000Z",
+    closedAt,
+    realized,
+    returnPct: (realized / (entryPrice * quantity)) * 100,
+    holdMs: 0,
+    ...(opts.orderId ? { orderId: opts.orderId } : {}),
+  };
+};
+
+const byKind = (trips: RoundTrip[]) =>
+  Object.fromEntries(bookedRecords({ trips }).records.map((r) => [r.kind, r]));
+
+describe("booked-P/L records (#8285)", () => {
+  describe("given an account with no closed trades", () => {
+    it("shows no record row — no zero, no placeholder", () => {
+      expect(bookedRecords({ trips: [] }).records).toEqual([]);
+    });
+  });
+
+  describe("given one closing order that closed several FIFO lots", () => {
+    const trips = [
+      trip("2026-11-03T15:00:00.000Z", 300, { orderId: "o1", entryPrice: 100, quantity: 10 }),
+      trip("2026-11-03T15:00:00.000Z", 200, { orderId: "o1", entryPrice: 150, quantity: 10 }),
+      trip("2026-11-04T15:00:00.000Z", 400, { orderId: "o2", entryPrice: 100, quantity: 10 }),
+    ];
+
+    it("scores the close as one record, summed across the lots it closed", () => {
+      const win = byKind(trips)["biggest-win"];
+      expect(win?.realized).toBe(500);
+      expect(win?.amount).toBe("+$500");
+    });
+
+    it("measures its return on the cost of every lot it closed", () => {
+      // 500 booked on 1,000 + 1,500 of cost.
+      expect(byKind(trips)["biggest-win"]?.returnPct).toBe("+20.00%");
+    });
+
+    it("names the symbol and the US/Eastern date of the close", () => {
+      const win = byKind(trips)["biggest-win"];
+      expect(win?.symbol).toBe("AAPL");
+      expect(win?.day).toBe("2026-11-03");
+      expect(win?.date).toBe("Nov 3, 2026");
+    });
+  });
+
+  describe("given wins and losses on different days", () => {
+    const trips = [
+      trip("2026-11-03T15:00:00.000Z", 900, { orderId: "a" }),
+      trip("2026-11-03T16:00:00.000Z", -200, { orderId: "b" }),
+      trip("2026-11-04T15:00:00.000Z", -650, { orderId: "c", symbol: "SPY" }),
+      trip("2026-11-05T15:00:00.000Z", 100, { orderId: "d" }),
+    ];
+
+    it("keeps all four records, each with a word and a sign, never hue alone", () => {
+      const r = byKind(trips);
+      expect(r["biggest-win"]).toMatchObject({
+        label: "Biggest win",
+        amount: "+$900",
+        tone: "pos",
+      });
+      expect(r["biggest-loss"]).toMatchObject({
+        label: "Biggest loss",
+        amount: "−$650",
+        tone: "neg",
+        symbol: "SPY",
+      });
+      expect(r["best-day"]).toMatchObject({
+        label: "Best day",
+        amount: "+$700",
+        day: "2026-11-03",
+      });
+      expect(r["worst-day"]).toMatchObject({ label: "Worst day", amount: "−$650" });
+    });
+
+    it("a day record carries no symbol or return — it is many closes", () => {
+      const day = byKind(trips)["best-day"];
+      expect(day?.symbol).toBeUndefined();
+      expect(day?.returnPct).toBeUndefined();
+    });
+  });
+
+  describe("given only winning closes", () => {
+    it("shows no loss and no worst day, rather than a $0 loss", () => {
+      const r = byKind([trip("2026-11-03T15:00:00.000Z", 50, { orderId: "a" })]);
+      expect(Object.keys(r).sort()).toEqual(["best-day", "biggest-win"]);
+    });
+  });
+
+  describe("given an expiry trip the broker reported without an order id", () => {
+    const trips = [
+      trip("2026-11-06T21:00:00.000Z", -1_200, { symbol: "SPY261106P00500000" }),
+      trip("2026-11-06T15:00:00.000Z", 300, { orderId: "a" }),
+    ];
+
+    it("is not a single close, so it never becomes the biggest loss", () => {
+      expect(byKind(trips)["biggest-loss"]).toBeUndefined();
+    });
+
+    it("still counts toward its day, because the ledger gave it a realized result", () => {
+      expect(byKind(trips)["worst-day"]?.realized).toBe(-900);
+    });
+  });
+
+  describe("booking days are US/Eastern calendar days", () => {
+    it("puts a close at 01:00 UTC on the previous Eastern day", () => {
+      const days = bookingDays([trip("2026-11-04T01:00:00.000Z", 10)]);
+      expect(days.map((d) => d.day)).toEqual(["2026-11-03"]);
+    });
+  });
+
+  describe("booked P/L sums to the closed lots", () => {
+    it("the day totals add up to every trip's realized result, to the cent", () => {
+      const trips = [
+        trip("2026-11-03T15:00:00.000Z", 123.45, { orderId: "a" }),
+        trip("2026-11-03T19:59:00.000Z", -23.4, { orderId: "a" }),
+        trip("2026-11-04T15:00:00.000Z", 999.99),
+        trip("2026-11-07T15:00:00.000Z", -500.01, { orderId: "z" }),
+      ];
+      const days = bookingDays(trips);
+      const booked = days.reduce((sum, d) => sum + d.realized, 0);
+      const lots = trips.reduce((sum, t) => sum + t.realized, 0);
+      expect(booked).toBeCloseTo(lots, 9);
+    });
+  });
+
+  describe("a tie keeps the first close that set the record", () => {
+    it("is broken only by a strictly bigger result", () => {
+      const r = byKind([
+        trip("2026-11-03T15:00:00.000Z", 400, { orderId: "first", symbol: "MSFT" }),
+        trip("2026-11-04T15:00:00.000Z", 400, { orderId: "second", symbol: "NVDA" }),
+      ]);
+      expect(r["biggest-win"]?.symbol).toBe("MSFT");
+    });
+  });
+});
