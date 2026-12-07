@@ -63,16 +63,8 @@ import {
   readbackComment,
   readbackFor,
 } from "./answer-readback.mjs";
-import {
-  ASSIGN_MARKER,
-  askRank,
-  assignmentComment,
-  calloutLines,
-  decisionLine,
-  missingParts,
-  parseAsk,
-  UNASSIGN_MARKER,
-} from "./ask-card.mjs";
+import { ASSIGN_MARKER, askRank, assignmentComment, UNASSIGN_MARKER } from "./ask-card.mjs";
+import { calloutLines, decisionLine, missingParts, parseAsk } from "./ask-parse.mjs";
 import { ERIC, NEEDS_ERIC, withoutLaneAsk, writeIssueBody } from "./decision-callout.mjs";
 import { ghRest, ghRestAll, sh, trustedComment, withRetry } from "./gh.mjs";
 import { FOOTER, LABELS } from "./labels.mjs";
