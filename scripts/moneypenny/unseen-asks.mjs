@@ -37,7 +37,7 @@ import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { breachOf } from "../envelope-scan.mjs";
 import { defaultExec, judgeOne } from "../platter-sweep.mjs";
-import { calloutLines, decisionLine } from "./ask-card.mjs";
+import { calloutLines, decisionLine } from "./ask-parse.mjs";
 import { NEEDS_ERIC } from "./decision-callout.mjs";
 import { ghRest, ghRestAll, trustedComment } from "./gh.mjs";
 
