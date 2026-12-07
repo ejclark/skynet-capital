@@ -63,6 +63,26 @@ const CLAUSE_BREAK =
   /(?:[,;:] | [—–-] | \(| (?:so|so that|because|but|which|while|since|unless|whereas|instead of) )/g;
 /** A clause shorter than this reads as a fragment; take the word-boundary cut instead. */
 const MIN_CLAUSE = 40;
+/** A cut that ends on one of these leaves the clause hanging: `…sets \`x\`, so` (#8571). */
+const DANGLING =
+  /\s(?:so|so that|because|but|which|while|since|unless|whereas|instead of|and|or|nor|that|the|a|an|of|to|in|on|for|with|from|by|as)$/i;
+
+/**
+ * Pure. Does `head` close everything it opened? A cut inside a quote, a bracket or a code span, or
+ * right after a joining word, reads as a whole title while dropping the defect (#8571: 10 of 83
+ * filed audit titles did). Straight `'` is skipped: it is an apostrophe far more often than a quote.
+ */
+function closed(head) {
+  const n = (re) => head.match(re)?.length ?? 0;
+  return (
+    n(/"/g) % 2 === 0 &&
+    n(/`/g) % 2 === 0 &&
+    n(/“/g) === n(/”/g) &&
+    n(/\(/g) === n(/\)/g) &&
+    n(/\[/g) === n(/\]/g) &&
+    !DANGLING.test(head)
+  );
+}
 
 /**
  * Pure. `text` shortened to `max` characters the way a person would title it (#8063): the first
@@ -74,11 +94,12 @@ export function headline(text, max) {
   const s = text.trim();
   if (s.length <= max) return s;
   const sentence = s.match(/^.+?[.!?](?=\s+[A-Z`"'(]|$)/)?.[0].replace(/[.!?]+$/, "");
-  if (sentence && sentence.length <= max) return sentence;
-  const breaks = [...s.slice(0, max + 1).matchAll(CLAUSE_BREAK)]
-    .map((m) => m.index)
-    .filter((i) => i >= MIN_CLAUSE && i <= max);
-  if (breaks.length) return s.slice(0, breaks.at(-1)).trimEnd();
+  if (sentence && sentence.length <= max && closed(sentence)) return sentence;
+  const clause = [...s.slice(0, max + 1).matchAll(CLAUSE_BREAK)]
+    .map((m) => s.slice(0, m.index).trimEnd())
+    .filter((h) => h.length >= MIN_CLAUSE && h.length <= max && closed(h))
+    .at(-1);
+  if (clause) return clause;
   const room = s.slice(0, max);
   const space = room.lastIndexOf(" ");
   // a dangling "the…" or "of…" reads as a typo, so the cut backs off any trailing function word
@@ -127,7 +148,9 @@ export function bugCapsule(f, { fastTrack }) {
   const proof = f.singleLens
     ? "Confirmed on the trace alone: no spec could exercise it."
     : "Confirmed by two refuters: a trace and a failing repro.";
-  const body = `**${headline(summary, 200).replace(/…$/, "")}.**
+  // a lead cut on a word keeps its `…`: a period would claim a whole sentence (#8571)
+  const lead = headline(summary, 200);
+  const body = `**${lead.endsWith("…") ? lead : `${lead}.`}**
 
 | | |
 |---|---|
