@@ -947,10 +947,14 @@ describe("deploy — a failed deploy step rolls back exactly as a failed smoke d
 });
 
 // #7106 (2026-11-08): `release · deploy` went red in `Set up flyctl` on three 504s from GitHub's
-// release-asset host — the third such download failure (500s on 10-12 and 10-26). The pin already
-// skips the "latest" lookup, so what is left is a host blip longer than the action's own ~35s of
-// tries. Each Fly job therefore gets one more attempt after a pause, and only that one may fail it.
-describe("pipeline — a failed flyctl download gets a second attempt before the deploy goes red", () => {
+// release-asset host, so each Fly job got a second setup-flyctl attempt after a pause. #8951
+// (2026-12-07): both attempts died on `socket hang up`, because setup-flyctl asks
+// api.fly.io/app/flyctl_releases for every version, pinned or not, and that path was down for over
+// an hour. A second try of the same lookup could not help. Both Fly jobs now restore the pinned
+// binary from the Actions cache and run scripts/install-flyctl.mjs, which never asks Fly anything and
+// retries its GitHub download itself (tests/scripts/install-flyctl.spec.ts). One step, so the step a
+// failure is filed against is the step every healthy run also runs (#7335).
+describe("pipeline — flyctl comes from the Actions cache or GitHub, never from Fly's releases lookup", () => {
   const pipeline = readFileSync(".github/workflows/pipeline.yml", "utf8");
   const jobs = {
     deploy: pipeline.slice(pipeline.indexOf("\n  deploy:"), pipeline.indexOf("\n  deploy-bots:")),
@@ -961,47 +965,40 @@ describe("pipeline — a failed flyctl download gets a second attempt before the
       .split(/\n(?= {6}- )/)
       .slice(1)
       .map((text) => ({ text, name: /- (?:name: )?(.*)/.exec(text)?.[1] ?? "" }));
-  const setupUse = /uses: (superfly\/flyctl-actions\/setup-flyctl@\S+)/;
 
   for (const [jobName, job] of Object.entries(jobs)) {
     describe(jobName, () => {
       const steps = stepsOf(job);
-      const setups = steps.filter((s) => setupUse.test(s.text));
-      const [first, second] = setups;
+      const at = (name: string) => steps.findIndex((s) => s.name === name);
+      const restore = steps[at("Restore the pinned flyctl")];
+      const setup = steps.filter((s) => s.name.startsWith("Set up flyctl"));
 
-      it("sets up flyctl exactly twice: a first attempt and a conditional second", () => {
-        expect(setups.map((s) => s.name)).toEqual([
-          "Set up flyctl",
-          "Set up flyctl — second attempt",
-        ]);
+      it("never uses setup-flyctl, whose version lookup goes to api.fly.io", () => {
+        expect(job).not.toMatch(/uses: superfly\/flyctl-actions\/setup-flyctl/);
       });
 
-      it("lets the first attempt fail without failing the job, under the id the retry reads", () => {
-        expect(first?.text).toMatch(/^\s+id: flyctl$/m);
-        expect(first?.text).toMatch(/^\s+continue-on-error: true$/m);
+      it("sets up flyctl in exactly one step, the script, which no healthy run skips", () => {
+        expect(setup.map((s) => s.name)).toEqual(["Set up flyctl"]);
+        expect(setup[0]?.text).toMatch(/^\s+run: node scripts\/install-flyctl\.mjs$/m);
+        expect(setup[0]?.text).not.toMatch(/^\s+(if|continue-on-error):/m);
       });
 
-      it("runs the second attempt only after the first failed, and never forgives it", () => {
-        expect(second?.text).toMatch(/^\s+if: steps\.flyctl\.outcome == 'failure'$/m);
-        expect(second?.text).not.toMatch(/continue-on-error/);
+      it("restores the cached binary first, keyed on the script that pins version and digest", () => {
+        expect(at("Restore the pinned flyctl")).toBeGreaterThanOrEqual(0);
+        expect(at("Restore the pinned flyctl")).toBe(at("Set up flyctl") - 1);
+        expect(restore?.text).toMatch(/uses: actions\/cache@[0-9a-f]{40} /);
+        expect(restore?.text).toMatch(/^\s+path: ~\/\.flyctl-pinned$/m);
+        expect(restore?.text).toContain("hashFiles('scripts/install-flyctl.mjs')");
       });
 
-      it("pauses between the attempts, so the retry is not inside the same host blip", () => {
-        const at = (s: (typeof steps)[number] | undefined) =>
-          steps.indexOf(s as (typeof steps)[number]);
-        const between = steps.slice(at(first) + 1, at(second));
-        expect(between).toHaveLength(1);
-        expect(between[0]?.text).toMatch(/^\s+if: steps\.flyctl\.outcome == 'failure'$/m);
-        expect(Number(/run: sleep (\d+)/.exec(between[0]?.text ?? "")?.[1])).toBeGreaterThanOrEqual(
-          30,
+      it("has flyctl on PATH before the first step that calls it", () => {
+        const firstUse = steps.findIndex(
+          (s, i) => i > at("Set up flyctl") && /\bflyctl /.test(s.text.replace(/#.*$/gm, "")),
         );
-      });
-
-      it("retries the same pinned action and the same pinned flyctl version", () => {
-        expect(second?.text.match(setupUse)?.[1]).toBe(first?.text.match(setupUse)?.[1]);
-        const version = (t = "") => /^\s+version: (\S+)$/m.exec(t)?.[1];
-        expect(version(first?.text)).toMatch(/^\d+\.\d+\.\d+$/);
-        expect(version(second?.text)).toBe(version(first?.text));
+        expect(firstUse).toBeGreaterThan(at("Set up flyctl"));
+        expect(
+          steps.slice(0, at("Set up flyctl")).some((s) => /^\s+run:.*\bflyctl /m.test(s.text)),
+        ).toBe(false);
       });
     });
   }
