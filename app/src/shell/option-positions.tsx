@@ -145,6 +145,9 @@ type RowState =
 export interface PositionFocus {
   readonly occ: string;
   readonly rollTo?: { readonly strike: number; readonly expiration: string };
+  /** Which hand-off on this page this is (#8997): a repeat for the same contract is a new one, so
+   *  the row re-keys on it and lands again even though the URL did not change. */
+  readonly tap?: number;
 }
 
 function CloseRow({
@@ -486,10 +489,12 @@ export function OptionPositionsCard({
         {held.map((position) => (
           <CloseRow
             // Keyed on the hand-off too: docked, this card is already mounted when a new
-            // ?manage=&rollTo= arrives, and only a remount re-seeds the row's Roll state.
+            // ?manage=&rollTo= arrives, and only a remount re-seeds the row's Roll state. The tap
+            // count re-keys a repeat for the same contract (#8997), so a row left on "Sent and
+            // filled." comes back to Close… when the member asks to close it again.
             key={
               focus && focus.occ === position.symbol
-                ? `${position.symbol}|${focus.rollTo?.expiration ?? ""}:${focus.rollTo?.strike ?? ""}`
+                ? `${position.symbol}|${focus.rollTo?.expiration ?? ""}:${focus.rollTo?.strike ?? ""}|${focus.tap ?? 0}`
                 : position.symbol
             }
             deskId={deskId}

@@ -126,6 +126,52 @@ describe("buildPuzzle", () => {
   });
 });
 
+describe("buildPuzzle while today's session is still forming (#9000)", () => {
+  // A feed that answers every weekday in [start, end] inclusive, as Alpaca does, with today's
+  // bar a forming price mid-session and the real close once the session ends.
+  const TODAY = "2026-11-18";
+  const feed = (todayClose: number) => ({
+    source: "test bars",
+    bars: (_symbol: string, start: string, end: string) => {
+      const out: Bar[] = [];
+      for (
+        let t = Date.parse(`${start}T00:00:00Z`);
+        t <= Date.parse(`${end}T00:00:00Z`);
+        t += 864e5
+      ) {
+        const day = new Date(t);
+        if (day.getUTCDay() === 0 || day.getUTCDay() === 6) continue;
+        const date = day.toISOString().slice(0, 10);
+        out.push(bar(date, date === TODAY ? todayClose : 100 + day.getUTCDate()));
+      }
+      return Promise.resolve(out);
+    },
+  });
+  const inSession = new Date(`${TODAY}T15:05:00Z`); // 10:05 ET
+
+  it("never quotes a still-forming bar as a close", async () => {
+    const puzzle = await buildPuzzle(feed(999), inSession);
+    expect(puzzle).toBeDefined();
+    for (const name of puzzle?.names ?? []) {
+      expect(`${name.symbol} ${name.lastClose} on ${name.lastCloseDate}`).toBe(
+        `${name.symbol} 117 on 2026-11-17`,
+      );
+      expect(name.afterDate < TODAY).toBe(true);
+    }
+  });
+
+  it("caches nothing dated today that the real close would contradict", async () => {
+    const cache = new PuzzleCache();
+    const morning = await cache.read(feed(999), inSession);
+    const evening = await cache.read(feed(95), new Date(`${TODAY}T21:30:00Z`));
+    expect(evening).toBe(morning);
+    const dated = (morning?.names ?? []).filter(
+      (n) => n.lastCloseDate === TODAY || n.afterDate === TODAY,
+    );
+    expect(dated).toEqual([]);
+  });
+});
+
 describe("servePracticePuzzle", () => {
   function fakeRes() {
     const out: { body?: string } = {};

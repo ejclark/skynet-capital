@@ -3,6 +3,7 @@ import { CONVICTION_CHIPS } from "../../src/live/moneypenny-conviction";
 import { FOLLOWUP_CHIPS } from "../../src/live/moneypenny-followup";
 import {
   BACK_TO_MAIN,
+  FILING_WINDOW_MS,
   inFiling,
   justFiled,
   latestLine,
@@ -10,6 +11,7 @@ import {
   movesFor,
 } from "../../src/live/moneypenny-moves";
 import { RESEARCH_ASK_CHIPS } from "../../src/live/moneypenny-research";
+import { answerFailed } from "../../src/live/moneypenny-script";
 
 /**
  * HER MOVES AND HER LATEST LINE (#7487 slice 2): the dock draws whatever these say. Precedence is
@@ -194,8 +196,9 @@ describe("justFiled and the filing moves after a filing", () => {
 // #7668: while the member files with her live, the canned moves ("How am I doing?", "File
 // feedback") are not moves of the filing already under way, so the row waits for her card.
 describe("inFiling — a filing under way with her live", () => {
-  const you = (text: string): MpMessage => ({ role: "user", text });
-  const her = (text: string): MpMessage => ({ role: "mp", text: `Moneypenny · ${text}` });
+  const now = Date.now();
+  const you = (text: string, at = now): MpMessage => ({ role: "user", text, at });
+  const her = (text: string): MpMessage => ({ role: "mp", text: `Moneypenny · ${text}`, at: now });
 
   it("is on from the member's ask to file until her card lands", () => {
     expect(inFiling([you("I want to file feedback")])).toBe(true);
@@ -223,6 +226,31 @@ describe("inFiling — a filing under way with her live", () => {
     expect(inFiling([you("I want to file feedback"), you("one"), you("two"), you("three")])).toBe(
       false,
     );
+  });
+
+  // #9003: an ask she never answered, or one the member walked away from, holds nothing.
+  it("is off once her answer to the ask failed, so the retry stays one tap", () => {
+    const ask = you("I want to file feedback");
+    expect(inFiling([ask, { role: "mp", text: answerFailed("Lots of chatting just now") }])).toBe(
+      false,
+    );
+    expect(inFiling([ask, { role: "mp", text: answerFailed("Failed to fetch") }])).toBe(false);
+    expect(inFiling([ask, { role: "mp", text: answerFailed(undefined) }])).toBe(false);
+    // Asking again after the failure: on while she answers, off if that one fails too.
+    const failed: MpMessage = { role: "mp", text: answerFailed("Lots of chatting just now") };
+    expect(inFiling([ask, failed, ask, her("what's confusing?")])).toBe(true);
+    expect(inFiling([ask, failed, ask, failed])).toBe(false);
+  });
+
+  it("is off once the ask is older than the filing window, or carries no time", () => {
+    const old = now - FILING_WINDOW_MS;
+    expect(inFiling([you("I want to file feedback", old), her("what's confusing?")], now)).toBe(
+      false,
+    );
+    expect(inFiling([you("I want to file feedback", now - FILING_WINDOW_MS + 1000)], now)).toBe(
+      true,
+    );
+    expect(inFiling([{ role: "user", text: "I want to file feedback" }], now)).toBe(false);
   });
 
   it("is off for ordinary questions", () => {

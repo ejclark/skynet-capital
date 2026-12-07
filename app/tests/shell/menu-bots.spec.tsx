@@ -25,6 +25,8 @@ interface Account {
   name: string;
   kind: "human" | "bot";
   suspended?: boolean;
+  breaker?: string;
+  settings?: { watchOnly: boolean; holdOpens: boolean; maxBetaPicks: number; changes: [] };
 }
 
 let accounts: Account[] = [];
@@ -211,5 +213,66 @@ describe("your bots in the member menu", () => {
     fireEvent.click(within(bots).getByRole("button", { name: "Cancel" }));
     expect(within(bots).getByRole("button", { name: /Suspend every bot/ })).toBeInTheDocument();
     expect(posted).toEqual([]);
+  });
+
+  describe("a bot that places no new orders never reads Trading (#8999)", () => {
+    // The server's own shape (src/server/settings-api-routes.ts): `suspended` and `settings` ride
+    // the same row, and watch only / stop opening never touch `suspended`.
+    const own = (extra: Partial<Account>, watchOnly = false, holdOpens = false) => {
+      accounts = [
+        {
+          id: "bot-day",
+          name: "Day Trader",
+          kind: "bot",
+          suspended: false,
+          settings: { watchOnly, holdOpens, maxBetaPicks: 0, changes: [] },
+          ...extra,
+        },
+      ];
+      owned = ["bot-day"];
+    };
+    const row = async () => {
+      mount();
+      await openMenu();
+      return screen.findByRole("region", { name: "Your bots" });
+    };
+
+    it("a plain bot with every hold off still reads ● Trading", async () => {
+      own({});
+      const bots = await row();
+      expect(within(bots).getByText("Trading").parentElement).toHaveTextContent("● Trading");
+    });
+
+    it("watch only reads ◐ Watching, with why, and keeps the Suspend switch", async () => {
+      own({}, true);
+      const bots = await row();
+      expect(within(bots).queryByText("Trading")).toBeNull();
+      expect(within(bots).getByText("Watching").parentElement).toHaveTextContent("◐ Watching");
+      expect(within(bots).getByText("Its owner set it to watch only")).toBeInTheDocument();
+      expect(within(bots).getByRole("button", { name: "Suspend Day Trader" })).toBeInTheDocument();
+    });
+
+    it("stop opening, keep exits reads ◐ Exits only, with why", async () => {
+      own({}, false, true);
+      const bots = await row();
+      expect(within(bots).queryByText("Trading")).toBeNull();
+      expect(within(bots).getByText("Exits only").parentElement).toHaveTextContent("◐ Exits only");
+      expect(within(bots).getByText("Its owner stopped new positions")).toBeInTheDocument();
+    });
+
+    it("a tripped breaker reads ◐ Exits only and names the breaker", async () => {
+      own({ breaker: "daily loss limit" });
+      const bots = await row();
+      expect(within(bots).queryByText("Trading")).toBeNull();
+      expect(within(bots).getByText("Exits only")).toBeInTheDocument();
+      expect(within(bots).getByText("Held by the daily loss limit breaker")).toBeInTheDocument();
+    });
+
+    it("its own suspend still outranks watch only: ■ Suspended", async () => {
+      own({ suspended: true }, true);
+      const bots = await row();
+      expect(within(bots).getByText("Suspended").parentElement).toHaveTextContent("■ Suspended");
+      expect(within(bots).queryByText("Watching")).toBeNull();
+    });
   });
 });

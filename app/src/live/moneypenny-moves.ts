@@ -5,7 +5,7 @@ import { FOLLOWUP_CHIPS } from "./moneypenny-followup";
 import { linkPieces, pivotOf } from "./moneypenny-links";
 import { RESEARCH_ASK_CHIPS } from "./moneypenny-research";
 import { PLAY_SCENE, sceneChoiceMoves } from "./moneypenny-scene";
-import { type Chip, chipsFor, FILING_ASK, type Flow } from "./moneypenny-script";
+import { type Chip, chipsFor, FILING_ASK, type Flow, isAnswerFailed } from "./moneypenny-script";
 
 /**
  * HER MOVES AND HER LATEST LINE, AS DATA (#7487 slice 2, the dock). The rail worked these out
@@ -138,18 +138,31 @@ export function justFiled(messages: readonly MpMessage[]): number | undefined {
  *  conversation has moved on, and a row left empty for good would strand the member. */
 const FILING_TURNS = 3;
 
+/** How long an ask to file holds the row (#9003). The conversation is saved per member, so without
+ *  an age limit a member who taps "File feedback" and leaves finds the row empty days later, on
+ *  every page. A filing with her runs a few minutes; past this the member has walked away. */
+export const FILING_WINDOW_MS = 30 * 60 * 1000;
+
 /**
  * The member is filing with her right now (#7668): one of their last `FILING_TURNS` lines asked to
- * file (`FILING_ASK`), and no card has landed since. The scripted path says the same with its `fb`
- * flow; the live chat keeps no flow, so the conversation itself is read.
+ * file (`FILING_ASK`) within `FILING_WINDOW_MS`, no card has landed since, and her latest line is
+ * not a failed answer (#9003: a throttle, a dropped connection or an error frame means the filing
+ * never started, and the retry should stay one tap). The scripted path says the same with its `fb`
+ * flow; the live chat keeps no flow, so the conversation itself is read. A line with no `at` cannot
+ * show it is recent, so it holds nothing.
  */
-export function inFiling(messages: readonly MpMessage[]): boolean {
+export function inFiling(messages: readonly MpMessage[], now: number = Date.now()): boolean {
   let turns = 0;
+  let herLatest: MpMessage | undefined;
   for (let i = messages.length - 1; i >= 0; i--) {
     const m = messages[i];
     if (m?.role === "draft") return false;
+    if (m?.role === "mp") herLatest ??= m;
     if (m?.role !== "user") continue;
-    if (FILING_ASK.test(m.text.trim())) return true;
+    if (FILING_ASK.test(m.text.trim())) {
+      if (herLatest && isAnswerFailed(herLatest.text)) return false;
+      return m.at !== undefined && now - m.at < FILING_WINDOW_MS;
+    }
     turns += 1;
     if (turns >= FILING_TURNS) return false;
   }
