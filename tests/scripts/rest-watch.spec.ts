@@ -85,6 +85,53 @@ describe("rest watch: the falsifier, read from samples", () => {
     expect(judge([at(2, 3000), at(50, 900), at(10, 2000, "user", next)]).verdict).toBe("held");
   });
 
+  it("a quiet sample, in a window GitHub never opened, never blocks held (#9142)", () => {
+    // With no window open, rate_limit answers `used: 0` and a sliding reset of now + 1h, so the
+    // sample keys a one-sample window of its own that reads well short of minute 45. Taken five
+    // minutes after the first window reset, it sorts before the second window, which opens at 15.
+    const second = RESET + 3600 + 900;
+    const quietAt = new Date((RESET + 300) * 1000);
+    const quiet = toSample(
+      {
+        resources: {
+          core: { limit: 5000, used: 0, remaining: 5000, reset: quietAt.getTime() / 1000 + 3600 },
+        },
+      },
+      "user",
+      quietAt,
+    );
+    const twoHeld = [
+      at(2, 3000),
+      at(50, 900),
+      at(5, 4000, "user", second),
+      at(55, 200, "user", second),
+    ];
+    const r = judge([...twoHeld, quiet]);
+    expect(r.windows.map((w) => w.verdict)).toEqual(["held", "quiet", "held"]);
+    expect(r.windows[1]).toMatchObject({ peakUsed: 0, samples: 1 });
+    expect(r.blockedBy).toBeNull();
+    expect(r.verdict).toBe("held");
+    const head = formatVerdict(r).split("\n")[0];
+    expect(head).toMatch(/falsifier: held — 2 window\(s\)/);
+    expect(head).not.toContain(r.windows[1]?.opened);
+    // A quiet tail rules on nothing either.
+    expect(judge([...twoHeld.slice(0, 2), quiet]).verdict).toBe("held");
+    // #9107 still holds: a real unread window before the last one blocks, quiet tail or not.
+    const gap = judge([
+      at(3, 4000),
+      at(30, 1200),
+      at(5, 4000, "user", second),
+      at(55, 200, "user", second),
+      quiet,
+    ]);
+    expect(gap.verdict).toBe("unread");
+    expect(formatVerdict(gap).split("\n")[0]).toMatch(/seen only to minute 30/);
+    // A log holding nothing but quiet samples is not read yet, and names no window.
+    const idle = judge([quiet]);
+    expect(idle).toMatchObject({ verdict: "unread", blockedBy: null });
+    expect(formatVerdict(idle).split("\n")[0]).toMatch(/no user-bucket window was seen/);
+  });
+
   it("one wrong window outweighs held ones; windows are keyed by their reset", () => {
     const later = RESET + 3600;
     const r = judge([at(50, 100), at(10, 0, "user", later)]);

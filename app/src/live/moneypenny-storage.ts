@@ -55,9 +55,13 @@ export function load(member: string): Persisted {
 
 /** A card saved while its filing was on its way (#8992: the page closed, or a phone discarded the
  *  tab, before GitHub answered) loads as `sent`: no tap is in flight any more, and nothing on this
- *  device knows whether it landed, so the card neither claims a filing nor denies one. */
+ *  device knows whether it landed, so the card neither claims a filing nor denies one. A card saved
+ *  before the POST went out (#9163: closed during the coach's shaping pass) loads as `draft`, which
+ *  reads "Not filed" with no parked draft behind it: nothing was posted, and that is true. */
 function settledFiling(m: MpMessage): MpMessage {
-  return m.filing?.state === "sending" ? { ...m, filing: { state: "sent" } } : m;
+  if (m.filing?.state === "sending") return { ...m, filing: { state: "sent" } };
+  if (m.filing?.state === "preparing") return { ...m, filing: { state: "draft" } };
+  return m;
 }
 
 export function persist(member: string, state: Persisted): void {
