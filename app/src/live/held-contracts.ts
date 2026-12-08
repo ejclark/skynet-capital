@@ -60,18 +60,19 @@ export function heldLetter(contracts: readonly HeldContract[]): string {
   return call && put ? "C/P" : call ? "C" : "P";
 }
 
-/** The held contract a chain PRICE tap would trade against, if any. A bid is what a buyer pays you,
- *  so tapping it sells: on a contract held long that sale closes it. An ask is what a seller
- *  charges, so tapping it buys: on a contract held short that buy closes it. Either is a close,
- *  never a second opening, so the chain hands it to the close row. A bare strike tap names no side
- *  and closes nothing. */
+/** The held contract a tap would trade against, if any — `side` is which way the ticket it stages
+ *  trades (`chainTapSide`, or a ticket's own rung). Selling a contract held long closes it; buying
+ *  a contract held short closes it. Either is a close, never a second opening, so the caller hands
+ *  it to the close row. A bid sells and an ask buys; a bare strike tap trades the way the current
+ *  rung does, so a strike tap on "Sell a covered call" over a held long call is a close too
+ *  (#9060 — #7669 first covered only the price cells). */
 export function closingTap(
   heldAt: readonly HeldContract[] | undefined,
   type: "call" | "put",
-  price: "bid" | "ask" | undefined,
+  side: "buy" | "sell",
 ): HeldContract | undefined {
-  if (!heldAt || price === undefined) return undefined;
-  return heldAt.find((c) => c.type === type && c.short === (price === "ask"));
+  if (!heldAt) return undefined;
+  return heldAt.find((c) => c.type === type && c.short === (side === "buy"));
 }
 
 /** "Close your 2 NVDA $180 calls" — the close button's accessible name, count first. */
