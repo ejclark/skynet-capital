@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The S&P 500 addition cohort in the December 2026 rebalance prints a positive median excess vs SPY on its D0 reaction session (FT-sp-rebalance-proforma-2026-12-04-4)"** — added 2026-12-08 from the
+  [sp-rebalance-proforma-2026-12-04 close-out](events/sp-rebalance-proforma-2026-12-04.md). The release named two 500 additions; LNG printed **−0.29%** and ROIV **−1.72%** excess vs SPY on 2026-12-07 (median **−1.01%**, 0 of 2) on a −0.95% SPY day.
+  Do not quote the n=2 miss as refuting the 35-name 500-addition panel (+5.22%, 27/35), nor that panel as a live reaction rule; one draw at the registered minimum size retires the premise as registered.
+
 - **"When AWS re:Invent announces capacity or silicon naming an external merchant supplier (NVDA, AVGO or MRVL), that supplier out-returns AMZN on the first full session after (FT-aws-reinvent-2026-2)"** — added 2026-12-08 from the
   [aws-reinvent-2026 forward-test scoring](events/aws-reinvent-2026.md). The 12-01 CEO keynote named Nvidia (2M more GPUs, EC2 P7 Vera Rubin); on 12-02 NVDA printed **−3.16%** against AMZN **−0.00%**.
   Do not quote "the supplier captures the announcement" as a one-sided channel; NVDA's 12-02 drop was Huang's China-chips testimony, and anchoring to the 11-30 evening keynote instead gives NVDA +2.70% vs AMZN +1.45%, so the kill is on the registered anchor and not a read on the mechanism.
