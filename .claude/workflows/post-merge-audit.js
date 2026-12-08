@@ -127,6 +127,7 @@ const DEEP_ROOTS = [
   'src/observatory/capital-flow', 'src/observatory/broker-positions', 'src/observatory/broker-sync',
   'src/observatory/booked-records', 'src/observatory/month-return-sync',
   'src/observatory/option-fill-cost', 'src/observatory/history-metrics',
+  'src/observatory/participant-snapshot', 'src/observatory/participant-card',
 ]
 const DOCS_ONLY = (f) => f.startsWith('docs/') || f.startsWith('src/domain/market-events/proposals/')
 const TIERS = {

@@ -15,6 +15,8 @@
 // The src/observatory/ rows came later (#8084, 2026-11-23): on the P0 capital-flow fix #7735 the
 // standard pass found 1 of 2 confirmed defects, the deep pass both. They name modules, never the
 // folder: each does P&L, balance or position arithmetic, and the folder's other files are views.
+// participant-snapshot and participant-card joined in #9167: unrealized P/L, cost basis, day P/L,
+// return and options spendable cash are computed there, and #8084's list had missed them.
 
 /** Path prefixes where a wrong line costs money, state or access. */
 export const DEEP_ROOTS = [
@@ -40,6 +42,8 @@ export const DEEP_ROOTS = [
   "src/observatory/month-return-sync",
   "src/observatory/option-fill-cost",
   "src/observatory/history-metrics",
+  "src/observatory/participant-snapshot",
+  "src/observatory/participant-card",
 ];
 
 /** Prefixes that hold no code: research ledgers and digests, and proposal JSON CI already validates. */
