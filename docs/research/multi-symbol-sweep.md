@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"Marvell's real earnings 8-K is separable from a non-print Item-2.02 8-K by filer prefix: the print carries `0001835632` (Marvell's own filer id), a non-print does not (FT-mrvl-investor-day-2026-10-06-2)"** — added 2026-12-08 from the
+  [mrvl-investor-day-2026-10-06 forward-test scoring](events/mrvl-investor-day-2026-10-06.md). The FQ3 FY27 print 8-K of 2026-12-01 (`0001104659-26-133339`) was filed through an outside agent, not under `0001835632`; the 2021-2026 record of 22 self-filed in 24 Item-2.02 8-Ks broke on the first print after the rule was written.
+  Do not ship a filer-prefix repair for `earningsDates()` on this evidence, or read an agent prefix as "not an earnings print"; Marvell uses both routes, and the one-name sample is why it was only ever a hypothesis.
+
 - **"The S&P 500 addition cohort in the December 2026 rebalance prints a positive median excess vs SPY on its D0 reaction session (FT-sp-rebalance-proforma-2026-12-04-4)"** — added 2026-12-08 from the
   [sp-rebalance-proforma-2026-12-04 close-out](events/sp-rebalance-proforma-2026-12-04.md). The release named two 500 additions; LNG printed **−0.29%** and ROIV **−1.72%** excess vs SPY on 2026-12-07 (median **−1.01%**, 0 of 2) on a −0.95% SPY day.
   Do not quote the n=2 miss as refuting the 35-name 500-addition panel (+5.22%, 27/35), nor that panel as a live reaction rule; one draw at the registered minimum size retires the premise as registered.
