@@ -514,7 +514,23 @@ describe("state block — the slices its diagram marks done", () => {
     ['state "Done: none yet" as Done', []],
     ['state "3 · Done-ness review" as S3', []],
     ['state "Wait: claim 1" as W4', []],
+    // #9143: slice zero is the plan being filed, which builds nothing.
+    ['state "Done: 0" as Done', []],
+    ['state "Done: 0 · plan filed from the IA ledger" as Done', []],
+    ['state "Done: 0 plan filed · 1 census" as Done', ["0 plan filed · 1 census"]],
+    ['state "Done: 10 slices landed" as Done', ["10 slices landed"]],
   ])("%s", (line, done) => {
     expect(doneSlicesOf(`\`\`\`mermaid\nstateDiagram-v2\n  ${line}\n\`\`\``)).toEqual(done);
+  });
+
+  // #9143: the real blocks on #8037 and #8008 (as of 2026-12-08), each a plan that has filed and
+  // built nothing yet. Before the fix both read as one done slice, so a plan whose sub-issues all
+  // closed declined would have closed `completed` as shipped.
+  it.each([
+    ["#8037", "Done: 0 plan filed from Eric's directive"],
+    ["#8008", "Done: 0 · plan filed from the IA ledger"],
+  ])("%s's live block names no done slice", (_plan, label) => {
+    const block = `## State block\n\n\`\`\`mermaid\nstateDiagram-v2\n  [*] --> Done\n  state "${label}" as Done\n  state "Next: slice 1" as S1\n  Done --> S1\n\`\`\``;
+    expect(doneSlicesOf(block)).toEqual([]);
   });
 });
