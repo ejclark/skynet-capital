@@ -200,7 +200,7 @@
     "husky": "9.1.7",
     "jscpd": "5.4.3",
     "jsdom": "31.0.1",
-    "knip": "6.49.0",
+    "knip": "6.51.1",
     "mermaid": "11.17.2",
     "npm-run-all2": "9.1.0",
     "playwright-core": "1.62.1",
