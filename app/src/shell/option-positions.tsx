@@ -466,18 +466,20 @@ export function OptionPositionsCard({
     enabled: deskId !== "" && (held.length > 0 || Boolean(readError)),
     staleTime: 30_000,
   });
-  // Rows with a review or an order in flight, and the key each row last mounted under (#9027). A
-  // repeat hand-off re-keys an idle row (#8997) but never a busy one: the remount would drop the
-  // in-flight answer and re-enable Close while the first order is still out.
+  // Rows with a review or an order in flight, the key each row mounted under, and the hand-off key
+  // the card last saw for it (#9027, #9159). A repeat hand-off re-keys an idle row (#8997) but never
+  // a busy one: the remount would drop the in-flight answer and re-enable Close while the first
+  // order is still out. And a hand-off that arrived while the row was busy is spent on that row,
+  // not deferred: once the order answers, the fill's own refresh (or the 30 s / focus refetch)
+  // re-renders this card, and re-keying then would wipe "Sent and filled." or a refusal the
+  // member has not read yet. Only a NEW hand-off after the answer re-keys the row back to Close….
   const busyRows = useRef(new Set<string>());
-  const rowKeys = useRef(new Map<string, string>());
+  const rowKeys = useRef(new Map<string, { readonly key: string; readonly seen: string }>());
   const onBusy = useCallback((symbol: string, busy: boolean) => {
     if (busy) busyRows.current.add(symbol);
     else busyRows.current.delete(symbol);
   }, []);
   const rowKey = (symbol: string): string => {
-    const kept = rowKeys.current.get(symbol);
-    if (kept !== undefined && busyRows.current.has(symbol)) return kept;
     // Keyed on the hand-off too: docked, this card is already mounted when a new
     // ?manage=&rollTo= arrives, and only a remount re-seeds the row's Roll state. The tap
     // count re-keys a repeat for the same contract (#8997), so a row left on "Sent and
@@ -486,7 +488,12 @@ export function OptionPositionsCard({
       focus && focus.occ === symbol
         ? `${symbol}|${focus.rollTo?.expiration ?? ""}:${focus.rollTo?.strike ?? ""}|${focus.tap ?? 0}`
         : symbol;
-    rowKeys.current.set(symbol, next);
+    const kept = rowKeys.current.get(symbol);
+    if (kept !== undefined && (busyRows.current.has(symbol) || kept.seen === next)) {
+      if (kept.seen !== next) rowKeys.current.set(symbol, { key: kept.key, seen: next });
+      return kept.key;
+    }
+    rowKeys.current.set(symbol, { key: next, seen: next });
     return next;
   };
   const readFailed =
