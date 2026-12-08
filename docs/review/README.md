@@ -49,7 +49,7 @@ score could flatter a lens.
 **The pre-merge reviewer** is a separate thing from these lenses: [`REVIEW.md`](REVIEW.md) is its whole
 rulebook, read on every code PR before merge, and `review-replay.mjs`'s `pre-merge` lens replays it
 with one trace refuter per PR. Its score passes only on hits the job could post, a finding in the
-PR's diff: 5 of the 21 correctness cases sit in a file their PR never changed.
+PR's diff: 5 of the 25 correctness cases sit in a file their PR never changed.
 
 ## Keep or kill
 

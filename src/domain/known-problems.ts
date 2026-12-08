@@ -51,6 +51,9 @@ export interface KnownProblem {
   readonly state: KnownProblemState;
   /** The PR or issue a fixed row names, when it names one. */
   readonly fixedBy?: number;
+  /** YYYY-MM-DD the fix landed, when the fixed cell writes it ("… on 2026-11-11"). A fixed row
+   *  without one tells no filing it was fixed since they asked (#8423). */
+  readonly fixedOn?: string;
 }
 
 export const KNOWN_PROBLEMS: readonly KnownProblem[] = (
@@ -177,20 +180,38 @@ export function fixPlansFor(match: ProblemMatch): readonly number[] {
 
 /**
  * THE "TRY IT" TRIGGER (#8005 slice 7; #7031's "the member who asked plays it"): a matched
- * filing's fix has shipped when its ledger row reads fixed, or when a plan `fixPlansFor` names
- * was built (`planShipped`). That is NOT the Feedback badge's "shipped" reading of the plan: a plan
- * closed as a duplicate, as not planned, with a remainder label, or with its remainder relayed to a
- * new issue fixed nothing, and the caller's reader (`src/server/plan-fix-built.ts`, #8077) reads
- * every one of those apart.
+ * filing's fix has shipped SINCE THE MEMBER ASKED when its ledger row was marked fixed on a day
+ * after `filedAt`, or when a plan `fixPlansFor` names was built and closed after `filedAt`
+ * (`planBuiltAt`). Both compare against the filing (#8423): a fix that had already landed when the
+ * member asked is not news to them, and reading "fixed now" as "fixed since they asked" put
+ * "Fixed — try it" on a U17 filing from its first second.
+ *
+ * "Built" is NOT the Feedback badge's "shipped" reading of the plan: a plan closed as a duplicate,
+ * as not planned, with a remainder label, or with its remainder relayed to a new issue fixed
+ * nothing, and the caller's reader (`src/server/plan-fix-built.ts`, #8077) reads every one of
+ * those apart.
+ *
+ * Every unknown reads as not fixed — a fixed row with no `fixedOn`, a plan with no close time, a
+ * `filedAt` that does not parse — the same posture as that reader: a missed "try it" costs a member
+ * nothing, a false one tells them something untrue. A row's `fixedOn` is a day, so a fix on the
+ * day the member asked reads as not fixed: the day cannot say which came first.
  */
 export function fixFor(
   match: ProblemMatch | undefined,
-  planShipped: (plan: number) => boolean,
+  filedAt: string,
+  planBuiltAt: (plan: number) => string | undefined,
 ): ProblemFix | undefined {
-  if (!match) return undefined;
+  const filed = Date.parse(filedAt);
+  if (!match || Number.isNaN(filed)) return undefined;
   const row = match.row ? knownProblem(match.row) : undefined;
-  const fixed = row?.state === "fixed" || fixPlansFor(match).some(planShipped);
-  if (!fixed) return undefined;
+  const filedDay = new Date(filed).toISOString().slice(0, 10);
+  const rowFixedSince =
+    row?.state === "fixed" && row.fixedOn !== undefined && row.fixedOn > filedDay;
+  const planBuiltSince = fixPlansFor(match).some((plan) => {
+    const builtAt = Date.parse(planBuiltAt(plan) ?? "");
+    return !Number.isNaN(builtAt) && builtAt > filed;
+  });
+  if (!(rowFixedSince || planBuiltSince)) return undefined;
   const tryAt = row?.screens[0];
   return {
     problem: row ? row.problem : `plan #${match.plan}`,

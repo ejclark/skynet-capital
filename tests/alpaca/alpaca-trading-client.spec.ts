@@ -181,6 +181,15 @@ describe("AlpacaTradingClient", () => {
     });
   });
 
+  describe("getRecentOrders", () => {
+    it("reads the recent window nested, so a spread's legs arrive under it (#8991)", async () => {
+      const transport = new FakeTradingTransport({ "/v2/orders": { status: 200, body: [] } });
+      await new AlpacaTradingClient(transport).getRecentOrders();
+      expect(transport.gets[0]).toContain("limit=15");
+      expect(transport.gets[0]).toContain("nested=true");
+    });
+  });
+
   describe("getOrder", () => {
     it("returns the order by id, fill fields included", async () => {
       const transport = new FakeTradingTransport({

@@ -310,3 +310,25 @@ the event's end date would remove that call.
 
 **Last assessed:** 2026-12-01
 <!-- probe-ref: {"symbols":{"AMZN":258.74},"vix":21.96,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0} -->
+
+**Forward-test scoring (2026-12-08, `forward-test-due`; no verdict on the event, no edit to the
+sections above).** Caches busted first; closes re-pulled from the Yahoo chart endpoint today.
+- **FT-aws-reinvent-2026-1: pass.** 11-27 → 12-04, AMZN +0.16% vs QQQ +0.53%, a gap of **−0.37pp**
+  against the +2.0pp kill line, through a keynote week that included Cyber Monday.
+- **FT-aws-reinvent-2026-2: kill on the registered anchor, mechanism not settled.** The 12-01 CEO
+  keynote named Nvidia (2M more GPUs, EC2 P7 Vera Rubin; AVGO and MRVL not named). On 12-02, the first
+  full session, NVDA −3.16% vs AMZN −0.00%, but NVDA's drop was Huang's House testimony on China chips.
+  The 11-30-evening anchor would have read NVDA +2.70% vs AMZN +1.45% (pass); both are in the row.
+- **Adjacency (inside the horizon).** *Peers:* none reported; AVGO −7.8% and NVDA −7.8% on 12-04
+  with QQQ −2.6% (NVDA's drop is tied to the Huang testimony in a 12-04 Motley Fool piece; AVGO's cause
+  was not checked). *Macro:* jobs
+  12-04 and ISM already tracked; FOMC 12-09 is past `allImpactsWithinDays` for a medium event, named
+  here and not filed. *Volatility:* VIX 19.26 on 12-01 → 21.67 on 12-04 → 23.26 on 12-07.
+  *Policy:* chip export scrutiny is the live NVDA driver. **No new dated adjacency proposed.**
+- Conviction proposals: `[]`. Declared intents: `[]`. `npm run research:claims -- --event
+  aws-reinvent-2026` printed "nothing written" (no conviction reads these rows).
+- **Loop census.** A person still had to judge the anchor session for FT-2 (keynote clock time vs
+  session boundary). A registered "first full session after" rule could name its source timestamp.
+
+**Last assessed:** 2026-12-08
+<!-- probe-ref: {"symbols":{"AMZN":255.26},"vix":23.26,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0} -->

@@ -419,6 +419,76 @@ describe("integration tests — a push to main runs them though verify is skippe
   });
 });
 
+// #8994 (post-merge audit of #8918; docs/LESSONS.md 2026-09-04, "verify never runs on main"): a
+// spec header said its failure would turn the Pipeline on `main` red and wake the repair lane, but
+// the unit suite runs only in `verify`, which is pull-request-only. So a header may claim "red on
+// main" only while some job in pipeline.yml really runs `npm test` on a push. Otherwise the header
+// says what a red PR `verify` means, the way bots-catchup.spec.ts already holds its comments to.
+const RED_ON_MAIN_CLAIM = /red (Pipeline|verify) on main|repair lane (listens|hears|picks)/i;
+
+/** The comment text above a spec's first describe/it: the header the next reader trusts. */
+const specHeader = (source: string): string => {
+  const first = source.search(/^(describe|it|test)(\.\w+)?\(/m);
+  return first === -1 ? source : source.slice(0, first);
+};
+
+/** Jobs whose own `if:` admits a push event and which run the root unit suite. */
+const pushJobsRunningUnitSuite = (pipeline: string): string[] => {
+  const body = pipeline.slice(pipeline.search(/^jobs:$/m));
+  return body
+    .split(/\n(?= {2}[a-z][\w-]*:\n)/)
+    .slice(1)
+    .filter((job) => {
+      const condition = job.slice(job.search(/^ {4}if:/m), job.search(/^ {4}runs-on:/m));
+      return (
+        /^ {4}if:/m.test(job) &&
+        condition.includes("github.event_name == 'push'") &&
+        /(^|\s)npm (run )?test(\s|$)/m.test(job)
+      );
+    })
+    .map((job) => job.trim().slice(0, job.trim().indexOf(":")));
+};
+
+describe("spec headers — a claim of red on main needs a push-time unit run (#8994)", () => {
+  const pipeline = readFileSync(".github/workflows/pipeline.yml", "utf8");
+  const specs = (readdirSync("tests", { recursive: true }) as string[])
+    .filter((f) => f.endsWith(".spec.ts"))
+    .map((f) => join("tests", f));
+
+  it("holds every spec header claiming red on main to a job that runs npm test on push", () => {
+    const pushJobs = pushJobsRunningUnitSuite(pipeline);
+    const claiming = specs.filter((f) =>
+      RED_ON_MAIN_CLAIM.test(specHeader(readFileSync(f, "utf8"))),
+    );
+    const unbacked = pushJobs.length > 0 ? [] : claiming;
+    expect(
+      unbacked,
+      "these spec headers say a failure turns main red or wakes the repair lane, but no pipeline.yml job runs `npm test` on push: reword the header to say what a red PR `verify` means",
+    ).toEqual([]);
+  });
+
+  it("catches the #8918 header as written, and passes the honest rewording", () => {
+    const before = `/**\n * This spec turns that silence into a red \`verify\` everywhere — and a red Pipeline on main is\n * what the repair lane listens for.\n */\ndescribe("x", () => {});\n`;
+    const after = readFileSync("tests/research/calendar-freshness.spec.ts", "utf8");
+    expect(RED_ON_MAIN_CLAIM.test(specHeader(before))).toBe(true);
+    expect(RED_ON_MAIN_CLAIM.test(specHeader(after))).toBe(false);
+  });
+
+  it("does not read a claim out of a test body, only the header above it", () => {
+    const source = `// header\ndescribe("x", () => {\n  it("no longer claims the repair lane hears it", () => {});\n});\n`;
+    expect(RED_ON_MAIN_CLAIM.test(specHeader(source))).toBe(false);
+  });
+
+  it("counts a push-gated job that runs npm test, and never the PR-only verify", () => {
+    expect(pushJobsRunningUnitSuite(pipeline)).not.toContain("verify");
+    const sample = `jobs:\n  verify:\n    if: \${{ github.event_name == 'pull_request' }}\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n  main-units:\n    if: \${{ github.event_name == 'push' && github.ref == 'refs/heads/main' }}\n    runs-on: ubuntu-latest\n    steps:\n      - run: npm test\n`;
+    expect(pushJobsRunningUnitSuite(sample)).toEqual(["main-units"]);
+    expect(
+      pushJobsRunningUnitSuite(sample.replace(/npm test\n$/, "npx playwright test\n")),
+    ).toEqual([]);
+  });
+});
+
 // #4939 (retro #5589), #5932, #6093: the arm step's fallbacks — a direct merge when GitHub says the
 // PR is already clean/unstable or the base moved under the arm call, three tries on a moved base or
 // a GitHub hiccup, an immediate fail on anything else — moved out of inline bash into

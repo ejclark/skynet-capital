@@ -74,7 +74,7 @@ describe("the questions every correctness reviewer is asked", () => {
   // only the laptop's transcripts. It extends the read sentence in the prompt and reviewer.md only;
   // the adversarial lens sits at its 4,000-character budget.
   const REACH_CLAUSE =
-    /all-clear answer\. Also name what the claim covers and what the read can reach.*filter, a current-state query or a hard-coded path leaves part of the claim unread/i;
+    /all-clear answer\..*Also name what the claim covers and what the read can reach.*filter, a current-state query or a hard-coded path leaves part of the claim unread/i;
 
   it("ask the audit's reviewer whether a read reaches everything its claim covers", async () => {
     const { calls } = await audit([], { causes: [] });
@@ -84,6 +84,47 @@ describe("the questions every correctness reviewer is asked", () => {
 
   it("ask the reviewer agent whether a read reaches everything its claim covers", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(REACH_CLAUSE);
+  });
+
+  // A read that has not answered yet reads like a definite "no": #8328 showed a seated member "no seat"
+  // while the board read was still loading, #8329 said "names no stock" for a symbol missing from a
+  // directory that was never complete, and #8310 reported a failed orders read as "cleaned up". It
+  // extends the read sentence in the prompt, reviewer.md and REVIEW.md; the adversarial lens sits at
+  // its 4,000-character budget.
+  const UNKNOWN_READ = /all-clear answer\..*still loading.*missing from a list.*definite negative/i;
+
+  it("ask the audit's reviewer what a pending read or a missing key reads as", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(UNKNOWN_READ);
+  });
+
+  it.each([".claude/agents/reviewer.md", "docs/review/REVIEW.md"])(
+    "ask the same of a pending read or a missing key in %s",
+    (path) => {
+      expect(flat(readFileSync(path, "utf8"))).toMatch(UNKNOWN_READ);
+    },
+  );
+
+  // A PR's own words can say a missing input claims nothing while the repo already says unknown:
+  // #9024's spec pinned "nothing reported claims nothing", which the poll wire's own comment and
+  // the Bots screen read as not reported (#9084), and #9075 read all-declined sub-issues as "nothing
+  // built" past the merged slice PRs and the state block (#9082). The sentence sits right after the
+  // pending-read one, so the two read as one question. Its replay (D24, D25, 2026-12-07) showed no
+  // lift: the prompt without it already caught both. Remove this clause (and these two specs) if the
+  // next three post-merge audit records on #4153 after 2026-12-07 show no confirmed finding of this
+  // shape that the PR's pre-merge review missed.
+  const NONE_CLAIM =
+    /definite negative.*says a missing, unreported or empty input claims nothing.*grep the repo for its own rule on that input.*read every other source of the same fact.*says unknown or the opposite/i;
+
+  it("ask the audit's reviewer to check a 'claims nothing' sentence against the repo's own rule", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(NONE_CLAIM);
+  });
+
+  it("ask the reviewer agent the same of a 'claims nothing' sentence", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(NONE_CLAIM);
   });
 
   // A notice can pass its own test and still never reach a person: #8345's read-failed sentence sat
@@ -138,6 +179,49 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(STALE_MARKER);
   });
 
+  // A status word built from some of the inputs that decide the real state says something false, and a
+  // flag a member's ask sets with no age limit outlives the ask (#9006): #8924's menu row read
+  // "● Trading" past watch-only and the breaker that the same /api/settings payload carried, and
+  // #8952's inFiling never checked that an answer landed, so a failed ask emptied a row indefinitely.
+  const PARTIAL_INPUTS =
+    /wrong state\. For that state, and any mode or flag a branch keys on, also list every stored input the real behaviour depends on.*fleet hold, watch-only, stop-opening, the breaker.*whether an answer landed and how old the ask is.*same `?\/api`? payload and the screen that owns the record.*each input the derivation ignores/i;
+  const MEMBER_FLAG_AGE =
+    /neither a re-open path nor an age limit\. A flag stored per member needs an age limit or a release that does not wait on the member typing again/i;
+
+  it("ask the audit's reviewer which inputs a status word ignores, and when a member's flag ages out", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(PARTIAL_INPUTS);
+    expect(prompt).toMatch(MEMBER_FLAG_AGE);
+  });
+
+  it("ask the reviewer agent both too", () => {
+    const reviewer = flat(readFileSync(".claude/agents/reviewer.md", "utf8"));
+    expect(reviewer).toMatch(PARTIAL_INPUTS);
+    expect(reviewer).toMatch(MEMBER_FLAG_AGE);
+  });
+
+  // A card or offered move can state a filed, sent or linked fact from what the client happens to
+  // hold rather than from what the server decided (#9070): #8922's card read "never sent" whenever its
+  // buttons were hidden while the stamp was written only after the filing's closing beats, #8949's
+  // dock offered "Add to issue #N" on the chat flag where the server's canUseDesk needs a linked
+  // account, and its justFiled stopped at a member line said before the Submit tap. The clause
+  // extends PARTIAL_INPUTS rather than sitting beside it, so the two read as one question. Remove it
+  // (and these two specs) if the next three post-merge audit records on #4153 after 2026-12-07 show
+  // no confirmed finding of this shape that the PR's pre-merge review missed.
+  const CLIENT_STAND_IN =
+    /each input the derivation ignores\. For every label, stamp, sentence or offered move the client shows.*stored or server-decided fact it asserts and the one place that decides it.*client reads a stand-in.*each state where the stand-in and the fact can differ.*turn in flight.*no linked account.*reload mid-write.*member saying something before the tap/i;
+
+  it("ask the audit's reviewer what decides a state the client shows, and when its stand-in differs", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(CLIENT_STAND_IN);
+  });
+
+  it("ask the reviewer agent the same of a state the client shows", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(CLIENT_STAND_IN);
+  });
+
   // Code that cuts or matches free text, checked only on samples its author wrote, ships the shapes it
   // mangles: #8540's headline cut inside a quote, #8543 read a table cell the filer no longer writes,
   // and #8568's trigger came back null on a sentence neither sibling pattern matched.
@@ -167,6 +251,36 @@ describe("the questions every correctness reviewer is asked", () => {
 
   it("ask the reviewer agent the same of a loosened shared rule", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(SHARED_RULE);
+  });
+
+  // The twin of a loosened rule: a guard added on one path leaves the others open (#9068; LESSONS
+  // 2026-09-03). #8939 guarded the price cells but not the strike tap or the Side control. #8963
+  // deepened the clone inside the board step, but `platter adopt` on an open platter merges main in
+  // an earlier step, still shallow. #8962 fixed each window but not the roll-up above them. #8921
+  // added a new reader that skipped the assigned case `scoreTakenQuest` already refuses (the broker
+  // lifecycle sentence covers that one too). The sentence extends the shared-rule one in the prompt
+  // and reviewer.md; REVIEW.md, which every code PR gets before merge, carries a short fourth
+  // question (the adversarial lens sits at its budget). Remove all three (and these specs) if the
+  // next three post-merge audit records on #4153 after 2026-12-07 still confirm a finding of this
+  // shape on a PR whose pre-merge review read REVIEW.md with the fourth question: then it catches
+  // nothing before merge, and the audit sentence alone was never the gap.
+  const ONE_PATH_GUARD =
+    /input the task never mentioned\. The twin: .*adds a guard, fix or refusal on one path to a state.*or adds a new path or reader to a state other paths already guard.*an earlier step on the same path that reaches the state before the guard runs.*roll-up above a per-part verdict.*refusals other readers of the same record already make.*report each path left open and each refusal the new path skips/i;
+
+  it("ask the audit's reviewer which other paths a one-path guard leaves open", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(ONE_PATH_GUARD);
+  });
+
+  it("ask the reviewer agent the same of a one-path guard", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(ONE_PATH_GUARD);
+  });
+
+  it("ask the pre-merge reviewer the same in REVIEW.md", () => {
+    expect(flat(readFileSync("docs/review/REVIEW.md", "utf8"))).toMatch(
+      /guards one path to a state, or adds a path others guard, list every other way in:.*an earlier step, a roll-up\. Report each one open/i,
+    );
   });
 
   // A question about the past answered from the present state drops what changed since: #8009 lost a
@@ -199,6 +313,22 @@ describe("the questions every correctness reviewer is asked", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(HASH_JUMP);
   });
 
+  // A one-shot hand-off left in the URL fires once and then misfires: #8939's second Close on the same
+  // contract navigated to the identical URL and re-keyed nothing, and #8288's ?shares= re-seeded the
+  // ticket on every remount after the order was sent. Only replaying the tap and the remount shows it.
+  const URL_HANDOFF =
+    /URL search param .* one-shot hand-off.*leaves the URL once its effect has run.*same tap twice in a row.*remount or a switch to another symbol.*identical URL re-keys nothing.*re-seeds the value.*RESETS`? reason .*same-page-scroll\.spec\.ts`? is a claim to check/i;
+
+  it("ask the audit's reviewer whether a hand-off param leaves the URL after it runs", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(URL_HANDOFF);
+  });
+
+  it("ask the reviewer agent to replay a hand-off param's tap and remount too", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(URL_HANDOFF);
+  });
+
   // A check built on a list or event name written from belief passes its own hand-written fixture
   // while the shipped file or the live payload says otherwise (a coverage list missing glyphs the
   // font lacks, an event that lands on a different issue than assumed).
@@ -229,6 +359,22 @@ describe("the questions every correctness reviewer is asked", () => {
 
   it("ask the reviewer agent to run that input too", () => {
     expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(NEAREST_MISS);
+  });
+
+  // #9073, from #9071 and #9072. A conversation rule checked only on the PR's named cases: #9016 cut
+  // a match the parent accepted for common wordings, and #9015's guard read only her newest line, so
+  // one more answer hid the failure it was built to show.
+  const PARENT_AND_ONE_LATER =
+    /changes a rule that classifies a message or reads state off a conversation, a log or a window.*every input the parent commit's version accepted.*near wordings.*report any verdict that changed.*one event later.*one more turn, one more answer, the window slid by one.*verdict that flips/i;
+
+  it("ask the audit's reviewer to run a changed conversation rule on the parent's inputs and one event later", async () => {
+    const { calls } = await audit([], { causes: [] });
+    const prompt = flat(calls.find((c) => c.opts.label?.startsWith("review"))?.prompt ?? "");
+    expect(prompt).toMatch(PARENT_AND_ONE_LATER);
+  });
+
+  it("ask the reviewer agent the same of a changed conversation rule", () => {
+    expect(flat(readFileSync(".claude/agents/reviewer.md", "utf8"))).toMatch(PARENT_AND_ONE_LATER);
   });
 
   // #8062, both directions of one cause. A meter that counts a fix only when it names the PR it fixes

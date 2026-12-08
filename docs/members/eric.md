@@ -312,7 +312,7 @@ Each step: `goto` · what he sees · the EARS acceptance line · the judge line.
    the owner opens R&D, the app shall show the calendar with the current range and the calls in
    it.** Judge: can this reader tell which events matter to their book?
 5. `/research/nvda-aug-2026-print` — the study he asked for (2026-08-15: *"Identify the best plays
-   to execute if my convictions hold"*): the verdict in one line, then the evidence; "← Research"
+   to execute if my convictions hold"*): the verdict in one line, then the evidence; "← R&D"
    goes back to the board. **WHEN the owner opens a study from R&D, the app shall show its verdict
    first and a way back to the board.** Judge: can this reader tell what to do about it, in ten
    seconds?

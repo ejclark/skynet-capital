@@ -65,6 +65,26 @@ describe("rest watch: the falsifier, read from samples", () => {
     expect(formatVerdict(gap)).not.toMatch(/falsifier: held/);
   });
 
+  it("a held window never clears an unread one the watch passed through (#9066)", () => {
+    const next = RESET + 3600;
+    // #8289's window ran dry near minute 32; a 115-minute watch started at 47.5 first reads 0,
+    // then rolls into the next window and reads it to minute 54 with REST left.
+    const lateStart = [47.5, 50, 55, 59.5].map((m) => at(m, 0));
+    const nextHeld = [0, 20, 45, 54].map((m) => at(m, 3000, "user", next));
+    const r = judge([...lateStart, ...nextHeld]);
+    expect(r.windows.map((w) => w.verdict)).toEqual(["unread", "held"]);
+    expect(r.verdict).toBe("unread");
+    const head = formatVerdict(r).split("\n")[0];
+    expect(head).not.toMatch(/falsifier: held/);
+    expect(head).toMatch(/not read yet.*window opened .* first read 0 at minute 47\.5/);
+    // A gap the watch passed through blocks it too: the first window was seen only to minute 30.
+    const gap = judge([at(3, 4000), at(30, 1200), ...nextHeld]);
+    expect(gap.verdict).toBe("unread");
+    expect(formatVerdict(gap).split("\n")[0]).toMatch(/seen only to minute 30/);
+    // A trailing window the watch simply ended in, REST still left, does not.
+    expect(judge([at(2, 3000), at(50, 900), at(10, 2000, "user", next)]).verdict).toBe("held");
+  });
+
   it("one wrong window outweighs held ones; windows are keyed by their reset", () => {
     const later = RESET + 3600;
     const r = judge([at(50, 100), at(10, 0, "user", later)]);

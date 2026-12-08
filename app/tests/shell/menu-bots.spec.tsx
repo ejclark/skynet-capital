@@ -27,6 +27,7 @@ interface Account {
   suspended?: boolean;
   breaker?: string;
   watching?: string;
+  standingUnreported?: boolean;
   settings?: { watchOnly: boolean; holdOpens: boolean; maxBetaPicks: number; changes: [] };
 }
 
@@ -284,6 +285,25 @@ describe("your bots in the member menu", () => {
       expect(within(bots).queryByText("Trading")).toBeNull();
       expect(within(bots).getByText("Watching")).toBeInTheDocument();
       expect(within(bots).getByText("Not cleared by its readiness gate")).toBeInTheDocument();
+    });
+
+    // #9084: until the bots process reports, "Trading" is a claim nothing backs.
+    it("a bot whose standing is not reported yet reads ○ Not reported, never ● Trading", async () => {
+      own({ standingUnreported: true });
+      const bots = await row();
+      expect(within(bots).queryByText("Trading")).toBeNull();
+      expect(within(bots).getByText("Not reported").parentElement).toHaveTextContent(
+        "○ Not reported",
+      );
+      expect(within(bots).getByText("Standing not reported yet")).toBeInTheDocument();
+      expect(within(bots).getByRole("button", { name: "Suspend Day Trader" })).toBeInTheDocument();
+    });
+
+    it("a hold the app knows itself still outranks not reported: watch only reads ◐ Watching", async () => {
+      own({ standingUnreported: true }, true);
+      const bots = await row();
+      expect(within(bots).queryByText("Not reported")).toBeNull();
+      expect(within(bots).getByText("Its owner set it to watch only")).toBeInTheDocument();
     });
 
     it("its own suspend still outranks watch only: ■ Suspended", async () => {

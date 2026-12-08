@@ -11,7 +11,7 @@ import { carriedPlan, planSearch } from "../live/fast-track";
 import { closingTap, heldOnChain } from "../live/held-contracts";
 import { focusFrom, manageSearch, ROLL_TO } from "../live/manage-handoff";
 import { fetchPlays, type PlayInfo } from "../live/options";
-import { navForPlay } from "../live/plays";
+import { chainTapSide, navForPlay } from "../live/plays";
 import { questSearch } from "../live/quest-link";
 import { fetchSettings } from "../live/settings";
 import { normalizeStrike } from "../live/strike";
@@ -277,6 +277,28 @@ function TradePage(): ReactElement {
       search: ({ qty: _q, limit: _l, tier: _t, ...rest }) => rest,
     });
   }, [play, strike, qty, limit, tier]);
+  // A PRACTICE PICK'S COUNT (`?shares=`, #8250) is spent the same way (#8998): held here with the
+  // symbol it was sized for, taken out of the URL, and handed to the share ticket once. Left in the
+  // URL, every search write kept it, and folded the ticket pane remounts on each section switch, so
+  // a sent order's count came back on a fresh draft and a ticket for another symbol opened with it.
+  // Refs, not state: the ticket reads its seed only when it mounts. `seenShares` holds the last URL
+  // value so a render between the ticket taking it and the strip landing can't capture it twice.
+  const seenShares = useRef<number | undefined>(undefined);
+  const shareSeed = useRef<{ readonly symbol: string; readonly shares: number } | undefined>(
+    undefined,
+  );
+  if (shares !== seenShares.current) {
+    seenShares.current = shares;
+    if (shares !== undefined && symbol) shareSeed.current = { symbol, shares };
+  }
+  useEffect(() => {
+    if (shares === undefined) return;
+    void navigate({
+      replace: true,
+      resetScroll: false,
+      search: ({ shares: _s, ...rest }) => rest,
+    });
+  }, [shares, navigate]);
   const [draftLegs, setDraftLegs] = useState<readonly DraftLeg[]>([]);
   // The strikes of a structure picked on the Outlook pane — outlined on the chain so the member can
   // see which rows the proposal sits on (`onOutlookUse`). The SYMBOL it was picked against is held
@@ -308,14 +330,15 @@ function TradePage(): ReactElement {
       return;
     }
     if (isSpread) return;
-    // A price tap that trades AGAINST a holding is a close (#7669, the rule the ticket's own chain
-    // shares, `held-contracts.ts`): a held long call's bid never presets a covered-call sale on it.
+    // A tap that trades AGAINST a holding is a close (#7669, the rule the ticket's own chain
+    // shares, `held-contracts.ts`): a held long call's bid — or a bare strike tap while the ticket
+    // sits on a sell rung (#9060) — never presets a covered-call sale on it.
     const closing = closingTap(
       heldOnChain(ownDesk.data?.desk.positions ?? [], symbol ?? "", pick.expiration).get(
         Number(pick.strike),
       ),
       pick.side,
-      pick.cell?.price,
+      chainTapSide(play ?? "101", pick.cell?.price),
     );
     if (closing) {
       void navigate({ search: (prev) => manageSearch(prev, { occ: closing.occ }) }).then(handOff);
@@ -420,7 +443,15 @@ function TradePage(): ReactElement {
   });
   const stageProps: StageProps = {
     section,
-    ...(shares !== undefined ? { initialShares: shares } : {}),
+    // Only to a ticket for the symbol the count was sized for, and only until one has taken it.
+    ...(shareSeed.current && shareSeed.current.symbol === symbol
+      ? {
+          initialShares: shareSeed.current.shares,
+          onInitialSharesTaken: () => {
+            shareSeed.current = undefined;
+          },
+        }
+      : {}),
     ...(notYours ? { notYours } : {}),
     symbol: symbol ?? "",
     play: play ?? "101",

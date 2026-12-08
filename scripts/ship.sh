@@ -1466,6 +1466,15 @@ platter_catch_up() {
     echo "ship platter: uncommitted changes — commit or drop them before boarding" >&2; exit 1; }
   git fetch --quiet origin main || {
     echo "ship platter: cannot fetch origin/main to catch the platter up" >&2; exit 1; }
+  # A cloud session clones shallow, and a platter held for days was last caught up to a main older
+  # than the clone's cut-off: the clone sees no shared commit, so the merge below refused "unrelated
+  # histories" and told the session to re-open a healthy platter (#9067, `platter adopt` onto an open
+  # platter). Deepen first, as platter_board_item does — it runs after this, too late for the merge.
+  if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+    local platter; platter="$(git rev-parse --abbrev-ref HEAD)"
+    git fetch --quiet --unshallow origin main "$platter" ||
+      echo "ship platter: could not unshallow this clone — the merge below decides." >&2
+  fi
   git merge-base --is-ancestor origin/main HEAD && return 1
   local before behind conflicts
   before="$(git rev-parse HEAD)"; behind="$(git rev-list --count HEAD..origin/main)"

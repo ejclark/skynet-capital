@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"When AWS re:Invent announces capacity or silicon naming an external merchant supplier (NVDA, AVGO or MRVL), that supplier out-returns AMZN on the first full session after (FT-aws-reinvent-2026-2)"** — added 2026-12-08 from the
+  [aws-reinvent-2026 forward-test scoring](events/aws-reinvent-2026.md). The 12-01 CEO keynote named Nvidia (2M more GPUs, EC2 P7 Vera Rubin); on 12-02 NVDA printed **−3.16%** against AMZN **−0.00%**.
+  Do not quote "the supplier captures the announcement" as a one-sided channel; NVDA's 12-02 drop was Huang's China-chips testimony, and anchoring to the 11-30 evening keynote instead gives NVDA +2.70% vs AMZN +1.45%, so the kill is on the registered anchor and not a read on the mechanism.
+
 - **"AI has faded as the reason for cuts: November's AI-cited share of Challenger's announced cuts is under 15% (FT-jobs-2026-12-04-1)"** — added 2026-12-05 from the
   [jobs-2026-12-04 close-out](events/jobs-2026-12-04.md). The report printed **20,992 AI-cited of 75,321 = 27.87%**, up from 3% in October, on a month driven by a few large announcements.
   Do not carry a one-month low AI share as a trend; one observation, so it retires the "fading now" call as registered, not the broader slow-erosion reading.

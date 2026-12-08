@@ -29,6 +29,8 @@ export const FEEDBACK_PILE_MAX = 20;
 export const FEEDBACK_OLDEST_DAYS = 14;
 
 const names = (issue) => (issue.labels ?? []).map((l) => (typeof l === "string" ? l : l.name));
+/** Same shape as triage-assess.mjs's KNOWN_PROBLEM; inlined so the meter loads no lane code. */
+const IA_MATCH = /^ia-U\d+$/;
 const days = (ms) => Number((ms / DAY).toFixed(1));
 
 /**
@@ -42,14 +44,16 @@ export function backlogStock(issues, asOfMs) {
   const age = (at) => asOfMs - Date.parse(at);
   const plans = rows.filter((r) => r.names.includes("plan"));
   const unreadyPlans = plans.filter(unready);
-  // Feedback not ready, not parked, not being built. Blocked issues stay in: this is the backlog a
+  // Feedback not ready, not parked, not being built, and not a filing matched to a known IA
+  // problem (`ia-U<row>`, fixed with its row, #8005). Blocked issues stay in: this is the backlog a
   // person reads. scripts/flip-due.mjs uses it as a free pre-check and fires on the part a flip
-  // could judge (#9044).
+  // could judge (#9044); the IA rule lives here so both read the same pre-check pile.
   const feedback = rows.filter(
     (r) =>
       r.names.includes("feedback") &&
       unready(r) &&
       !r.names.includes("in-progress") &&
+      !r.names.some((n) => IA_MATCH.test(n)) &&
       parkedBy(r.names).length === 0,
   );
   const feedbackAges = feedback.map((r) => age(r.createdAt));

@@ -3,10 +3,11 @@ import { useRouter, useRouterState } from "@tanstack/react-router";
 import type { PointerEvent, ReactElement } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { myConvictionsKey } from "../live/member-convictions";
-import { formatTranscript, type MpMessage, useMoneypenny } from "../live/moneypenny";
+import { useMoneypenny } from "../live/moneypenny";
 import { inFiling, justFiled, latestLine, type Move, movesFor } from "../live/moneypenny-moves";
 import { isSceneKey } from "../live/moneypenny-scene";
 import { linesOf } from "../live/moneypenny-threads";
+import { formatTranscript, type MpMessage } from "../live/moneypenny-types";
 import { stampTagged } from "../live/page-keys";
 import { taggedKeys, taggedLine, usePromptTags } from "../live/prompt-tags";
 import { cardIndex, ParkedCard } from "./mp-card";
@@ -368,7 +369,10 @@ export function MoneypennyDock(): ReactElement {
   const busy = waiting || streaming;
   const latest = latestLine(messages);
   // Only the live chat can draft a follow-up on a filing; the scripted path would file a new issue.
-  const filedNow = companionEnabled ? justFiled(messages) : undefined;
+  // And only for a member with a linked account: the server hands draft_followup to no one else
+  // (DESKLESS_TOOLS in src/companion/companion-tools.ts), so without one "Add to issue #N" could
+  // only draft a second, new issue (#9063).
+  const filedNow = companionEnabled && connected ? justFiled(messages) : undefined;
   const moves = movesFor({
     busy,
     inThread: thread !== undefined,

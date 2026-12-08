@@ -5,7 +5,7 @@ import type { Session } from "./auth/session.js";
 import { botSettingsView, serveBotSettings } from "./bot-settings-route.js";
 import { requesterFor, resolveCurrentId, resolveOwnedIds } from "./dashboard-identity.js";
 import type { DashboardServerConfig } from "./dashboard-server-config.js";
-import { processHold } from "./ops-status-service.js";
+import { type ProcessHold, processHold } from "./ops-status-service.js";
 import { boundedString, parseJsonRecord, readJsonPost, sendJson } from "./page-shell.js";
 import { controlsChanges, recordControlsChange } from "./settings-change-log.js";
 
@@ -111,14 +111,18 @@ async function serveSettingsIndex(
     const profile = config.accountAdmin?.profileFor(id);
     const kind = found?.kind ?? "human";
     // The house mode or readiness gate holding this bot to watching (#9018): only the bots process
-    // knows either, so without this the menu read "Trading" over a bot that places nothing.
-    const watching =
-      kind === "bot" && standing
-        ? processHold(
-            standing.processMode,
-            standing.verdicts?.find((v) => v.id === id),
-          )
-        : null;
+    // knows either, so without this the menu read "Trading" over a bot that places nothing. With
+    // nothing reported (no poll yet since a restart, or no bots wire at all) the row says so
+    // instead of claiming the bot is clear (#9084), as the Bots screen does.
+    const hold: ProcessHold | null =
+      kind !== "bot"
+        ? null
+        : standing
+          ? processHold(
+              standing.processMode,
+              standing.verdicts?.find((v) => v.id === id),
+            )
+          : { kind: "unreported" };
     return {
       id,
       name: found?.displayName ?? id,
@@ -130,7 +134,8 @@ async function serveSettingsIndex(
       ...(breakers.has(id)
         ? { breaker: breakers.get(id)?.name, rearming: breakers.get(id)?.rearming }
         : {}),
-      ...(watching ? { watching } : {}),
+      ...(hold?.kind === "held" ? { watching: hold.words } : {}),
+      ...(hold?.kind === "unreported" ? { standingUnreported: true } : {}),
       // The bot's own settings and their change log (#4535 slice 3b), same tier as the switch.
       ...(kind === "bot" && fleet ? { settings: botSettingsView(config, id, session?.email) } : {}),
     };

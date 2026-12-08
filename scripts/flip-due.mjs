@@ -88,15 +88,14 @@ export const batchSize = (max, position) =>
  * REST row gave no dates for reads as age unknown, never as old.
  */
 export function feedbackPile(issues, now = Date.now()) {
-  // An IA-matched filing is never listed, so it is not part of a pile the flip could clear either.
-  const rows = openIssues(issues)
-    .filter((i) => !names(i).some(isIaMatch))
-    .map((i) => ({
-      number: i.number,
-      labels: names(i),
-      createdAt: i.created_at,
-      updatedAt: i.updated_at,
-    }));
+  // backlogStock itself leaves IA-matched filings out of the pile (they are never listed), so the
+  // weekly page, which calls it on every open issue, prints the number this reads.
+  const rows = openIssues(issues).map((i) => ({
+    number: i.number,
+    labels: names(i),
+    createdAt: i.created_at,
+    updatedAt: i.updated_at,
+  }));
   const { unready, oldestDays } = backlogStock(rows, now).feedback;
   const oldest = Number.isFinite(oldestDays) ? oldestDays : null;
   const big = unready > FEEDBACK_PILE_MAX;

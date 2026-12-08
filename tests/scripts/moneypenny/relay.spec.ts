@@ -12,6 +12,7 @@ import {
   relayLabels,
   relayTitle,
   routeRelay,
+  shippedCloseCites,
   type TimelineRow,
 } from "../../../scripts/moneypenny/relay.mjs";
 
@@ -19,6 +20,11 @@ import {
 const noUpsert = () => {
   /* nothing to provision in a spec */
 };
+
+/** The source issue as the executor re-reads it under the lease: still carrying `labels`. */
+const carrying =
+  (labels: readonly string[] = ["next-slice"]) =>
+  () => ({ labels: labels.map((name) => ({ name })) });
 
 /** The one intent a single-issue case must produce — an assertion, so `noUncheckedIndexedAccess`
  *  does not make every field read below a `?.` that would pass on an empty result. */
@@ -188,7 +194,7 @@ describe("relay — the three writes, in the order that makes a retry safe", () 
     };
     const intent = only(routeRelay({ closedWithRemainder: [closed()] }));
 
-    const line = executeRelay(intent, { run, ensure: noUpsert });
+    const line = executeRelay(intent, { run, ensure: noUpsert, read: carrying() });
 
     expect(calls.map((a) => a.slice(0, 2))).toEqual([
       ["issue", "create"],
@@ -211,7 +217,7 @@ describe("relay — the three writes, in the order that makes a retry safe", () 
     };
     const intent = only(routeRelay({ closedWithRemainder: [closed()] }));
 
-    executeRelay(intent, { run, ensure: noUpsert });
+    executeRelay(intent, { run, ensure: noUpsert, read: carrying() });
 
     expect(bodies[1]).toContain(url);
   });
@@ -522,7 +528,9 @@ describe("relay — an exempted final slice is read once, not every push", () =>
     };
     const tick = () => {
       const intents = routeRelay({ closedWithRemainder: gatherRelayDeps({ read }) });
-      for (const intent of intents) executeRelay(intent, { run, ensure: noUpsert });
+      const readIssue = () => ({ labels: state.labels.map((name) => ({ name })) });
+      for (const intent of intents)
+        executeRelay(intent, { run, ensure: noUpsert, read: readIssue });
       return intents;
     };
     return { state, tick };
@@ -565,5 +573,163 @@ describe("relay — an exempted final slice is read once, not every push", () =>
     const gh = fakeGitHub(["enhancement", "next-slice"], []);
 
     expect(only(gh.tick()).kind).toBe("relay-remainder");
+  });
+});
+
+// #9020 (2026-12-07). #8192, a `needs-session` hand-off, was closed as completed at 16:34:32Z with
+// "**Already shipped:** #8129 merged 2026-11-24 as 0be1f7682". Two sweeps planned its relay from
+// reads taken before either wrote, and filed it twice: #9013 at 16:36:39 and #9014 at 16:36:43, the
+// second two seconds after the first had already taken the label off. Both were empty.
+describe("relay — the #8192 close, replayed (#9020)", () => {
+  const closedAt = "2026-12-07T16:34:32Z";
+  const shippedNote = {
+    event: "commented",
+    created_at: "2026-12-07T16:34:33Z",
+    author_association: "OWNER",
+    body: "**Already shipped:** #8129 merged 2026-11-24 as 0be1f7682. It includes `plan-scorecard.mjs` and its spec. A clear-path judge found nothing left to build.",
+  } satisfies TimelineRow;
+  const closeRow = { event: "closed", created_at: closedAt } satisfies TimelineRow;
+  const issue8192 = (timeline: readonly TimelineRow[]) =>
+    closed({
+      number: 8192,
+      title: "[conflict] #8129: fix(study): the cross-feature round",
+      labels: ["feedback", "needs-session"],
+      closedAt,
+      timeline: [...timeline],
+    });
+
+  /** #8192 on a fake GitHub that two sweeps share. `read` serves the label query and the timeline;
+   *  `readIssue` is the executor's re-read; `run` files issues and removes labels; `lease` is a
+   *  compare-and-set over one in-memory set, like the ref `claimHandoff` creates. */
+  const sharedGitHub = (timeline: readonly Record<string, unknown>[]) => {
+    const state = {
+      labels: ["feedback", "needs-session"],
+      filed: [] as string[],
+      held: new Set<string>(),
+    };
+    const read = (path: string): readonly Record<string, unknown>[] => {
+      if (path.includes("/timeline")) return timeline;
+      const wanted = decodeURIComponent(/labels=([^&]+)/.exec(path)?.[1] ?? "");
+      if (!state.labels.includes(wanted)) return [];
+      return [
+        {
+          number: 8192,
+          title: "[conflict] #8129: fix(study): the cross-feature round",
+          labels: state.labels.map((name) => ({ name })),
+          closed_at: closedAt,
+          state_reason: "completed",
+          state: "closed",
+        },
+      ];
+    };
+    const readIssue = () => ({ labels: state.labels.map((name) => ({ name })) });
+    const run = (_cmd: string, args: readonly string[]) => {
+      if (args[1] === "create") state.filed.push(String(args[args.indexOf("--title") + 1]));
+      const at = args.indexOf("--remove-label");
+      if (at >= 0) state.labels = state.labels.filter((l) => l !== args[at + 1]);
+      return `https://github.com/ejclark/skynet-capital/issues/${9013 + state.filed.length - 1}`;
+    };
+    const lease = {
+      claim: (slug: string) => {
+        if (state.held.has(slug)) return { claimed: false, reason: "held by another sweep" };
+        state.held.add(slug);
+        return { claimed: true };
+      },
+      release: (slug: string) => {
+        state.held.delete(slug);
+      },
+    };
+    const plan = () => routeRelay({ closedWithRemainder: gatherRelayDeps({ read }) });
+    const execute = (intents: ReturnType<typeof plan>) =>
+      intents.map((i) => executeRelay(i, { run, ensure: noUpsert, read: readIssue, lease }));
+    return { state, plan, execute, lease };
+  };
+
+  it("files one relay, not two, when two sweeps plan from the same read", () => {
+    const gh = sharedGitHub([closeRow]);
+
+    const first = gh.plan();
+    const second = gh.plan();
+    gh.execute(first);
+    const lines = gh.execute(second);
+
+    expect(gh.state.filed).toHaveLength(1);
+    expect(lines.join("\n")).toMatch(/another sweep already relayed/);
+  });
+
+  it("files nothing from a sweep that runs while another holds the issue's lease", () => {
+    const gh = sharedGitHub([closeRow]);
+    gh.lease.claim("ask-8192");
+
+    const lines = gh.execute(gh.plan());
+
+    expect(gh.state.filed).toEqual([]);
+    expect(gh.state.labels).toContain("needs-session");
+    expect(lines.join("\n")).toMatch(/another sweep holds/);
+  });
+
+  it("files no relay at all when the closing comment says it already shipped", () => {
+    const gh = sharedGitHub([closeRow, shippedNote]);
+
+    const intents = gh.plan();
+    gh.execute(intents);
+    gh.execute(gh.plan());
+
+    expect(gh.state.filed).toEqual([]);
+    expect(intents.map((i) => i.kind)).toEqual(["relay-clear-built"]);
+    expect(gh.state.labels).toEqual(["feedback"]);
+  });
+
+  it("names what shipped it, from the closing comment", () => {
+    const issue = issue8192([closeRow, shippedNote]);
+
+    expect(shippedCloseCites(issue)).toBe("#8129");
+    expect(notRelayableReason(issue)).toMatch(/already shipped, citing #8129/);
+    const intent = only(routeRelay({ closedWithRemainder: [issue] }));
+    expect(intent.kind === "relay-clear-built" && intent.builtBy).toBe(null);
+    expect(intent.kind === "relay-clear-built" && intent.sourceComment).toContain("#8129");
+  });
+
+  it("reads a commit sha as the citation too", () => {
+    const note = { ...shippedNote, body: "Already shipped as 0be1f7682 on main." };
+
+    expect(shippedCloseCites(issue8192([closeRow, note]))).toBe("0be1f7682");
+  });
+
+  it("still relays when the shipped comment cites nothing", () => {
+    const note = { ...shippedNote, body: "Already shipped, closing." };
+
+    expect(shippedCloseCites(issue8192([closeRow, note]))).toBe(null);
+  });
+
+  it("still relays when the shipped comment also names work left", () => {
+    const note = { ...shippedNote, body: "Shipped in #9001. Next slice: the stop-limit leg." };
+
+    expect(only(routeRelay({ closedWithRemainder: [issue8192([closeRow, note])] })).kind).toBe(
+      "relay-remainder",
+    );
+  });
+
+  it("does not take a stranger's word that it shipped — the repo is public", () => {
+    const note = { ...shippedNote, author_association: "NONE" };
+
+    expect(shippedCloseCites(issue8192([closeRow, note]))).toBe(null);
+  });
+
+  it("does not count a shipped comment written long before or after the close", () => {
+    const early = { ...shippedNote, created_at: "2026-12-07T15:00:00Z" };
+    const late = { ...shippedNote, created_at: "2026-12-07T18:00:00Z" };
+
+    expect(shippedCloseCites(issue8192([early, closeRow, late]))).toBe(null);
+  });
+
+  it("does not read its own relay receipt as a shipped close", () => {
+    const receipt = {
+      ...shippedNote,
+      user: { type: "Bot" },
+      body: "🧹 **Remainder label cleared** — #8192 was closed with a comment saying the work already shipped (#8129).",
+    };
+
+    expect(shippedCloseCites(issue8192([closeRow, receipt]))).toBe(null);
   });
 });
