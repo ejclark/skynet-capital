@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The S&P 500 addition cohort in the December 2026 rebalance prints a positive median excess vs SPY on its D0 reaction session (FT-sp-rebalance-proforma-2026-12-04-4)"** — added 2026-12-08 from the
+  [sp-rebalance-proforma-2026-12-04 close-out](events/sp-rebalance-proforma-2026-12-04.md). The release named two 500 additions; LNG printed **−0.29%** and ROIV **−1.72%** excess vs SPY on 2026-12-07 (median **−1.01%**, 0 of 2) on a −0.95% SPY day.
+  Do not quote the n=2 miss as refuting the 35-name 500-addition panel (+5.22%, 27/35), nor that panel as a live reaction rule; one draw at the registered minimum size retires the premise as registered.
+
 - **"AI has faded as the reason for cuts: November's AI-cited share of Challenger's announced cuts is under 15% (FT-jobs-2026-12-04-1)"** — added 2026-12-05 from the
   [jobs-2026-12-04 close-out](events/jobs-2026-12-04.md). The report printed **20,992 AI-cited of 75,321 = 27.87%**, up from 3% in October, on a month driven by a few large announcements.
   Do not carry a one-month low AI share as a trend; one observation, so it retires the "fading now" call as registered, not the broader slow-erosion reading.
