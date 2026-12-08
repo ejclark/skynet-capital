@@ -202,7 +202,7 @@ export function scorecard({
   ];
 }
 
-/** The Routine's clause (LOOPS-ROUTINE.md step 7). A number it could not read is `?`, never 0. */
+/** The Routine's clause (LOOPS-ROUTINE.md step 8). A number it could not read is `?`, never 0. */
 export function clause(rows) {
   const by = Object.fromEntries(rows.map((r) => [r.id, r]));
   const n = (id) => by[id]?.value ?? "?";
