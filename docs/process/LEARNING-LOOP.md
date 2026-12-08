@@ -166,7 +166,7 @@ landed in 2h45m.
 |---|---|---|
 | Screenshot re-baseline from a cloud session | act: the report artifact sat on a blob host the proxy refuses, so 3 visual PRs waited nearly 2 days | `ci shots` + `rebaseline-from-ci.mjs --from-git` (#8295, #8307, #8275) |
 | Child sessions waiting on a merge | sense: a child ended its turn after arming, its PR turned dirty when main moved, and nobody saw it | not yet: the brief says "stay until merged" (surge skill §4) |
-| A lane build that stops quietly | decide: the stall guard routes it to `needs-eric`, which is not a decision of his | not yet: retried by hand (#8494) |
+| A lane build that stops quietly | decide: the stall guard routed it to `needs-eric`, which is not a decision of his | the guard retries a first stall once by itself and asks only on a repeat (#9091) |
 | Under-tolerance screenshot drift | sense: diffs under 0.2% merge unseen, and the next visual PR pays (4 inherited diffs across 3 PRs) | not yet: #8493 |
 
 Still human: the protected merge (his, by rule), and the *sense* that a child or a lane went
