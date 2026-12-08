@@ -122,7 +122,9 @@ function configFor(
     fetchFeedbackStatus: shipped,
     // "Try it" reads built plans, not badge statuses (#8077): plan 5206 was built.
     fetchBuiltPlans: (plans: readonly number[]) =>
-      Promise.resolve(new Set(plans.filter((n) => n === 5206))),
+      Promise.resolve(
+        new Map(plans.filter((n) => n === 5206).map((n) => [n, "2026-11-30T00:00:00Z"] as const)),
+      ),
     fixAnnouncements: store,
   } as never;
 }
