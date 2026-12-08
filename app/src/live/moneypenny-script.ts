@@ -224,14 +224,22 @@ const STATUS_WORDS =
  *  filing. It must be an issue number (with or without "#", or the issue link her filed line
  *  prints), the member's own ("my last two bug reports"), or one they say was sent ("the issue I
  *  just filed", "the issue you filed for me"). #9071 widened it back to the wordings #8953 had
- *  answered. "idea" and "feature" are filing kinds; "ticket" is the order form, never a filing. */
-const FILING = "(?:issue|bug|feedback|filing|request|report|idea|feature)s?";
+ *  answered. "idea" and "feature" are filing kinds; "ticket" is the order form, never a filing.
+ *  #9195 put back what the parent of #9016 answered: "wish" (the Journal's word for a filing), a
+ *  describing word with a hyphen or "&" ("my stale-price bug", "my P&L bug"), "issue number N",
+ *  "yesterday's bug" (never "report": "yesterday's jobs report" is a market one), and "the status
+ *  of the issue", where "status of" sits right against the filing, so it cannot be the status bar. */
+const FILING = "(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|wish(?:es)?)";
+/** A describing word between "my" and the filing noun. */
+const WORD = "[\\w'&-]+";
 const OWN_FILING = new RegExp(
   [
     "#\\d+",
-    "\\bissues?\\s+#?\\d+\\b",
+    "\\bissues?\\s+(?:number\\s+)?#?\\d+\\b",
     "/issues/\\d+",
-    `\\b(?:my|our)\\s+(?:\\w+\\s+){0,2}${FILING}\\b`,
+    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\b`,
+    `\\b(?:yesterday|today)'s\\s+(?:${WORD}\\s+){0,2}(?:issue|bug|feedback|filing|request|idea|feature|wish)(?:e?s)?\\b`,
+    "\\bstatus\\s+of\\s+(?:the|this|that)\\s+(?:issue|bug|feedback|filing|idea|feature|request|wish)(?:e?s)?\\b",
     `\\b${FILING}\\s+(?:that\\s+)?(?:i|we|you)(?:'ve|\\s+have)?\\s+(?:just\\s+|already\\s+)?(?:filed|sent|submitted|reported|made|left|gave|opened)\\b`,
   ].join("|"),
   "i",
@@ -253,8 +261,8 @@ const OPENS_FILING =
  *  …" carries the report itself, so the status word inside it ("the status bar") is its subject. */
 const WRITES_FILING = new RegExp(
   [
-    `^(?:here(?:'s|\\s+is)\\s+)?(?:(?:my|our|a|an)\\s+)?(?:\\w+\\s+){0,2}${FILING}(?:\\s*[:—–]|\\s+-\\s)`,
-    `\\b(?:my|our)\\s+(?:\\w+\\s+){0,2}${FILING}\\s+(?:is|was)\\s+(?:that|the|a|an|how|when|with|about)\\b`,
+    `^(?:here(?:'s|\\s+is)\\s+)?(?:(?:my|our|a|an)\\s+)?(?:${WORD}\\s+){0,2}${FILING}(?:\\s*[:—–]|\\s+-\\s)`,
+    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\s+(?:is|was)\\s+(?:that|the|a|an|how|when|with|about)\\b`,
   ].join("|"),
   "i",
 );
