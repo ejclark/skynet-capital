@@ -11,11 +11,15 @@ import type { MpThread } from "./moneypenny-threads";
 
 export type MpRole = "user" | "mp" | "sys" | "draft";
 
-/** Where a drafted filing's card stands (#8673): drafted and not sent yet, filed as issue #N, or
- *  dropped. Stamped on the card's own line, so the conversation that made a filing keeps its
- *  answer, across reloads too (the line is persisted; the parked draft never is). */
+/** Where a drafted filing's card stands (#8673): drafted and not sent yet, on its way (the member
+ *  tapped Submit and GitHub has not answered, #8992), filed as issue #N, or dropped. `sent` is
+ *  what a card saved mid-filing reads after a reload: it left, and nothing on this device knows
+ *  whether it landed. Stamped on the card's own line, so the conversation that made a filing keeps
+ *  its answer, across reloads too (the line is persisted; the parked draft never is). */
 export type CardFiling =
   | { readonly state: "draft" }
+  | { readonly state: "sending" }
+  | { readonly state: "sent" }
   | { readonly state: "filed"; readonly number: number; readonly url?: string }
   | { readonly state: "dropped" };
 
