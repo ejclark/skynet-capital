@@ -129,6 +129,9 @@ const DEEP_ROOTS = [
   'src/observatory/booked-records', 'src/observatory/month-return-sync',
   'src/observatory/option-fill-cost', 'src/observatory/history-metrics',
   'src/observatory/participant-snapshot', 'src/observatory/participant-card', 'src/observatory/reduce',
+  'src/observatory/desk-data', 'src/observatory/desk-json-view', 'src/observatory/networth-json-view',
+  'src/observatory/order-estimate', 'src/observatory/position-plain', 'src/observatory/spread-activity',
+  'src/observatory/standings-cohort',
 ]
 const DOCS_ONLY = (f) => f.startsWith('docs/') || f.startsWith('src/domain/market-events/proposals/')
 const TIERS = {

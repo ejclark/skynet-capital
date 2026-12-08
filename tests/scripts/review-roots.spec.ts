@@ -101,6 +101,32 @@ describe("the audit's copy of the review roots", () => {
     ])
       expect([p, isDeepPath(p), audit.some((r) => p.startsWith(r))]).toEqual([p, true, true]);
   });
+
+  // #9171: the eleven files the money-pattern search still matched, sorted by a read of each. A file
+  // that makes a money figure goes deep; one that only reads, subtracts or averages figures made
+  // upstream stays standard.
+  it("routes the observatory files that make a money figure deep, and the rest standard", async () => {
+    const { isDeepPath } = await roots();
+    const audit = auditDeep();
+    const route = (p: string) => [p, isDeepPath(p), audit.some((r) => p.startsWith(r))];
+    for (const p of [
+      "src/observatory/desk-data.ts",
+      "src/observatory/desk-json-view.ts",
+      "src/observatory/networth-json-view.ts",
+      "src/observatory/order-estimate.ts",
+      "src/observatory/position-plain.ts",
+      "src/observatory/spread-activity.ts",
+      "src/observatory/standings-cohort.ts",
+    ])
+      expect(route(p)).toEqual([p, true, true]);
+    for (const p of [
+      "src/observatory/history-record.ts",
+      "src/observatory/standings-board-view.ts",
+      "src/observatory/standings-party.ts",
+      "src/observatory/world-transitions.ts",
+    ])
+      expect(route(p)).toEqual([p, false, false]);
+  });
 });
 
 describe("the audit's copy of the same-defect rule", () => {
