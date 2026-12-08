@@ -164,9 +164,10 @@ async function servedRecords(
   );
 }
 
-/** What every path must serve: one −$200 close, never a winning leg. */
+/** What every path must serve: one −$200 close, never a winning leg — measured on the spread's
+ *  $500 max risk (a $10-wide put vertical that took in $500), never on both legs' premiums (#9186). */
 const ONE_SPREAD_LOSS = [
-  `biggest-loss · −$200 · ${SHORT} / ${LONG} · −18.18%`,
+  `biggest-loss · −$200 · ${SHORT} / ${LONG} · −40.00%`,
   "worst-day · −$200",
 ];
 

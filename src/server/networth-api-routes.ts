@@ -110,7 +110,7 @@ function recordsOf(
     const parent = r.parentOrderId ?? (placed ? leg.parentOrderId : undefined);
     if (parent) parentOf.set(r.orderId, parent);
   }
-  return bookedRecords(deskLedger(found, records), { parentOf }).records;
+  return bookedRecords(deskLedger(found, records), { parentOf });
 }
 
 async function accountNetWorth(
