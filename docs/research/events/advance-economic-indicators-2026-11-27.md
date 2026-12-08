@@ -472,5 +472,13 @@ listing as the fallback when Yahoo is rate-limited.
 written; per this lane's contract the ledger goes quiet, with one door back in: `FT-…-2` and `FT-…-3`
 re-open it as `forward-test-due` on 2026-12-08.
 
+**Forward-test scoring (2026-12-08, `forward-test-due`).** Scored `FT-…-2` and `FT-…-3` from the
+re-fetched `GDPTrackingModelDataAndForecasts.xlsx` (md5 `4b8eeb530d705e4b7149ec4764deb6f7`); the
+2026q4 sheets now carry a 2026-11-27 column. GDP nowcast **2.902% → 1.885%** (−1.017pp): `-2` **pass**.
+Net-exports contribution **−0.545pp → −1.955pp** (Δ −1.410pp): `-3` **pass**. The 12-01 vintage then
+rebounded to **3.104%**. Leg 3 (mid-quarter editions move the trade line most) now has its observation
+and Leg 4 is observed: the internal 11-27 vintage did land in the public workbook (present in the 2026-12-08 snapshot; the
+landing date is still unobserved). The stance and `## Outcome` verdict above are unchanged.
+
 **Last assessed:** 2026-11-28
 <!-- probe-ref: {"symbols":{},"vix":26.8,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","aws-reinvent-2026","beige-book-2026-11-25","case-shiller-hpi-2026-11-24","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","consumer-confidence-2026-11-24","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fhfa-hpi-2026-11-24","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","industrial-production-annual-revision-2026-11-24","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jolts-2026-12-01","jpx-market-closure-2026-11-23","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-nbos-2026-11-24","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-global-flash-us-pmi-2026-11-23","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-2y-frn-2026-11-24","treasury-2y-note-2026-11-23","treasury-5y-note-2026-11-24","treasury-7y-note-2026-11-25"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","pce-2026-11-25"],"screenStreak":0} -->
