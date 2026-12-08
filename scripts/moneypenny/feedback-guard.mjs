@@ -44,6 +44,13 @@ import { ensureLabel, FOOTER, LABELS } from "./labels.mjs";
  * lane's labels: this guard applies it itself, so counting it would let one run's own write vouch
  * for the next run's silence. Every hand-off carries `next-slice` anyway, which already does.
  *
+ * AFTER A BASELINE, ONLY THE SESSION'S OWN COMMENTS COUNT (#9160). Counting every comment after
+ * the baseline let a comment from anyone else stand in for the session's second word: on #9027 and
+ * #9041 a hand-retry note sat between the stall and the retry's receipt, so a retry that posted
+ * only its receipt would have read as visible, the second-stall ask would never fire, and the kept
+ * lease would loop the retry sweep. So signal 3, measured from `since`, counts `sessionComment`s
+ * only. The fresh-run path keeps its plain count: it has no baseline to be fooled after.
+ *
  * Pure: no network, no clock. `hasMatchingPR` and `commentCount` are gathered by the impure half
  * below so every branch here is fixture-drivable.
  */
@@ -54,10 +61,35 @@ export function visibleOutcome(issue = {}, hasMatchingPR = false) {
   if ((issue.labels ?? []).some((l) => terminal.has(l?.name))) return true;
   const since = Date.parse(issue.since ?? "");
   if (!Number.isNaN(since)) {
-    const after = (issue.comments ?? []).filter((c) => Date.parse(c?.createdAt ?? "") > since);
+    const after = (issue.comments ?? []).filter(
+      (c) => Date.parse(c?.createdAt ?? "") > since && sessionComment(c),
+    );
     return after.length > 1;
   }
   return (issue.commentCount ?? 0) > 1;
+}
+
+/**
+ * Who a build session writes as: the App (`skynet-envoy`) on the token the lane hands it, or the
+ * Actions bot when it falls back to the job token past the App token's hour
+ * (`feedback-build.md` step 7, #5936). `gh issue view`'s JSON drops the `[bot]` suffix; REST keeps it.
+ */
+const SESSION_AUTHOR = /^(?:app\/)?(?:skynet-envoy|github-actions)(?:\[bot\])?$/;
+
+/**
+ * A comment the build session itself wrote (#9160). Its identity is shared with Moneypenny's
+ * scripted notes (the queue note, the retry-hold note, …), and every one of those carries a
+ * `<!-- moneypenny:` marker the session never writes, so the marker sets them apart. This guard's
+ * own stall comment is the Actions bot's too, and is excluded by its head line. A person's comment
+ * (a member's reply, a hand-retry note) fails on its author.
+ */
+function sessionComment(c) {
+  const body = String(c?.body ?? "");
+  return (
+    SESSION_AUTHOR.test(String(c?.author?.login ?? "")) &&
+    !body.includes("<!-- moneypenny:") &&
+    !isStallNote(c)
+  );
 }
 
 /**
@@ -139,7 +171,8 @@ function isStallNote(c) {
  * carries the first run's receipt and this guard's own stall comment, so signal 3's plain count is
  * trivially > 1 and would vouch for a second silent run: the same failure `since` fixes for a
  * resumed run (#3959). So the baseline moves to the newest guard stall comment, when that is later
- * than `since`; after it, the retry's receipt is again comment one and ">1" means it said more.
+ * than `since`; after it, the retry's receipt is again the session's comment one and ">1" means it
+ * said more (only the session's own comments count, #9160).
  *
  * Pure: returns an ISO timestamp, or `since` unchanged when no stall comment is newer.
  */
