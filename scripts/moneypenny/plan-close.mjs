@@ -36,7 +36,8 @@
 // `completed`: a merged PR whose body says `Part of #n` (or `slice k of #n`, or closes `#n`) — the
 // slice contract in feedback-build.md step 7, so a mention-only PR (#3624's two) never counts — and
 // a state block whose diagram names a done slice (state-block.mjs `doneSlicesOf`). Only a plan with
-// no built sub-issue pays these reads, and an unreadable one leaves the plan open this tick.
+// no built sub-issue pays these reads, and an unreadable one leaves the plan open this tick. The
+// rule itself is plan-shipped.mjs `planShipped`, the same one the try-it reader applies (#9177).
 //
 // SHAPE — decide/do, like relay.mjs: `planCloseVerdict`/`routePlanClose` are pure, `gatherPlanCloseDeps`
 // is the reads (comments for a held plan, sub-issues for a closable one, and the timeline and state
@@ -44,10 +45,19 @@
 // injected so a spec drives every branch. Specced in tests/scripts/moneypenny/plan-close.spec.ts.
 import { ghRestAll, sh } from "./gh.mjs";
 import { FOOTER, LABELS, labelNames } from "./labels.mjs";
-import { keywordIssuesOf, REPO } from "./pr-issues.mjs";
+import {
+  countBuiltSlices,
+  mergedSlicePrs,
+  planShipped,
+  TRUSTED_BOTS,
+  trustedDoneSlices,
+} from "./plan-shipped.mjs";
 import { subIssueCounts } from "./projects.mjs";
 import { REMAINDER_LABELS } from "./relay.mjs";
-import { doneSlicesOf, stateBlockOf } from "./state-block.mjs";
+
+// The built rule lives in plan-shipped.mjs, shared with the try-it reader (#9177); these two stay
+// importable from here for the callers and specs that already do.
+export { countBuiltSlices, mergedSlicePrs };
 
 /** The one-time "why not" comment's memory. A bot comment carrying this means the plan was already told. */
 export const HELD_MARKER = "<!-- moneypenny:plan-close-held -->";
@@ -58,15 +68,6 @@ export const HOLD_LABELS = [...REMAINDER_LABELS, LABELS.needsEric.name];
 /** Writes one tick may make (closes and hold comments together). A rate ceiling, not a policy one:
  *  the first sweep after this lands meets every already-finished plan at once. */
 export const PLAN_CLOSE_CAP = 3;
-
-/** Only these authors' comments count as "already told" — the thread is public (plan-build.md). */
-const TRUSTED_BOTS = new Set(["skynet-envoy[bot]", "github-actions[bot]"]);
-
-/** The repo's people, as the REST comment row names them. Sessions post the state block under the
- *  owner's login; anyone else on this public thread could forge one, so theirs is never read. */
-const TRUSTED_ASSOCIATIONS = new Set(["OWNER", "MEMBER", "COLLABORATOR"]);
-const trustedAuthor = (c) =>
-  TRUSTED_ASSOCIATIONS.has(c?.author_association) || TRUSTED_BOTS.has(c?.user?.login);
 
 /** `- [ ]` task items outside fenced code, which can show the syntax without being a criterion. */
 export function uncheckedCriteria(body) {
@@ -97,13 +98,10 @@ export function planCloseVerdict(issue) {
   return {
     action: "close",
     why: [],
-    reason: issue?.builtSlices === 0 && !shippedOtherwise(issue) ? "not_planned" : "completed",
+    // `builtSlices` is set only once the slices were read; until then nothing says "declined".
+    reason: issue?.builtSlices === 0 && !planShipped(issue) ? "not_planned" : "completed",
   };
 }
-
-/** Did the plan ship by PR or by its state block's record, whatever its sub-issues say (#9082)? */
-const shippedOtherwise = (issue) =>
-  (issue?.slicePrs?.length ?? 0) > 0 || (issue?.doneSlices?.length ?? 0) > 0;
 
 /**
  * Intents for the sweep. `openPlans` is `[{ ...issue, heldNoted }]` — `heldNoted` is the one read
@@ -207,33 +205,6 @@ export function heldAlreadyNoted(comments = []) {
   );
 }
 
-/** How many of these sub-issues closed as built — `completed`, not declined or a duplicate. */
-export function countBuiltSlices(subIssues = []) {
-  return subIssues.filter((s) => s?.state === "closed" && s?.state_reason === "completed").length;
-}
-
-/**
- * The merged PRs that say they are a slice of plan `n` — `Part of #n`, `slice k of #n`, or a closing
- * keyword on `#n` — ascending. Pure over REST timeline rows: a PR shows up there as a
- * `cross-referenced` event whose source carries its body and `pull_request.merged_at`. A PR that
- * only mentions the number is not a slice (#3624's #3625 and #4200), nor is one that never merged.
- */
-export function mergedSlicePrs(timeline = [], n) {
-  const own = REPO.replace(/[./]/g, "\\$&");
-  const slice = new RegExp(
-    String.raw`\b(?:part\s+of|slice(?:\s+\d+)?\s+of)\b:?\s+(?:${own}|(?<![\w&/#]))#${n}\b`,
-    "i",
-  );
-  const prs = new Set();
-  for (const row of timeline ?? []) {
-    const pr = row?.event === "cross-referenced" ? row.source?.issue : null;
-    if (!(pr?.pull_request?.merged_at && pr.number)) continue;
-    const body = String(pr.body ?? "");
-    if (slice.test(body) || keywordIssuesOf(body).closes.includes(n)) prs.add(pr.number);
-  }
-  return [...prs].sort((a, b) => a - b);
-}
-
 /**
  * The sweep's reads. `open` is the open-issue list the router already paged; a comments page is
  * fetched ONLY for a plan whose verdict is `hold`, and the sub-issue list ONLY for one whose verdict
@@ -277,8 +248,7 @@ function shippedRecord(number, { readTimeline, readComments }) {
   try {
     const slicePrs = mergedSlicePrs(readTimeline(number), number);
     if (slicePrs.length) return { slicePrs, doneSlices: [] };
-    const block = stateBlockOf(readComments(number).filter(trustedAuthor))?.body;
-    return { slicePrs, doneSlices: doneSlicesOf(block) };
+    return { slicePrs, doneSlices: trustedDoneSlices(readComments(number)) };
   } catch (err) {
     console.log(
       `::warning::plan close — could not read what #${number} shipped (${String(err?.message).slice(0, 160)}); leaving it open this tick.`,

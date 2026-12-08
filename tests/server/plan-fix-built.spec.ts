@@ -9,8 +9,12 @@
  *   - WHEN a matched filing's plan closed `completed` with no remainder and a clean timeline, the
  *     system SHALL mark that filing fixed, on the Feedback index and in Moneypenny's context.
  *   - IF a plan's issue or timeline cannot be read, THEN the system SHALL NOT mark it fixed.
- *   - WHEN a matched filing's plan has sub-issues and none closed as completed, the system SHALL
- *     NOT mark that filing fixed (#9040).
+ *   - WHEN a matched filing's plan has sub-issues, none closed as completed, no merged PR says it
+ *     is a slice of the plan and no trusted state block names a done slice, the system SHALL NOT
+ *     mark that filing fixed (#9040).
+ *   - WHEN a matched filing's plan closed completed and a merged slice PR or a trusted state block
+ *     says a slice shipped, the system SHALL mark that filing fixed, whatever its sub-issues say,
+ *     by the same rule the plan-close lane closes it with (#9177).
  *   - WHEN a matched filing's plan was built before the filing, or has no readable close time, the
  *     system SHALL NOT mark that filing fixed (#8423).
  *
@@ -20,6 +24,8 @@
  */
 import { readFileSync } from "node:fs";
 import type { IncomingMessage, ServerResponse } from "node:http";
+import type { PlanIssue } from "../../scripts/moneypenny/plan-close.mjs";
+import { gatherPlanCloseDeps, routePlanClose } from "../../scripts/moneypenny/plan-close.mjs";
 import { sourceCommentBody } from "../../scripts/moneypenny/relay.mjs";
 import type { JsonResponse } from "../../src/http/fetch-json.js";
 import type { DashboardServerConfig } from "../../src/server/dashboard-server-config.js";
@@ -52,7 +58,7 @@ interface Plan {
   readonly state_reason?: string | null;
   readonly labels?: readonly string[];
   readonly timeline?: readonly Record<string, unknown>[];
-  /** Each sub-issue's close reason; absent means the plan has none. */
+  /** Each sub-issue's close reason, or `"open"` for one still open; absent means the plan has none. */
   readonly slices?: readonly (string | null)[];
   /** GitHub's `closed_at`; a closed plan defaults to a week after `entry`'s filing (#8423). */
   readonly closed_at?: string | null;
@@ -73,7 +79,11 @@ function github(plans: Record<number, Plan>, asked: string[] = []) {
     const plan = plans[Number((timeline ?? issue ?? subIssues)?.[1])];
     if (!plan) return Promise.resolve({ status: 404, body: null });
     if (subIssues) {
-      const body = (plan.slices ?? []).map((state_reason) => ({ state: "closed", state_reason }));
+      const body = (plan.slices ?? []).map((reason) =>
+        reason === "open"
+          ? { state: "open", state_reason: null }
+          : { state: "closed", state_reason: reason },
+      );
       return Promise.resolve({ status: 200, body });
     }
     if (timeline) {
@@ -95,7 +105,7 @@ function github(plans: Record<number, Plan>, asked: string[] = []) {
         labels: (plan.labels ?? []).map((name) => ({ name })),
         sub_issues_summary: {
           total: plan.slices?.length ?? 0,
-          completed: plan.slices?.length ?? 0,
+          completed: plan.slices?.filter((r) => r !== "open").length ?? 0,
         },
       },
     });
@@ -378,5 +388,120 @@ describe("the Feedback index, end to end (#8077)", () => {
     const row = JSON.parse(out.body ?? "{}").recent[0];
     expect(row).toMatchObject({ issueNumber: 9001, status: "open" });
     expect(row.fixed).toBeUndefined();
+  });
+});
+
+// #9177: the close lane closes a plan `completed` on merged slice PRs or a state block naming done
+// slices (#9082), so this reader must read built by that same rule, not by sub-issues alone. The
+// #8005 rows are its live REST timeline, recorded 2026-12-08 and reduced to the rows either rule
+// reads (cross-referenced PRs, each body cut to its lines naming #8005; comments, the state block
+// cut to its diagram; sub-issue links): 14 merged slice PRs, a block marking slices 1, 2, 3 and 7
+// done. The replay is the audit's: both sub-issues handed on to #8161 as not planned, and the plan
+// closed `completed` by the lane.
+describe("a plan shipped by slice PRs or its state block is built (#9177)", () => {
+  const live8005 = recorded(8005);
+  const closedCompleted = closed({ state_reason: "completed" });
+  const handedOn = ["not_planned", "not_planned"] as const;
+  const fixedOn = async (plan: Plan) =>
+    (await knownProblemFixes([entry(9030, { match: { plan: 8005 } })], reader({ 8005: plan }))).has(
+      9030,
+    );
+
+  it("marks a filing fixed on #8005's replayed rows: 14 slice PRs, both sub-issues declined", async () => {
+    expect(
+      await fixedOn({
+        state: "closed",
+        state_reason: "completed",
+        labels: ["enhancement", "plan"],
+        slices: handedOn,
+        timeline: [...live8005, closedCompleted],
+      }),
+    ).toBe(true);
+  });
+
+  it("marks it fixed on the state block alone when no slice PR names the plan", async () => {
+    const noPrs = live8005.filter((e) => e.event !== "cross-referenced");
+    expect(
+      await fixedOn({
+        state: "closed",
+        state_reason: "completed",
+        slices: handedOn,
+        timeline: [...noPrs, closedCompleted],
+      }),
+    ).toBe(true);
+  });
+
+  it("marks it fixed when the plan closed while its sub-issues were still open", async () => {
+    expect(
+      await fixedOn({
+        state: "closed",
+        state_reason: "completed",
+        slices: ["open", "open"],
+        timeline: [...live8005, closedCompleted],
+      }),
+    ).toBe(true);
+  });
+
+  it("never reads a state block a stranger posted, a PR that only mentions the plan, or another repo's PR", async () => {
+    const block = live8005.find((e) => e.event === "commented" && typeof e.body === "string");
+    const mention = {
+      event: "cross-referenced",
+      source: {
+        issue: {
+          number: 1,
+          body: "see #8005",
+          pull_request: { merged_at: "2026-11-24T00:00:00Z" },
+        },
+      },
+    };
+    const foreign = {
+      event: "cross-referenced",
+      source: {
+        issue: {
+          number: 2,
+          body: "Part of ejclark/skynet-capital#8005",
+          repository: { full_name: "drive-by/fork" },
+          pull_request: { merged_at: "2026-11-24T00:00:00Z" },
+        },
+      },
+    };
+    const stranger = { ...block, author_association: "NONE", user: { login: "drive-by" } };
+    expect(
+      await fixedOn({
+        state: "closed",
+        state_reason: "completed",
+        slices: handedOn,
+        timeline: [stranger, mention, foreign, closedCompleted],
+      }),
+    ).toBe(false);
+  });
+
+  // One rule, two readers: on the same rows, the reader says built exactly when the lane would
+  // close the plan `completed`. #9075's all-declined, nothing-shipped case agrees on not built.
+  const cases: [string, readonly string[], readonly Record<string, unknown>[]][] = [
+    ["#8005 replayed", handedOn, live8005],
+    ["state block only", handedOn, live8005.filter((e) => e.event !== "cross-referenced")],
+    ["every slice declined, nothing shipped (#3971)", Array(5).fill("not_planned"), []],
+    ["one slice built", ["not_planned", "completed"], []],
+  ];
+  it.each(cases)("agrees with the close lane: %s", async (_name, slices, timeline) => {
+    const open: PlanIssue = {
+      number: 8005,
+      labels: ["plan"],
+      sub_issues_summary: { total: slices.length, completed: slices.length },
+    };
+    const [gathered] = gatherPlanCloseDeps([open], {
+      readSubIssues: () => slices.map((state_reason) => ({ state: "closed", state_reason })),
+      readTimeline: () => timeline as never,
+      readComments: () => timeline.filter((e) => e.event === "commented") as never,
+    });
+    const [intent] = routePlanClose({ openPlans: gathered ? [gathered] : [] });
+    const built = await fixedOn({
+      state: "closed",
+      state_reason: "completed",
+      slices,
+      timeline: [...timeline, closedCompleted],
+    });
+    expect(built).toBe(intent?.reason === "completed");
   });
 });
