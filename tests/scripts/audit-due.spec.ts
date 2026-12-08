@@ -76,7 +76,8 @@ describe("which merged PRs count toward an audit", () => {
     // #9167: the observatory modules that compute a member's P/L route deep; its views stay standard.
     expect(classify(commit(9, ["src/observatory/participant-snapshot.ts"])).tier).toBe("deep");
     expect(classify(commit(10, ["src/observatory/participant-card.ts"])).tier).toBe("deep");
-    expect(classify(commit(11, ["src/observatory/standings-view.ts"])).tier).toBe("standard");
+    expect(classify(commit(11, ["src/observatory/reduce.ts"])).tier).toBe("deep");
+    expect(classify(commit(12, ["src/observatory/standings-view.ts"])).tier).toBe("standard");
   });
 });
 

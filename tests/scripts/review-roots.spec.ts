@@ -89,13 +89,15 @@ describe("the audit's copy of the review roots", () => {
       expect([p, deep(p)]).toEqual([p, false]);
   });
 
-  // #9167: unrealized P/L, cost basis, day P/L, return and options spendable cash live in these two.
-  it("routes participant-snapshot and participant-card deep in both copies", async () => {
+  // #9167: unrealized P/L, cost basis, day P/L, return and options spendable cash live in the first
+  // two; the live reducer books cash, average cost and realized P/L on every fill.
+  it("routes participant-snapshot, participant-card and reduce deep in both copies", async () => {
     const { isDeepPath } = await roots();
     const audit = auditDeep();
     for (const p of [
       "src/observatory/participant-snapshot.ts",
       "src/observatory/participant-card.ts",
+      "src/observatory/reduce.ts",
     ])
       expect([p, isDeepPath(p), audit.some((r) => p.startsWith(r))]).toEqual([p, true, true]);
   });

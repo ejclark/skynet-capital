@@ -16,7 +16,8 @@
 // standard pass found 1 of 2 confirmed defects, the deep pass both. They name modules, never the
 // folder: each does P&L, balance or position arithmetic, and the folder's other files are views.
 // participant-snapshot and participant-card joined in #9167: unrealized P/L, cost basis, day P/L,
-// return and options spendable cash are computed there, and #8084's list had missed them.
+// return and options spendable cash are computed there, and #8084's list had missed them. reduce
+// joined with them: the live reducer books cash, average cost and realized P/L on every fill.
 
 /** Path prefixes where a wrong line costs money, state or access. */
 export const DEEP_ROOTS = [
@@ -44,6 +45,7 @@ export const DEEP_ROOTS = [
   "src/observatory/history-metrics",
   "src/observatory/participant-snapshot",
   "src/observatory/participant-card",
+  "src/observatory/reduce",
 ];
 
 /** Prefixes that hold no code: research ledgers and digests, and proposal JSON CI already validates. */
