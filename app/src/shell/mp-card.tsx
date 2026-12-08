@@ -64,7 +64,9 @@ export function ParkedCard({
 
   return (
     <div className="mp-card" data-live={live ? "" : undefined} ref={card}>
-      <Message m={m} live={live} />
+      {/* Parked even while the buttons wait on her next line (#8992): only the dock's parked card
+          is drawn here, so its consent line never turns into "Not filed" mid-answer. */}
+      <Message m={m} parked />
       {live ? (
         <ul className="mp-card-moves" aria-label="This card's choices">
           {moves.map((mv) => (
