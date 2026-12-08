@@ -143,6 +143,10 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
    *  member, their open thread and their saved blob all stay (#7307, where one 503 deleted a
    *  member's chat for good). A store not yet bound shows `anon`'s thread meanwhile, as before,
    *  but forgets no one: the next read that answers decides whose chat this device keeps. */
+  /** Whether the server already holds this member's hello — the ladder gate's evidence. Read from
+   *  each bind and set by the first ack that lands, so only the ack that actually lifts the gate
+   *  bumps `gateSeq` (#9168): later messages refresh nothing, and a failed ack refreshes nothing. */
+  let gateRecorded = false;
   const applyBind = (
     read: Onboarding | typeof READ_FAILED,
     carry: readonly MpMessage[] = [],
@@ -178,10 +182,12 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
         });
       }
     }
+    const messaged = ob.steps.some((s) => s.id === "first-message" && s.done);
+    gateRecorded = messaged;
     set({
       connected: ob.account !== undefined,
       firstTradeDone: ob.steps.some((s) => s.id === "first-trade" && s.done),
-      messaged: ob.steps.some((s) => s.id === "first-message" && s.done),
+      messaged,
     });
     return ob;
   };
@@ -547,6 +553,7 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     typing: false,
     streaming: false,
     filedSeq: 0,
+    gateSeq: 0,
     convictionSeq: 0,
 
     wake: async (opts) => {
@@ -637,8 +644,14 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
       append("user", [note], ON_SCREEN, screenshots);
       // The ladder gate's whole bar: a real message, said once, regardless of how it routes —
       // ack the server (it records the evidence) and celebrate locally the first time this
-      // member's own onboarding hasn't already marked it done.
-      void ackMoneypennyMessage();
+      // member's own onboarding hasn't already marked it done. The ack that lifts the gate bumps
+      // `gateSeq`, so the screens reading the gate (the practice pick, onboarding, the ladder)
+      // refresh at once instead of on the next tab switch (#9168).
+      void ackMoneypennyMessage().then((recorded) => {
+        if (!recorded || gateRecorded) return;
+        gateRecorded = true;
+        set({ gateSeq: get().gateSeq + 1 });
+      });
       if (!get().messaged) {
         set({ messaged: true });
         append("sys", [MESSAGE_OPS_LINE], "main");
@@ -664,6 +677,7 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     },
 
     reset: () => {
+      gateRecorded = false;
       try {
         localStorage.removeItem(keyFor(get().member ?? "anon"));
       } catch {
