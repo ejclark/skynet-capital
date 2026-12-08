@@ -42,13 +42,18 @@ export function ParkedCard({
   m,
   moves,
   onMove,
+  tapped,
 }: {
   readonly m: MpMessage;
   readonly moves: readonly Move[];
   readonly onMove: (m: Move) => void;
+  /** The exit the member just tapped, while its request runs (#9059): the card keeps that one
+   *  button, pressed, disabled and marked busy, and drops the rest. The words "working…" carry
+   *  the state; no hue does (BRAND.md → Accessibility). */
+  readonly tapped?: string;
 }): ReactElement {
   const card = useRef<HTMLDivElement>(null);
-  const live = moves.length > 0;
+  const live = moves.length > 0 || tapped !== undefined;
 
   // The card just got its buttons: if the member cannot see it, bring it into the pane.
   useLayoutEffect(() => {
@@ -65,7 +70,23 @@ export function ParkedCard({
   return (
     <div className="mp-card" data-live={live ? "" : undefined} ref={card}>
       <Message m={m} live={live} />
-      {live ? (
+      {tapped !== undefined ? (
+        <ul className="mp-card-moves" aria-label="This card's choices">
+          <li>
+            <button
+              type="button"
+              className="mp-move"
+              data-tapped=""
+              disabled
+              aria-pressed="true"
+              aria-busy="true"
+            >
+              {tapped}
+              <span className="mp-move-busy"> · working…</span>
+            </button>
+          </li>
+        </ul>
+      ) : live ? (
         <ul className="mp-card-moves" aria-label="This card's choices">
           {moves.map((mv) => (
             <li key={mv.label}>

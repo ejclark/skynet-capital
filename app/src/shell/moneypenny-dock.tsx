@@ -156,11 +156,13 @@ function Conversation({
   readonly onToggle: SizeActions["onToggle"];
   readonly onMinimize: SizeActions["onMinimize"];
   readonly onRestore: SizeActions["onRestore"];
-  /** The parked card's index in `messages` and its exits, drawn on the card (#7614). */
+  /** The parked card's index in `messages` and its exits, drawn on the card (#7614); `tapped`, the
+   *  exit whose request is running (#9059). */
   readonly card: {
     readonly at: number;
     readonly moves: readonly Move[];
     readonly run: (m: Move) => void;
+    readonly tapped?: string;
   };
 }): ReactElement {
   const thread = useMoneypenny((s) => s.thread);
@@ -294,7 +296,7 @@ function Conversation({
             <div key={i} className="mp-entry">
               {day && prev && day !== prev ? <div className="mp-daybreak num">{day}</div> : null}
               {m.role === "draft" && i === card.at ? (
-                <ParkedCard m={m} moves={card.moves} onMove={card.run} />
+                <ParkedCard m={m} moves={card.moves} onMove={card.run} tapped={card.tapped} />
               ) : (
                 <Message m={m} />
               )}
@@ -337,6 +339,10 @@ export function MoneypennyDock(): ReactElement {
   const view = useMoneypenny((s) => parkedHere && s.conviction !== undefined);
   const followup = useMoneypenny((s) => parkedHere && s.followup !== undefined);
   const research = useMoneypenny((s) => parkedHere && s.researchAsk !== undefined);
+  // The exit a member just tapped, while its request runs: it stays on the card (#9059).
+  const tapped = useMoneypenny((s) =>
+    s.tapped !== undefined && s.tapped.thread === s.thread?.key ? s.tapped.label : undefined,
+  );
   const connected = useMoneypenny((s) => s.connected === true);
   const firstTradeDone = useMoneypenny((s) => s.firstTradeDone === true);
   const companionEnabled = useMoneypenny((s) => s.companionEnabled === true);
@@ -388,7 +394,7 @@ export function MoneypennyDock(): ReactElement {
   });
   // A parked card's exits go on the card; the row keeps everything else (#7614).
   const parkedCard = draft || view || followup || research;
-  const cardAt = parkedCard ? cardIndex(messages) : -1;
+  const cardAt = parkedCard || tapped !== undefined ? cardIndex(messages) : -1;
   const rowMoves = cardAt >= 0 ? [] : moves;
 
   // On every page from the first: load the member so her moves read their own facts. `hydrate`, not
@@ -518,7 +524,7 @@ export function MoneypennyDock(): ReactElement {
           onToggle={toggleExpanded}
           onMinimize={minimize}
           onRestore={restore}
-          card={{ at: cardAt, moves: cardAt >= 0 ? moves : [], run }}
+          card={{ at: cardAt, moves: cardAt >= 0 && !tapped ? moves : [], run, tapped }}
         />
         <p className="visually-hidden" aria-live="polite">
           {tagNews}

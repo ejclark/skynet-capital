@@ -199,6 +199,12 @@ describe("failure and draft lines", () => {
       body,
     );
   });
+  it("a stamped view, follow-up or research card drops its tap consent, and only that (#9059)", () => {
+    for (const verb of ["saved", "posted", "asked"])
+      expect(settledCard(`Draft view\n\n— nothing is ${verb} until you tap.`)).toBe("Draft view");
+    const quoted = "Follow-up\n\n“nothing is saved until you tap.”";
+    expect(settledCard(quoted)).toBe(quoted);
+  });
   it("a draft matched to a known problem says what it adds to, before its consent (#8005)", () => {
     const card = draftCard({
       kind: "idea",

@@ -8,7 +8,7 @@ import { settledCard } from "../live/moneypenny-script";
 import type { MpMessage } from "../live/moneypenny-types";
 import { forwardCampaignPath } from "./campaign-forward";
 import { requestLight } from "./eye-light";
-import { FilingStamp } from "./mp-filing-stamp";
+import { FilingStamp, OutcomeStamp } from "./mp-filing-stamp";
 import { MessageShots } from "./mp-screenshot";
 
 /**
@@ -166,9 +166,12 @@ export function Message({
   /** A card's own buttons are showing (`mp-card.tsx`): a waiting draft then keeps its consent line. */
   readonly live?: boolean;
 }): ReactElement {
-  // Filed, dropped, or a draft whose buttons are gone: the card's foot says where it stands.
-  const stamped =
+  // Filed, dropped, or a draft whose buttons are gone: the card's foot says where it stands. A view,
+  // follow-up or research card is stamped once its tap has landed (#9059).
+  const filed =
     m.role === "draft" && m.filing !== undefined && !(m.filing.state === "draft" && live);
+  const outcome = m.role === "draft" && !live ? m.outcome : undefined;
+  const stamped = filed || outcome !== undefined;
   return (
     <div className={`mp-msg mp-${m.role}`}>
       {m.role === "user" ? <MessageShots ids={m.screenshots} /> : null}
@@ -180,7 +183,8 @@ export function Message({
         <Reply text={stamped ? settledCard(m.text) : m.text} />
       )}
       {m.role === "mp" ? <PivotLine text={m.text} /> : null}
-      {stamped && m.filing ? <FilingStamp filing={m.filing} /> : null}
+      {filed && m.filing ? <FilingStamp filing={m.filing} /> : null}
+      {outcome ? <OutcomeStamp outcome={outcome} /> : null}
     </div>
   );
 }

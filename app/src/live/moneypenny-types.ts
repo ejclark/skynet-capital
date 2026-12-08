@@ -19,6 +19,15 @@ export type CardFiling =
   | { readonly state: "filed"; readonly number: number; readonly url?: string }
   | { readonly state: "dropped" };
 
+/** Where a view, follow-up or research card stands once the member's tap landed (#9059): done
+ *  (saved, handed over, posted, asked) or dropped (set aside, refused), in words the card's foot
+ *  shows in place of its "nothing is … until you tap" line. Persisted on the card's line, like
+ *  `CardFiling`, so a reload keeps it. A failed post that parks the card again stamps nothing. */
+export interface CardOutcome {
+  readonly state: "done" | "dropped";
+  readonly words: string;
+}
+
 export interface MpMessage {
   readonly role: MpRole;
   readonly text: string;
@@ -31,6 +40,8 @@ export interface MpMessage {
   readonly screenshots?: readonly string[];
   /** On a filing's card only: where that filing stands (#8673). Absent on every other line. */
   readonly filing?: CardFiling;
+  /** On a view, follow-up or research card only: what its tap did (#9059). */
+  readonly outcome?: CardOutcome;
 }
 
 /** Plain-text rendering of the thread — the copy-to-clipboard affordance the rail offers before a
@@ -105,6 +116,9 @@ export interface MoneypennyState extends Persisted {
    *  undefined for the main one. Its exits answer only there, so a "submit" typed elsewhere never
    *  files a card the member cannot see. */
   readonly parkedIn?: string;
+  /** The button a member just tapped on a parked card, while its request runs (#9059): the card
+   *  keeps that one button, pressed and busy, so the tap visibly went through. In memory only. */
+  readonly tapped?: { readonly label: string; readonly thread: string | undefined };
   /** Show `thread` in the dock and its History — the row's "Continue in the chat". */
   readonly openThread: (thread: MpThread) => void;
   /** Back to the main conversation. */

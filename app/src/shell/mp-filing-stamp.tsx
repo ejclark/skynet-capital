@@ -1,7 +1,7 @@
 import { useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { fetchFeedbackIndex } from "../live/feedback";
-import type { CardFiling } from "../live/moneypenny-types";
+import type { CardFiling, CardOutcome } from "../live/moneypenny-types";
 import { statusWords } from "./feedback-recent";
 
 /**
@@ -35,6 +35,21 @@ export function FilingStamp({ filing }: { readonly filing: CardFiling }): ReactE
         {mark}
       </span>
       {words}
+    </p>
+  );
+}
+
+/** What a view's, follow-up's or research card's tap did (#9059, the filer's ask on #7541: a
+ *  tapped button must show the action went through). Same line, same shapes: ● done, ✕ dropped;
+ *  the words are the lane's own, so a covered research ask never reads "asked". */
+export function OutcomeStamp({ outcome }: { readonly outcome: CardOutcome }): ReactElement {
+  const done = outcome.state === "done";
+  return (
+    <p className="mp-filing" data-state={done ? "filed" : "dropped"}>
+      <span className="mp-filing-mark" aria-hidden="true">
+        {done ? "●" : "✕"}
+      </span>
+      {outcome.words}
     </p>
   );
 }
