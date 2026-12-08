@@ -395,8 +395,8 @@ stance (stand aside, read the workbook not the page) held.** Nothing was license
 | Test | Prediction | Result | Verdict |
 |---|---|---|---|
 | `FT-advance-economic-indicators-2026-11-27-1` (no public vintage that morning) | The GDPNow page publishes no vintage dated 2026-11-27 | Page: **"Updated: November 25, 2026 · Next update: December 01, 2026"**. Release-dates workbook: serial 46353 (11-27) on `InternalUpdates` only, not `PostedUpdates`. Tracking workbook: `ContribHistory` ends at serial 46351 (11-25; Q4 nowcast **2.902%**). | **PASS** |
-| `FT-…-2` (mid-quarter vintage revises down) | 11-27 Q4 vintage below the 11-25 vintage | The public workbook carries **no 11-27 column** yet. Baseline on record: **2.902%** (11-25), down from 3.209% on 11-20. | _open_ — scores 2026-12-08 via `forward-test-due` |
-| `FT-…-3` (net exports move ≥ 0.10pp) | \|Δ net-exports contribution\| ≥ 0.10pp on 11-27 | Same: no 11-27 column. Baseline: net exports **−0.545pp** (11-25), −0.457pp on 11-20. | _open_ — scores 2026-12-08 via `forward-test-due` |
+| `FT-…-2` (mid-quarter vintage revises down) | 11-27 Q4 vintage below the 11-25 vintage | The public workbook carries **no 11-27 column** yet. Baseline on record: **2.902%** (11-25), down from 3.209% on 11-20. | **PASS** — scored 2026-12-08 (see the note below) |
+| `FT-…-3` (net exports move ≥ 0.10pp) | \|Δ net-exports contribution\| ≥ 0.10pp on 11-27 | Same: no 11-27 column. Baseline: net exports **−0.545pp** (11-25), −0.457pp on 11-20. | **PASS** — scored 2026-12-08 (see the note below) |
 
 **Why `-2` and `-3` stay `_open_` instead of `unscoreable`.** The scanner listed both under
 `forwardTestsBeyondWindow`. EVENT-RESEARCH.md's close-out text says to record such rows unscoreable;
@@ -406,6 +406,31 @@ whose data cannot ever arrive; here the internal-update vintage plausibly lands 
 refresh (the 12-01 posted update), as the 2026-05-29 and 2026-06-26 internal vintages did. Marking them
 unscoreable now would end the only re-dispatch that can read them. If the 11-27 column is still absent
 on 12-08, that run marks them `VOID`, as each row's own kill-switch text already says.
+
+### Forward tests `-2` and `-3` scored (2026-12-08, `forward-test-due`)
+
+Scored from `GDPTrackingModelDataAndForecasts.xlsx` re-fetched direct today (HTTP 200, 10,999,804 bytes,
+md5 `4b8eeb530d705e4b7149ec4764deb6f7`) and `GDPNowcastDataReleaseDates.xlsx` (HTTP 200, md5
+`8b4777ee07c9caa4eed03b722774effd`); no instrument is attached (`symbols: []`), so the instrument caches
+were not read. `ContribHistory` and `TrackingHistory` now hold 14 Q4 vintages, 2026-10-29 to 2026-12-01.
+The 11-27 column (serial 46353) is there, and the GDPNow page now reads "Updated: December 01, 2026 ·
+Next update: December 08, 2026". Neither row went void.
+
+| Vintage | GDPNow Q4 | Net-exports contribution |
+|---|---|---|
+| 2026-11-20 (prior) | 3.209% | −0.457pp |
+| 2026-11-25 | 2.902% | −0.545pp |
+| **2026-11-27 (this edition)** | **1.885%** | **−1.955pp** |
+| 2026-12-01 (posted) | 3.104% | −2.154pp |
+
+- **`-2` pass:** 1.885% is below 2.902%, by 1.017pp. It is also the largest single-vintage cut of the 14.
+- **`-3` pass:** |Δ| = 1.410pp against the 0.10pp bar, and the 12-01 vintage moved it another −0.199pp.
+- **One observation each.** The pre-stated promotion count is 3, so neither promotes. The 12-01 vintage
+  gave back the nowcast cut (+1.219pp), so what the 11-27 edition priced in was the trade line, not a lasting
+  growth call.
+- **A side finding for Leg 4:** the 11-27 column is absent from the workbook on 11-28 and present by 12-01, so the
+  data is not lost; an unposted vintage reached the public file within 4 days of its print, 7 days inside the 12-08 score-by.
+- **Kill list:** nothing moves, since neither row was a kill.
 
 ### What the release said
 
@@ -438,8 +463,8 @@ source reachable here, so the probe-ref below carries 26.80 and says so.
 |---|---|---|
 | 1 — the report exists on 11-27 | **SUPPORTED** | Published CB26-195 on the listed date, 8:30 ET. |
 | 2 — no posted nowcast that morning; rule is quarter position | **SUPPORTED** | `FT-…-1` passed on three independent reads (page, release-dates workbook, tracking workbook). All four 2026 internal editions to date (05-29, 06-26, 08-27, 11-27) sit on `InternalUpdates` only. |
-| 3 — mid-quarter editions move the trade line most | **Pending** | Needs the 11-27 vintage; scores 12-08 (`FT-…-2`, `FT-…-3`). |
-| 4 — the information is in the workbook, not the page | **Pending** | As of 11-28 the workbook has no 11-27 column, so "the data is not lost" is unobserved for this edition; the 12-01 refresh is the next look. |
+| 3 — mid-quarter editions move the trade line most | **SUPPORTED** | Scored 2026-12-08: the 11-27 vintage moved net exports −1.410pp (`FT-…-3`) and cut the nowcast −1.017pp (`FT-…-2`). |
+| 4 — the information is in the workbook, not the page | **SUPPORTED** | Scored 2026-12-08: the 11-27 column reached the public workbook with the 12-01 refresh, 4 days late. |
 | 5 — longest lead of 2026, 11 days | **SUPPORTED** | The full October trade report is on the calendar for 12-08, 11 days out. |
 | 6 — print does the work, tape ignores it (n = 1) | **SUPPORTED (n = 2)** | Print-minute move −0.05%; the delayed feed shows 0.56× normal volume. The range was not small, but the gap that made it so preceded 8:30. |
 | 7 — policy front-running channel | **MIXED** | Imports +42.4% y/y and capital goods +80.0% y/y are consistent with the channel, but nothing here separates policy from the AI-capex import wave the same line reflects. Stays MIXED. |
@@ -474,3 +499,6 @@ re-open it as `forward-test-due` on 2026-12-08.
 
 **Last assessed:** 2026-11-28
 <!-- probe-ref: {"symbols":{},"vix":26.8,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","aws-reinvent-2026","beige-book-2026-11-25","case-shiller-hpi-2026-11-24","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","consumer-confidence-2026-11-24","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fhfa-hpi-2026-11-24","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","industrial-production-annual-revision-2026-11-24","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jolts-2026-12-01","jpx-market-closure-2026-11-23","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-nbos-2026-11-24","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-global-flash-us-pmi-2026-11-23","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-2y-frn-2026-11-24","treasury-2y-note-2026-11-23","treasury-5y-note-2026-11-24","treasury-7y-note-2026-11-25"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","pce-2026-11-25"],"screenStreak":0} -->
+
+**Last assessed:** 2026-12-08
+<!-- probe-ref: {"symbols":{},"vix":21.67,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","aws-reinvent-2026","beige-book-2026-11-25","case-shiller-hpi-2026-11-24","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","consumer-confidence-2026-11-24","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fhfa-hpi-2026-11-24","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","industrial-production-annual-revision-2026-11-24","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jolts-2026-12-01","jpx-market-closure-2026-11-23","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-nbos-2026-11-24","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-global-flash-us-pmi-2026-11-23","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-2y-frn-2026-11-24","treasury-2y-note-2026-11-23","treasury-5y-note-2026-11-24","treasury-7y-note-2026-11-25"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","pce-2026-11-25"],"screenStreak":0} -->

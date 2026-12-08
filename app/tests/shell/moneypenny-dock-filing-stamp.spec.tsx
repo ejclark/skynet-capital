@@ -18,19 +18,24 @@ describe("MoneypennyDock — where a filing's card stands", () => {
   });
 
   /** A server whose chat drafts one filing and whose issue list says `status` for #42. With
-   *  `connected`, the member owns a linked account (onboarding's connect step is done). */
-  const serve = (status?: string, connected = false) => {
+   *  `connected`, the member owns a linked account (onboarding's connect step is done). With
+   *  `textAfter`, every chat turn after the first answers in text and drafts nothing. */
+  const serve = (status?: string, connected = false, textAfter = false) => {
     let filed = false;
+    let turns = 0;
     globalThis.fetch = ((url: string, init?: RequestInit) => {
       if (url === "/api/onboarding") return Promise.resolve(json(onboarding(connected)));
       if (url === "/api/companion") return Promise.resolve(json({ enabled: true, disclosure: "" }));
-      if (url === "/api/companion/chat")
+      if (url === "/api/companion/chat") {
+        turns += 1;
+        const body =
+          textAfter && turns > 1
+            ? 'event: delta\ndata: {"text":"tap Submit when it reads right."}\n\nevent: done\ndata: {}\n\n'
+            : 'event: handoff\ndata: {"kind":"bug","title":"Chips overlap","details":"On the phone."}\n\nevent: delta\ndata: {"text":"drafted."}\n\nevent: done\ndata: {}\n\n';
         return Promise.resolve(
-          new Response(
-            'event: handoff\ndata: {"kind":"bug","title":"Chips overlap","details":"On the phone."}\n\nevent: delta\ndata: {"text":"drafted."}\n\nevent: done\ndata: {}\n\n',
-            { status: 200, headers: { "content-type": "text/event-stream" } },
-          ),
+          new Response(body, { status: 200, headers: { "content-type": "text/event-stream" } }),
         );
+      }
       if (url === "/api/feedback") {
         if (init?.body) {
           filed = true;
@@ -152,5 +157,18 @@ describe("MoneypennyDock — where a filing's card stands", () => {
     expect(screen.getByRole("button", { name: "File feedback" })).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: "Add to issue #42" })).toBeNull();
     expect(screen.queryByRole("button", { name: "File new feedback" })).toBeNull();
+  });
+
+  // #9064: a line said before the tap ("send it" files nothing since #7935, so she answers in
+  // text and the card waits) does not end the moment the tap starts.
+  it("still offers 'Add to issue #N' when the member spoke before tapping Submit", async () => {
+    serve("open", true, true);
+    await draftIt();
+    await useMoneypenny.getState().send("send it");
+    await inHistory().findByText("Moneypenny · tap Submit when it reads right.");
+    expect(useMoneypenny.getState().draft).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    expect(await screen.findByRole("button", { name: "Add to issue #42" })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "File feedback" })).toBeNull();
   });
 });

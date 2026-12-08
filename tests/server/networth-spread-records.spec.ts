@@ -14,6 +14,7 @@ import {
   recoverStreamGap,
 } from "../../src/observatory/activity-backfill.js";
 import { JsonlActivityStore } from "../../src/observatory/activity-store.js";
+import { buildParticipantSnapshot } from "../../src/observatory/participant-snapshot.js";
 import type { DashboardServerConfig } from "../../src/server/dashboard-server-config.js";
 import { heldActivity } from "../../src/server/held-activity.js";
 import { serveNetWorthJson } from "../../src/server/networth-api-routes.js";
@@ -261,5 +262,98 @@ describe("booked-P/L records on a spread closed in one order (#9057)", () => {
     expect(await servedRecords(store, { findSpreadLeg: crossed })).toContain(
       `biggest-win · +$800 · ${LONG} · +266.67%`,
     );
+  });
+});
+
+/**
+ * #8991: the same spread when it is a member's own, so the decision store holds no leg table to
+ * join through. Opened and closed while the dashboard was down, the legs reach the ledger only
+ * through the boot reconcile, the gap re-read or the backfill. Those now read the broker's order
+ * list nested, where each multi-leg order carries its legs, and journal each leg with its parent —
+ * the tag the live stream writes.
+ */
+describe("a member's spread banked only from broker reads (#8991)", () => {
+  let dir: string;
+  let store: JsonlActivityStore;
+
+  /** One multi-leg order as a nested read returns it: no symbol of its own, its legs beneath. */
+  const nestedSpread = (parentId: string, legs: readonly Leg[], at: string): AlpacaOrder =>
+    ({
+      id: parentId,
+      symbol: "",
+      side: "",
+      qty: "1",
+      filled_qty: "1",
+      status: "filled",
+      order_class: "mleg",
+      submitted_at: at,
+      filled_at: at,
+      legs: flatOrders(legs, at),
+    }) as unknown as AlpacaOrder;
+
+  /** The broker, faithfully: nested only when asked, flat otherwise. Newest first. */
+  const broker = async (params: { nested?: boolean } = {}): Promise<AlpacaOrder[]> =>
+    params.nested
+      ? [
+          nestedSpread("close-spread", CLOSE_LEGS, CLOSE_FILL_AT),
+          nestedSpread("open-spread", OPEN_LEGS, OPEN_AT),
+        ]
+      : [...flatOrders(CLOSE_LEGS, CLOSE_FILL_AT), ...flatOrders(OPEN_LEGS, OPEN_AT)];
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(tmpdir(), "networth-member-spread-"));
+    store = new JsonlActivityStore(dir);
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("scores it once when the boot reconcile banked both orders", async () => {
+    const client = {
+      getAccount: async () => ({
+        id: "x",
+        cash: "1000",
+        portfolio_value: "1000",
+        status: "ACTIVE",
+      }),
+      getPositions: async () => [],
+      getRecentOrders: () => broker({ nested: true }),
+      listOrders: broker,
+    } as unknown as AlpacaTradingClient;
+    const snapshot = await buildParticipantSnapshot(
+      {
+        id: ID,
+        displayName: "Sauron",
+        kind: "human",
+        credentials: { apiKey: "k", apiSecret: "s" },
+      },
+      client,
+    );
+    expect(await reconcileBrokerActivity(store, [snapshot])).toBe(4);
+    expect(await servedRecords(store)).toEqual(ONE_SPREAD_LOSS);
+  });
+
+  it("scores it once when the backfill banked both orders", async () => {
+    const backfill = await backfillParticipantActivity({
+      participantId: ID,
+      store,
+      listOrders: broker,
+    });
+    expect(backfill.appended).toBe(4);
+    expect(await servedRecords(store)).toEqual(ONE_SPREAD_LOSS);
+  });
+
+  it("scores it once when the gap re-read banked the close", async () => {
+    await backfillParticipantActivity({
+      participantId: ID,
+      store,
+      listOrders: async (params) => (await broker(params)).slice(-1),
+    });
+    const gap = await recoverStreamGap({
+      participantId: ID,
+      store,
+      listOrders: async (params) => (await broker(params)).slice(0, 1),
+      droppedAt: CLOSE_NEW_AT,
+    });
+    expect(gap.appended).toBe(2);
+    expect(await servedRecords(store)).toEqual(ONE_SPREAD_LOSS);
   });
 });

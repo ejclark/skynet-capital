@@ -200,11 +200,13 @@ export function filterActivity<T extends { readonly at: string; readonly side: s
 /**
  * One broker order → one journal line. Null for orders the ledger can't honestly hold: a side
  * that isn't buy/sell, or no timestamp at all (an unplaceable-in-time line can never be windowed).
+ * `parentOrderId` names the multi-leg order a leg belongs to (`unrollOrderLegs`, #8991).
  */
 export function recordFromOrder(
   order: AlpacaOrder,
   participantId: string,
   source: ActivitySource,
+  parentOrderId?: string,
 ): TradeActivityRecord | null {
   if (order.side !== "buy" && order.side !== "sell") return null;
   const at = order.filled_at ?? order.submitted_at;
@@ -225,6 +227,7 @@ export function recordFromOrder(
     at,
     source,
     ...(order.client_order_id ? { clientOrderId: order.client_order_id } : {}),
+    ...(parentOrderId ? { parentOrderId } : {}),
   };
 }
 
