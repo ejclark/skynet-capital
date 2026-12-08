@@ -1,5 +1,6 @@
 import { act, fireEvent, screen } from "@testing-library/react";
 import { timing, useMoneypenny } from "../../src/live/moneypenny";
+import { FILING_WINDOW_MS } from "../../src/live/moneypenny-moves";
 import { inHistory, json, mount, onboarding, showHistory } from "./moneypenny-dock-harness";
 
 // #7668: once the member taps "File feedback" with her live, the canned moves leave the row until
@@ -99,5 +100,59 @@ describe("MoneypennyDock — the move row during a filing", () => {
       }));
     });
     expect(await screen.findByRole("button", { name: "File feedback" })).toBeInTheDocument();
+  });
+
+  // #9194: the hold ends on the clock, and nothing in the store changes when it does. A tab left
+  // open must get the moves back at the limit without a navigation, a sent line or a resize.
+  describe("when the 30-minute hold runs out in a tab left open", () => {
+    afterEach(() => {
+      rstest.useRealTimers();
+    });
+    const row = () => {
+      const list = screen.queryByRole("list", { name: "Your moves" });
+      return list ? Array.from(list.querySelectorAll("button"), (b) => b.textContent ?? "") : [];
+    };
+    const askAndWait = async () => {
+      live(() =>
+        Promise.resolve(
+          new Response(
+            'event: delta\ndata: {"text":"happy to file it. what is confusing?"}\n\nevent: done\ndata: {}\n\n',
+            { status: 200, headers: { "content-type": "text/event-stream" } },
+          ),
+        ),
+      );
+      mount();
+      await showHistory();
+      fireEvent.click(await screen.findByRole("button", { name: "File feedback" }));
+      await inHistory().findByText("Moneypenny · happy to file it. what is confusing?");
+    };
+
+    it("gives the moves back at the limit with the page in view, with no store change", async () => {
+      rstest.useFakeTimers({
+        toFake: ["Date", "setTimeout", "clearTimeout"],
+        shouldAdvanceTime: true,
+      });
+      await askAndWait();
+      expect(row()).toEqual([]);
+      const before = useMoneypenny.getState().messages;
+      await act(async () => {
+        await rstest.advanceTimersByTimeAsync(FILING_WINDOW_MS + 60_000);
+      });
+      expect(useMoneypenny.getState().messages).toBe(before);
+      expect(row()).toContain("File feedback");
+    });
+
+    it("gives the moves back when the tab comes back into view after its timers ran late", async () => {
+      rstest.useFakeTimers({ toFake: ["Date"], shouldAdvanceTime: true });
+      await askAndWait();
+      expect(row()).toEqual([]);
+      // The clock moves past the limit and no timer fires (a hidden tab, a machine that slept).
+      rstest.setSystemTime(Date.now() + FILING_WINDOW_MS + 60_000);
+      expect(row()).toEqual([]);
+      act(() => {
+        document.dispatchEvent(new Event("visibilitychange"));
+      });
+      expect(row()).toContain("File feedback");
+    });
   });
 });

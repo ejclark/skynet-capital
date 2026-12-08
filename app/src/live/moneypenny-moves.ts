@@ -164,21 +164,33 @@ export const FILING_WINDOW_MS = 30 * 60 * 1000;
  * no `at` cannot show it is recent, so it holds nothing.
  */
 export function inFiling(messages: readonly MpMessage[], now: number = Date.now()): boolean {
+  const until = filingHeldUntil(messages);
+  return until !== undefined && now < until;
+}
+
+/**
+ * When the ask to file that holds the row stops holding it: the ask's `at` plus `FILING_WINDOW_MS`,
+ * or undefined when no ask holds it whatever the time (no ask in reach, a card since, a failed
+ * answer since, or an ask with no `at`). `inFiling` is this compared with the clock, and nothing in
+ * the conversation changes when the clock crosses it, so a screen that shows the hold schedules its
+ * own re-read at this time (#9194: a tab left open kept the row empty past the limit).
+ */
+export function filingHeldUntil(messages: readonly MpMessage[]): number | undefined {
   let turns = 0;
   let failedSince = false;
   for (let i = messages.length - 1; i >= 0; i--) {
     const m = messages[i];
-    if (m?.role === "draft") return false;
+    if (m?.role === "draft") return undefined;
     if (m?.role === "mp" && isAnswerFailed(m.text)) failedSince = true;
     if (m?.role !== "user") continue;
     if (FILING_ASK.test(m.text.trim())) {
-      if (failedSince) return false;
-      return m.at !== undefined && now - m.at < FILING_WINDOW_MS;
+      if (failedSince || m.at === undefined) return undefined;
+      return m.at + FILING_WINDOW_MS;
     }
     turns += 1;
-    if (turns >= FILING_TURNS) return false;
+    if (turns >= FILING_TURNS) return undefined;
   }
-  return false;
+  return undefined;
 }
 
 /** Her voice in the dock: her own lines, a drafted card, a system note — never the member's. */
