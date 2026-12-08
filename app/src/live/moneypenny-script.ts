@@ -243,14 +243,26 @@ const OWN_FILING = new RegExp(
 const FILING_NEWS =
   /\b(?:update on|news on|any word|been (?:built|fixed|picked)|is it (?:built|fixed|done|shipped)|check on)\b/i;
 const THE_FILING = /\b(?:the|this|that)\s+(?:issue|bug|feedback|filing|idea|feature|request)s?\b/i;
-/** Opening a filing ("i'd like to file…", "i want to add something to issue #N"): never a check,
- *  even with a status word in it. The contraction has no space after "i" ("i'd"). */
+/** Opening a filing ("i'd like to file…", "i want to submit my feedback…", "file a bug: …", "i
+ *  want to add something to issue #N"): never a check, even with a status word in it. The
+ *  contraction has no space after "i" ("i'd"). */
 const OPENS_FILING =
-  /^i(?:\s+(?:want|would like)|\s*'?d like)\s+to\s+(?:file|give|leave|send|report|add)\b/i;
+  /^(?:i(?:\s+(?:want|would like)|\s*'?d like)\s+to\s+(?:file|give|leave|send|report|add|submit)\b|(?:please\s+)?(?:file|submit|log)\s+(?:a|an|my|our|this)\b)/i;
+/** A filing written out in the same line (#9196): "my" names whose it is, not that it was sent.
+ *  A filing noun as a label ("my feedback: …", "here's my bug report: …") or "my <filing> is the
+ *  …" carries the report itself, so the status word inside it ("the status bar") is its subject. */
+const WRITES_FILING = new RegExp(
+  [
+    `^(?:here(?:'s|\\s+is)\\s+)?(?:(?:my|our|a|an)\\s+)?(?:\\w+\\s+){0,2}${FILING}(?:\\s*[:—–]|\\s+-\\s)`,
+    `\\b(?:my|our)\\s+(?:\\w+\\s+){0,2}${FILING}\\s+(?:is|was)\\s+(?:that|the|a|an|how|when|with|about)\\b`,
+  ].join("|"),
+  "i",
+);
 
 /** A status check, not a filing: never routed into the feedback questions. */
 export function isStatusCheck(text: string): boolean {
-  if (OPENS_FILING.test(text.trim())) return false;
+  const t = text.trim();
+  if (OPENS_FILING.test(t) || WRITES_FILING.test(t)) return false;
   if (STATUS_WORDS.test(text) && OWN_FILING.test(text)) return true;
   return FILING_NEWS.test(text) && THE_FILING.test(text);
 }

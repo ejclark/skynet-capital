@@ -334,6 +334,28 @@ describe("a status check is not a filing", () => {
     expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
   });
 
+  // #9196: "my <filing>" alone claimed a filing already made, so a report written out in the
+  // same line ("my feedback: …", "my biggest issue is …") was answered as a check, every time.
+  it.each([
+    "my feedback: the status bar overlaps the chart",
+    "my biggest issue is the status bar overlapping the chart",
+    "here's my bug report: the order status never updates",
+    "my feature request: show the status of each order",
+    "I want to submit my feedback: the status bar overlaps the chart",
+    "file a bug: the status of my request never changes",
+    "my bug is the order status never updates",
+  ])("%s → a new report, into the filing question, the same way twice", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  it.each(["issue 8673: any update on it?", "what's the status of my bug report: the chart one?"])(
+    "%s → a label on a numbered or asked-about filing is still a check",
+    (note) => {
+      expect(isStatusCheck(note)).toBe(true);
+    },
+  );
+
   it("where do I report a bug? → opens a filing", () => {
     const note = "where do I report a bug?";
     expect(isStatusCheck(note)).toBe(false);
