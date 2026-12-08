@@ -18,13 +18,23 @@ import { FLIP_REFUSALS_PATH, recentlyRefused } from "./flip-refusals.mjs";
 // reads the same pile for the weekly page), even though the lanes are fed. This is not "keeping a
 // loop fed": the batch is whatever the judge and two refuters clear, and the pile is the reason.
 //
+// THE PILE THAT FIRES IS THE PART A FLIP COULD JUDGE (#9044). The weekly page's pile counts every
+// unready feedback issue, blocked ones included, and that is the right stock for a person reading
+// the backlog. But a flip lists only what `pickCandidates` keeps: a pile of 25 where 22 were blocked,
+// parents of open sub-issues, or refused in the last 7 days stayed "piled" for good, so every check
+// paid for the plan and refusal reads and each new filing fired a flip for a batch of 1 or 2. So the
+// trigger is the page's pile as a free pre-check (the judgeable part can never be bigger), then the
+// same thresholds over the feedback issues `pickCandidates` would list. The page keeps its own count.
+//
 //   node scripts/flip-due.mjs [--json] [--max 6]
 //
 // THE READS, cheapest first. (1) The work dial (scripts/moneypenny/work-gate.mjs): `halt` or a
 // tripped spend breaker says no and nothing else is read. (2) The open `ready` issues, ONE paginated
 // REST read. (3) The open `feedback` issues, one more, which is how the pile is measured. (4) Only
-// when a flip is due (starved or piled): the open `plan` issues and the refusals file on the
-// `data/pr-review` ledger branch (scripts/flip-refusals.mjs).
+// when the lanes are starved or that pile is over a threshold: the refusals file on the
+// `data/pr-review` ledger branch (scripts/flip-refusals.mjs), which says how much of the pile a flip
+// could judge. (5) Only when a flip is due (starved, or the judgeable pile is over): the open `plan`
+// issues.
 //
 // WHAT IS PULLABLE is `pullable()` (scripts/moneypenny/labels.mjs), the rule both lanes and
 // /work-issues ask. It is called without the held-platter map, so an issue boarded on a platter
@@ -122,6 +132,30 @@ export function pickCandidates(issues, { refused = new Set(), now = Date.now() }
 }
 
 /**
+ * Pure. The part of `feedbackPile` a flip could judge (#9044): the `feedback` issues
+ * `pickCandidates` would list, so not blocked, not a parent with open sub-issues, not refused in the
+ * last 7 days. `pile` is `feedbackPile`'s reading; the result keeps its counts beside the judgeable
+ * ones and is piled only when the judgeable part crosses the same thresholds. An issue the REST row
+ * gave no creation date reads as age unknown, never as old.
+ */
+export function judgeablePile(feedback, pile, { refused = new Set(), now = Date.now() } = {}) {
+  const onlyFeedback = openIssues(feedback).filter((i) => names(i).includes("feedback"));
+  const { ranked } = pickCandidates(onlyFeedback, { refused, now });
+  const created = new Map(onlyFeedback.map((i) => [i.number, Date.parse(i.created_at)]));
+  const ages = ranked.map((n) => now - created.get(n)).filter(Number.isFinite);
+  const oldest = ages.length ? Number((Math.max(...ages) / 86400000).toFixed(1)) : null;
+  const big = ranked.length > FEEDBACK_PILE_MAX;
+  const old = oldest !== null && oldest > FEEDBACK_OLDEST_DAYS;
+  return {
+    unready: pile.unready,
+    oldestDays: pile.oldestDays,
+    judgeable: ranked.length,
+    judgeableOldestDays: oldest,
+    piled: big || old,
+  };
+}
+
+/**
  * Pure. The verdict from what was read. `pile` is `feedbackPile`'s reading; `candidates` is null
  * when neither trigger fired, so nothing was ranked.
  */
@@ -159,11 +193,15 @@ export function decide({ gate, ready, pile, candidates, max = DEFAULT_MAX }) {
   };
 }
 
-/** Pure. The pile in words: how many wait and how long the oldest has. */
+/** Pure. The pile in words: how many wait, how many of those a flip could judge, and how long the
+ *  oldest of the ones that fire has waited. */
 function pileWords(pile) {
   if (!pile) return "unread";
-  const oldest = pile.oldestDays === null ? "age unknown" : `oldest ${pile.oldestDays}d`;
-  return `${pile.unready} feedback waiting (${oldest}; flips are due over ${FEEDBACK_PILE_MAX} or ${FEEDBACK_OLDEST_DAYS}d)`;
+  const judged = typeof pile.judgeable === "number";
+  const days = judged ? pile.judgeableOldestDays : pile.oldestDays;
+  const oldest = days === null ? "age unknown" : `oldest ${days}d`;
+  const part = judged ? `, ${pile.judgeable} a flip could judge` : "";
+  return `${pile.unready} feedback waiting${part} (${oldest}; flips are due over ${FEEDBACK_PILE_MAX} or ${FEEDBACK_OLDEST_DAYS}d)`;
 }
 
 const list = (nums) => nums.map((n) => `#${n}`).join(" ") || "none";
@@ -220,11 +258,16 @@ export function main(
     const cap = verdictOfGate.caps?.inFlightCap ?? 0;
     const feedback = readFeedback();
     pile = feedbackPile(feedback, now());
-    if (pullableCount(ready) < cap || pile.piled) {
+    const starved = pullableCount(ready) < cap;
+    if (starved || pile.piled) {
       const refused = recentlyRefused(readRefusals(), now());
-      const seen = new Set(feedback.map((i) => i.number)); // a plan + feedback issue arrives twice
-      const plans = readPlans().filter((i) => !seen.has(i.number));
-      candidates = pickCandidates([...feedback, ...plans], { refused, now: now() });
+      // Only a pile already over the line can have a judgeable part over it (#9044).
+      if (pile.piled) pile = judgeablePile(feedback, pile, { refused, now: now() });
+      if (starved || pile.piled) {
+        const seen = new Set(feedback.map((i) => i.number)); // a plan + feedback issue arrives twice
+        const plans = readPlans().filter((i) => !seen.has(i.number));
+        candidates = pickCandidates([...feedback, ...plans], { refused, now: now() });
+      }
     }
   }
   const verdict = decide({ gate: verdictOfGate, ready, pile, candidates, max });
