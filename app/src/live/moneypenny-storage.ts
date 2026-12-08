@@ -44,13 +44,20 @@ export function load(member: string): Persisted {
     return {
       ...EMPTY,
       ...parsed,
-      messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+      messages: Array.isArray(parsed.messages) ? parsed.messages.map(settledFiling) : [],
       // A blob saved before threads existed has none.
       threads: Array.isArray(parsed.threads) ? parsed.threads.filter(isThread) : [],
     };
   } catch {
     return EMPTY;
   }
+}
+
+/** A card saved while its filing was on its way (#8992: the page closed, or a phone discarded the
+ *  tab, before GitHub answered) loads as `sent`: no tap is in flight any more, and nothing on this
+ *  device knows whether it landed, so the card neither claims a filing nor denies one. */
+function settledFiling(m: MpMessage): MpMessage {
+  return m.filing?.state === "sending" ? { ...m, filing: { state: "sent" } } : m;
 }
 
 export function persist(member: string, state: Persisted): void {

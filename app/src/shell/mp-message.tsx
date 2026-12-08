@@ -160,15 +160,16 @@ function PivotLine({ text }: { readonly text: string }): ReactElement | null {
 /** The member's own words stay exactly as typed; hers (and system notes) get her formatting. */
 export function Message({
   m,
-  live = false,
+  parked = false,
 }: {
   readonly m: MpMessage;
-  /** A card's own buttons are showing (`mp-card.tsx`): a waiting draft then keeps its consent line. */
-  readonly live?: boolean;
+  /** The card is still parked on the member's answer (`mp-card.tsx`), its buttons showing or
+   *  waiting on her next line: a waiting draft then keeps its consent line (#8992). */
+  readonly parked?: boolean;
 }): ReactElement {
-  // Filed, dropped, or a draft whose buttons are gone: the card's foot says where it stands.
+  // On its way, filed, dropped, or a draft no longer parked: the card's foot says where it stands.
   const stamped =
-    m.role === "draft" && m.filing !== undefined && !(m.filing.state === "draft" && live);
+    m.role === "draft" && m.filing !== undefined && !(m.filing.state === "draft" && parked);
   return (
     <div className={`mp-msg mp-${m.role}`}>
       {m.role === "user" ? <MessageShots ids={m.screenshots} /> : null}
