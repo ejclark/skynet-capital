@@ -23,6 +23,10 @@ import { Route } from "../../src/routes/trade";
 
 const OCC = "NVDA261218C00180000";
 let heldCount = "2";
+/** Set by a case that holds the close order in flight; the order answers when it is called. */
+let holdSubmit:
+  | { promise: Promise<unknown>; answer: (result: unknown) => void; calls: number }
+  | undefined;
 
 const position = (quantity: string) => ({
   symbol: OCC,
@@ -93,6 +97,10 @@ rstest.mock("../../src/live/options", () => ({
       },
     }),
   submitOption: () => {
+    if (holdSubmit) {
+      holdSubmit.calls += 1;
+      return holdSubmit.promise;
+    }
     heldCount = String(Number(heldCount) - 1);
     return Promise.resolve({ ok: true, status: "filled" });
   },
@@ -136,6 +144,7 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 150));
 
 beforeEach(() => {
   heldCount = "2";
+  holdSubmit = undefined;
   scrolls = [];
   // Docked: `useBenchWidth` reads the bench query; every other query (reduced motion) answers no.
   Object.defineProperty(window, "matchMedia", {
@@ -244,5 +253,38 @@ describe("/trade — a repeat Close for the same held contract still lands (#899
       expect(within(closeRow()).getByRole("button", { name: "Close…" })).toBeEnabled(),
     );
     expect(within(closeRow()).queryByText("Sent and filled.")).not.toBeInTheDocument();
+  });
+
+  it("keeps a row whose close is in flight, and shows that order's answer, on a repeat Close (#9027)", async () => {
+    let answer: (result: unknown) => void = () => undefined;
+    const promise = new Promise((resolve) => {
+      answer = resolve;
+    });
+    holdSubmit = { promise, answer, calls: 0 };
+    mountTrade("/trade?play=302&symbol=NVDA");
+    const before = await firstHandOff();
+
+    fireEvent.change(within(closeRow()).getByLabelText("Contracts to close"), {
+      target: { value: "1" },
+    });
+    fireEvent.click(within(closeRow()).getByRole("button", { name: "Close 1 of 2…" }));
+    fireEvent.click(await within(closeRow()).findByRole("button", { name: /^Confirm/ }));
+    const inFlight = closeRow();
+    expect(within(inFlight).getByText("closing…")).toBeInTheDocument();
+
+    // a repeat Close while the order is out: the row still lands, but is the same row, still closing
+    fireEvent.click(screen.getByRole("button", { name: "Close your 2 NVDA $180 calls" }));
+    await waitFor(() => expect(rowScrolls()).toBeGreaterThan(before));
+    await settle();
+    expect(closeRow()).toBe(inFlight);
+    expect(within(closeRow()).getByText("closing…")).toBeInTheDocument();
+    expect(within(closeRow()).queryByRole("button", { name: /^Close/ })).not.toBeInTheDocument();
+
+    // the first order's answer renders on that row, and no second order went out
+    holdSubmit.answer({ ok: false, refusals: ["The broker refused the close."] });
+    expect(
+      await within(closeRow()).findByText("The broker refused the close."),
+    ).toBeInTheDocument();
+    expect(holdSubmit.calls).toBe(1);
   });
 });

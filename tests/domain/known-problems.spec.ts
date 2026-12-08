@@ -121,7 +121,17 @@ describe("known problems — try it, once the fix ships since the member asked",
   });
 
   it("reads a plan-only match as fixed once that plan ships, with no screen to offer", () => {
-    expect(fixFor({ plan: 7000 }, FILED, built(7000))).toEqual({ problem: "plan #7000" });
+    expect(fixFor({ plan: 7000 }, FILED, built(7000))).toEqual({
+      problem: "plan #7000",
+      event: `plan 7000@${LATER}`,
+    });
+  });
+
+  it("names which close the fix was, so a plan reopened and closed built again is a new one (#9041)", () => {
+    const first = fixFor({ row: "U3" }, FILED, built(5206))?.event;
+    const again = fixFor({ row: "U3" }, FILED, built(5206, "2026-12-05T12:00:00Z"))?.event;
+    expect(first).toBe(`plan 5206@${LATER}`);
+    expect(again).toBe("plan 5206@2026-12-05T12:00:00Z");
   });
 
   it("is not fixed when only an owner plan of a waiting row closed", () => {
@@ -160,6 +170,7 @@ describe("known problems — try it, once the fix ships since the member asked",
       expect(fixFor({ row: "U17" }, "2026-11-10T08:00:00Z", never)).toEqual({
         problem: "A member's question has no route",
         tryAt: u17?.screens[0],
+        event: "row U17@2026-11-11",
       });
     });
 

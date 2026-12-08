@@ -204,3 +204,39 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-04
 <!-- probe-ref: {"symbols":{},"vix":18.46,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","existing-home-sales-2026-12-09","fomc-2026-12-09","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","intl-trade-full-report-2026-12-08","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-gdp-q3-second-2026-12-08","jgb-2y-auction-2026-11-30","jgb-30y-auction-2026-12-08","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sp-global-investment-manager-index-2026-12-15","spcx-lockup-expiry-2026-12-08","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["fomc-2026-12-09","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[{"url":"https://press.spglobal.com/index.php?s=2429&l=100","status":403,"at":"2026-12-04"},{"url":"https://cdn.cboe.com/api/global/delayed_quotes/quotes/_VIX.json","status":307,"at":"2026-12-04"}]} -->
+
+## Outcome
+
+**Assessed 2026-12-08** (event passed 2026-12-04; close-out scored from Yahoo daily bars fetched 2026-12-08,
+12-04 closes cross-checked against `api.nasdaq.com`, release read from `press.spglobal.com` via WebFetch —
+curl to the same host is 403 — not from memory). No S&P DJI instrument exists in `scripts/research/`, so the
+instrument cache was not the source. Date label stays `estimate`: this lane may not self-confirm.
+
+- **The release happened, on the derived date.** S&P DJI published "Cheniere Energy and Roivant Sciences Set
+  to Join S&P 500; Others to Join S&P MidCap 400 and S&P SmallCap 600" on **2026-12-04**, 24 constituent rows,
+  effective prior to the open of Monday **2026-12-21**. The ~1-in-18 no-op did not recur; December is 5 for 5.
+  `FT-…-1` **pass**.
+- **Roster:** S&P 500 adds LNG, ROIV (deletes ARE, MOS, both demoted to the 600). S&P 600 adds ARE, MOS, WHR
+  (demoted), COLD, GTX, MGNI, CDNA, FIGR. 400 adds LTH, TGTX. Rocket Companies had joined the 500 off-cycle 12-01,
+  so it was not in the cohort, as the 12-04 row anticipated.
+- **Reaction session 2026-12-07 (D0 close-to-close, vs own tier ETF; IJR -1.51%, SPY -0.95%):**
+
+  | Cohort | n | median excess | positive | Forward test |
+  |---|---|---|---|---|
+  | S&P 600 additions | 8 | **+3.34%** (mean +1.97%) | 5 / 8 (62.5%) | `-2` **pass** (median > 0) · `-3` **pass** (< 89%) |
+  | S&P 600 additions, excluding the 3 tier demotions | 5 | +4.29% | 5 / 5 | context only, never a registered test |
+  | S&P 500 additions | 2 | **−1.01%** | 0 / 2 | `-4` **kill** (median ≤ 0) |
+
+- **Read, against the stance:** the quarter-row call, "nearer 65% than 89%", landed at 62.5%. The 600 reaction
+  worked, but only where the cohort was genuine small-cap inclusion; the three demotions, whose sells by the
+  larger tiers' trackers net against the 600 buy, are exactly the three negatives (WHR also fell −10.0% on
+  12-04 before the release). That is consistent with the sibling's demotions-not-expulsions point and is not a
+  new finding on n=8. The 500 leg's n=2 is the registered minimum on a −0.95% SPY day, so `-4`'s kill retires
+  the claim as registered and leaves leg 4's n=35 panel standing, untested by this draw.
+- **Not tested here:** the 2026-12-21 effective open and the capped pro-forma remain deliberately unfiled; the
+  kill switch that would reopen them (an index-level signature at the open) has not yet had its date.
+- **Loop census (LEARNING-LOOP):** the stage a person still does is *sense*: no script reads the owner's
+  roster, so the cohort was copied by hand from a WebFetch of the release.
+
+**Last assessed:** 2026-12-08
+<!-- probe-ref: {"symbols":{},"vix":23.26,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","existing-home-sales-2026-12-09","fomc-2026-12-09","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","intl-trade-full-report-2026-12-08","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-gdp-q3-second-2026-12-08","jgb-2y-auction-2026-11-30","jgb-30y-auction-2026-12-08","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sp-global-investment-manager-index-2026-12-15","spcx-lockup-expiry-2026-12-08","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["fomc-2026-12-09","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0} -->

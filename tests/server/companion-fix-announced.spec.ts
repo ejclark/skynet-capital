@@ -17,8 +17,13 @@
  *   - WHEN the member's connection closes before the reply is written, the announcement SHALL NOT
  *     be recorded, and the next turn SHALL still announce (#8211) — proven behind a real
  *     `node:http` server, because only a real socket can drop mid-turn.
+ *   - WHEN a plan is reopened and closed as built again, the companion SHALL announce the fix to
+ *     the member once more (#9041).
+ *   - WHEN GitHub cannot be read, the companion SHALL NOT re-announce a fix it already announced.
+ *   - WHEN the record is a bare issue number from before #9041, the fix current now SHALL count as
+ *     told, and a later re-close SHALL still be announced.
  */
-import { mkdtempSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import {
   createServer,
   type IncomingMessage,
@@ -69,15 +74,22 @@ const entry = (issueNumber: number, filedAt: string): FeedbackLogEntry => ({
   match: { row: "U3" },
 });
 
+/** Plan 5206's first close as built; the record names the filing, the plan and this time. */
+const CLOSED = "2026-11-30T00:00:00Z";
+const REOPENED_AND_CLOSED = "2026-12-05T12:00:00Z";
+const keyFor = (issue: number, closedAt = CLOSED) => `${issue} plan 5206@${closedAt}`;
+
 const shipped = (numbers: readonly number[]) =>
   Promise.resolve(
     new Map<number, FeedbackStatus>(numbers.map((n) => [n, n === 5206 ? "shipped" : "open"])),
   );
 
 function harness(filings: readonly FeedbackLogEntry[]) {
-  const store = new FixAnnouncementStore(
-    join(mkdtempSync(join(tmpdir(), "fix-announced-")), "fix-announcements.json"),
-  );
+  const path = join(mkdtempSync(join(tmpdir(), "fix-announced-")), "fix-announcements.json");
+  const store = new FixAnnouncementStore(path);
+  // Plan 5206 as GitHub reads it right now: its close time when built, absent when open or
+  // unreadable (`plan-fix-built.ts` reads both as not built).
+  const plan: { closedAt: string | undefined } = { closedAt: CLOSED };
   let fail = false;
   let silent = false;
   const contexts: string[] = [];
@@ -91,7 +103,7 @@ function harness(filings: readonly FeedbackLogEntry[]) {
     }
     return Promise.resolve();
   };
-  const config = configFor(store, filings, companion);
+  const config = configFor(store, filings, companion, () => plan.closedAt);
   const turn = async (content = "hi") => {
     await serveCompanionApi(
       post({ messages: [{ role: "user", content }] }),
@@ -105,6 +117,8 @@ function harness(filings: readonly FeedbackLogEntry[]) {
   return {
     turn,
     store,
+    path,
+    plan,
     failNext: (on: boolean) => (fail = on),
     silentNext: (on: boolean) => (silent = on),
   };
@@ -114,6 +128,7 @@ function configFor(
   store: FixAnnouncementStore,
   filings: readonly FeedbackLogEntry[],
   companion: CompanionTurn,
+  closedAt: () => string | undefined = () => CLOSED,
 ) {
   return {
     hub: { getState: () => ({ participants: [] }) },
@@ -121,10 +136,12 @@ function configFor(
     readFeedback: () => Promise.resolve(filings),
     fetchFeedbackStatus: shipped,
     // "Try it" reads built plans, not badge statuses (#8077): plan 5206 was built.
-    fetchBuiltPlans: (plans: readonly number[]) =>
-      Promise.resolve(
-        new Map(plans.filter((n) => n === 5206).map((n) => [n, "2026-11-30T00:00:00Z"] as const)),
-      ),
+    fetchBuiltPlans: (plans: readonly number[]) => {
+      const at = closedAt();
+      return Promise.resolve(
+        new Map(plans.filter((n) => n === 5206 && at).map((n) => [n, at as string] as const)),
+      );
+    },
     fixAnnouncements: store,
   } as never;
 }
@@ -153,7 +170,7 @@ describe("Moneypenny announces a shipped fix once", () => {
     expect(store.announced(opaqueMemberId(email)).size).toBe(0);
     failNext(false);
     expect(await turn()).toContain(ANNOUNCE);
-    expect([...store.announced(opaqueMemberId(email))]).toEqual([9001]);
+    expect([...store.announced(opaqueMemberId(email))]).toEqual([keyFor(9001)]);
   });
 
   it("records nothing when the turn ends with no reply text", async () => {
@@ -163,7 +180,7 @@ describe("Moneypenny announces a shipped fix once", () => {
     expect(store.announced(opaqueMemberId(email)).size).toBe(0);
     silentNext(false);
     expect(await turn()).toContain(ANNOUNCE);
-    expect([...store.announced(opaqueMemberId(email))]).toEqual([9001]);
+    expect([...store.announced(opaqueMemberId(email))]).toEqual([keyFor(9001)]);
   });
 
   it("names a third fix on the next turn instead of the same two forever", async () => {
@@ -183,6 +200,65 @@ describe("Moneypenny announces a shipped fix once", () => {
     expect(line).toContain(`#${rest[0]} `);
     for (const n of announcedFirst) expect(line).not.toContain(`#${n} `);
     expect(await turn()).not.toContain(ANNOUNCE);
+  });
+});
+
+describe("a fix shipped again after its plan is reopened (#9041)", () => {
+  it("announces the second close once, and never twice", async () => {
+    const { turn, plan, store } = harness([entry(9001, "2026-11-20T00:00:00Z")]);
+    expect(await turn()).toContain(ANNOUNCE);
+    expect(await turn()).not.toContain(ANNOUNCE);
+    // Reopened: the plan is open, so nothing reads as fixed, let alone to announce.
+    plan.closedAt = undefined;
+    const reopened = await turn();
+    expect(reopened).not.toContain(ANNOUNCE);
+    expect(reopened).not.toContain("already told them");
+    // Closed as built again: a new close is a new fix to tell.
+    plan.closedAt = REOPENED_AND_CLOSED;
+    const again = await turn();
+    expect(again).toContain(ANNOUNCE);
+    expect(again).toContain("#9001");
+    expect(await turn()).not.toContain(ANNOUNCE);
+    expect([...store.announced(opaqueMemberId(email))]).toEqual([
+      keyFor(9001),
+      keyFor(9001, REOPENED_AND_CLOSED),
+    ]);
+  });
+
+  it("re-announces nothing while GitHub cannot be read, nor once it answers again", async () => {
+    const { turn, plan } = harness([entry(9001, "2026-11-20T00:00:00Z")]);
+    expect(await turn()).toContain(ANNOUNCE);
+    plan.closedAt = undefined; // the reader's answer for a plan it could not read
+    for (let i = 0; i < 3; i++) expect(await turn()).not.toContain(ANNOUNCE);
+    plan.closedAt = CLOSED;
+    const back = await turn();
+    expect(back).not.toContain(ANNOUNCE);
+    expect(back).toContain("already told them");
+  });
+
+  it("reads a record from before the change as told, then announces a later re-close", async () => {
+    const { turn, plan, store, path } = harness([entry(9001, "2026-11-20T00:00:00Z")]);
+    const member = opaqueMemberId(email);
+    writeFileSync(path, JSON.stringify({ [member]: [9001] }));
+    // Deploying re-announces nothing: the bare number is pinned to the fix current now.
+    const first = await turn();
+    expect(first).not.toContain(ANNOUNCE);
+    expect(first).toContain("already told them");
+    expect([...store.announced(member)]).toEqual([keyFor(9001)]);
+    plan.closedAt = REOPENED_AND_CLOSED;
+    expect(await turn()).toContain(ANNOUNCE);
+  });
+
+  it("does not re-announce when the ledger row is later marked fixed by the plan she announced", async () => {
+    // U17 is a row marked fixed on 2026-11-11; she already told this filing its plan was built.
+    const { turn, store, path } = harness([
+      { ...entry(9002, "2026-11-10T08:00:00Z"), match: { row: "U17" } },
+    ]);
+    writeFileSync(path, JSON.stringify({ [opaqueMemberId(email)]: ["9002 plan 8019@t"] }));
+    const context = await turn();
+    expect(context).not.toContain(ANNOUNCE);
+    expect(context).toContain("already told them");
+    expect([...store.announced(opaqueMemberId(email))]).toEqual(["9002 plan 8019@t"]);
   });
 });
 
@@ -275,7 +351,7 @@ describe("an announcement the member never received (#8211)", () => {
     expect(next.context).toContain(ANNOUNCE);
     expect(next.context).not.toContain("already told them");
     expect(next.received).toContain("event: done");
-    expect([...store.announced(opaqueMemberId(email))]).toEqual([9001]);
+    expect([...store.announced(opaqueMemberId(email))]).toEqual([keyFor(9001)]);
 
     // Delivered once is told once: the turn after carries it as a fact, not an instruction.
     const after = await deliveredTurn();
@@ -289,12 +365,45 @@ describe("the announcement store", () => {
     const store = new FixAnnouncementStore(
       join(mkdtempSync(join(tmpdir(), "fix-announced-")), "fix-announcements.json"),
     );
-    expect(store.record("a", [1, 2])).toBe(true);
-    expect(store.record("a", [2, 3])).toBe(true);
-    expect(store.record("b", [9])).toBe(true);
-    expect([...store.announced("a")]).toEqual([1, 2, 3]);
-    expect([...store.announced("b")]).toEqual([9]);
+    expect(store.record("a", ["1 plan 7@t1", "2 plan 7@t1"])).toBe(true);
+    expect(store.record("a", ["2 plan 7@t1", "3 row U3@2026-12-01"])).toBe(true);
+    expect(store.record("b", ["9 plan 7@t1"])).toBe(true);
+    expect([...store.announced("a")]).toEqual([
+      "1 plan 7@t1",
+      "2 plan 7@t1",
+      "3 row U3@2026-12-01",
+    ]);
+    expect([...store.announced("b")]).toEqual(["9 plan 7@t1"]);
     expect(store.announced("nobody").size).toBe(0);
     expect(store.announced("__proto__").size).toBe(0);
+  });
+
+  it("keeps a second close of the same filing beside the first", () => {
+    const store = new FixAnnouncementStore(
+      join(mkdtempSync(join(tmpdir(), "fix-announced-")), "fix-announcements.json"),
+    );
+    store.record("a", ["1 plan 7@t1"]);
+    store.record("a", ["1 plan 7@t2"]);
+    expect([...store.announced("a")]).toEqual(["1 plan 7@t1", "1 plan 7@t2"]);
+  });
+
+  it("reads a bare number from before #9041, and drops it once a key pins that filing", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "fix-announced-")), "fix-announcements.json");
+    writeFileSync(path, JSON.stringify({ a: [1, 2] }));
+    const store = new FixAnnouncementStore(path);
+    expect([...store.announced("a")]).toEqual([1, 2]);
+    expect(store.record("a", ["1 plan 7@t1", "nonsense", "12", "3 "])).toBe(true);
+    expect([...store.announced("a")]).toEqual([2, "1 plan 7@t1"]);
+  });
+
+  it("reads past an entry that is neither, and will not rewrite a file it read in part", () => {
+    const path = join(mkdtempSync(join(tmpdir(), "fix-announced-")), "fix-announcements.json");
+    writeFileSync(
+      path,
+      JSON.stringify({ a: [1, "junk", -4, "x plan 7@t1", { n: 1 }, "2 row U3@d"] }),
+    );
+    const store = new FixAnnouncementStore(path);
+    expect([...store.announced("a")]).toEqual([1, "2 row U3@d"]);
+    expect(store.record("a", ["3 plan 7@t1"])).toBe(false);
   });
 });

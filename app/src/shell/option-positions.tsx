@@ -1,6 +1,6 @@
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactElement } from "react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import type { DeskPosition } from "../live/desk";
 import {
   type BetaWeightedBook,
@@ -155,6 +155,7 @@ function CloseRow({
   position,
   statement,
   onFilled,
+  onBusy,
   focus,
 }: {
   readonly deskId: string;
@@ -162,6 +163,8 @@ function CloseRow({
   /** The row's Position Statement line, once `/api/trade/option-positions` has answered. */
   readonly statement?: OptionPositionRow;
   readonly onFilled: () => void;
+  /** Called with true while this row's close or roll is in flight, false once it isn't (#9027). */
+  readonly onBusy: (symbol: string, busy: boolean) => void;
   readonly focus?: PositionFocus;
 }): ReactElement {
   const rowRef = useRef<HTMLDivElement>(null);
@@ -206,6 +209,15 @@ function CloseRow({
     (Number.isInteger(parsedCount) && parsedCount >= 1 && parsedCount <= heldCount);
   // Roll as one ticket (#3407 P3 slice 3) — a second row under this one, opened on demand.
   const [rolling, setRolling] = useState(focus?.rollTo !== undefined);
+  const [rollBusy, setRollBusy] = useState(false);
+  // A review or an order in flight, here or in the Roll row: the card keeps this row's key while it
+  // lasts, so a repeat hand-off can't remount it idle and drop the answer (#9027).
+  const inFlight = state.step === "reviewing" || state.step === "submitting" || rollBusy;
+  const symbol = position.symbol;
+  useEffect(() => {
+    onBusy(symbol, inFlight);
+    return () => onBusy(symbol, false);
+  }, [onBusy, symbol, inFlight]);
   const priceId = useId();
   const parsedLimit = Number(limitPrice.trim());
   const draft: OptionDraft = {
@@ -417,6 +429,7 @@ function CloseRow({
           deskId={deskId}
           position={position}
           onFilled={onFilled}
+          onBusy={setRollBusy}
           {...(focus?.rollTo ? { initialTarget: focus.rollTo } : {})}
         />
       ) : null}
@@ -453,6 +466,29 @@ export function OptionPositionsCard({
     enabled: deskId !== "" && (held.length > 0 || Boolean(readError)),
     staleTime: 30_000,
   });
+  // Rows with a review or an order in flight, and the key each row last mounted under (#9027). A
+  // repeat hand-off re-keys an idle row (#8997) but never a busy one: the remount would drop the
+  // in-flight answer and re-enable Close while the first order is still out.
+  const busyRows = useRef(new Set<string>());
+  const rowKeys = useRef(new Map<string, string>());
+  const onBusy = useCallback((symbol: string, busy: boolean) => {
+    if (busy) busyRows.current.add(symbol);
+    else busyRows.current.delete(symbol);
+  }, []);
+  const rowKey = (symbol: string): string => {
+    const kept = rowKeys.current.get(symbol);
+    if (kept !== undefined && busyRows.current.has(symbol)) return kept;
+    // Keyed on the hand-off too: docked, this card is already mounted when a new
+    // ?manage=&rollTo= arrives, and only a remount re-seeds the row's Roll state. The tap
+    // count re-keys a repeat for the same contract (#8997), so a row left on "Sent and
+    // filled." comes back to Close… when the member asks to close it again.
+    const next =
+      focus && focus.occ === symbol
+        ? `${symbol}|${focus.rollTo?.expiration ?? ""}:${focus.rollTo?.strike ?? ""}|${focus.tap ?? 0}`
+        : symbol;
+    rowKeys.current.set(symbol, next);
+    return next;
+  };
   const readFailed =
     statement.data !== undefined &&
     !statement.data.available &&
@@ -488,19 +524,12 @@ export function OptionPositionsCard({
       <div className="tkt-close-rows">
         {held.map((position) => (
           <CloseRow
-            // Keyed on the hand-off too: docked, this card is already mounted when a new
-            // ?manage=&rollTo= arrives, and only a remount re-seeds the row's Roll state. The tap
-            // count re-keys a repeat for the same contract (#8997), so a row left on "Sent and
-            // filled." comes back to Close… when the member asks to close it again.
-            key={
-              focus && focus.occ === position.symbol
-                ? `${position.symbol}|${focus.rollTo?.expiration ?? ""}:${focus.rollTo?.strike ?? ""}|${focus.tap ?? 0}`
-                : position.symbol
-            }
+            key={rowKey(position.symbol)}
             deskId={deskId}
             position={position}
             statement={rowsBySymbol.get(position.symbol)}
             onFilled={refresh}
+            onBusy={onBusy}
             {...(focus && focus.occ === position.symbol ? { focus } : {})}
           />
         ))}

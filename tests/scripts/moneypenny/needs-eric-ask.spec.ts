@@ -55,6 +55,16 @@ const STOP = {
 
 const stated = (body: string) => !missingDecisionCallout({ labels: ["needs-eric"], body });
 const noop = () => undefined;
+// #9091: only a repeat silent stall asks Eric, so the stall-guard fixtures below carry the guard's
+// own comment from the first one; a first stall retries itself and writes no ask.
+const STALLED_ONCE = [
+  {
+    author: { login: "github-actions" },
+    body: "🔇 **Silent stall caught** — earlier\n\nRun: https://run/0",
+    createdAt: "2026-12-07T15:36:00Z",
+  },
+  { createdAt: "2026-12-07T18:00:00Z" },
+];
 
 /** Records every write. */
 const stubGithub = () => {
@@ -362,7 +372,12 @@ describe("the stall guard states what it parks", () => {
     const run = (cmd: string, args: readonly string[]) => {
       calls.push([cmd, ...args]);
       if (args[0] === "issue" && args[1] === "view") {
-        return JSON.stringify({ state: "OPEN", labels: [], comments: [{}], body: "**Ask.**" });
+        return JSON.stringify({
+          state: "OPEN",
+          labels: [],
+          comments: STALLED_ONCE,
+          body: "**Ask.**",
+        });
       }
       if (args[0] === "pr") return "[]";
       return "";
@@ -385,7 +400,12 @@ describe("the stall guard's alarm survives a failed body write", () => {
       if (args.includes("PATCH")) throw new Error("403");
       calls.push([cmd, ...args]);
       if (args[0] === "issue" && args[1] === "view") {
-        return JSON.stringify({ state: "OPEN", labels: [], comments: [{}], body: "**Ask.**" });
+        return JSON.stringify({
+          state: "OPEN",
+          labels: [],
+          comments: STALLED_ONCE,
+          body: "**Ask.**",
+        });
       }
       if (args[0] === "pr") return "[]";
       return "";
@@ -663,7 +683,12 @@ describe("a lane-written ask is answerable by letter", () => {
     const run = (cmd: string, args: readonly string[]) => {
       calls.push([cmd, ...args]);
       if (args[0] === "issue" && args[1] === "view") {
-        return JSON.stringify({ state: "OPEN", labels: [], comments: [{}], body: "**Ask.**" });
+        return JSON.stringify({
+          state: "OPEN",
+          labels: [],
+          comments: STALLED_ONCE,
+          body: "**Ask.**",
+        });
       }
       if (args[0] === "pr") return "[]";
       return "";
