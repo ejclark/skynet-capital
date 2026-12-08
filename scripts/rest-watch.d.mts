@@ -18,7 +18,8 @@ export interface WindowVerdict {
   seen: [number, number];
   peakUsed: number;
   emptyAt: number | null;
-  verdict: "wrong" | "held" | "unread";
+  /** `quiet`: every sample read `used: 0`, a window GitHub never opened (#9142). */
+  verdict: "wrong" | "held" | "unread" | "quiet";
 }
 export interface WatchVerdict {
   verdict: "wrong" | "held" | "unread";
