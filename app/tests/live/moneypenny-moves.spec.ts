@@ -170,6 +170,37 @@ describe("justFiled and the filing moves after a filing", () => {
     expect(justFiled([filed, { role: "user", text: "thanks!" }])).toBeUndefined();
   });
 
+  // #9064: a line said BEFORE the Submit tap ("send it" files nothing since #7935, so she answers in
+  // text and the card waits) is not the member's next words after the filing.
+  it.each(["send it", "yes", "ok", "looks good", "can you reword the title?"])(
+    "still names the issue when the member said %j before tapping Submit",
+    (before) => {
+      expect(
+        justFiled([
+          filed,
+          { role: "mp", text: "Moneypenny · drafted." },
+          { role: "user", text: before },
+          { role: "mp", text: "Moneypenny · tap Submit when it reads right." },
+          { role: "user", text: "submit" },
+          { role: "mp", text: "Moneypenny · filed as issue #42" },
+          { role: "sys", text: "sauron·ops · filed" },
+        ]),
+      ).toBe(42);
+    },
+  );
+
+  it("still ends the moment on words said after the tap, whatever came before it", () => {
+    expect(
+      justFiled([
+        filed,
+        { role: "user", text: "send it" },
+        { role: "user", text: "submit" },
+        { role: "mp", text: "Moneypenny · filed as issue #42" },
+        { role: "user", text: "thanks!" },
+      ]),
+    ).toBeUndefined();
+  });
+
   it("is nothing when the newest card is not filed, or there is no card", () => {
     expect(justFiled([filed, card({ state: "dropped" })])).toBeUndefined();
     expect(justFiled([filed, card({ state: "draft" })])).toBeUndefined();

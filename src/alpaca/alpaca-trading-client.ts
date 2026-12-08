@@ -192,9 +192,11 @@ export class AlpacaTradingClient {
     );
   }
 
-  /** Most-recent orders (any status), newest first — the account's transaction history. */
+  /** Most-recent orders (any status), newest first — the account's transaction history. Read
+   *  nested, so a multi-leg order arrives with its legs beneath it and a reader can tell which
+   *  legs were one spread (`unrollOrderLegs`, #8991); the flat list names no parent. */
   getRecentOrders(limit = RECENT_ORDER_WINDOW): Promise<AlpacaOrder[]> {
-    return this.listOrders({ limit });
+    return this.listOrders({ limit, nested: true });
   }
 
   /**

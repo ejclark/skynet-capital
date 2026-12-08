@@ -1,4 +1,5 @@
 import {
+  chainTapSide,
   isPlayCode,
   navForPlay,
   PLAY_CODES,
@@ -48,5 +49,19 @@ describe("navForPlay / playForNav", () => {
     expect(navForPlay("999")).toEqual(navForPlay("101"));
     expect(isPlayCode("999")).toBe(false);
     expect(isPlayCode("302")).toBe(true);
+  });
+});
+
+describe("chainTapSide (#9060)", () => {
+  it("a bid sells and an ask buys, whatever the rung", () => {
+    expect(chainTapSide("302", "bid")).toBe("sell");
+    expect(chainTapSide("202", "ask")).toBe("buy");
+  });
+
+  it("a bare strike tap trades the way the current option rung does; a stock rung buys", () => {
+    expect(chainTapSide("202")).toBe("sell");
+    expect(chainTapSide("201")).toBe("sell");
+    expect(chainTapSide("302")).toBe("buy");
+    expect(chainTapSide("102")).toBe("buy");
   });
 });
