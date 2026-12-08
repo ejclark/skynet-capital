@@ -4,7 +4,13 @@ import type { PointerEvent, ReactElement } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { myConvictionsKey } from "../live/member-convictions";
 import { useMoneypenny } from "../live/moneypenny";
-import { inFiling, justFiled, latestLine, type Move, movesFor } from "../live/moneypenny-moves";
+import {
+  filingHeldUntil,
+  justFiled,
+  latestLine,
+  type Move,
+  movesFor,
+} from "../live/moneypenny-moves";
 import { isSceneKey } from "../live/moneypenny-scene";
 import { linesOf } from "../live/moneypenny-threads";
 import { formatTranscript, type MpMessage } from "../live/moneypenny-types";
@@ -15,6 +21,7 @@ import { DockBox } from "./mp-composer";
 import { goToPlace, Message } from "./mp-message";
 import { useRewind } from "./mp-rewind";
 import { ThreadBar, ThreadIndex } from "./rail-threads";
+import { useRenderAt } from "./use-render-at";
 
 /**
  * MONEYPENNY'S DOCK (#7487 slice 2; the handoff's "Moneypenny is a dock at the bottom that drives the
@@ -399,6 +406,10 @@ export function MoneypennyDock(): ReactElement {
   // (DESKLESS_TOOLS in src/companion/companion-tools.ts), so without one "Add to issue #N" could
   // only draft a second, new issue (#9063).
   const filedNow = companionEnabled && connected ? justFiled(messages) : undefined;
+  // `inFiling` read against the clock here, since the hold ends on the clock, not on a store change:
+  // `useRenderAt` re-renders the dock when it does (#9194).
+  const heldUntil = thread === undefined ? filingHeldUntil(messages) : undefined;
+  useRenderAt(heldUntil);
   const moves = movesFor({
     busy,
     inThread: thread !== undefined,
@@ -410,7 +421,7 @@ export function MoneypennyDock(): ReactElement {
     gameMaster,
     inScene: isSceneKey(thread?.key),
     ...(filedNow !== undefined ? { justFiled: filedNow } : {}),
-    filing: thread === undefined && inFiling(messages),
+    filing: heldUntil !== undefined && Date.now() < heldUntil,
   });
   // A parked card's exits go on the card; the row keeps everything else (#7614).
   const parkedCard = draft || view || followup || research;
