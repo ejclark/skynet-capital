@@ -4,6 +4,7 @@ import { type ReactElement, useState } from "react";
 import { fetchControls, postControlAction } from "../live/controls";
 import { botControlRequest, fetchSettings, type OwnedAccount } from "../live/settings";
 import { InlineResult } from "../ui";
+import { type BotStanding, botStanding } from "./bot-standing";
 
 /**
  * YOUR BOTS, IN THE MEMBER MENU (#7673, shape B). On a phone, 4 blind members could not pause a bot
@@ -36,42 +37,10 @@ export function switchableBots(accounts: readonly OwnedAccount[]): readonly Owne
   return accounts.filter((a) => a.kind === "bot" && a.suspended !== undefined);
 }
 
-/**
- * What the row says the bot is doing — the strictest hold wins (#8999). "Trading" is a claim that
- * the bot places orders, so it is said only when nothing holds it: its own suspend or the fleet
- * hold ("Suspended"), its owner's watch only ("Watching", places nothing, exits included), or its
- * owner's stop opening or a tripped breaker ("Exits only", still sells what it holds). The words
- * are the Bots screen's own (src/server/ops-status-service.ts `botStanding`), so the two surfaces
- * never disagree about one bot. The two holds only the bots process knows, the house mode and the
- * readiness gate, ride the settings row as `watching` (#9018), so a house that only watches never
- * reads "Trading" here while the Bots screen says it places nothing. Until the bots process has
- * reported a bot's standing (30 s or more after either process restarts), the row says
- * "Not reported" in the Bots screen's words (#9084): "Trading" is a claim, and nothing backs it yet.
- */
-type BotRowState =
-  | { readonly kind: "suspended"; readonly why?: string }
-  | { readonly kind: "watching"; readonly why: string }
-  | { readonly kind: "exits"; readonly why: string }
-  | { readonly kind: "unreported"; readonly why: string }
-  | { readonly kind: "trading" };
-
-/** The server's words lead lowercase (they follow "watching: " on the Bots screen); a note leads capitalised. */
-const sentence = (words: string): string => words.charAt(0).toUpperCase() + words.slice(1);
-
-function botRowState(bot: OwnedAccount, fleetSuspended: boolean): BotRowState {
-  if (bot.suspended === true) return { kind: "suspended" };
-  if (fleetSuspended) return { kind: "suspended", why: "Held by the fleet-wide suspend" };
-  if (bot.watching) return { kind: "watching", why: sentence(bot.watching) };
-  if (bot.settings?.watchOnly) return { kind: "watching", why: "Its owner set it to watch only" };
-  // The server sends the whole phrase ("the daily-loss breaker", src/alerts/bot-watch.ts), as
-  // bot-switch.tsx prints it; wrapping it again doubled the words (#9017).
-  if (bot.breaker) return { kind: "exits", why: `Held by ${bot.breaker}` };
-  if (bot.settings?.holdOpens) return { kind: "exits", why: "Its owner stopped new positions" };
-  if (bot.standingUnreported) return { kind: "unreported", why: "Standing not reported yet" };
-  return { kind: "trading" };
-}
-
-const MARKS: Record<BotRowState["kind"], { mark: string; word: string; tone: string }> = {
+/** The mark and word for what a row's bot is doing. Which state it is comes from `botStanding`
+ *  (bot-standing.ts), the rule the Settings account card's switch reads too, so the two never
+ *  disagree about one bot (#9198). */
+const MARKS: Record<BotStanding["kind"], { mark: string; word: string; tone: string }> = {
   suspended: { mark: "■", word: "Suspended", tone: "halted" },
   watching: { mark: "◐", word: "Watching", tone: "held" },
   exits: { mark: "◐", word: "Exits only", tone: "held" },
@@ -79,7 +48,7 @@ const MARKS: Record<BotRowState["kind"], { mark: string; word: string; tone: str
   trading: { mark: "●", word: "Trading", tone: "on" },
 };
 
-function StateMark({ state }: { readonly state: BotRowState }): ReactElement {
+function StateMark({ state }: { readonly state: BotStanding }): ReactElement {
   const { mark, word, tone } = MARKS[state.kind];
   return (
     <span className={`mm-bot-state mm-bot-state--${tone}`}>
@@ -99,7 +68,7 @@ function BotRow({
   readonly busy: boolean;
   readonly onFlip: (bot: OwnedAccount) => void;
 }): ReactElement {
-  const state = botRowState(bot, fleetSuspended);
+  const state = botStanding(bot, fleetSuspended);
   return (
     <li className="mm-bot">
       <span className="mm-bot-who">
