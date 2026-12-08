@@ -62,6 +62,9 @@ describe("visibleOutcome — the pure silent-stall decision", () => {
 // #3959 slice 1 — a reply-resumed run starts on an issue that ALREADY holds a receipt, a question
 // and an answer, so "more than one comment" would vouch for a session that said nothing at all.
 // `since` moves the starting line to the reply that woke the lane.
+// The build session's identity as `gh issue view` prints it (the App's bot, `[bot]` dropped).
+const LANE = { login: "skynet-envoy" };
+
 describe("visibleOutcome — the resumed run's baseline (`since`)", () => {
   const reply = "2026-10-05T02:00:00Z";
   const resumed = (comments: Array<{ createdAt: string }>) =>
@@ -84,10 +87,20 @@ describe("visibleOutcome — the resumed run's baseline (`since`)", () => {
   it("is visible once the resumed session says something beyond its receipt", () => {
     const andMore = [
       { createdAt: reply },
-      { createdAt: "2026-10-05T02:00:30Z" },
-      { createdAt: "2026-10-05T02:05:00Z" },
+      { author: LANE, createdAt: "2026-10-05T02:00:30Z" },
+      { author: LANE, createdAt: "2026-10-05T02:05:00Z" },
     ];
     expect(visibleOutcome(resumed(andMore), false)).toBe(true);
+  });
+
+  // #9160: only the session's own comments count after the baseline.
+  it("is still silent when a second member reply lands beside the receipt", () => {
+    const replyAgain = [
+      { createdAt: reply },
+      { author: LANE, createdAt: "2026-10-05T02:00:30Z" },
+      { author: { login: "ejclark" }, createdAt: "2026-10-05T02:03:00Z" },
+    ];
+    expect(visibleOutcome(resumed(replyAgain), false)).toBe(false);
   });
 
   it("still honours the PR and terminal-label signals on a resumed run", () => {
@@ -245,6 +258,60 @@ describe("silenceSince — a retry's silence is counted from the first stall", (
   });
 });
 
+// #9160: #9027 and #9041 carried a hand-retry note between the stall and the retry's receipt, and
+// counting every comment after the stall read that pair as the session saying more.
+describe("visibleOutcome — after a stall, only the build session's own comments count", () => {
+  const stall = { author: GUARD, body: stallNote("https://run/1"), createdAt: T(15) };
+  const receipt = { author: LANE, body: "A fresh build session has started", createdAt: T(17) };
+  const read = (comments: Record<string, unknown>[]) =>
+    visibleOutcome({
+      state: "open",
+      labels: [],
+      comments,
+      commentCount: comments.length,
+      since: silenceSince(comments, undefined),
+    });
+
+  it("a hand-retry note plus a receipt-only retry reads as silent", () => {
+    const handRetry = {
+      author: { login: "ejclark" },
+      body: "**Retrying the build once: the ask to Eric had an evident answer.**",
+      createdAt: T(16),
+    };
+    expect(read([stall, handRetry, receipt])).toBe(false);
+  });
+
+  it("Moneypenny's scripted notes on the session's own identity do not count", () => {
+    const queued = {
+      author: LANE,
+      body: "Queued.\n\n<!-- moneypenny:queued -->",
+      createdAt: T(16),
+    };
+    const held = {
+      author: { login: "skynet-envoy[bot]" },
+      body: "⏸ held\n\n<!-- moneypenny:retry-held day=2026-12-07 -->",
+      createdAt: T(18),
+    };
+    expect(read([stall, queued, receipt, held])).toBe(false);
+  });
+
+  it("a stranger's comment does not count, even one that looks like the session's", () => {
+    const stranger = { author: { login: "stranger" }, body: "PR is up", createdAt: T(18) };
+    expect(read([stall, receipt, stranger])).toBe(false);
+  });
+
+  it("is visible when the retry itself says more, on the App or the job-token fallback", () => {
+    const more = { author: LANE, body: "Shipped in #1", createdAt: T(18) };
+    expect(read([stall, receipt, more])).toBe(true);
+    const fallback = {
+      author: { login: "github-actions[bot]" },
+      body: "PR is up",
+      createdAt: T(18),
+    };
+    expect(read([stall, receipt, fallback])).toBe(true);
+  });
+});
+
 describe("priorStallRuns — the guard's memory of earlier stalls", () => {
   it("is empty on an issue the guard never commented on", () => {
     expect(priorStallRuns([{ body: "🛠️ A build session has started" }])).toEqual([]);
@@ -339,6 +406,30 @@ describe("guardFeedbackOutcome — a first stall retries, a second asks Eric", (
     expect(out).toMatchObject({ visible: false, retry: false });
     expect(added(calls)).toEqual(["needs-eric"]);
     expect(calls.some((c) => c.includes("PATCH"))).toBe(true);
+    const note = posted(calls)[0] ?? "";
+    expect(note).toContain("https://run/1");
+    expect(note).toContain("https://run/2");
+  });
+
+  it("on a second stall with a hand-retry note between, still asks Eric (#9160)", () => {
+    const { calls, run } = github({
+      state: "OPEN",
+      labels: [{ name: "feedback" }, { name: "ready" }],
+      comments: [
+        receipt,
+        { author: GUARD, body: stallNote("https://run/1"), createdAt: T(15) },
+        { author: { login: "ejclark" }, body: "Retrying the build once.", createdAt: T(16) },
+        retryReceipt,
+      ],
+      body: "**Ask.**",
+    });
+    const out = guardFeedbackOutcome(7, "https://run/2", undefined, {
+      run,
+      ensure: () => undefined,
+    });
+
+    expect(out).toMatchObject({ visible: false, retry: false });
+    expect(added(calls)).toEqual(["needs-eric"]);
     const note = posted(calls)[0] ?? "";
     expect(note).toContain("https://run/1");
     expect(note).toContain("https://run/2");
