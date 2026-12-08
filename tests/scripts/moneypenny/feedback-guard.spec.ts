@@ -1,5 +1,8 @@
 import {
+  guardFeedbackOutcome,
   interactiveHandoff,
+  priorStallRuns,
+  silenceSince,
   stallGuardComment,
   visibleOutcome,
 } from "../../../scripts/moneypenny/feedback-guard.mjs";
@@ -180,17 +183,179 @@ describe("visibleOutcome — needs-session is not a stall alibi", () => {
 });
 
 describe("stallGuardComment — the comment this guard posts", () => {
-  it("names the issue's own lease-release command so a retry is one command away", () => {
+  it("on a first stall, says the lane retries once by itself and asks no one", () => {
     const body = stallGuardComment(1234, "https://example.com/run/1");
     expect(body).toContain("claim/feedback-1234");
-    expect(body).toContain("--release feedback-1234");
-    expect(body).toContain("https://example.com/run/1");
+    expect(body).toContain("Run: https://example.com/run/1");
     expect(body).toContain("#1028");
+    expect(body).toMatch(/Retrying once/);
+    expect(body).not.toContain("needs-eric");
+  });
+
+  it("on a repeat stall, lists every silent run and names the lease-release command", () => {
+    const body = stallGuardComment(1234, "https://example.com/run/2", [
+      "https://example.com/run/1",
+    ]);
+    expect(body).toContain("--release feedback-1234");
+    expect(body).toContain("needs-eric");
+    expect(body).toContain("1. https://example.com/run/1");
+    expect(body).toContain("2. https://example.com/run/2");
+    // The `Run:` line is what the next stall's count reads — present on both endings.
+    expect(priorStallRuns([{ author: { login: "github-actions" }, body }])).toEqual([
+      "https://example.com/run/2",
+    ]);
   });
 
   it("degrades gracefully with no run URL rather than printing 'undefined'", () => {
     const body = stallGuardComment(5, undefined);
     expect(body).not.toContain("undefined");
     expect(body).toContain("No run URL was available");
+  });
+});
+
+// #9091: a first silent stall took the guard's own predicted answer (retry) only after Eric said so
+// — seven fast-track bugs sat in needs-eric on 2026-12-07, four for 7h and three for 13 days.
+const GUARD = { login: "github-actions" };
+const stallNote = (run: string) => `🔇 **Silent stall caught** — the session\n\nRun: ${run}\n\n---`;
+const T = (h: number) => `2026-12-07T${String(h).padStart(2, "0")}:00:00.000Z`;
+
+describe("silenceSince — a retry's silence is counted from the first stall", () => {
+  const stall = { author: GUARD, body: stallNote("https://run/1"), createdAt: T(15) };
+
+  it("leaves `since` alone when the guard never commented", () => {
+    expect(silenceSince([{ createdAt: T(10) }], undefined)).toBeUndefined();
+    expect(silenceSince([], T(9))).toBe(T(9));
+  });
+
+  it("moves the baseline to the newest stall comment", () => {
+    expect(silenceSince([stall], undefined)).toBe(T(15));
+    expect(silenceSince([stall], T(9))).toBe(T(15));
+  });
+
+  it("keeps a resumed run's reply timestamp when the reply came after the stall", () => {
+    expect(silenceSince([stall], T(18))).toBe(T(18));
+  });
+
+  it("a retry that posted only its receipt after the stall reads as silent", () => {
+    const comments = [{ createdAt: T(9) }, stall, { createdAt: T(17) }];
+    const since = silenceSince(comments, undefined);
+    expect(visibleOutcome({ state: "open", labels: [], comments, commentCount: 3, since })).toBe(
+      false,
+    );
+  });
+});
+
+describe("priorStallRuns — the guard's memory of earlier stalls", () => {
+  it("is empty on an issue the guard never commented on", () => {
+    expect(priorStallRuns([{ body: "🛠️ A build session has started" }])).toEqual([]);
+    expect(priorStallRuns(undefined)).toEqual([]);
+  });
+
+  it("reads each earlier stall's run URL, oldest first", () => {
+    const comments = [
+      { author: GUARD, body: stallNote("https://run/1") },
+      { author: { login: "ejclark" }, body: "retry please" },
+      { author: { login: "github-actions[bot]" }, body: stallNote("https://run/2") },
+    ];
+    expect(priorStallRuns(comments)).toEqual(["https://run/1", "https://run/2"]);
+  });
+
+  it("counts a stall comment that carried no run URL, as an empty entry", () => {
+    const body = "🔇 **Silent stall caught** — x\n\nNo run URL was available to this guard step.";
+    expect(priorStallRuns([{ author: GUARD, body }])).toEqual([""]);
+  });
+
+  it("ignores the head line pasted by anyone but the guard (the repo is public)", () => {
+    expect(
+      priorStallRuns([{ author: { login: "stranger" }, body: stallNote("https://x") }]),
+    ).toEqual([]);
+  });
+});
+
+describe("guardFeedbackOutcome — a first stall retries, a second asks Eric", () => {
+  const github = (view: Record<string, unknown>) => {
+    const calls: string[][] = [];
+    const run = (cmd: string, args: readonly string[]) => {
+      calls.push([cmd, ...args]);
+      if (args[0] === "issue" && args[1] === "view") return JSON.stringify(view);
+      if (args[0] === "pr") return "[]";
+      return "";
+    };
+    return { calls, run };
+  };
+  const receipt = { author: GUARD, body: "🛠️ A build session has started", createdAt: T(9) };
+  const retryReceipt = { ...receipt, createdAt: T(17) };
+  const added = (calls: string[][]) =>
+    calls.filter((c) => c.includes("--add-label")).map((c) => c[c.length - 1]);
+  const posted = (calls: string[][]) =>
+    calls.filter((c) => c[2] === "comment").map((c) => c[c.length - 1]);
+
+  it("on a first stall: comments, adds no needs-eric, writes no ask, keeps ready", () => {
+    const { calls, run } = github({
+      state: "OPEN",
+      labels: [{ name: "feedback" }, { name: "ready" }, { name: "in-progress" }],
+      comments: [receipt],
+      body: "**Ask.**",
+    });
+    const out = guardFeedbackOutcome(7, "https://run/1", undefined, {
+      run,
+      ensure: () => undefined,
+    });
+
+    expect(out).toMatchObject({ visible: false, retry: true, waitingOnMember: false });
+    expect(added(calls)).toEqual([]);
+    expect(calls.some((c) => c.includes("PATCH"))).toBe(false);
+    expect(posted(calls)).toHaveLength(1);
+    expect(posted(calls)[0]).toMatch(/Retrying once/);
+  });
+
+  it("on a first stall where the session took ready off, puts it back once", () => {
+    const { calls, run } = github({
+      state: "OPEN",
+      labels: [{ name: "feedback" }],
+      comments: [receipt],
+      body: "",
+    });
+    guardFeedbackOutcome(7, "https://run/1", undefined, { run, ensure: () => undefined });
+    expect(added(calls)).toEqual(["ready"]);
+  });
+
+  it("on a second stall: asks Eric as before, with both run links", () => {
+    const { calls, run } = github({
+      state: "OPEN",
+      labels: [{ name: "feedback" }, { name: "ready" }],
+      comments: [
+        receipt,
+        { author: GUARD, body: stallNote("https://run/1"), createdAt: T(15) },
+        retryReceipt,
+      ],
+      body: "**Ask.**",
+    });
+    const out = guardFeedbackOutcome(7, "https://run/2", undefined, {
+      run,
+      ensure: () => undefined,
+    });
+
+    expect(out).toMatchObject({ visible: false, retry: false });
+    expect(added(calls)).toEqual(["needs-eric"]);
+    expect(calls.some((c) => c.includes("PATCH"))).toBe(true);
+    const note = posted(calls)[0] ?? "";
+    expect(note).toContain("https://run/1");
+    expect(note).toContain("https://run/2");
+  });
+
+  it("a visible build is still left alone, first stall or not", () => {
+    const { calls, run } = github({
+      state: "OPEN",
+      labels: [{ name: "next-slice" }],
+      comments: [receipt],
+      body: "",
+    });
+    const out = guardFeedbackOutcome(7, "https://run/1", undefined, {
+      run,
+      ensure: () => undefined,
+    });
+    expect(out.visible).toBe(true);
+    expect(posted(calls)).toEqual([]);
   });
 });

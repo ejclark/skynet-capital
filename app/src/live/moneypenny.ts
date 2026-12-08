@@ -410,15 +410,6 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     save({});
   };
 
-  /** The issue the last draft filed as, handed over by the lane's `filed` (#8673). */
-  let filedAs: { readonly number: number; readonly url?: string } | undefined;
-  /** The issue the lane last filed as, once: read and cleared, so no later tap reuses it. */
-  const takeFiled = () => {
-    const as = filedAs;
-    filedAs = undefined;
-    return as;
-  };
-
   /** The newest filing card still waiting in conversation `key` (a thread's key, or the main one). */
   const draftCardAt = (key: string | undefined): number =>
     get().messages.findLastIndex(
@@ -466,8 +457,14 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     save,
     say,
     system: (line) => append("sys", [line]),
+    // The card on its way says "Filed as #N" the moment GitHub answers, before her line about it
+    // lands, so the screen and the saved thread never hold her "filed" line under an unfiled card
+    // (#8992). The scripted path has no card on its way, and stamps nothing.
     filed: (number, url) => {
-      filedAs = { number, ...(url ? { url } : {}) };
+      const at = get().messages.findLastIndex(
+        (m) => m.role === "draft" && m.filing?.state === "sending",
+      );
+      stampCard(at, { state: "filed", number, ...(url ? { url } : {}) });
       set({ filedSeq: get().filedSeq + 1, draft: undefined });
     },
     beat: () => sleep(timing.opsMs),
@@ -559,16 +556,20 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
       // and the GitHub call take seconds): a second "submit" in that window used to find the draft
       // still parked and file it again — one tap filed #7494–#7497, four copies in one second
       // (2026-11-12). A failed filing parks the same draft again, so "submit" still retries it.
+      // The card says "Filing now" in that same tick (#8992), never "Not filed" over a tap in
+      // flight; the lane's `filed` stamps it filed, and a failure gives it back its draft state.
       const before = get().filedSeq;
       const at = draftCardAt(parkedIn);
-      set({ draft: undefined, streaming: true, ...tap("Submit") });
+      set({ draft: undefined, streaming: true });
+      stampCard(at, { state: "sending" });
       try {
         await lane.sendDraft(draft);
       } finally {
-        set({ streaming: false, tapped: undefined });
-        const as = takeFiled();
-        if (get().filedSeq === before) set({ draft });
-        else if (as) stampCard(at, { state: "filed", ...as });
+        set({ streaming: false });
+        if (get().filedSeq === before) {
+          stampCard(at, { state: "draft" });
+          set({ draft });
+        }
       }
       return true;
     }

@@ -164,6 +164,10 @@ export interface ProblemFix {
   readonly problem: string;
   /** The first screen the ledger says the problem showed up on; absent for a plan-only match. */
   readonly tryAt?: KnownProblemScreen;
+  /** Which fix this is (#9041): the plan and the time it closed built (`plan 8500@<closed_at>`),
+   *  or the row and the day it was marked fixed (`row U3@2026-11-30`). The announcement record
+   *  keys on it, so a plan reopened and closed built again is a new fix to tell, not an old one. */
+  readonly event: string;
 }
 
 /**
@@ -205,16 +209,21 @@ export function fixFor(
   if (!match || Number.isNaN(filed)) return undefined;
   const row = match.row ? knownProblem(match.row) : undefined;
   const filedDay = new Date(filed).toISOString().slice(0, 10);
-  const rowFixedSince =
-    row?.state === "fixed" && row.fixedOn !== undefined && row.fixedOn > filedDay;
-  const planBuiltSince = fixPlansFor(match).some((plan) => {
-    const builtAt = Date.parse(planBuiltAt(plan) ?? "");
-    return !Number.isNaN(builtAt) && builtAt > filed;
+  const rowFixedOn =
+    row?.state === "fixed" && row.fixedOn !== undefined && row.fixedOn > filedDay
+      ? row.fixedOn
+      : undefined;
+  const planBuilt = fixPlansFor(match).flatMap((plan) => {
+    const at = planBuiltAt(plan);
+    const builtAt = Date.parse(at ?? "");
+    return at && !Number.isNaN(builtAt) && builtAt > filed ? [`plan ${plan}@${at}`] : [];
   });
-  if (!(rowFixedSince || planBuiltSince)) return undefined;
+  const event = row && rowFixedOn ? `row ${row.id}@${rowFixedOn}` : planBuilt[0];
+  if (!event) return undefined;
   const tryAt = row?.screens[0];
   return {
     problem: row ? row.problem : `plan #${match.plan}`,
     ...(tryAt ? { tryAt } : {}),
+    event,
   };
 }

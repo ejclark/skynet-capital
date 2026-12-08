@@ -3,6 +3,7 @@ import {
   batchSize,
   decide,
   feedbackPile,
+  judgeablePile,
   main,
   pickCandidates,
   pullableCount,
@@ -165,6 +166,67 @@ describe("the pile of feedback waiting for ready (#8037 slice 2)", () => {
 
   it("reads an age it was not given as unknown, never as old", () => {
     expect(feedbackPile([issue(6)], NOW)).toEqual({ unready: 1, oldestDays: null, piled: false });
+  });
+});
+
+describe("the part of the pile a flip could judge (#9044)", () => {
+  // 25 unready feedback issues: 3 judgeable, 22 a flip would never list.
+  const mostlyStuck = () => [
+    issue(500, { ageDays: 2 }),
+    issue(501, { ageDays: 3 }),
+    issue(502, { ageDays: 4 }),
+    ...Array.from({ length: 10 }, (_, i) => issue(510 + i, { ageDays: 40, blockedBy: 1 })),
+    ...Array.from({ length: 6 }, (_, i) =>
+      issue(530 + i, { ageDays: 30, subs: { total: 2, completed: 1 } }),
+    ),
+    ...Array.from({ length: 6 }, (_, i) => issue(540 + i, { ageDays: 20 })),
+  ];
+  const refused = new Set([540, 541, 542, 543, 544, 545]);
+
+  it("is not piled when most of a big, old pile is blocked, a parent, or refused", () => {
+    const rows = mostlyStuck();
+    const pile = feedbackPile(rows, NOW);
+    expect(pile).toMatchObject({ unready: 25, oldestDays: 40, piled: true });
+    expect(judgeablePile(rows, pile, { refused, now: NOW })).toEqual({
+      unready: 25,
+      oldestDays: 40,
+      judgeable: 3,
+      judgeableOldestDays: 4,
+      piled: false,
+    });
+  });
+
+  it("is piled once the judgeable part alone passes 20, and not at 20", () => {
+    const over = [...mostlyStuck(), ...Array.from({ length: 18 }, (_, i) => issue(600 + i))];
+    const pileOver = feedbackPile(over, NOW);
+    expect(judgeablePile(over, pileOver, { refused, now: NOW })).toMatchObject({
+      judgeable: 21,
+      piled: true,
+    });
+    const at = over.slice(0, -1);
+    expect(judgeablePile(at, feedbackPile(at, NOW), { refused, now: NOW })).toMatchObject({
+      judgeable: 20,
+      piled: false,
+    });
+  });
+
+  it("is piled when a judgeable issue has waited over 14 days, never for an old blocked one", () => {
+    const rows = [...mostlyStuck(), issue(700, { ageDays: 15 })];
+    expect(judgeablePile(rows, feedbackPile(rows, NOW), { refused, now: NOW })).toMatchObject({
+      judgeable: 4,
+      judgeableOldestDays: 15,
+      piled: true,
+    });
+  });
+
+  it("reads an age it was not given as unknown, never as old, and skips a plan without feedback", () => {
+    const rows = [issue(701), issue(702, { labels: ["plan"], idleDays: 30, ageDays: 90 })];
+    const pile = { unready: 30, oldestDays: 90, piled: true };
+    expect(judgeablePile(rows, pile, { now: NOW })).toMatchObject({
+      judgeable: 1,
+      judgeableOldestDays: null,
+      piled: false,
+    });
   });
 });
 
@@ -377,6 +439,32 @@ describe("the CLI", () => {
       readFeedback: () => [issue(410, { ageDays: 15 }), issue(411, { ageDays: 1 })],
     });
     expect(JSON.parse(main(["--json"], io))).toMatchObject({ due: true, issues: [50, 410, 411] });
+  });
+
+  it("is not due with the lanes fed when the pile is mostly blocked: refusals read, plans not", () => {
+    const stuck = [
+      issue(800, { ageDays: 1 }),
+      ...Array.from({ length: 24 }, (_, i) => issue(810 + i, { ageDays: 30, blockedBy: 1 })),
+    ];
+    const { io, reads } = seams({
+      readReady: () => [readyIssue(1), readyIssue(2), readyIssue(3)],
+      readFeedback: () => stuck,
+    });
+    const out = main([], io);
+    expect(out).toContain("due: false");
+    expect(out).toContain("25 feedback waiting, 1 a flip could judge (oldest 1d");
+    expect(reads).toMatchObject({ refusals: 1, plans: 0 });
+  });
+
+  it("names only starved when the lanes are dry and the pile is mostly blocked", () => {
+    const stuck = [
+      issue(900, { ageDays: 1 }),
+      ...Array.from({ length: 24 }, (_, i) => issue(910 + i, { ageDays: 30, blockedBy: 1 })),
+    ];
+    const { io } = seams({ readFeedback: () => stuck });
+    const v = JSON.parse(main(["--json"], io));
+    expect(v).toMatchObject({ due: true, because: ["starved"], issues: [50, 900] });
+    expect(v.pile).toMatchObject({ unready: 25, judgeable: 1, piled: false });
   });
 
   it("lists a plan that carries feedback once, not twice", () => {

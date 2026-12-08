@@ -189,9 +189,9 @@ reverts.
 - **A spent model limit leaves work unreviewed, not failed.** When the weekly Fable limit is
   spent, every Fable-floor agent dies, and the post-merge audit lists that PR as unreviewed
   (#8496). Re-run it after the reset. Never review it by hand in the orchestrator.
-- **The silent-stall guard adds `needs-eric` to a lane build that ended quietly.** That is not a
-  decision of his: remove it and re-apply `ready` once. A second stall goes to a child. #8494's
-  retry merged within the hour.
+- **The silent-stall guard retries a quiet lane build once by itself (#9091)**, and adds
+  `needs-eric` only when that retry is silent too. Even then it is not a decision of his: the
+  repeat goes to a child. #8494's hand retry merged within the hour.
 
 ## 5. Close
 

@@ -733,3 +733,67 @@ describe("relay — the #8192 close, replayed (#9020)", () => {
     expect(shippedCloseCites(issue8192([closeRow, receipt]))).toBe(null);
   });
 });
+
+// #9144 (2026-12-08). #9093 read "shipped in #N" as nothing left unless that same comment matched
+// the remainder pattern, and the pattern missed how the lanes actually word a sliced close: "one
+// slice remains", "slices 2 and 3 remain", "is the next pickup". #784's bot comment ("slice 4
+// shipped as #4487, one slice remains … slice 5 (#4274) is the next pickup") would have cleared
+// `next-slice` and posted "nothing to relay". And a remainder said in a second comment was never read.
+describe("relay — a shipped close that names slices still to come (#9144)", () => {
+  const closedAt = "2026-12-08T10:00:00Z";
+  const closeRow = { event: "closed", created_at: closedAt } satisfies TimelineRow;
+  const note = (body: string, created_at = "2026-12-08T10:00:01Z") =>
+    ({ event: "commented", created_at, author_association: "OWNER", body }) satisfies TimelineRow;
+  const sliced = (timeline: readonly TimelineRow[]) =>
+    closed({
+      number: 784,
+      title: "Activity: unify on #1211's event bus, not three ad hoc widgets",
+      labels: ["plan", "next-slice"],
+      closedAt,
+      timeline: [...timeline],
+    });
+  const kindFor = (timeline: readonly TimelineRow[]) =>
+    only(routeRelay({ closedWithRemainder: [sliced(timeline)] })).kind;
+
+  const wordings = [
+    "Slice 4 shipped as #4487, one slice remains: slice 5 (#4274) is the next pickup.",
+    "Shipped in #9001, slices remain.",
+    "Slice 1 shipped in #9001; slices 2 and 3 remain.",
+    "Slice 2 landed as #9001 — two slices remaining.",
+    "Slice 2 shipped in #9001. **Next pickup:** slice 3, the stop leg.",
+    "Shipped in #9001; next slice: the stop-limit leg.",
+  ];
+
+  it.each(wordings)("relays %j", (body) => {
+    expect(shippedCloseCites(sliced([closeRow, note(body)]))).toBe(null);
+    expect(kindFor([closeRow, note(body)])).toBe("relay-remainder");
+  });
+
+  it("relays a 'Next slice:' comment that follows a 'Shipped in #N' one", () => {
+    const shipped = note("Shipped in #9001.");
+    const next = note("Next slice: the stop-limit leg.", "2026-12-08T10:00:30Z");
+
+    expect(kindFor([closeRow, shipped, next])).toBe("relay-remainder");
+    expect(kindFor([next, closeRow, shipped])).toBe("relay-remainder");
+  });
+
+  it("still clears a close that says only 'shipped in #N' (#9093 kept)", () => {
+    expect(shippedCloseCites(sliced([closeRow, note("Shipped in #9001.")]))).toBe("#9001");
+    expect(kindFor([closeRow, note("Shipped in #9001. Next pickup: none.")])).toBe(
+      "relay-clear-built",
+    );
+  });
+
+  it("does not read a final slice's 'the remaining 8 files' as slices left (#6880 kept)", () => {
+    const body = "Shipped in #9001 — slice 2, the remaining 8 files.";
+
+    expect(kindFor([closeRow, note(body)])).toBe("relay-clear-built");
+  });
+
+  it("does not let a stranger's remainder comment veto a member's shipped close", () => {
+    const shipped = note("Shipped in #9001.");
+    const stranger = { ...note("Next slice: everything."), author_association: "NONE" };
+
+    expect(kindFor([closeRow, shipped, stranger])).toBe("relay-clear-built");
+  });
+});
