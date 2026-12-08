@@ -418,6 +418,15 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     // The card on its way says "Filed as #N" the moment GitHub answers, before her line about it
     // lands, so the screen and the saved thread never hold her "filed" line under an unfiled card
     // (#8992). The scripted path has no card on its way, and stamps nothing.
+    // The card readied by the tap is saved as on its way only now, as the POST leaves (#9163): a
+    // page closed during the index reads or the coach's shaping pass posted nothing, and reloads as
+    // "Not filed". Found by state, like `filed`, so the scripted path stamps nothing.
+    posting: () => {
+      const at = get().messages.findLastIndex(
+        (m) => m.role === "draft" && m.filing?.state === "preparing",
+      );
+      stampCard(at, { state: "sending" });
+    },
     filed: (number, url) => {
       const at = get().messages.findLastIndex(
         (m) => m.role === "draft" && m.filing?.state === "sending",
@@ -503,10 +512,12 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
       // (2026-11-12). A failed filing parks the same draft again, so "submit" still retries it.
       // The card says "Filing now" in that same tick (#8992), never "Not filed" over a tap in
       // flight; the lane's `filed` stamps it filed, and a failure gives it back its draft state.
+      // The tap stamps `preparing`, not `sending` (#9163): the lane's `posting` makes it `sending`
+      // only as the POST leaves, so a page closed before that reloads as "Not filed", not "Sent".
       const before = get().filedSeq;
       const at = draftCardAt(parkedIn);
       set({ draft: undefined, streaming: true });
-      stampCard(at, { state: "sending" });
+      stampCard(at, { state: "preparing" });
       try {
         await lane.sendDraft(draft);
       } finally {
