@@ -172,12 +172,16 @@ const OLD_DRAFT_ASKS = [
   "\n\n— nothing is filed until you send it.",
 ];
 
-/** A card with a stamp (#8673), without its consent line: the stamp at its foot says where the
- *  filing stands instead, so the card never says "nothing is filed" above "Filed as issue #N". */
+/** A view's, follow-up's or research card's consent line (#7541), written by its own lane. */
+const TAP_ASK = /\n\n— nothing is (?:saved|posted|asked) until you tap\.$/;
+
+/** A card with a stamp (#8673, #9059), without its consent line: the stamp at its foot says where
+ *  the card stands instead, so it never says "nothing is filed" above "Filed as issue #N", or
+ *  "nothing is saved until you tap" above "Handed to your bots". */
 export function settledCard(text: string): string {
   for (const ask of [DRAFT_ASK, ...OLD_DRAFT_ASKS])
     if (text.endsWith(ask)) return text.slice(0, -ask.length);
-  return text;
+  return text.replace(TAP_ASK, "");
 }
 
 /** The intro, three beats: who she is, the open question, and the onboarding steer that fits.

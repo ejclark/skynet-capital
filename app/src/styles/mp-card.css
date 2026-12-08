@@ -58,3 +58,17 @@
   display: inline-block;
   width: 1.4em;
 }
+
+/* A tapped exit while its request runs (#9059, shell/mp-card.tsx): the one button stays on the card,
+   pressed in (its fill and border stepped up, not just tinted) and dimmed only slightly, since it is
+   the answer the member gave; the words "· working…" carry the state. */
+.mp-card-moves .mp-move[data-tapped] {
+  cursor: progress;
+  opacity: 1;
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+.mp-move-busy {
+  font-weight: 400;
+  color: var(--muted);
+}
