@@ -273,6 +273,7 @@ describe("serveSettingsApi bot-control (#738 phase 9b)", () => {
           }),
         } as never,
         readBotsStanding: () => ({
+          polledAt: new Date().toISOString(),
           processMode,
           verdicts,
           suspendedReason: () => null,
@@ -304,8 +305,9 @@ describe("serveSettingsApi bot-control (#738 phase 9b)", () => {
   // #9084: for 30 s or more after either process restarts nothing is reported, and that is said as
   // such, never left to read as "nothing holds it" (which the menu prints as "Trading").
   describe("a bot whose standing is not reported yet is marked so, never left to read as clear", () => {
-    const rowsUnder = async (standing: unknown) => {
+    const rowsUnder = async (standing: unknown, now?: Date) => {
       const config = configWith({
+        ...(now ? { now: () => now } : {}),
         controls: controlsWith([]),
         resolveOwnerIds: () => ["bot-mine", "bot-free", "human-eric"],
         hub: {
@@ -329,12 +331,19 @@ describe("serveSettingsApi bot-control (#738 phase 9b)", () => {
         ]),
       );
     };
-    const read = (processMode: string | undefined, verdicts: unknown[] | undefined) => () => ({
-      processMode,
-      verdicts,
-      suspendedReason: () => null,
-      opensHeldReason: () => null,
-    });
+    const read =
+      (
+        processMode: string | undefined,
+        verdicts: unknown[] | undefined,
+        polledAt: string | undefined = new Date().toISOString(),
+      ) =>
+      () => ({
+        polledAt,
+        processMode,
+        verdicts,
+        suspendedReason: () => null,
+        opensHeldReason: () => null,
+      });
     const live = { id: "bot-free", ready: true, reason: "r", wanted: "live", mode: "live" };
 
     it("the app restarted: no house mode and no verdict yet", async () => {
@@ -363,6 +372,37 @@ describe("serveSettingsApi bot-control (#738 phase 9b)", () => {
 
     it("no bots wire at all is not reported, the Bots screen's own reading", async () => {
       expect((await rowsUnder(undefined))["bot-mine"]).toEqual({
+        watching: undefined,
+        unreported: true,
+      });
+    });
+
+    // #9166: the bridge keeps the last poll forever, so a bots process that died went on reading
+    // "Trading" (or, redeployed to live with no poll landing, "Watching"). Its words age out at the
+    // bridge row's own stale age, 90 s, never a second number.
+    it("a poll older than the bridge's stale age is not reported, whatever it said", async () => {
+      const polledAt = "2026-12-08T15:00:00.000Z";
+      const at = (seconds: number) => new Date(Date.parse(polledAt) + seconds * 1000);
+      const pinned = { id: "bot-mine", ready: false, reason: "r", wanted: "live", mode: "observe" };
+      const freshLive = await rowsUnder(read("live", [pinned, live], polledAt), at(90));
+      expect(freshLive["bot-free"]).toEqual({ watching: undefined, unreported: undefined });
+      expect(freshLive["bot-mine"]).toEqual({
+        watching: "not cleared by its readiness gate",
+        unreported: undefined,
+      });
+      expect(await rowsUnder(read("live", [pinned, live], polledAt), at(91))).toEqual({
+        "bot-mine": { watching: undefined, unreported: true },
+        "bot-free": { watching: undefined, unreported: true },
+        "human-eric": { watching: undefined, unreported: undefined },
+      });
+      const staleObserve = await rowsUnder(read("observe", undefined, polledAt), at(3600));
+      expect(staleObserve["bot-mine"]).toEqual({ watching: undefined, unreported: true });
+    });
+
+    it("a house mode with no poll time this app run is not reported", async () => {
+      expect(
+        (await rowsUnder(() => ({ ...read("live", [live])(), polledAt: undefined })))["bot-free"],
+      ).toEqual({
         watching: undefined,
         unreported: true,
       });
