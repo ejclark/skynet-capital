@@ -8,9 +8,10 @@
 //
 // THE RULE. A plan shipped when any one of three records says a slice was built:
 //   - a sub-issue closed `completed` (not declined, not a duplicate);
-//   - a merged PR whose body says it is a slice of the plan: `Part of #n`, `slice k of #n`, or a
-//     closing keyword on `#n` (feedback-build.md step 7). A PR that only mentions the number is not
-//     a slice (#3624's #3625 and #4200), nor is one that never merged;
+//   - a merged PR in this repo whose body says it is a slice of the plan: `Part of #n`, `slice k of
+//     #n`, or a closing keyword on `#n` (feedback-build.md step 7). A PR that only mentions the
+//     number is not a slice (#3624's #3625 and #4200), nor is one that never merged, nor one merged
+//     in somebody else's repo;
 //   - the plan's state block, posted by a repo member or this repo's bots, names a done slice
 //     (state-block.mjs `doneSlicesOf`). Anyone can comment on this public repo, so a stranger's block
 //     is never read.
@@ -52,10 +53,21 @@ export function mergedSlicePrs(timeline = [], n) {
   for (const row of timeline ?? []) {
     const pr = row?.event === "cross-referenced" ? row.source?.issue : null;
     if (!(pr?.pull_request?.merged_at && pr.number)) continue;
+    if (!fromThisRepo(pr)) continue;
     const body = String(pr.body ?? "");
     if (slice.test(body) || keywordIssuesOf(body).closes.includes(n)) prs.add(pr.number);
   }
   return [...prs].sort((a, b) => a - b);
+}
+
+/** Is this cross-referencing PR one of ours? Anyone can merge a PR in their own repo whose body
+ *  says `Part of ejclark/skynet-capital#n`, and it lands on our timeline like one of ours; REST names
+ *  the source's repo on every row, so a PR from another repo never counts as a slice. */
+function fromThisRepo(pr) {
+  const named =
+    pr?.repository?.full_name ??
+    String(pr?.repository_url ?? "").replace(/^https:\/\/api\.github\.com\/repos\//, "");
+  return !named || String(named).toLowerCase() === REPO.toLowerCase();
 }
 
 /** The done slices the newest trusted state block names, from REST comment rows or the timeline's

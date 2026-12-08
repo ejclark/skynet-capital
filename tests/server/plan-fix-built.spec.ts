@@ -442,7 +442,7 @@ describe("a plan shipped by slice PRs or its state block is built (#9177)", () =
     ).toBe(true);
   });
 
-  it("never reads a state block a stranger posted, nor a PR that only mentions the plan", async () => {
+  it("never reads a state block a stranger posted, a PR that only mentions the plan, or another repo's PR", async () => {
     const block = live8005.find((e) => e.event === "commented" && typeof e.body === "string");
     const mention = {
       event: "cross-referenced",
@@ -454,13 +454,24 @@ describe("a plan shipped by slice PRs or its state block is built (#9177)", () =
         },
       },
     };
+    const foreign = {
+      event: "cross-referenced",
+      source: {
+        issue: {
+          number: 2,
+          body: "Part of ejclark/skynet-capital#8005",
+          repository: { full_name: "drive-by/fork" },
+          pull_request: { merged_at: "2026-11-24T00:00:00Z" },
+        },
+      },
+    };
     const stranger = { ...block, author_association: "NONE", user: { login: "drive-by" } };
     expect(
       await fixedOn({
         state: "closed",
         state_reason: "completed",
         slices: handedOn,
-        timeline: [stranger, mention, closedCompleted],
+        timeline: [stranger, mention, foreign, closedCompleted],
       }),
     ).toBe(false);
   });

@@ -11,6 +11,8 @@ export interface TimelineRow {
     issue?: {
       number?: number;
       body?: string | null;
+      repository?: { full_name?: string } | null;
+      repository_url?: string;
       pull_request?: { merged_at?: string | null };
     };
   };
