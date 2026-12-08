@@ -15,8 +15,9 @@ import { statusWords } from "./feedback-recent";
  *   next line streams and the buttons wait (#8992). Once the tap is gone (a reload drops the
  *   parked draft) the card reads **Not filed**: it never was.
  * - **Filing now**: from the Submit tap until GitHub answers (#8992); a failure gives the card
- *   back its waiting state. A page closed in that window reloads as **Sent**, pointing at the
- *   Journal, since nothing on the device knows whether it landed.
+ *   back its waiting state. A page closed after the POST went out reloads as **Sent**, pointing at
+ *   the Journal, since nothing on the device knows whether it landed; one closed before it (the
+ *   coach's shaping pass, #9163) reloads as **Not filed**, because nothing was posted.
  * - **Filed as issue #N**: the number links to the issue, and the words after it are the same
  *   status words Profile → Feedback shows (`statusWords`, one table), read live from
  *   `GET /api/feedback`, so the card moves with the issue: waiting, up next, being built, shipped.
@@ -33,7 +34,7 @@ export function FilingStamp({ filing }: { readonly filing: CardFiling }): ReactE
   const [mark, words] =
     filing.state === "dropped"
       ? ["✕", "Dropped — nothing was filed"]
-      : filing.state === "sending"
+      : filing.state === "sending" || filing.state === "preparing"
         ? ["◌", "Filing now — sending it to GitHub"]
         : ["○", "Not filed — this draft was never sent"];
   return (

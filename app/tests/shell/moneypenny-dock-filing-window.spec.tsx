@@ -20,6 +20,9 @@ describe("MoneypennyDock — a filing's card while the filing is under way", () 
   // Every case lets the filing lane finish its beats before the next one starts: a lane still in
   // its desk pause would otherwise land her "filed" line in the next case's fresh store.
   afterEach(async () => {
+    // A case that failed early leaves its gates shut; open them so its lane can finish here.
+    open?.();
+    open = undefined;
     await waitFor(() => expect(useMoneypenny.getState().streaming).toBe(false), {
       timeout: 3000,
     });
@@ -27,13 +30,23 @@ describe("MoneypennyDock — a filing's card while the filing is under way", () 
     globalThis.fetch = realFetch;
   });
 
+  /** Opens the current case's coach and POST gates, for `afterEach`. */
+  let open: (() => void) | undefined;
+
   const SSE = { status: 200, headers: { "content-type": "text/event-stream" } };
   const enc = new TextEncoder();
 
   /** A server whose first chat turn drafts one filing. The filing's POST waits on `release()`
-   *  (answering `postStatus`); a later chat turn sends one delta, then stays open until `finish()`. */
-  const serve = (postStatus = 200) => {
+   *  (answering `postStatus`); a later chat turn sends one delta, then stays open until `finish()`.
+   *  With `coachHeld`, the coach is on and its shaping call waits on `releaseCoach()` (#9163);
+   *  `posts()` counts the filing POSTs that went out. */
+  const serve = ({ postStatus = 200, coachHeld = false } = {}) => {
     let release: () => void = () => undefined;
+    let releaseCoach: () => void = () => undefined;
+    const coachGate = new Promise<void>((ok) => {
+      releaseCoach = ok;
+    });
+    let posts = 0;
     const gate = new Promise<void>((ok) => {
       release = ok;
     });
@@ -63,7 +76,10 @@ describe("MoneypennyDock — a filing's card while the filing is under way", () 
         });
         return Promise.resolve(new Response(body, SSE));
       }
+      if (url === "/feedback/coach")
+        return coachGate.then(() => json({ error: "coach unavailable" }, 503));
       if (url === "/api/feedback") {
+        if (init?.body) posts += 1;
         if (init?.body)
           return gate.then(() =>
             postStatus === 200
@@ -73,7 +89,7 @@ describe("MoneypennyDock — a filing's card while the filing is under way", () 
         return Promise.resolve(
           json({
             enabled: true,
-            coachEnabled: false,
+            coachEnabled: coachHeld,
             followupEnabled: false,
             appVersion: "",
             feedbackCount: 0,
@@ -84,7 +100,16 @@ describe("MoneypennyDock — a filing's card while the filing is under way", () 
       }
       return Promise.resolve(new Response("{}", { status: 404 }));
     }) as typeof globalThis.fetch;
-    return { release: () => release(), finish: () => finish() };
+    open = () => {
+      releaseCoach();
+      release();
+    };
+    return {
+      release: () => release(),
+      releaseCoach: () => releaseCoach(),
+      finish: () => finish(),
+      posts: () => posts,
+    };
   };
 
   const draftIt = async () => {
@@ -145,6 +170,7 @@ describe("MoneypennyDock — a filing's card while the filing is under way", () 
     await draftIt();
     fireEvent.click(screen.getByRole("button", { name: "Submit" }));
     await flush();
+    expect(server.posts()).toBe(1);
     // The page closes here: the next load reads this blob into a fresh store.
     const key = Object.keys(localStorage).find((k) => k.startsWith(`${STORAGE_PREFIX}.`)) ?? "";
     const reloaded = load(key.slice(STORAGE_PREFIX.length + 1));
@@ -161,8 +187,33 @@ describe("MoneypennyDock — a filing's card while the filing is under way", () 
     await flush();
   });
 
+  // #9163: the tap used to save the card as on its way before the coach's shaping call, so a page
+  // closed during that call reloaded as "Sent" although nothing had been posted.
+  it("a card saved before the POST went out reloads as 'Not filed', never as 'Sent'", async () => {
+    const server = serve({ coachHeld: true });
+    await draftIt();
+    fireEvent.click(screen.getByRole("button", { name: "Submit" }));
+    await flush();
+    // The coach's shaping call is still open: the tap shows on screen, but nothing has left.
+    expect(card()).toHaveTextContent("Filing now");
+    expect(server.posts()).toBe(0);
+    expect(savedBlob()).not.toContain('"state":"sending"');
+    // The page closes here: the next load reads this blob into a fresh store.
+    const key = Object.keys(localStorage).find((k) => k.startsWith(`${STORAGE_PREFIX}.`)) ?? "";
+    const reloaded = load(key.slice(STORAGE_PREFIX.length + 1));
+    expect(reloaded.messages.find((m) => m.role === "draft")?.filing).toEqual({ state: "draft" });
+    useMoneypenny.setState({ messages: reloaded.messages, draft: undefined });
+    await flush();
+    expect(card()).toHaveTextContent("Not filed — this draft was never sent");
+    expect(card()).not.toHaveTextContent(/Sent, but the page closed/);
+    expect(server.posts()).toBe(0);
+    server.releaseCoach();
+    server.release();
+    await flush();
+  });
+
   it("a failed filing gives the card back its consent line and its Submit button", async () => {
-    const server = serve(500);
+    const server = serve({ postStatus: 500 });
     await draftIt();
     fireEvent.click(screen.getByRole("button", { name: "Submit" }));
     server.release();
