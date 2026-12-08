@@ -102,6 +102,9 @@ export interface MoneypennyState extends Persisted {
   readonly pending?: string;
   /** Bumps on every successful filing — the rail invalidates the gate-bearing queries on it. */
   readonly filedSeq: number;
+  /** Bumps when a hello's ack lifts the ladder gate (#9168) — the rail invalidates the same
+   *  gate-bearing queries a filing does, so the screens stop saying the gate holds. */
+  readonly gateSeq: number;
   /** The side thread the rail is showing (`moneypenny-threads.ts`); undefined = the main
    *  conversation. In memory only: the rail always reopens on the main one after a reload. */
   readonly thread?: MpThread;

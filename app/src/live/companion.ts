@@ -32,12 +32,16 @@ export async function fetchCompanionIndex(): Promise<CompanionIndex> {
 
 /** Tell the server a real message reached the rail — the ladder gate's own evidence, independent
  *  of whether the message routes to a live reply, a scripted one, or a feedback draft. Best
- *  effort: a failed ack costs nothing but a delayed unlock, never the member's own message. */
-export async function ackMoneypennyMessage(): Promise<void> {
+ *  effort: a failed ack costs nothing but a delayed unlock, never the member's own message.
+ *  Resolves true only when the server recorded it, so the screens that read the gate refresh
+ *  then and only then (#9168): a failed ack leaves the gate's own text standing. */
+export async function ackMoneypennyMessage(): Promise<boolean> {
   try {
-    await fetch("/api/companion/ack", { method: "POST", credentials: "same-origin" });
+    const res = await fetch("/api/companion/ack", { method: "POST", credentials: "same-origin" });
+    return res.ok;
   } catch {
     // best-effort — the next message (or a filed issue) still opens the ladder
+    return false;
   }
 }
 

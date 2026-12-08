@@ -46,6 +46,10 @@ import { ThreadBar, ThreadIndex } from "./rail-threads";
 
 const dayOf = (at: number | undefined) => (at ? new Date(at).toDateString() : undefined);
 
+/** The queries that read the ladder gate: the ladder (`learn`), the trade form and the practice
+ *  pick (`plays`, #1119's shared cache), and onboarding's "Meet Moneypenny" step. */
+const GATE_KEYS = ["learn", "plays", "onboarding"] as const;
+
 /** Where a new reply's first line should sit: its entry's top, less a breath of the list's padding. */
 export const anchorTop = (entryTop: number): number => Math.max(0, entryTop - 8);
 
@@ -341,6 +345,7 @@ export function MoneypennyDock(): ReactElement {
   const firstTradeDone = useMoneypenny((s) => s.firstTradeDone === true);
   const companionEnabled = useMoneypenny((s) => s.companionEnabled === true);
   const filedSeq = useMoneypenny((s) => s.filedSeq);
+  const gateSeq = useMoneypenny((s) => s.gateSeq);
   const convictionSeq = useMoneypenny((s) => s.convictionSeq);
   const focusSeq = useMoneypenny((s) => s.focusSeq);
   const send = useMoneypenny((s) => s.send);
@@ -463,9 +468,16 @@ export function MoneypennyDock(): ReactElement {
 
   useEffect(() => {
     if (filedSeq === 0) return;
-    for (const key of ["feedback", "learn", "plays", "onboarding"])
+    for (const key of ["feedback", ...GATE_KEYS])
       void queryClient.invalidateQueries({ queryKey: [key] });
   }, [filedSeq, queryClient]);
+
+  // A hello that lifts the ladder gate refreshes every screen that reads it, the practice pick's
+  // primary action included, without waiting on a tab switch (#9168).
+  useEffect(() => {
+    if (gateSeq === 0) return;
+    for (const key of GATE_KEYS) void queryClient.invalidateQueries({ queryKey: [key] });
+  }, [gateSeq, queryClient]);
 
   // A view saved from her card shows on R&D → Playbooks without a reload.
   useEffect(() => {
