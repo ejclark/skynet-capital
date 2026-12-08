@@ -6,9 +6,19 @@ import {
   streamCompanionTurn,
 } from "./companion";
 import { marketOpenNow } from "./market-session";
-import { answerFor, convictionCardText, createConvictionLane } from "./moneypenny-conviction";
+import {
+  answerFor,
+  CONVICTION_CHIPS,
+  convictionCardText,
+  createConvictionLane,
+} from "./moneypenny-conviction";
 import { createFilingLane, NEVER_MIND, SUBMIT } from "./moneypenny-filing";
-import { createFollowupLane, followupAnswerFor, followupCardText } from "./moneypenny-followup";
+import {
+  createFollowupLane,
+  FOLLOWUP_CHIPS,
+  followupAnswerFor,
+  followupCardText,
+} from "./moneypenny-followup";
 import {
   MINIMIZED_KEY,
   readExpanded,
@@ -18,6 +28,7 @@ import {
 } from "./moneypenny-pane";
 import {
   createResearchAskLane,
+  RESEARCH_ASK_CHIPS,
   researchAnswerFor,
   researchAskCardText,
 } from "./moneypenny-research";
@@ -39,7 +50,13 @@ import {
 } from "./moneypenny-script";
 import { EMPTY, forgetOthers, keyFor, load, type Persisted, persist } from "./moneypenny-storage";
 import { linesOf, type MpThread, withThread } from "./moneypenny-threads";
-import type { CardFiling, MoneypennyState, MpMessage, MpRole } from "./moneypenny-types";
+import type {
+  CardFiling,
+  CardOutcome,
+  MoneypennyState,
+  MpMessage,
+  MpRole,
+} from "./moneypenny-types";
 import { isScreenshotId, SCREENSHOTS_STAY_LINE } from "./mp-screenshots";
 import { fetchOnboarding, type Onboarding } from "./onboarding";
 
@@ -143,6 +160,10 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
    *  member, their open thread and their saved blob all stay (#7307, where one 503 deleted a
    *  member's chat for good). A store not yet bound shows `anon`'s thread meanwhile, as before,
    *  but forgets no one: the next read that answers decides whose chat this device keeps. */
+  /** Whether the server already holds this member's hello — the ladder gate's evidence. Read from
+   *  each bind and set by the first ack that lands, so only the ack that actually lifts the gate
+   *  bumps `gateSeq` (#9168): later messages refresh nothing, and a failed ack refreshes nothing. */
+  let gateRecorded = false;
   const applyBind = (
     read: Onboarding | typeof READ_FAILED,
     carry: readonly MpMessage[] = [],
@@ -178,10 +199,12 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
         });
       }
     }
+    const messaged = ob.steps.some((s) => s.id === "first-message" && s.done);
+    gateRecorded = messaged;
     set({
       connected: ob.account !== undefined,
       firstTradeDone: ob.steps.some((s) => s.id === "first-trade" && s.done),
-      messaged: ob.steps.some((s) => s.id === "first-message" && s.done),
+      messaged,
     });
     return ob;
   };
@@ -407,6 +430,31 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     save({ messages: messages.map((m, i) => (i === at ? { ...m, filing } : m)) });
   };
 
+  /** The newest card waiting in conversation `key`, any kind: the one a parked tap acts on. */
+  const parkedCardAt = (key: string | undefined): number =>
+    get().messages.findLastIndex((m) => m.role === "draft" && m.thread === key);
+
+  /** A tap landed (#9059): stamp what it did on the card's own line, and let go of the tapped
+   *  button in the same write, so the card never shows "working…" above its answer. */
+  const settled = (outcome: CardOutcome) => {
+    const at = parkedCardAt(get().parkedIn);
+    const messages = get().messages;
+    set({ tapped: undefined });
+    if (messages[at]?.role !== "draft") return;
+    save({ messages: messages.map((m, i) => (i === at ? { ...m, outcome } : m)) });
+  };
+
+  /** The member tapped (or typed) a parked card's exit: keep that button on the card, pressed and
+   *  busy, until the request lands (#9059, the filer's own ask on #7541). Set in the same write that
+   *  unparks the card, so there is no tick where the card has no buttons and no busy mark. */
+  const tap = (label: string | undefined) =>
+    label ? { tapped: { label, thread: get().parkedIn } } : {};
+  const labelOf = <A>(
+    chips: readonly { readonly label: string; readonly msg: string }[],
+    of: (msg: string) => A | undefined,
+    answer: A,
+  ) => chips.find((c) => of(c.msg) === answer)?.label;
+
   /** The filing lane — the only thing here that ever files (`moneypenny-filing.ts`). */
   const lane = createFilingLane({
     kind: () => get().kind,
@@ -441,10 +489,11 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
   const views = createConvictionLane({
     say,
     saved: () => set({ convictionSeq: get().convictionSeq + 1 }),
+    settled,
   });
 
   /** The follow-up lane — the only thing here that posts a follow-up (`moneypenny-followup.ts`). */
-  const followups = createFollowupLane({ say });
+  const followups = createFollowupLane({ say, settled });
 
   /** A parked follow-up's exits: "Post the follow-up" or "Not now", exactly. Busy while the post
    *  runs, like a view's tap; a failed or refused post parks the card again for another tap. */
@@ -452,18 +501,22 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     const { followup, parkedIn } = get();
     const answer = followup ? followupAnswerFor(note) : undefined;
     if (!(followup && answer)) return false;
-    set({ followup: undefined, streaming: true });
+    set({
+      followup: undefined,
+      streaming: true,
+      ...tap(labelOf(FOLLOWUP_CHIPS, followupAnswerFor, answer)),
+    });
     try {
       if (!(await followups.act(answer, followup))) set({ followup, parkedIn });
     } finally {
-      set({ streaming: false });
+      set({ streaming: false, tapped: undefined });
     }
     return true;
   };
 
   /** The research lane — the only thing here that puts a question on the research list
    *  (`moneypenny-research.ts`). */
-  const research = createResearchAskLane({ say });
+  const research = createResearchAskLane({ say, settled });
 
   /** A parked research question's exits: "Ask the research desk" or "Not now", exactly. Busy while
    *  the post runs, like a view's tap; a failed post parks the card again for another tap. */
@@ -471,12 +524,16 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     const { researchAsk, parkedIn } = get();
     const asked = researchAsk ? researchAnswerFor(note) : undefined;
     if (!(researchAsk && asked)) return false;
-    set({ researchAsk: undefined, streaming: true });
+    set({
+      researchAsk: undefined,
+      streaming: true,
+      ...tap(labelOf(RESEARCH_ASK_CHIPS, researchAnswerFor, asked)),
+    });
     try {
       const done = await research.act(asked, researchAsk);
       if (!done) set({ researchAsk, parkedIn });
     } finally {
-      set({ streaming: false });
+      set({ streaming: false, tapped: undefined });
     }
     return true;
   };
@@ -493,11 +550,15 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     if (conviction && answer) {
       // Busy while the save and hand-over run, so the composer and chips wait and her answer
       // never lands inside another turn.
-      set({ conviction: undefined, streaming: true });
+      set({
+        conviction: undefined,
+        streaming: true,
+        ...tap(labelOf(CONVICTION_CHIPS, answerFor, answer)),
+      });
       try {
         await views.act(answer, conviction);
       } finally {
-        set({ streaming: false });
+        set({ streaming: false, tapped: undefined });
       }
       return true;
     }
@@ -547,6 +608,7 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     typing: false,
     streaming: false,
     filedSeq: 0,
+    gateSeq: 0,
     convictionSeq: 0,
 
     wake: async (opts) => {
@@ -637,8 +699,14 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
       append("user", [note], ON_SCREEN, screenshots);
       // The ladder gate's whole bar: a real message, said once, regardless of how it routes —
       // ack the server (it records the evidence) and celebrate locally the first time this
-      // member's own onboarding hasn't already marked it done.
-      void ackMoneypennyMessage();
+      // member's own onboarding hasn't already marked it done. The ack that lifts the gate bumps
+      // `gateSeq`, so the screens reading the gate (the practice pick, onboarding, the ladder)
+      // refresh at once instead of on the next tab switch (#9168).
+      void ackMoneypennyMessage().then((recorded) => {
+        if (!recorded || gateRecorded) return;
+        gateRecorded = true;
+        set({ gateSeq: get().gateSeq + 1 });
+      });
       if (!get().messaged) {
         set({ messaged: true });
         append("sys", [MESSAGE_OPS_LINE], "main");
@@ -664,6 +732,7 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     },
 
     reset: () => {
+      gateRecorded = false;
       try {
         localStorage.removeItem(keyFor(get().member ?? "anon"));
       } catch {
@@ -678,6 +747,7 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
         pending: undefined,
         thread: undefined,
         parkedIn: undefined,
+        tapped: undefined,
         typing: false,
         streaming: false,
         companionEnabled: undefined,

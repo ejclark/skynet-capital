@@ -56,6 +56,14 @@ const ACTIVITY_QUIET_AFTER_MS = 24 * 60 * 60 * 1000;
 const secondsAgo = (iso: string, now: Date): number =>
   Math.round((now.getTime() - Date.parse(iso)) / 1000);
 
+/** Whether the bots process's last poll is recent enough to stand for what it says now: the one
+ *  age the bridge row calls healthy, shared so the standing words age out at the same moment the
+ *  panel calls the bridge "attention" (#9166). No poll this app run is never fresh. */
+export function bridgePollFresh(lastPollAt: string | undefined, now: Date): boolean {
+  if (!lastPollAt) return false;
+  return secondsAgo(lastPollAt, now) * 1000 <= BRIDGE_STALE_AFTER_MS;
+}
+
 /** `bridgeLastPollAt` is `undefined` when this app process has recorded no poll yet — either the
  *  bots process hasn't started, or it started before (or long after) this app did; that reads as
  *  `unknown`, not `attention`, since it says nothing about whether the bots app is actually down. */
@@ -75,7 +83,7 @@ export function bridgeSignal(
     };
   }
   const ageS = secondsAgo(bridgeLastPollAt, now);
-  if (ageS * 1000 <= BRIDGE_STALE_AFTER_MS) {
+  if (bridgePollFresh(bridgeLastPollAt, now)) {
     return {
       id: "bridge",
       label: "Controls bridge",
@@ -191,10 +199,28 @@ export type BotStanding = ReturnType<typeof botStanding>;
 
 /** The Bots screen's read (#8254): what the bots process last reported on its `/controls` poll, plus this app's own holds. */
 export interface BotsStandingRead {
+  /** When that poll landed (`lastControlsPollAt`), undefined before the first one this app run.
+   *  The mode and verdicts below are only as current as it: `freshStanding` ages them out. */
+  readonly polledAt: string | undefined;
   readonly processMode: BotMode | undefined;
   readonly verdicts: readonly PersonaGateVerdict[] | undefined;
   readonly suspendedReason: (botId: string) => string | null;
   readonly opensHeldReason: (botId: string) => string | null;
+}
+
+/**
+ * The standing with the bots process's own words dropped once its poll is older than the bridge's
+ * stale age (#9166). The bridge keeps the last report forever, so a bots process that died went on
+ * reading "Trading" on the member menu for a bot placing nothing, and a redeploy to live whose poll
+ * never landed kept reading "Watching". Stale is said the way no poll is: not reported. This app's
+ * own holds (a suspend, stop opening) are its own store's, current whatever the poll's age.
+ */
+export function freshStanding(
+  read: BotsStandingRead | undefined,
+  now: Date,
+): BotsStandingRead | undefined {
+  if (!read || bridgePollFresh(read.polledAt, now)) return read;
+  return { ...read, processMode: undefined, verdicts: undefined };
 }
 
 /** The house mode's words for every bot while it is `observe`: the house switch holds them all. */

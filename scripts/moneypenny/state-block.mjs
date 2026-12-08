@@ -73,16 +73,37 @@ export function pickupLineOf(blockBody) {
  * and live blocks date the later ones (`state "Done 11-10: claim 2a failed…"`, #5482). A label
  * whose text names nothing (`Done: —`, `Done: none yet`) is not a done slice.
  *
+ * NOR IS SLICE ZERO (#9143). A freshly filed plan's block opens with `Done: 0 plan filed from …`
+ * (#8037) or `Done: 0 · plan filed from …` (#8008): filing the plan is the zeroth step, and it
+ * builds nothing. Read as a done slice, a plan whose sub-issues all closed declined would close
+ * `completed` as "shipped" — the state #9075 fixed. A label that goes on to list a real slice
+ * (`0 plan filed · 1 census`) still counts, because slice 1 did land.
+ *
  * The plan-close sweep reads this (#9082): a plan can ship every slice by PR while its sub-issues
  * close declined, and a block naming done slices is the plan's own record that something shipped.
  */
 export function doneSlicesOf(blockBody) {
   const labels = String(blockBody ?? "").matchAll(/^\s*state\s+"done\b[^":]*:\s*([^"]*)"/gim);
-  return [...labels].map((m) => m[1].trim()).filter((text) => !NOTHING_DONE.test(text));
+  return [...labels]
+    .map((m) => m[1].trim())
+    .filter((text) => !(NOTHING_DONE.test(text) || onlySliceZero(text)));
 }
 
 /** Done-label text that names no slice: empty, a dash, or a word saying nothing landed yet. */
 const NOTHING_DONE = /^(?:[-—–.\s]*|\(?\s*(?:none|nothing|n\/?a|tbd)\b.*)$/i;
+
+/**
+ * True when the label opens with slice 0 (`0`, `0 plan filed`, `0 · plan filed`) and names no
+ * numbered slice after it. The later slices are the items after a `·`, `,` or `;` that start with
+ * a number other than zero — `0 · plan filed` splits into `0` and `plan filed`, neither a slice.
+ */
+function onlySliceZero(text) {
+  if (!/^0(?![\d.])/.test(text)) return false;
+  return !text
+    .split(/[·,;]/)
+    .slice(1)
+    .some((item) => /^\s*0*[1-9]/.test(item));
+}
 
 /**
  * A short, stable fingerprint of the state block — how criterion 10 answers "did the slice leave the
