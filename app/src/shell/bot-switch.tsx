@@ -2,6 +2,54 @@ import type { ReactElement } from "react";
 import { useState } from "react";
 import { botControlRequest, breakerResetRequest, type OwnedAccount } from "../live/settings";
 import { InlineResult } from "../ui";
+import { type BotStanding, botStanding } from "./bot-standing";
+
+/**
+ * The card's one sentence about what the bot is doing, from the same rule as the member menu's row
+ * (bot-standing.ts). "Active" is a claim that the bot places orders, so it is said only when no hold
+ * the settings row carries stops it (#9198: under the house mode's watch, the committed default,
+ * the card said "active" while the menu said "Watching"). The breaker's own line below says the
+ * rest of that hold, with its reset.
+ */
+function StandingLine({ standing }: { readonly standing: BotStanding }): ReactElement {
+  switch (standing.kind) {
+    case "trading":
+      return (
+        <span className="bot-switch-line">
+          Autonomous trading is currently <b>active</b> for this bot.
+        </span>
+      );
+    case "suspended":
+      return (
+        <span className="bot-switch-line">
+          Autonomous trading is currently <b>suspended</b> for this bot.
+          {/* `why` is set only for the fleet hold over a bot whose own switch is on. */}
+          {standing.why ? ` ${standing.why} — its own switch is on.` : ""}
+        </span>
+      );
+    case "watching":
+      return (
+        <span className="bot-switch-line">
+          This bot is currently <b>watching</b>: it places no paper orders, exits included.{" "}
+          {standing.why}.
+        </span>
+      );
+    case "exits":
+      return (
+        <span className="bot-switch-line">
+          This bot is currently on <b>exits only</b>: it opens nothing new and still sells what it
+          holds. {standing.why}.
+        </span>
+      );
+    case "unreported":
+      return (
+        <span className="bot-switch-line">
+          This bot's standing is <b>not reported</b> yet: the bots process reports it within about
+          30 seconds of a restart, so this card does not claim it is trading.
+        </span>
+      );
+  }
+}
 
 /**
  * THE OWN-BOT SWITCH (#738 phase 9b) — `/account/bot-control`'s fold-in, on the shell's account
@@ -23,7 +71,7 @@ export function BotSwitch({
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | undefined>();
   if (account.suspended === undefined) return null;
-  const halted = fleetSuspended || account.suspended;
+  const standing = botStanding(account, fleetSuspended);
 
   const reset = async () => {
     setBusy(true);
@@ -58,12 +106,7 @@ export function BotSwitch({
 
   return (
     <div className="bot-switch">
-      <span className="bot-switch-line">
-        Autonomous trading is currently <b>{halted ? "suspended" : "active"}</b> for this bot.
-        {fleetSuspended && !account.suspended
-          ? " Held by the fleet-wide suspend — its own switch is on."
-          : ""}
-      </span>
+      <StandingLine standing={standing} />
       <button
         type="button"
         className={`btn mc-btn${account.suspended ? " btn-primary" : " mc-danger"}`}
