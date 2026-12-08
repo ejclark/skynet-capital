@@ -123,11 +123,20 @@ export function movesFor(s: MoveState): readonly Move[] {
  * The issue the member filed a moment ago in this conversation (#8674): the newest filing card is
  * stamped filed, and the member has said nothing since but the tap that filed it. Their next own
  * words end the moment, and the usual moves come back.
+ *
+ * Only words after the tap count (#9064). Between the card and the tap the member may say anything
+ * ("send it", "looks good", a question about the draft): none of it files since #7935, she answers
+ * in text and the card waits. So the walk back gives up on a line that is not "submit" only until it
+ * has passed the tap; past it, the member's lines are the ones said before the filing.
  */
 export function justFiled(messages: readonly MpMessage[]): number | undefined {
+  let tapped = false;
   for (let i = messages.length - 1; i >= 0; i--) {
     const m = messages[i];
-    if (m?.role === "user" && !SUBMIT.test(m.text.trim())) return undefined;
+    if (m?.role === "user") {
+      if (SUBMIT.test(m.text.trim())) tapped = true;
+      else if (!tapped) return undefined;
+    }
     if (m?.role === "draft") return m.filing?.state === "filed" ? m.filing.number : undefined;
   }
   return undefined;
