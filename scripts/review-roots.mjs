@@ -18,6 +18,14 @@
 // participant-snapshot and participant-card joined in #9167: unrealized P/L, cost basis, day P/L,
 // return and options spendable cash are computed there, and #8084's list had missed them. reduce
 // joined with them: the live reducer books cash, average cost and realized P/L on every fill.
+// #9171 sorted the eleven files the money-pattern search still matched, one read each. Seven make a
+// money figure nothing upstream made: desk-data (per-order realized P/L, option fill scaling),
+// desk-json-view (lot P/L, basis gap, take-profit price), networth-json-view (book totals, windowed
+// return, invested), order-estimate (cost and cash after), position-plain (breakeven, best and worst
+// case), spread-activity (a spread's realized P/L off its legs) and standings-cohort (a cohort's
+// return on cost). Four stay standard: history-record is types, standings-board-view and
+// standings-party subtract or average figures made upstream, and world-transitions differences two
+// stored samples only to decide whether a ceremony fires.
 
 /** Path prefixes where a wrong line costs money, state or access. */
 export const DEEP_ROOTS = [
@@ -46,6 +54,13 @@ export const DEEP_ROOTS = [
   "src/observatory/participant-snapshot",
   "src/observatory/participant-card",
   "src/observatory/reduce",
+  "src/observatory/desk-data",
+  "src/observatory/desk-json-view",
+  "src/observatory/networth-json-view",
+  "src/observatory/order-estimate",
+  "src/observatory/position-plain",
+  "src/observatory/spread-activity",
+  "src/observatory/standings-cohort",
 ];
 
 /** Prefixes that hold no code: research ledgers and digests, and proposal JSON CI already validates. */
