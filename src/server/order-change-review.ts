@@ -161,6 +161,18 @@ export async function reviewOrderChange(
   } catch (error) {
     return [replaceRefusal(error)];
   }
+  return reviewReadOrderChange(client, order, change, config, session);
+}
+
+/** `reviewOrderChange` for a caller that has already read the order — the replace route reads it
+ *  once, for this review and for the close stamp it carries onto the new order (#9197). */
+export async function reviewReadOrderChange(
+  client: AlpacaTradingClient,
+  order: AlpacaOrder,
+  change: OrderChangeRequest,
+  config: DashboardServerConfig,
+  session: Session | undefined,
+): Promise<string[]> {
   if (order.order_class === "mleg" || isOccSymbol(order.symbol)) return [];
   // A change that only shrinks the order is never refused — decided from the order alone, BEFORE
   // the account is read, so a broker hiccup on the account read can never stop a member from

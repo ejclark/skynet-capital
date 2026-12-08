@@ -101,6 +101,9 @@ export interface ReplaceOrderParams {
   readonly limit_price?: number;
   readonly stop_price?: number;
   readonly time_in_force?: "day" | "gtc";
+  /** The NEW order's id of our own. Alpaca generates one when it is not sent, which drops a
+   *  close's `skc1-` stamp (`trading/close-order-id.ts`); the replace route re-stamps (#9197). */
+  readonly client_order_id?: string;
 }
 
 export interface PlaceOrderParams {
@@ -270,6 +273,7 @@ export class AlpacaTradingClient {
       ...(params.limit_price !== undefined ? { limit_price: params.limit_price } : {}),
       ...(params.stop_price !== undefined ? { stop_price: params.stop_price } : {}),
       ...(params.time_in_force !== undefined ? { time_in_force: params.time_in_force } : {}),
+      ...(params.client_order_id ? { client_order_id: params.client_order_id } : {}),
     };
     return ensureOk<AlpacaOrder>(await this.transport.patch(`/v2/orders/${id}`, body));
   }

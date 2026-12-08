@@ -226,6 +226,8 @@ export class WritableFixtureTradingTransport implements AlpacaTradingTransport {
       limit_price: change.limit_price ?? old.limit_price ?? undefined,
       stop_price: change.stop_price ?? old.stop_price ?? undefined,
       position_intent: old.position_intent,
+      // Alpaca's PATCH: "Automatically generated if not sent" — never inherited from the old order.
+      client_order_id: change.client_order_id,
     };
     // The same walls a fresh order meets — a replace that grows a buy past cash is refused, as POST is.
     const refusal = this.refuse(successor);
