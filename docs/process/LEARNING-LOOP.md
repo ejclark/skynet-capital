@@ -173,6 +173,15 @@ Still human: the protected merge (his, by rule), and the *sense* that a child or
 quiet. The wave's audits and child reports surfaced 6 bugs and 2 bottlenecks; the lane fixed
 all 5 fast-track bugs within 2 hours of filing.
 
+**2026-12-07 to 12-08 — the fifth surge**, from 90% of the week left to 95% used at the reset.
+160 PRs merged with 0 reverts, 39 of them member-visible against a call of 25. The Fable limit ran
+out at about 01:05Z, and the rest ran on Opus at max effort, per #8496's call sheet.
+
+| Loop | Stage still by hand | Now automated by |
+|---|---|---|
+| Cloud child sessions after a model limit | sense: 15 cloud children went silent for about 4 hours once Fable ran out, and only a flat usage line showed it | not yet: nothing reports a stalled cloud child to the orchestrator |
+| A deep audit when Fable is spent | act: the orchestrator copied the audit workflow by hand to swap the deep tier to Opus | not yet: #8496's call sheet (a one-time Opus/max rerun in the wrapper) |
+
 ## Starting a new loop
 
 1. Fill fields 1–9 before running anything — if the aim, baseline, prediction, pressure test,
