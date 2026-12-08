@@ -53,8 +53,12 @@ export interface FilingContext {
   readonly say: (lines: readonly string[]) => Promise<void>;
   readonly system: (line: string) => void;
   /** Bumps the store's `filedSeq` so the rail refreshes the gate-bearing queries, and hands over
-   *  the issue it became, so the draft's card can say "Filed as #N" (#8673). */
+   *  the issue it became, so the draft's card can say "Filed as #N" (#8673) — called the moment
+   *  GitHub answers, before her line about it (#8992). */
   readonly filed: (number: number, url?: string) => void;
+  /** Called the moment the POST to GitHub goes out, after every index read and shaping pass, so a
+   *  draft's card is saved as on its way only once something actually left (#9163). */
+  readonly posting: () => void;
   /** The beat before the desk's own word — `timing.opsMs` in the store. */
   readonly beat: () => Promise<void>;
 }
@@ -94,6 +98,7 @@ export function createFilingLane(ctx: FilingContext) {
       await ctx.say([FEEDBACK_OFF]);
       return;
     }
+    ctx.posting();
     const answer = await submitFeedbackRequest({ kind: ctx.kind(), ...draft }).catch((err) => ({
       ok: false as const,
       error: err instanceof Error ? err.message : String(err),
@@ -106,8 +111,10 @@ export function createFilingLane(ctx: FilingContext) {
       return;
     }
     ctx.save({ flow: "idle", note: "", coach: [] });
-    await ctx.say([filedLine(answer.number, draft.title, answer.url)]);
+    // Filed before she says so, never after her beats (#8992): the card's "Filed as #N" is saved
+    // first, so a page closed on her "filed as issue #N" line never reloads it under "Not filed".
     ctx.filed(answer.number, answer.url);
+    await ctx.say([filedLine(answer.number, draft.title, answer.url)]);
     await ctx.beat();
     ctx.system(OPS_LINE);
   };

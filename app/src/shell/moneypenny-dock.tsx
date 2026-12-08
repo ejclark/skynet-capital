@@ -3,10 +3,17 @@ import { useRouter, useRouterState } from "@tanstack/react-router";
 import type { PointerEvent, ReactElement } from "react";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { myConvictionsKey } from "../live/member-convictions";
-import { formatTranscript, type MpMessage, useMoneypenny } from "../live/moneypenny";
-import { inFiling, justFiled, latestLine, type Move, movesFor } from "../live/moneypenny-moves";
+import { useMoneypenny } from "../live/moneypenny";
+import {
+  filingHeldUntil,
+  justFiled,
+  latestLine,
+  type Move,
+  movesFor,
+} from "../live/moneypenny-moves";
 import { isSceneKey } from "../live/moneypenny-scene";
 import { linesOf } from "../live/moneypenny-threads";
+import { formatTranscript, type MpMessage } from "../live/moneypenny-types";
 import { stampTagged } from "../live/page-keys";
 import { taggedKeys, taggedLine, usePromptTags } from "../live/prompt-tags";
 import { cardIndex, ParkedCard } from "./mp-card";
@@ -14,6 +21,7 @@ import { DockBox } from "./mp-composer";
 import { goToPlace, Message } from "./mp-message";
 import { useRewind } from "./mp-rewind";
 import { ThreadBar, ThreadIndex } from "./rail-threads";
+import { useRenderAt } from "./use-render-at";
 
 /**
  * MONEYPENNY'S DOCK (#7487 slice 2; the handoff's "Moneypenny is a dock at the bottom that drives the
@@ -44,6 +52,10 @@ import { ThreadBar, ThreadIndex } from "./rail-threads";
  */
 
 const dayOf = (at: number | undefined) => (at ? new Date(at).toDateString() : undefined);
+
+/** The queries that read the ladder gate: the ladder (`learn`), the trade form and the practice
+ *  pick (`plays`, #1119's shared cache), and onboarding's "Meet Moneypenny" step. */
+const GATE_KEYS = ["learn", "plays", "onboarding"] as const;
 
 /** Where a new reply's first line should sit: its entry's top, less a breath of the list's padding. */
 export const anchorTop = (entryTop: number): number => Math.max(0, entryTop - 8);
@@ -155,11 +167,13 @@ function Conversation({
   readonly onToggle: SizeActions["onToggle"];
   readonly onMinimize: SizeActions["onMinimize"];
   readonly onRestore: SizeActions["onRestore"];
-  /** The parked card's index in `messages` and its exits, drawn on the card (#7614). */
+  /** The parked card's index in `messages` and its exits, drawn on the card (#7614); `tapped`, the
+   *  exit whose request is running (#9059). */
   readonly card: {
     readonly at: number;
     readonly moves: readonly Move[];
     readonly run: (m: Move) => void;
+    readonly tapped?: string;
   };
 }): ReactElement {
   const thread = useMoneypenny((s) => s.thread);
@@ -171,6 +185,7 @@ function Conversation({
   // 0, so the first render anchors too: a page load opens on the start of her latest reply
   const seen = useRef(0);
   const sizeWas = useRef(size);
+  const moved = useRef(0);
   const last = messages.at(-1);
   const expanded = size === "expanded";
   const minimized = size === "minimized";
@@ -190,20 +205,26 @@ function Conversation({
     // a size change re-anchors too: the list's height moved under the member's reading position
     const resized = sizeWas.current !== size;
     sizeWas.current = size;
+    // each write that actually moves the list is counted: the rewind forgets its place on one (#9180)
+    const moveTo = (top: number) => {
+      const was = el.scrollTop;
+      el.scrollTop = top;
+      if (Math.abs(el.scrollTop - was) > 2) moved.current += 1;
+    };
     if ((grew || resized) && last?.role === "mp") {
       const entries = el.querySelectorAll<HTMLElement>(".mp-entry");
       const newest = entries[messages.length - 1];
-      if (newest) el.scrollTop = anchorTop(newest.offsetTop);
+      if (newest) moveTo(anchorTop(newest.offsetTop));
       atEnd.current = false;
       return;
     }
     // the member just sent, or she is typing: their own line and her beat are at the end
-    if (waiting || pending !== undefined) el.scrollTop = el.scrollHeight;
-    else if (grew && atEnd.current) el.scrollTop = el.scrollHeight;
+    if (waiting || pending !== undefined) moveTo(el.scrollHeight);
+    else if (grew && atEnd.current) moveTo(el.scrollHeight);
   }, [messages.length, waiting, pending, size]);
   // ↑ Earlier and the way back (#7542, `mp-rewind.ts`); declared after the anchor, so it measures
-  // the list where the anchor just put it.
-  const rewind = useRewind(list, messages.length, size);
+  // the list where the anchor just put it, and forgets the member's place only when the anchor moved it.
+  const rewind = useRewind(list, thread?.key ?? "", moved);
   const onScroll = () => {
     const el = list.current;
     // a couple of px of slack: fractional layouts rarely land the end on an exact zero
@@ -279,7 +300,15 @@ function Conversation({
       ) : expanded ? (
         <ThreadIndex disabled={busy} />
       ) : null}
-      <div className="mp-list" ref={list} aria-live="polite" onScroll={onScroll} hidden={minimized}>
+      <div
+        className="mp-list"
+        ref={list}
+        aria-live="polite"
+        onScroll={onScroll}
+        hidden={minimized}
+        // focus lands here when ↑ Earlier and the way back are both gone, so Alt+↑/↓ still reach (#9180)
+        tabIndex={-1}
+      >
         {messages.length === 0 && pending === undefined && !waiting ? (
           <p className="mp-convo-empty">
             Ask me anything about the market, your account or this page.
@@ -293,7 +322,7 @@ function Conversation({
             <div key={i} className="mp-entry">
               {day && prev && day !== prev ? <div className="mp-daybreak num">{day}</div> : null}
               {m.role === "draft" && i === card.at ? (
-                <ParkedCard m={m} moves={card.moves} onMove={card.run} />
+                <ParkedCard m={m} moves={card.moves} onMove={card.run} tapped={card.tapped} />
               ) : (
                 <Message m={m} />
               )}
@@ -336,10 +365,15 @@ export function MoneypennyDock(): ReactElement {
   const view = useMoneypenny((s) => parkedHere && s.conviction !== undefined);
   const followup = useMoneypenny((s) => parkedHere && s.followup !== undefined);
   const research = useMoneypenny((s) => parkedHere && s.researchAsk !== undefined);
+  // The exit a member just tapped, while its request runs: it stays on the card (#9059).
+  const tapped = useMoneypenny((s) =>
+    s.tapped !== undefined && s.tapped.thread === s.thread?.key ? s.tapped.label : undefined,
+  );
   const connected = useMoneypenny((s) => s.connected === true);
   const firstTradeDone = useMoneypenny((s) => s.firstTradeDone === true);
   const companionEnabled = useMoneypenny((s) => s.companionEnabled === true);
   const filedSeq = useMoneypenny((s) => s.filedSeq);
+  const gateSeq = useMoneypenny((s) => s.gateSeq);
   const convictionSeq = useMoneypenny((s) => s.convictionSeq);
   const focusSeq = useMoneypenny((s) => s.focusSeq);
   const send = useMoneypenny((s) => s.send);
@@ -368,7 +402,14 @@ export function MoneypennyDock(): ReactElement {
   const busy = waiting || streaming;
   const latest = latestLine(messages);
   // Only the live chat can draft a follow-up on a filing; the scripted path would file a new issue.
-  const filedNow = companionEnabled ? justFiled(messages) : undefined;
+  // And only for a member with a linked account: the server hands draft_followup to no one else
+  // (DESKLESS_TOOLS in src/companion/companion-tools.ts), so without one "Add to issue #N" could
+  // only draft a second, new issue (#9063).
+  const filedNow = companionEnabled && connected ? justFiled(messages) : undefined;
+  // `inFiling` read against the clock here, since the hold ends on the clock, not on a store change:
+  // `useRenderAt` re-renders the dock when it does (#9194).
+  const heldUntil = thread === undefined ? filingHeldUntil(messages) : undefined;
+  useRenderAt(heldUntil);
   const moves = movesFor({
     busy,
     inThread: thread !== undefined,
@@ -380,11 +421,11 @@ export function MoneypennyDock(): ReactElement {
     gameMaster,
     inScene: isSceneKey(thread?.key),
     ...(filedNow !== undefined ? { justFiled: filedNow } : {}),
-    filing: thread === undefined && inFiling(messages),
+    filing: heldUntil !== undefined && Date.now() < heldUntil,
   });
   // A parked card's exits go on the card; the row keeps everything else (#7614).
   const parkedCard = draft || view || followup || research;
-  const cardAt = parkedCard ? cardIndex(messages) : -1;
+  const cardAt = parkedCard || tapped !== undefined ? cardIndex(messages) : -1;
   const rowMoves = cardAt >= 0 ? [] : moves;
 
   // On every page from the first: load the member so her moves read their own facts. `hydrate`, not
@@ -459,9 +500,16 @@ export function MoneypennyDock(): ReactElement {
 
   useEffect(() => {
     if (filedSeq === 0) return;
-    for (const key of ["feedback", "learn", "plays", "onboarding"])
+    for (const key of ["feedback", ...GATE_KEYS])
       void queryClient.invalidateQueries({ queryKey: [key] });
   }, [filedSeq, queryClient]);
+
+  // A hello that lifts the ladder gate refreshes every screen that reads it, the practice pick's
+  // primary action included, without waiting on a tab switch (#9168).
+  useEffect(() => {
+    if (gateSeq === 0) return;
+    for (const key of GATE_KEYS) void queryClient.invalidateQueries({ queryKey: [key] });
+  }, [gateSeq, queryClient]);
 
   // A view saved from her card shows on R&D → Playbooks without a reload.
   useEffect(() => {
@@ -514,7 +562,7 @@ export function MoneypennyDock(): ReactElement {
           onToggle={toggleExpanded}
           onMinimize={minimize}
           onRestore={restore}
-          card={{ at: cardAt, moves: cardAt >= 0 ? moves : [], run }}
+          card={{ at: cardAt, moves: cardAt >= 0 && !tapped ? moves : [], run, tapped }}
         />
         <p className="visually-hidden" aria-live="polite">
           {tagNews}

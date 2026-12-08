@@ -69,7 +69,10 @@ export function bucketOf({ status, stdout = "", stderr = "" }) {
  * A window is `wrong` when REST first read 0 before FALSIFIER_MINUTE; `held` when a sample at or
  * after that minute still had REST left (whether or not a later one read 0); `unread` otherwise —
  * no sample reached that minute, or the first 0 came with no earlier sample past the line to bound
- * it from below (a late start or a gap, #8542), so the log cannot tell. Only the `bucket` asked for
+ * it from below (a late start or a gap, #8542), so the log cannot tell. Overall: any `wrong` wins,
+ * then an `unread` window that could hide one (`blockedBy`, #9066), then any `held`. A window whose
+ * every sample reads `used: 0` is `quiet` — GitHub never opened it — and rules on nothing (#9142).
+ * Only the `bucket` asked for
  * counts (the personal one by default): the App's bucket is not the allowance #8289 measures.
  *
  * @param {ReturnType<typeof toSample>[]} samples
@@ -101,8 +104,12 @@ export function judge(samples, { bucket = "user" } = {}) {
       const firstMinute = minuteOf(sorted[0]);
       const lastMinute = minuteOf(sorted[sorted.length - 1]);
       const emptyMinute = empty ? minuteOf(empty) : null;
+      // No call was made in it: with no window open GitHub reports a sliding `reset` (now + 1h),
+      // so each idle sample keys a window of its own that GitHub never opened (#9142).
+      const quiet = sorted.every((s) => s.core.used === 0);
       let verdict;
-      if (emptyMinute !== null && emptyMinute < FALSIFIER_MINUTE) verdict = "wrong";
+      if (quiet) verdict = "quiet";
+      else if (emptyMinute !== null && emptyMinute < FALSIFIER_MINUTE) verdict = "wrong";
       else if (emptyMinute !== null)
         verdict = before && minuteOf(before) >= FALSIFIER_MINUTE ? "held" : "unread";
       else verdict = lastMinute >= FALSIFIER_MINUTE ? "held" : "unread";
@@ -116,22 +123,40 @@ export function judge(samples, { bucket = "user" } = {}) {
         verdict,
       };
     });
+  // A window the log cannot rule on outranks a held one when it hides a possible `wrong`: it read
+  // 0 at an unbounded minute, or the watch passed through it (any window but the last) without
+  // reading its minute 45. Only the last window, still holding REST where the watch ended, is
+  // just an open end (#9066: a late start on #8289's own window, then a held next hour, read
+  // `held`, the all-clear #8542 set out to remove). A `quiet` window never blocks: it is not a
+  // window at all (#9142). It still counts as a later window, though: a quiet sample proves the
+  // window before it had already reset, so that window's minute 45 passed unread.
+  const blockedBy =
+    windows.find(
+      (w, i) => w.verdict === "unread" && (w.emptyAt !== null || i < windows.length - 1),
+    ) ?? null;
   let verdict = "unread";
   if (windows.some((w) => w.verdict === "wrong")) verdict = "wrong";
-  else if (windows.some((w) => w.verdict === "held")) verdict = "held";
-  return { verdict, bucket, windows, otherBuckets };
+  else if (!blockedBy && windows.some((w) => w.verdict === "held")) verdict = "held";
+  return { verdict, bucket, windows, otherBuckets, blockedBy };
 }
 
 const round = (n) => Math.round(n * 10) / 10;
 
 /** Pure: the verdict as a few lines, the first of which a check-in can quote alone. */
-export function formatVerdict({ verdict, bucket, windows, otherBuckets }) {
+export function formatVerdict({ verdict, bucket, windows, otherBuckets, blockedBy = null }) {
   const wrong = windows.filter((w) => w.verdict === "wrong");
   const held = windows.filter((w) => w.verdict === "held");
+  const why = !blockedBy
+    ? ""
+    : blockedBy.emptyAt !== null
+      ? `first read 0 at minute ${blockedBy.emptyAt} with nothing before it past minute ${FALSIFIER_MINUTE}`
+      : `seen only to minute ${blockedBy.seen[1]}`;
   const head = {
     wrong: `#8289 falsifier: WRONG — REST read 0 at minute ${wrong[0]?.emptyAt} of the window opened ${wrong[0]?.opened} (line: ${FALSIFIER_MINUTE}).`,
     held: `#8289 falsifier: held — ${held.length} window(s) read past minute ${FALSIFIER_MINUTE} with REST left (${bucket} bucket).`,
-    unread: `#8289 falsifier: not read yet — no ${bucket}-bucket window was seen with REST left at minute ${FALSIFIER_MINUTE} or later, or empty before it.`,
+    unread: blockedBy
+      ? `#8289 falsifier: not read yet — the window opened ${blockedBy.opened} ${why}, so it may have run dry before minute ${FALSIFIER_MINUTE}${held.length ? `; ${held.length} held window(s) do not clear it` : ""}.`
+      : `#8289 falsifier: not read yet — no ${bucket}-bucket window was seen with REST left at minute ${FALSIFIER_MINUTE} or later, or empty before it.`,
   }[verdict];
   const lines = [head];
   for (const w of windows) {

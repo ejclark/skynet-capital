@@ -5,6 +5,7 @@ import { join } from "node:path";
 // @ts-expect-error — plain .mjs helper, no types.
 import { casesFor, promptFor, scoreRun } from "../../scripts/review-replay.mjs";
 import { hermeticGitEnv } from "../support/hermetic-git.js";
+import { makeReplayClones } from "../support/replay-clones";
 import { type Reply, runWorkflow } from "../support/run-workflow";
 
 // No model runs here. The runner's job is to hand a reviewer the change and none of the answer, then
@@ -337,89 +338,24 @@ describe("the command line", () => {
   it("checks every sha in the real set resolves and fits its PR, or says it cannot tell", () => {
     const run = cli("check");
     if (run.status === 2) expect(run.stderr).toContain("shallow");
-    else expect(run.stdout + run.stderr).toContain("69 of 69");
+    else expect(run.stdout + run.stderr).toContain("73 of 73");
     expect(run.status === 0 || run.status === 2).toBe(true);
   });
 });
 
 // The gate a run passes before any reviewer starts (#6723). A cloud session starts in a shallow clone,
-// where `git diff base head` fails for an older sha ("bad object"), while `prompt` used to exit 0 and
-// a reviewer that then read nothing came back as clean. These run the real CLI against a throwaway
-// repo and a depth-1 clone of it, so the refusal is pinned on the clone a cloud session really has.
-describe("the command line, in a clone that holds the shas and one that does not", () => {
-  const root = mkdtempSync(join(tmpdir(), "review-replay-git-"));
-  const env = hermeticGitEnv();
-  const git = (cwd: string, ...args: string[]) => {
-    const run = spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", ...args], {
-      cwd,
-      encoding: "utf8",
-      env,
-    });
-    if (run.status !== 0) throw new Error(`git ${args[0]}: ${run.stderr}`);
-    return run.stdout.trim();
-  };
-  const full = join(root, "full");
-  const shallow = join(root, "shallow");
-  git(root, "init", "-q", full);
-  const commit = (name: string) => {
-    writeFileSync(join(full, "a.ts"), `export const v = "${name}";\n`);
-    git(full, "add", "a.ts");
-    git(full, "commit", "-q", "-m", name);
-    return git(full, "rev-parse", "HEAD");
-  };
-  const one = commit("one");
-  const two = commit("two");
-  const three = commit("three");
-  git(root, "clone", "-q", "--depth", "1", `file://${full}`, shallow);
-  const setFile = join(root, "set.json");
-  const lensFile = join(root, "lens.md");
-  writeFileSync(lensFile, "# Lens\n");
-  writeFileSync(
-    setFile,
-    JSON.stringify({
-      cases: [
-        defect("P1", 1, "performance", "a.ts", { base: one, head: two }),
-        defect("P2", 2, "performance", "a.ts", { base: two, head: three }),
-      ],
-    }),
-  );
-  const script = join(process.cwd(), "scripts/review-replay.mjs");
-  const cli = (cwd: string, ...args: string[]) =>
-    spawnSync("node", [script, ...args, "--set", setFile], { cwd, encoding: "utf8", env });
-  afterAll(() => rmSync(root, { recursive: true, force: true }));
-
-  it("prints the cases as JSON a workflow can read back, where every sha resolves", () => {
-    const run = cli(full, "cases", "--lens", "performance");
-    expect(run.status).toBe(0);
-    expect(JSON.parse(run.stdout).inputs).toHaveLength(2);
-  });
-
-  it("refuses the cases in a shallow clone, naming each PR it cannot read and the fix", () => {
-    const run = cli(shallow, "cases", "--lens", "performance");
-    expect(run.status).toBe(2);
-    expect(run.stdout).toBe(""); // nothing a workflow could read back as a list to review
-    expect(run.stderr).toMatch(/#1\b/);
-    expect(run.stderr).toMatch(/#2\b/);
-    expect(run.stderr).toContain("git fetch --unshallow");
-    expect(run.stderr).toContain("UNKNOWN");
-  });
+// where `git diff base head` fails for an older sha. The refusal itself, for `cases` and `prompt`, is a
+// row in tests/scripts/read-failure-rows.spec.ts (#6724); this pins that a shallow clone holding the
+// batch's own shas still runs it.
+describe("the command line, in a shallow clone that holds a batch's shas", () => {
+  const clones = makeReplayClones();
+  afterAll(() => clones.cleanup());
 
   it("lists a batch whose shas this clone does hold, even when it is shallow", () => {
+    const { cli, git, shallow } = clones;
     git(shallow, "fetch", "-q", "--deepen", "1");
     expect(cli(shallow, "cases", "--lens", "performance", "--ids", "P2").status).toBe(0);
     expect(cli(shallow, "cases", "--lens", "performance").status).toBe(2);
-  });
-
-  it("refuses one reviewer's prompt for a change it cannot read, and prints it where it can", () => {
-    const prompt = (cwd: string, head: string, lens = lensFile) =>
-      cli(cwd, "prompt", "--lens", "performance", "--head", head, "--lens-file", lens);
-    const unread = prompt(shallow, two);
-    expect(unread.status).toBe(2);
-    expect(unread.stdout).toBe("");
-    const read = prompt(full, two);
-    expect(read.status).toBe(0);
-    expect(read.stdout).toContain(`git diff ${one} ${two}`);
-    expect(prompt(full, two, join(root, "absent.md")).status).toBe(2);
   });
 });
 
@@ -438,7 +374,6 @@ describe("review-replay's workflow", () => {
     (_prompt, { label }) => {
       if (label === "work-mode") return "gate" in over ? over.gate : GATE;
       if (label === "cases") return "cases" in over ? over.cases : CASES;
-      if (label === "review #2" && "second" in over) return over.second;
       return { ran: true, findings: [] };
     };
   const run = (args: unknown, answer: Reply) => runWorkflow("review-replay", args, answer);
@@ -502,31 +437,12 @@ describe("review-replay's workflow", () => {
     expect(badId.calls).toEqual([]);
   });
 
-  it("says nothing was reviewed when the lookup dies, and stops when it reports a failure", async () => {
-    const dead = await run({ lens: "performance" }, reply({ cases: null }));
-    expect(dead.result).toMatchObject({ results: [], notRun: expect.stringContaining("re-run") });
+  // A lookup or a reviewer that returns nothing is a row in tests/scripts/read-failure-rows.spec.ts.
+  it("stops when the lookup reports a failure", async () => {
     const failed = await run(
       { lens: "nope" },
       reply({ cases: { found: false, why: "unknown lens" } }),
     );
     expect(failed.error?.message).toContain("unknown lens");
-  });
-
-  it("returns a reviewer that could not read its task as not returned, never as clean", async () => {
-    const { result } = await run(
-      { lens: "performance" },
-      reply({ second: { ran: false, findings: [{ severity: "high" }] } }),
-    );
-    expect(result?.results).toEqual(
-      expect.arrayContaining([expect.objectContaining({ pr: 2, returned: false, findings: [] })]),
-    );
-  });
-
-  it("returns a reviewer that died as not returned, so the score reads it as unknown", async () => {
-    const { result } = await run({ lens: "performance" }, reply({ second: null }));
-    expect(result?.results).toEqual([
-      { pr: 1, head: "h1", caseIds: ["C1"], returned: true, findings: [] },
-      { pr: 2, head: "h2", caseIds: ["C2"], returned: false, findings: [] },
-    ]);
   });
 });

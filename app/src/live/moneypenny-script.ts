@@ -80,7 +80,8 @@ export function afterFilingChips(issue: number): readonly Chip[] {
 /** The suggestion chips, from where the member is (NN/g: a suggestion earns its place only when
  *  it fits the moment) — a parked draft's two exits first; right after a filing, the two filing
  *  moves (`afterFilingChips`); then the next onboarding step. `justFiled` is the issue the member
- *  filed a moment ago, set only when she can draft a follow-up on it (the live chat is on). */
+ *  filed a moment ago, set only when she can draft a follow-up on it (the live chat is on and she
+ *  has a linked account, the only member the server gives the follow-up tool, #9063). */
 export function chipsFor(state: {
   readonly draft: boolean;
   readonly connected: boolean;
@@ -171,12 +172,16 @@ const OLD_DRAFT_ASKS = [
   "\n\n— nothing is filed until you send it.",
 ];
 
-/** A card with a stamp (#8673), without its consent line: the stamp at its foot says where the
- *  filing stands instead, so the card never says "nothing is filed" above "Filed as issue #N". */
+/** A view's, follow-up's or research card's consent line (#7541), written by its own lane. */
+const TAP_ASK = /\n\n— nothing is (?:saved|posted|asked) until you tap\.$/;
+
+/** A card with a stamp (#8673, #9059), without its consent line: the stamp at its foot says where
+ *  the card stands instead, so it never says "nothing is filed" above "Filed as issue #N", or
+ *  "nothing is saved until you tap" above "Handed to your bots". */
 export function settledCard(text: string): string {
   for (const ask of [DRAFT_ASK, ...OLD_DRAFT_ASKS])
     if (text.endsWith(ask)) return text.slice(0, -ask.length);
-  return text;
+  return text.replace(TAP_ASK, "");
 }
 
 /** The intro, three beats: who she is, the open question, and the onboarding steer that fits.
@@ -216,21 +221,50 @@ const STATUS_WORDS =
   /\b(status|update on|news on|progress|where(?:'s| is| are| does| do)|what happened|any word|been (built|fixed|picked)|is it (built|fixed|done|shipped)|check on)\b/i;
 /** A filing that already exists, never a filing noun on its own (#9002): "a bug", "the status
  *  bar", "report" as a verb or in a market headline all hold the words and ask nothing about a
- *  filing. It must be an issue number, the member's own ("my bug report"), or one they say they
- *  sent ("the issue I filed"). */
-const FILING = "(?:issue|bug|feedback|filing|request|report|ticket)s?";
+ *  filing. It must be an issue number (with or without "#", or the issue link her filed line
+ *  prints), the member's own ("my last two bug reports"), or one they say was sent ("the issue I
+ *  just filed", "the issue you filed for me"). #9071 widened it back to the wordings #8953 had
+ *  answered. "idea" and "feature" are filing kinds; "ticket" is the order form, never a filing. */
+const FILING = "(?:issue|bug|feedback|filing|request|report|idea|feature)s?";
 const OWN_FILING = new RegExp(
-  `#\\d+|\\b(?:my|our)\\s+(?:\\w+\\s+)?${FILING}\\b|\\b${FILING}\\s+(?:that\\s+)?(?:i|we)\\s+(?:filed|sent|submitted|reported|made|left|gave|opened)\\b`,
+  [
+    "#\\d+",
+    "\\bissues?\\s+#?\\d+\\b",
+    "/issues/\\d+",
+    `\\b(?:my|our)\\s+(?:\\w+\\s+){0,2}${FILING}\\b`,
+    `\\b${FILING}\\s+(?:that\\s+)?(?:i|we|you)(?:'ve|\\s+have)?\\s+(?:just\\s+|already\\s+)?(?:filed|sent|submitted|reported|made|left|gave|opened)\\b`,
+  ].join("|"),
   "i",
 );
-/** Opening a filing ("i'd like to file…", "i want to add something to issue #N"): never a check,
- *  even with a status word in it. The contraction has no space after "i" ("i'd"). */
+/** "the bug" alone could be anyone's, so it counts as a filing only beside a word that asks how
+ *  a filing is coming along ("has the bug been fixed?", "any update on the issue?"). Not "status",
+ *  "where", "what happened" or "progress": those also ask about the status bar, a market report or
+ *  a progress bar. "report" is left out: "any news on the report" is as likely a market one. */
+const FILING_NEWS =
+  /\b(?:update on|news on|any word|been (?:built|fixed|picked)|is it (?:built|fixed|done|shipped)|check on)\b/i;
+const THE_FILING = /\b(?:the|this|that)\s+(?:issue|bug|feedback|filing|idea|feature|request)s?\b/i;
+/** Opening a filing ("i'd like to file…", "i want to submit my feedback…", "file a bug: …", "i
+ *  want to add something to issue #N"): never a check, even with a status word in it. The
+ *  contraction has no space after "i" ("i'd"). */
 const OPENS_FILING =
-  /^i(?:\s+(?:want|would like)|\s*'?d like)\s+to\s+(?:file|give|leave|send|report|add)\b/i;
+  /^(?:i(?:\s+(?:want|would like)|\s*'?d like)\s+to\s+(?:file|give|leave|send|report|add|submit)\b|(?:please\s+)?(?:file|submit|log)\s+(?:a|an|my|our|this)\b)/i;
+/** A filing written out in the same line (#9196): "my" names whose it is, not that it was sent.
+ *  A filing noun as a label ("my feedback: …", "here's my bug report: …") or "my <filing> is the
+ *  …" carries the report itself, so the status word inside it ("the status bar") is its subject. */
+const WRITES_FILING = new RegExp(
+  [
+    `^(?:here(?:'s|\\s+is)\\s+)?(?:(?:my|our|a|an)\\s+)?(?:\\w+\\s+){0,2}${FILING}(?:\\s*[:—–]|\\s+-\\s)`,
+    `\\b(?:my|our)\\s+(?:\\w+\\s+){0,2}${FILING}\\s+(?:is|was)\\s+(?:that|the|a|an|how|when|with|about)\\b`,
+  ].join("|"),
+  "i",
+);
 
 /** A status check, not a filing: never routed into the feedback questions. */
 export function isStatusCheck(text: string): boolean {
-  return STATUS_WORDS.test(text) && OWN_FILING.test(text) && !OPENS_FILING.test(text.trim());
+  const t = text.trim();
+  if (OPENS_FILING.test(t) || WRITES_FILING.test(t)) return false;
+  if (STATUS_WORDS.test(text) && OWN_FILING.test(text)) return true;
+  return FILING_NEWS.test(text) && THE_FILING.test(text);
 }
 
 export type Routed =

@@ -1,6 +1,6 @@
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import type { ReactElement } from "react";
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { parseOccSymbol } from "../../../src/trading/option-symbols";
 import { type HeldContract, rollLegs, rollPriceSides } from "../../../src/trading/roll-legs";
 import type { DeskPosition } from "../live/desk";
@@ -114,10 +114,13 @@ export function RollRow({
   onFilled,
   initialTarget,
   strikeNote,
+  onBusy,
 }: {
   readonly deskId: string;
   readonly position: DeskPosition;
   readonly onFilled: () => void;
+  /** Called with true while a review or a roll order is in flight, false once it isn't (#9027). */
+  readonly onBusy?: (busy: boolean) => void;
   /** Where the picked strike sits against the row's price facts (#5070), when the roll opens
    *  inside a position's guidance — said under the pickers, beside the choice it describes. */
   readonly strikeNote?: (strike: number) => string | undefined;
@@ -138,6 +141,12 @@ export function RollRow({
     expiration ||
     (heldChain ? defaultRollExpiration(heldChain.expirations, heldChain.expiration) : "");
   const targetChain = useChain(held, targetExpiration);
+  const inFlight = state.step === "reviewing" || state.step === "submitting";
+  // Tells the card a roll is in flight, so a repeat hand-off can't remount this row under it (#9027).
+  useEffect(() => {
+    onBusy?.(inFlight);
+    return () => onBusy?.(false);
+  }, [inFlight, onBusy]);
   if (!held) return null;
 
   const short = held.contracts < 0;
@@ -149,8 +158,7 @@ export function RollRow({
   const closePrice = typedPrice(closeText) ?? closeRow?.[sides.close] ?? closeRow?.premium;
   const openPrice = typedPrice(openText) ?? openRow?.[sides.open] ?? openRow?.premium;
   const note = strikeNote?.(targetStrike);
-  const busy = state.step === "reviewing" || state.step === "submitting";
-  const locked = busy || state.step === "done";
+  const locked = inFlight || state.step === "done";
   const disarm = () =>
     setState((s) => (s.step === "reviewed" || s.step === "refused" ? { step: "idle" } : s));
   const run = (work: Promise<RollState>) => {

@@ -5,7 +5,7 @@ import type { Session } from "./auth/session.js";
 import type { DashboardServerConfig } from "./dashboard-server-config.js";
 import { opaqueMemberId } from "./feedback-issue.js";
 import { MAX_FOLLOW_ID } from "./member-follow-store.js";
-import { botStandingUnder } from "./ops-status-service.js";
+import { botStandingUnder, freshStanding } from "./ops-status-service.js";
 import {
   boundedString,
   parseJsonRecord,
@@ -47,7 +47,8 @@ async function rosterPayload(
   memberKey: string | undefined,
 ): Promise<unknown> {
   const bots = config.hub.getState().participants.filter((p) => p.kind === "bot");
-  const standing = config.readBotsStanding?.();
+  // Aged like the member menu's (#9166), so the two never disagree about a silent bots process.
+  const standing = freshStanding(config.readBotsStanding?.(), config.now?.() ?? new Date());
   const records = await Promise.all(
     bots.map((b) => config.readDecisions?.(b.id).catch(() => undefined)),
   );

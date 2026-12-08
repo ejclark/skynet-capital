@@ -101,6 +101,9 @@ export interface ReplaceOrderParams {
   readonly limit_price?: number;
   readonly stop_price?: number;
   readonly time_in_force?: "day" | "gtc";
+  /** The NEW order's id of our own. Alpaca generates one when it is not sent, which drops a
+   *  close's `skc1-` stamp (`trading/close-order-id.ts`); the replace route re-stamps (#9197). */
+  readonly client_order_id?: string;
 }
 
 export interface PlaceOrderParams {
@@ -122,6 +125,9 @@ export interface PlaceOrderParams {
   /** Day or good-till-cancelled. Omit and the client keeps its standing default: market → day,
    *  held (limit/stop) → gtc. The desk passes the member's own choice through (#3407 P1). */
   readonly time_in_force?: "day" | "gtc";
+  /** Sent only when given (a desk close naming its buy, `trading/close-order-id.ts`, #5967);
+   *  omitted, the body is byte-for-byte what it was before. */
+  readonly client_order_id?: string;
 }
 
 /** Shared by every Alpaca client wrapper: non-2xx becomes a typed AlpacaApiError. */
@@ -189,9 +195,11 @@ export class AlpacaTradingClient {
     );
   }
 
-  /** Most-recent orders (any status), newest first — the account's transaction history. */
+  /** Most-recent orders (any status), newest first — the account's transaction history. Read
+   *  nested, so a multi-leg order arrives with its legs beneath it and a reader can tell which
+   *  legs were one spread (`unrollOrderLegs`, #8991); the flat list names no parent. */
   getRecentOrders(limit = RECENT_ORDER_WINDOW): Promise<AlpacaOrder[]> {
-    return this.listOrders({ limit });
+    return this.listOrders({ limit, nested: true });
   }
 
   /**
@@ -265,6 +273,7 @@ export class AlpacaTradingClient {
       ...(params.limit_price !== undefined ? { limit_price: params.limit_price } : {}),
       ...(params.stop_price !== undefined ? { stop_price: params.stop_price } : {}),
       ...(params.time_in_force !== undefined ? { time_in_force: params.time_in_force } : {}),
+      ...(params.client_order_id ? { client_order_id: params.client_order_id } : {}),
     };
     return ensureOk<AlpacaOrder>(await this.transport.patch(`/v2/orders/${id}`, body));
   }
@@ -321,6 +330,7 @@ export class AlpacaTradingClient {
       time_in_force: params.time_in_force ?? (type === "market" ? "day" : "gtc"),
       ...(params.limit_price !== undefined ? { limit_price: params.limit_price } : {}),
       ...(params.stop_price !== undefined ? { stop_price: params.stop_price } : {}),
+      ...(params.client_order_id ? { client_order_id: params.client_order_id } : {}),
       // Alpaca's bracket shape: one order, two child legs it holds until the entry fills. Never
       // `extended_hours` — a bracket is refused outside regular hours, and its exits act only in them.
       ...(params.bracket

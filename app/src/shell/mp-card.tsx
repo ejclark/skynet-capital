@@ -1,7 +1,7 @@
 import type { ReactElement } from "react";
 import { useLayoutEffect, useRef } from "react";
-import type { MpMessage } from "../live/moneypenny";
 import type { Move } from "../live/moneypenny-moves";
+import type { MpMessage } from "../live/moneypenny-types";
 import { Message } from "./mp-message";
 
 /**
@@ -42,13 +42,18 @@ export function ParkedCard({
   m,
   moves,
   onMove,
+  tapped,
 }: {
   readonly m: MpMessage;
   readonly moves: readonly Move[];
   readonly onMove: (m: Move) => void;
+  /** The exit the member just tapped, while its request runs (#9059): the card keeps that one
+   *  button, pressed, disabled and marked busy, and drops the rest. The words "working…" carry
+   *  the state; no hue does (BRAND.md → Accessibility). */
+  readonly tapped?: string;
 }): ReactElement {
   const card = useRef<HTMLDivElement>(null);
-  const live = moves.length > 0;
+  const live = moves.length > 0 || tapped !== undefined;
 
   // The card just got its buttons: if the member cannot see it, bring it into the pane.
   useLayoutEffect(() => {
@@ -64,8 +69,26 @@ export function ParkedCard({
 
   return (
     <div className="mp-card" data-live={live ? "" : undefined} ref={card}>
-      <Message m={m} live={live} />
-      {live ? (
+      {/* Parked even while the buttons wait on her next line (#8992): only the dock's parked card
+          is drawn here, so its consent line never turns into "Not filed" mid-answer. */}
+      <Message m={m} parked />
+      {tapped !== undefined ? (
+        <ul className="mp-card-moves" aria-label="This card's choices">
+          <li>
+            <button
+              type="button"
+              className="mp-move"
+              data-tapped=""
+              disabled
+              aria-pressed="true"
+              aria-busy="true"
+            >
+              {tapped}
+              <span className="mp-move-busy"> · working…</span>
+            </button>
+          </li>
+        </ul>
+      ) : live ? (
         <ul className="mp-card-moves" aria-label="This card's choices">
           {moves.map((mv) => (
             <li key={mv.label}>

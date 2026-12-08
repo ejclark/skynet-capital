@@ -21,12 +21,16 @@ const PLAN_OLD_DAYS = 21;
 /** A plan without `ready` untouched this long is due a judge (#8037 slices 2 and 3). */
 export const PLAN_UNTOUCHED_DAYS = 14;
 /** The flip is due when this many `feedback` issues wait for `ready`, or the oldest has waited this
- *  long, even with the lanes fed (#8037 slice 2: scripts/flip-due.mjs reads these, the meter prints
- *  the same pile, so the number a person reads and the number that fires the flip cannot differ). */
+ *  long, even with the lanes fed (#8037 slice 2: scripts/flip-due.mjs reads these, so one threshold
+ *  serves both). The page prints the whole pile; the flip fires on the part of it a flip could judge
+ *  (#9044: not blocked, not a parent of open sub-issues, not refused in the last 7 days), and its
+ *  verdict prints both numbers, so a person can see the gap between them. */
 export const FEEDBACK_PILE_MAX = 20;
 export const FEEDBACK_OLDEST_DAYS = 14;
 
 const names = (issue) => (issue.labels ?? []).map((l) => (typeof l === "string" ? l : l.name));
+/** Same shape as triage-assess.mjs's KNOWN_PROBLEM; inlined so the meter loads no lane code. */
+const IA_MATCH = /^ia-U\d+$/;
 const days = (ms) => Number((ms / DAY).toFixed(1));
 
 /**
@@ -40,12 +44,16 @@ export function backlogStock(issues, asOfMs) {
   const age = (at) => asOfMs - Date.parse(at);
   const plans = rows.filter((r) => r.names.includes("plan"));
   const unreadyPlans = plans.filter(unready);
-  // The flip's own pool (scripts/flip-due.mjs): feedback not ready, not parked, not being built.
+  // Feedback not ready, not parked, not being built, and not a filing matched to a known IA
+  // problem (`ia-U<row>`, fixed with its row, #8005). Blocked issues stay in: this is the backlog a
+  // person reads. scripts/flip-due.mjs uses it as a free pre-check and fires on the part a flip
+  // could judge (#9044); the IA rule lives here so both read the same pre-check pile.
   const feedback = rows.filter(
     (r) =>
       r.names.includes("feedback") &&
       unready(r) &&
       !r.names.includes("in-progress") &&
+      !r.names.some((n) => IA_MATCH.test(n)) &&
       parkedBy(r.names).length === 0,
   );
   const feedbackAges = feedback.map((r) => age(r.createdAt));

@@ -8,6 +8,7 @@ import { isReactionSymbol, tallyReactions } from "../../src/domain/position-reac
 import type { DashboardServerConfig } from "../../src/server/dashboard-server-config.js";
 import { servePositionReactionsApi } from "../../src/server/position-reactions-routes.js";
 import {
+  MAX_REACTION_SYMBOLS_PER_ACCOUNT,
   MAX_REACTIONS_PER_MEMBER_PER_ACCOUNT,
   MAX_REACTORS_PER_POSITION,
   PositionReactionsStore,
@@ -86,6 +87,42 @@ describe("PositionReactionsStore", () => {
     expect(store.react("human-1", "ZZZ", "someone", "why").ok).toBe(true);
   });
 
+  // #9062: a reaction on a position that has since closed or expired is never drawn, so it can't be
+  // taken back; it must not hold one of the member's 25 slots or one of the account's 300.
+  const OPEN = "SPY270115C00600000";
+  const expired = (i: number) =>
+    `SPY2601${String(10 + (i % 18)).padStart(2, "0")}C00${String(400 + i).padStart(3, "0")}000`;
+
+  it("counts only held positions toward the member's cap, so closed ones never lock it", () => {
+    for (let i = 0; i < MAX_REACTIONS_PER_MEMBER_PER_ACCOUNT; i++)
+      expect(store.react("bot-1", expired(i), "m1", "nice").ok).toBe(true);
+    expect(store.react("bot-1", OPEN, "m1", "smart", new Set([OPEN]))).toEqual({ ok: true });
+  });
+
+  it("makes room on a full account by dropping closed positions' reactions first", () => {
+    for (let i = 0; i < MAX_REACTION_SYMBOLS_PER_ACCOUNT; i++)
+      store.react("bot-1", expired(i), `m${String(Math.floor(i / 25))}`, "nice");
+    expect(Object.keys(store.tallies("bot-1", "x"))).toHaveLength(MAX_REACTION_SYMBOLS_PER_ACCOUNT);
+    expect(store.react("bot-1", OPEN, "newcomer", "watching", new Set([OPEN]))).toEqual({
+      ok: true,
+    });
+    const left = store.tallies("bot-1", "newcomer");
+    expect(left[OPEN]).toEqual({ counts: { watching: 1 }, mine: "watching" });
+    expect(Object.keys(left)).toHaveLength(MAX_REACTION_SYMBOLS_PER_ACCOUNT);
+  });
+
+  it("keeps a closed position's reaction while there is room, so a re-bought symbol shows it", () => {
+    store.react("bot-1", "NVDA", "m1", "nice");
+    store.react("bot-1", OPEN, "m2", "why", new Set([OPEN]));
+    expect(store.tallies("bot-1", "m1").NVDA).toEqual({ counts: { nice: 1 }, mine: "nice" });
+  });
+
+  it("still counts every reaction when the account's holdings are unknown", () => {
+    for (let i = 0; i < MAX_REACTIONS_PER_MEMBER_PER_ACCOUNT; i++)
+      store.react("bot-1", expired(i), "m1", "nice");
+    expect(store.react("bot-1", OPEN, "m1", "smart").ok).toBe(false);
+  });
+
   it("drops a file's junk on read instead of trusting it", () => {
     expect(
       parsePositionReactionsState({
@@ -150,7 +187,14 @@ describe("servePositionReactionsApi", () => {
   });
   const config = (over: Record<string, unknown> = {}): DashboardServerConfig =>
     ({
-      hub: { getState: () => ({ participants: [{ id: "human-1" }, { id: "human-2" }] }) },
+      hub: {
+        getState: () => ({
+          participants: [
+            { id: "human-1", positions: [{ symbol: "NVDA" }] },
+            { id: "human-2", positions: [] },
+          ],
+        }),
+      },
       positionReactions: store,
       ...over,
     }) as unknown as DashboardServerConfig;
@@ -222,6 +266,37 @@ describe("servePositionReactionsApi", () => {
       cfg,
     );
     expect(write.json.ok).toBe(false);
+  });
+
+  it("counts only the account's held positions, read from the desk (#9062)", async () => {
+    const OPEN = "SPY270115C00600000";
+    let positions = Array.from({ length: MAX_REACTIONS_PER_MEMBER_PER_ACCOUNT }, (_, i) => ({
+      symbol: `SPY2601${String(10 + (i % 18)).padStart(2, "0")}C00${String(400 + i).padStart(3, "0")}000`,
+    }));
+    const cfg = config({
+      hub: { getState: () => ({ participants: [{ id: "bot-1", positions }] }) },
+    });
+    for (const { symbol } of positions)
+      expect(
+        (await call(post({ account: "bot-1", symbol, kind: "nice" }), memberA, cfg)).json,
+      ).toEqual({ ok: true });
+    positions = [{ symbol: OPEN }];
+    const tap = await call(post({ account: "bot-1", symbol: OPEN, kind: "smart" }), memberA, cfg);
+    expect(tap.json).toEqual({ ok: true });
+  });
+
+  it("counts every reaction when the desk's broker read failed, so a hiccup drops nothing", async () => {
+    const positions = Array.from({ length: MAX_REACTIONS_PER_MEMBER_PER_ACCOUNT }, (_, i) => ({
+      symbol: `Z${String(i)}`,
+    }));
+    let desk: Record<string, unknown> = { id: "bot-1", positions };
+    const cfg = config({ hub: { getState: () => ({ participants: [desk] }) } });
+    for (const { symbol } of positions)
+      await call(post({ account: "bot-1", symbol, kind: "nice" }), memberA, cfg);
+    desk = { id: "bot-1", positions: [], error: "broker read timed out" };
+    const tap = await call(post({ account: "bot-1", symbol: "NVDA", kind: "why" }), memberA, cfg);
+    expect(tap.json.ok).toBe(false);
+    expect(Object.keys(store.tallies("bot-1", "x"))).toHaveLength(positions.length);
   });
 
   it("leaves every other path alone", async () => {

@@ -12,6 +12,20 @@
 //
 // Grown from where the audit's deep pass found what the standard pass missed (2026-10-27: every
 // defect the deep tier alone caught sat under src/trading, src/storage, src/server or pipeline.yml).
+// The src/observatory/ rows came later (#8084, 2026-11-23): on the P0 capital-flow fix #7735 the
+// standard pass found 1 of 2 confirmed defects, the deep pass both. They name modules, never the
+// folder: each does P&L, balance or position arithmetic, and the folder's other files are views.
+// participant-snapshot and participant-card joined in #9167: unrealized P/L, cost basis, day P/L,
+// return and options spendable cash are computed there, and #8084's list had missed them. reduce
+// joined with them: the live reducer books cash, average cost and realized P/L on every fill.
+// #9171 sorted the eleven files the money-pattern search still matched, one read each. Seven make a
+// money figure nothing upstream made: desk-data (per-order realized P/L, option fill scaling),
+// desk-json-view (lot P/L, basis gap, take-profit price), networth-json-view (book totals, windowed
+// return, invested), order-estimate (cost and cash after), position-plain (breakeven, best and worst
+// case), spread-activity (a spread's realized P/L off its legs) and standings-cohort (a cohort's
+// return on cost). Four stay standard: history-record is types, standings-board-view and
+// standings-party subtract or average figures made upstream, and world-transitions differences two
+// stored samples only to decide whether a ceremony fires.
 
 /** Path prefixes where a wrong line costs money, state or access. */
 export const DEEP_ROOTS = [
@@ -30,6 +44,23 @@ export const DEEP_ROOTS = [
   "app/src/live/",
   ".github/workflows/",
   "scripts/bots-",
+  "src/observatory/capital-flow",
+  "src/observatory/broker-positions",
+  "src/observatory/broker-sync",
+  "src/observatory/booked-records",
+  "src/observatory/month-return-sync",
+  "src/observatory/option-fill-cost",
+  "src/observatory/history-metrics",
+  "src/observatory/participant-snapshot",
+  "src/observatory/participant-card",
+  "src/observatory/reduce",
+  "src/observatory/desk-data",
+  "src/observatory/desk-json-view",
+  "src/observatory/networth-json-view",
+  "src/observatory/order-estimate",
+  "src/observatory/position-plain",
+  "src/observatory/spread-activity",
+  "src/observatory/standings-cohort",
 ];
 
 /** Prefixes that hold no code: research ledgers and digests, and proposal JSON CI already validates. */

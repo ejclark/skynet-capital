@@ -91,14 +91,26 @@ async function spyBenchmark(
 
 /** The account's booked-P/L records (#8285) over its durable fill ledger. Only called with lines in
  *  it: an empty one would fall back to the broker's bounded window, which is no record. Each leg of
- *  a multi-leg order is grouped under its parent, so a spread close counts once. */
+ *  a multi-leg order is grouped under its parent, so a spread close counts once.
+ *
+ *  A leg's parent comes from the line itself (the stream's, which the per-order fold keeps whichever
+ *  line wins) or, failing that, from the decision store's leg table — the one lineage a spread
+ *  journaled whole by the backfill has (#9057). A leg row joins only on the contract and side the
+ *  line traded, the rule Activity's spread fold holds (`spread-activity.ts`). A member's own spread
+ *  that only ever reached the ledger through the backfill has neither, and still scores per leg. */
 function recordsOf(
   found: Pick<ParticipantSnapshot, "id" | "activity">,
   records: readonly TradeActivityRecord[],
+  findSpreadLeg: DashboardServerConfig["findSpreadLeg"],
 ): AccountNetWorthInput["bookedRecords"] {
   const parentOf = new Map<string, string>();
-  for (const r of records) if (r.parentOrderId) parentOf.set(r.orderId, r.parentOrderId);
-  return bookedRecords(deskLedger(found, records), { parentOf }).records;
+  for (const r of records) {
+    const leg = r.parentOrderId ? undefined : findSpreadLeg?.(r.orderId);
+    const placed = leg?.occSymbol === r.symbol && leg.side === r.side;
+    const parent = r.parentOrderId ?? (placed ? leg.parentOrderId : undefined);
+    if (parent) parentOf.set(r.orderId, parent);
+  }
+  return bookedRecords(deskLedger(found, records), { parentOf });
 }
 
 async function accountNetWorth(
@@ -186,7 +198,9 @@ async function accountNetWorth(
     ...(typeof unrealizedPl === "number" && Number.isFinite(unrealizedPl) ? { unrealizedPl } : {}),
     ...(allTimeHigh ? { allTimeHigh } : {}),
     ...(historyStart ? { historyStart } : {}),
-    ...(records && records.length > 0 ? { bookedRecords: recordsOf(found, records) } : {}),
+    ...(records && records.length > 0
+      ? { bookedRecords: recordsOf(found, records, config.findSpreadLeg) }
+      : {}),
     windows,
   };
 }

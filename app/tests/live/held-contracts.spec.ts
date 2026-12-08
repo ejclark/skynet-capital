@@ -58,19 +58,18 @@ describe("heldLetter", () => {
 describe("closingTap", () => {
   const at = heldOnChain([call, shortPut], "NVDA", "2026-09-18").get(180);
 
-  it("a bid on a contract held long closes it", () => {
-    expect(closingTap(at, "call", "bid")?.occ).toBe(call.symbol);
+  it("selling a contract held long closes it", () => {
+    expect(closingTap(at, "call", "sell")?.occ).toBe(call.symbol);
   });
 
-  it("an ask on a contract held short buys it back", () => {
-    expect(closingTap(at, "put", "ask")?.occ).toBe(shortPut.symbol);
+  it("buying a contract held short buys it back", () => {
+    expect(closingTap(at, "put", "buy")?.occ).toBe(shortPut.symbol);
   });
 
-  it("an ask on a long, a bid on a short, a bare strike or nothing held is no close", () => {
-    expect(closingTap(at, "call", "ask")).toBeUndefined();
-    expect(closingTap(at, "put", "bid")).toBeUndefined();
-    expect(closingTap(at, "call", undefined)).toBeUndefined();
-    expect(closingTap(undefined, "call", "bid")).toBeUndefined();
+  it("buying more of a long, selling more of a short, or nothing held is no close", () => {
+    expect(closingTap(at, "call", "buy")).toBeUndefined();
+    expect(closingTap(at, "put", "sell")).toBeUndefined();
+    expect(closingTap(undefined, "call", "sell")).toBeUndefined();
   });
 });
 

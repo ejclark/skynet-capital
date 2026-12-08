@@ -1,5 +1,6 @@
 import type { AlpacaAccountActivity, LifecycleRead } from "../alpaca/alpaca-options-client.js";
 import { type AlpacaOrder, RECENT_ORDER_WINDOW } from "../alpaca/alpaca-trading-client.js";
+import { unrollOrderLegs } from "../alpaca/order-legs.js";
 import { parseLifecycleActivity } from "../trading/option-lifecycle.js";
 import {
   type ActivitySource,
@@ -81,6 +82,11 @@ export interface BackfillResult {
   readonly pages: number;
 }
 
+/** One page of the broker's order list. Always read `nested`, so each multi-leg leg arrives under
+ *  its parent and is journaled with `parentOrderId` (`unrollOrderLegs`, #8991); the flat list names
+ *  no parent, and a spread banked from it was scored leg by leg. */
+type OrderPageParams = { limit: number; until?: string; nested: true };
+
 /** A page cap so a paging bug can never hammer the broker forever: 40 × 500 = 20k orders. */
 const MAX_PAGES = 40;
 const PAGE_SIZE = 500;
@@ -93,7 +99,7 @@ const PAGE_SIZE = 500;
 export async function backfillParticipantActivity(opts: {
   readonly participantId: string;
   readonly store: ActivityStore;
-  readonly listOrders: (params: { limit: number; until?: string }) => Promise<AlpacaOrder[]>;
+  readonly listOrders: (params: OrderPageParams) => Promise<AlpacaOrder[]>;
   readonly pageSize?: number;
   /** Stop once a page reaches an order submitted at or before this moment (ISO) — the walk the
    *  stream-gap net needs, not the whole history. Omitted: page to the first order. */
@@ -109,14 +115,23 @@ export async function backfillParticipantActivity(opts: {
   let until: string | undefined;
 
   while (pages < MAX_PAGES) {
-    const orders = await opts.listOrders({ limit: pageSize, ...(until ? { until } : {}) });
+    const orders = await opts.listOrders({
+      limit: pageSize,
+      nested: true,
+      ...(until ? { until } : {}),
+    });
     if (orders.length === 0) break;
     pages += 1;
     fetched += orders.length;
 
     const rows: TradeActivityRecord[] = [];
-    for (const order of orders) {
-      const row = recordFromOrder(order, opts.participantId, opts.source ?? "backfill");
+    for (const { order, parentOrderId } of unrollOrderLegs(orders)) {
+      const row = recordFromOrder(
+        order,
+        opts.participantId,
+        opts.source ?? "backfill",
+        parentOrderId,
+      );
       if (row) rows.push(row);
     }
     // A gap re-read runs beside the live stream, which may have journaled one of these orders
@@ -144,7 +159,7 @@ export async function backfillParticipantActivity(opts: {
 export function recoverStreamGap(opts: {
   readonly participantId: string;
   readonly store: ActivityStore;
-  readonly listOrders: (params: { limit: number; until?: string }) => Promise<AlpacaOrder[]>;
+  readonly listOrders: (params: OrderPageParams) => Promise<AlpacaOrder[]>;
   /** When the stream first dropped (ISO), from `AlpacaTradeUpdatesStream`'s `onResume`. */
   readonly droppedAt: string;
 }): Promise<BackfillResult> {

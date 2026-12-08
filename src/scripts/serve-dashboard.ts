@@ -499,6 +499,7 @@ async function main(): Promise<void> {
     positionReactions,
     // The Bots screen's standing words (#8254): the same poll and holds the ops panel reads.
     readBotsStanding: () => ({
+      polledAt: insightsBridge.lastControlsPollAt(),
       processMode: insightsBridge.botsProcessMode(),
       verdicts: insightsBridge.botsGate(),
       suspendedReason: (botId: string) => suspendedReason(botControls.load(), botId),

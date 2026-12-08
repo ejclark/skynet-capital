@@ -6,6 +6,7 @@ import {
   saveConvictionRequest,
 } from "./member-convictions";
 import type { Chip } from "./moneypenny-script";
+import type { CardOutcome } from "./moneypenny-types";
 
 /**
  * A VIEW SHE DRAFTED, AND THE MEMBER'S TAP (#5482 criterion 9: "SHALL apply it only on the member's
@@ -79,6 +80,8 @@ export interface ConvictionLaneDeps {
   readonly say: (lines: readonly string[]) => Promise<void>;
   /** A view was saved: the rail refreshes the Playbooks screen's list. */
   readonly saved: () => void;
+  /** What the tap did, for the card's foot (#9059) — said before her line, so both land together. */
+  readonly settled?: (outcome: CardOutcome) => void;
 }
 
 /** The lane: the only thing in the rail that saves or hands over a view, and only on an answer. */
@@ -91,12 +94,14 @@ export function createConvictionLane(deps: ConvictionLaneDeps) {
       steer = { ok: false, error: err instanceof Error ? err.message : String(err) };
     }
     if (!steer.ok) {
+      deps.settled?.({ state: "done", words: "Saved as a draft — not handed to your bots" });
       await deps.say([
         `Moneypenny · saved as a draft, but not handed to your bots: ${problemsOf(steer)}. it's on ${PLAYBOOKS}.`,
       ]);
       return;
     }
     const names = (steer.steering ?? []).map((p) => p.name).join(", ");
+    deps.settled?.({ state: "done", words: "Handed to your bots" });
     await deps.say([
       `Moneypenny · handed to your bots${names ? `: ${names}` : ""}. ${steer.note} it's on ${PLAYBOOKS}.`,
     ]);
@@ -105,6 +110,7 @@ export function createConvictionLane(deps: ConvictionLaneDeps) {
   return {
     act: async (answer: ConvictionAnswer, drafted: ChatConvictionDraft): Promise<void> => {
       if (answer === "set-aside") {
+        deps.settled?.({ state: "dropped", words: "Set aside — nothing was saved" });
         await deps.say(["Moneypenny · set aside — nothing was saved."]);
         return;
       }
@@ -115,6 +121,7 @@ export function createConvictionLane(deps: ConvictionLaneDeps) {
         saved = { ok: false, error: err instanceof Error ? err.message : String(err) };
       }
       if (!saved.ok) {
+        deps.settled?.({ state: "dropped", words: "Not saved" });
         await deps.say([
           `Moneypenny · i couldn't save it: ${problemsOf(saved)}. nothing was saved.`,
         ]);
@@ -122,6 +129,7 @@ export function createConvictionLane(deps: ConvictionLaneDeps) {
       }
       if (answer === "keep") {
         deps.saved();
+        deps.settled?.({ state: "done", words: "Saved as a draft — it steers nothing yet" });
         await deps.say([`Moneypenny · saved. ${saved.note} it's on ${PLAYBOOKS}.`]);
         return;
       }

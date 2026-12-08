@@ -1,4 +1,5 @@
 import type { AlpacaTradingClient } from "../alpaca/alpaca-trading-client.js";
+import { unrollOrderLegs } from "../alpaca/order-legs.js";
 import { fin } from "../domain/finite.js";
 import type { Participant } from "../participants/participant.js";
 import { type PositionView, positionsFrom } from "./broker-positions.js";
@@ -48,6 +49,12 @@ export interface ActivityView {
   readonly status: string;
   /** ISO-8601; rendered in the participant's timezone when one is set. */
   readonly at: string;
+  /** The order's Alpaca `client_order_id`, when the submitter stamped one. A desk close stamps the
+   *  buy it closes there (`trading/close-order-id.ts`, #5967); `fillsFrom` reads it back out. */
+  readonly clientOrderId?: string;
+  /** The multi-leg order this row is a leg of (#8991), so the ledger the boot reconcile writes
+   *  groups a spread's legs as the live stream's lines do. Absent on every other order. */
+  readonly parentOrderId?: string;
 }
 
 /** One participant's account state at a point in time — a row on the dashboard. */
@@ -186,8 +193,8 @@ async function readAccount(
 
 async function readActivity(client: AlpacaTradingClient): Promise<ActivityView[]> {
   try {
-    const orders = await client.getRecentOrders();
-    return orders.map((order) => ({
+    const orders = unrollOrderLegs(await client.getRecentOrders());
+    return orders.map(({ order, parentOrderId }) => ({
       orderId: order.id,
       symbol: order.symbol,
       side: order.side,
@@ -196,6 +203,8 @@ async function readActivity(client: AlpacaTradingClient): Promise<ActivityView[]
       ...(order.filled_avg_price ? { price: Number(order.filled_avg_price) } : {}),
       status: order.status,
       at: order.filled_at ?? order.submitted_at ?? new Date().toISOString(),
+      ...(order.client_order_id ? { clientOrderId: order.client_order_id } : {}),
+      ...(parentOrderId ? { parentOrderId } : {}),
     }));
   } catch {
     return [];

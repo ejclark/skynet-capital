@@ -7,6 +7,9 @@
  *   - WHEN a filing POST names a row the ledger does not hold, the match SHALL be dropped.
  *   - The issue's line SHALL carry only the ledger's own words and a plan number, never posted text.
  *   - WHEN filings match a row, its evidence SHALL count each member once, by their opaque id.
+ *   - WHEN a matched filing's fix landed before the filing (a row fixed on or before the day it was
+ *     filed, a plan that closed before it), the filing SHALL NOT read as fixed since they asked
+ *     (#8423); every unknown date SHALL read as not fixed.
  */
 import {
   evidenceByRow,
@@ -100,18 +103,35 @@ describe("known problems", () => {
   });
 });
 
-describe("known problems — try it, once the fix ships", () => {
-  const never = () => false;
+describe("known problems — try it, once the fix ships since the member asked", () => {
+  const FILED = "2026-11-23T12:00:00Z";
+  const LATER = "2026-11-30T00:00:00Z";
+  const never = () => undefined;
+  /** A plan reader that says `plan` was built, closing at `at`. */
+  const built =
+    (plan: number, at = LATER) =>
+    (n: number) =>
+      n === plan ? at : undefined;
 
   it("reads a matched filing as fixed when its row's plan closed as built, with the row's first screen", () => {
-    const fix = fixFor({ row: "U3" }, (plan) => plan === 5206);
+    const fix = fixFor({ row: "U3" }, FILED, built(5206));
     expect(fix?.problem).toBe("A section switch that can't hold its sections at 390");
     expect(fix?.tryAt).toEqual(knownProblem("U3")?.screens[0]);
     expect(fix?.tryAt?.route).not.toContain("account=");
   });
 
   it("reads a plan-only match as fixed once that plan ships, with no screen to offer", () => {
-    expect(fixFor({ plan: 7000 }, (plan) => plan === 7000)).toEqual({ problem: "plan #7000" });
+    expect(fixFor({ plan: 7000 }, FILED, built(7000))).toEqual({
+      problem: "plan #7000",
+      event: `plan 7000@${LATER}`,
+    });
+  });
+
+  it("names which close the fix was, so a plan reopened and closed built again is a new one (#9041)", () => {
+    const first = fixFor({ row: "U3" }, FILED, built(5206))?.event;
+    const again = fixFor({ row: "U3" }, FILED, built(5206, "2026-12-05T12:00:00Z"))?.event;
+    expect(first).toBe(`plan 5206@${LATER}`);
+    expect(again).toBe("plan 5206@2026-12-05T12:00:00Z");
   });
 
   it("is not fixed when only an owner plan of a waiting row closed", () => {
@@ -119,7 +139,7 @@ describe("known problems — try it, once the fix ships", () => {
     expect(owned, "a waiting row with an owner plan to test against").toBeDefined();
     if (!owned) return;
     expect(fixPlansFor({ row: owned.id, plan: owned.plans[0] })).toEqual([]);
-    expect(fixFor({ row: owned.id, plan: owned.plans[0] }, () => true)).toBeUndefined();
+    expect(fixFor({ row: owned.id, plan: owned.plans[0] }, FILED, () => LATER)).toBeUndefined();
   });
 
   it("reads a row through the one overhaul plan filed for it", () => {
@@ -129,9 +149,51 @@ describe("known problems — try it, once the fix ships", () => {
   });
 
   it("is not fixed while the plan is open, and nothing is fixed without a match", () => {
-    expect(fixFor({ row: "U3" }, never)).toBeUndefined();
+    expect(fixFor({ row: "U3" }, FILED, never)).toBeUndefined();
     const bare = KNOWN_PROBLEMS.find((r) => r.state === "waiting" && r.plans.length === 0);
-    if (bare) expect(fixFor({ row: bare.id }, () => true)).toBeUndefined();
-    expect(fixFor(undefined, () => true)).toBeUndefined();
+    if (bare) expect(fixFor({ row: bare.id }, FILED, () => LATER)).toBeUndefined();
+    expect(fixFor(undefined, FILED, () => LATER)).toBeUndefined();
+  });
+
+  describe("compared against when the member asked (#8423)", () => {
+    const u17 = knownProblem("U17");
+
+    it("does not read a row that was already fixed when the member asked as fixed since", () => {
+      expect(u17?.state).toBe("fixed");
+      expect(u17?.fixedOn).toBe("2026-11-11");
+      // Chat matching shipped 2026-11-23 (#8019): every U17 filing that can exist is after the fix.
+      expect(fixFor({ row: "U17" }, "2026-11-24T17:33:01.996Z", never)).toBeUndefined();
+      expect(fixFor({ row: "U17" }, "2026-11-11T23:59:00Z", never)).toBeUndefined();
+    });
+
+    it("reads a row fixed on a later day than the filing as fixed since they asked", () => {
+      expect(fixFor({ row: "U17" }, "2026-11-10T08:00:00Z", never)).toEqual({
+        problem: "A member's question has no route",
+        tryAt: u17?.screens[0],
+        event: "row U17@2026-11-11",
+      });
+    });
+
+    it("does not read a plan built before the filing as fixed since they asked", () => {
+      expect(fixFor({ row: "U3" }, FILED, built(5206, "2026-11-20T00:00:00Z"))).toBeUndefined();
+      expect(fixFor({ plan: 7000 }, FILED, built(7000, FILED))).toBeUndefined();
+    });
+
+    it("reads every unknown as not fixed: no close time, a bad close time, a bad filedAt", () => {
+      expect(fixFor({ plan: 7000 }, FILED, built(7000, ""))).toBeUndefined();
+      expect(fixFor({ plan: 7000 }, FILED, built(7000, "soon"))).toBeUndefined();
+      expect(fixFor({ plan: 7000 }, "", built(7000))).toBeUndefined();
+      expect(fixFor({ row: "U17" }, "not a date", never)).toBeUndefined();
+    });
+
+    it("every row the ledger marks fixed carries the day its fix landed", () => {
+      const undated = KNOWN_PROBLEMS.filter(
+        (r) => r.state === "fixed" && !/^\d{4}-\d{2}-\d{2}$/.test(r.fixedOn ?? ""),
+      ).map((r) => r.id);
+      expect(
+        undated,
+        "write the fix's date in the row's §10 cell (\"**resolved** by #N on YYYY-MM-DD — …\"), then npm run ia:ledger",
+      ).toEqual([]);
+    });
   });
 });

@@ -1,25 +1,34 @@
 import { create } from "zustand";
 import {
   ackMoneypennyMessage,
-  type ChatConvictionDraft,
-  type CompanionDraft,
   CompanionStreamError,
   fetchCompanionIndex,
-  type ResearchAskDraft,
   streamCompanionTurn,
 } from "./companion";
 import { marketOpenNow } from "./market-session";
-import { answerFor, convictionCardText, createConvictionLane } from "./moneypenny-conviction";
+import {
+  answerFor,
+  CONVICTION_CHIPS,
+  convictionCardText,
+  createConvictionLane,
+} from "./moneypenny-conviction";
 import { createFilingLane, NEVER_MIND, SUBMIT } from "./moneypenny-filing";
 import {
   createFollowupLane,
-  type FollowupDraft,
+  FOLLOWUP_CHIPS,
   followupAnswerFor,
   followupCardText,
 } from "./moneypenny-followup";
-import { plainReply } from "./moneypenny-markdown";
+import {
+  MINIMIZED_KEY,
+  readExpanded,
+  readMinimized,
+  writeExpanded,
+  writeFlag,
+} from "./moneypenny-pane";
 import {
   createResearchAskLane,
+  RESEARCH_ASK_CHIPS,
   researchAnswerFor,
   researchAskCardText,
 } from "./moneypenny-research";
@@ -41,6 +50,13 @@ import {
 } from "./moneypenny-script";
 import { EMPTY, forgetOthers, keyFor, load, type Persisted, persist } from "./moneypenny-storage";
 import { linesOf, type MpThread, withThread } from "./moneypenny-threads";
+import type {
+  CardFiling,
+  CardOutcome,
+  MoneypennyState,
+  MpMessage,
+  MpRole,
+} from "./moneypenny-types";
 import { isScreenshotId, SCREENSHOTS_STAY_LINE } from "./mp-screenshots";
 import { fetchOnboarding, type Onboarding } from "./onboarding";
 
@@ -73,171 +89,7 @@ const LATE: unique symbol = Symbol("late");
 /** The onboarding read could not answer (a non-2xx, a dropped connection) — never a sign-out. */
 const READ_FAILED: unique symbol = Symbol("read-failed");
 
-export type MpRole = "user" | "mp" | "sys" | "draft";
-
-/** Where a drafted filing's card stands (#8673): drafted and not sent yet, filed as issue #N, or
- *  dropped. Stamped on the card's own line, so the conversation that made a filing keeps its
- *  answer, across reloads too (the line is persisted; the parked draft never is). */
-export type CardFiling =
-  | { readonly state: "draft" }
-  | { readonly state: "filed"; readonly number: number; readonly url?: string }
-  | { readonly state: "dropped" };
-
-export interface MpMessage {
-  readonly role: MpRole;
-  readonly text: string;
-  /** When it landed — the rail draws a day break where this crosses midnight. */
-  readonly at?: number;
-  /** The side thread it belongs to, by its row's key (#7167 criterion 11); none = the main one. */
-  readonly thread?: string;
-  /** Ids of the screenshots a member attached to this line (#6007) — ids only, never bytes, so the
-   *  saved conversation stays small; the picture is read back by id (`mp-screenshots.ts`). */
-  readonly screenshots?: readonly string[];
-  /** On a filing's card only: where that filing stands (#8673). Absent on every other line. */
-  readonly filing?: CardFiling;
-}
-
-/** Plain-text rendering of the thread — the copy-to-clipboard affordance the rail offers before a
- *  member wipes it with a fresh conversation (NN/g's baseline chatbot guideline: chat content
- *  should be savable, not only discardable). Her own lines and system lines already carry their
- *  speaker inline ("Moneypenny · ", "sauron·ops · "); only a member's own line needs one added, so
- *  a pasted transcript reads the same as the rail itself, never doubled. Her links paste as the
- *  words she linked (`[open Trade](/trade)` → "open Trade"), the way the rail shows them. */
-export function formatTranscript(messages: readonly MpMessage[]): string {
-  return messages
-    .map((m) =>
-      m.role === "user"
-        ? `You: ${m.text}${m.screenshots?.length ? ` [${m.screenshots.length} screenshot${m.screenshots.length === 1 ? "" : "s"} attached]` : ""}`
-        : plainReply(m.text),
-    )
-    .join("\n\n");
-}
-
 const sleep = (ms: number) => new Promise<void>((ok) => setTimeout(ok, ms));
-
-export interface MoneypennyState extends Persisted {
-  /** The conversation pane's size (Eric, 2026-11-13: "Consolidate the chat and history windows. The
-   *  ability to expand/collapse window size is enough"): the conversation is always in the dock,
-   *  compact by default, expanded on the member's ask. A taste setting, so it survives navigation
-   *  and reloads (`localStorage`, best-effort); a link of hers collapses it so her page shows. */
-  readonly expanded: boolean;
-  /** The pane folded away to its header, so a phone shows the page (#7933, Eric: "the chat window
-   *  occupies ~50% of the viewport… no way to dismiss or minimize it without leaving the page").
-   *  Only the header and the box stay; never true while `expanded`. Remembered like `expanded`; the
-   *  member's own send or ask, a ✎ tag, or "Talk to Moneypenny" shows the pane again. */
-  readonly minimized: boolean;
-  /** Bumps when something outside the dock asks for its box (`meetMoneypenny`) — the dock focuses it. */
-  readonly focusSeq: number;
-  /** Her typing beat — the indicator before a line lands. */
-  readonly typing: boolean;
-  /** A live answer is arriving — the composer waits (a send now would collide with the stream). */
-  readonly streaming: boolean;
-  /** The member this thread belongs to — undefined until the first bind. */
-  readonly member?: string;
-  /** Whether the live chat is switched on — cached once a read succeeds, never on a failure. */
-  readonly companionEnabled?: boolean;
-  /** The standing disclosure the companion is told the UI renders. */
-  readonly disclosure?: string;
-  /** Whether the server offers this session a game-master scene (#8191) — cached with the switch. */
-  readonly gameMaster?: boolean;
-  /** Facts the chips read: the member's onboarding state, refreshed on every open. */
-  readonly connected?: boolean;
-  readonly firstTradeDone?: boolean;
-  /** Whether the ladder gate is already lifted — refreshed on every open, never persisted (same
-   *  as `connected`/`firstTradeDone`), so a fresh device still shows the celebration once. */
-  readonly messaged?: boolean;
-  /** A filing she drafted, parked until the member says submit — in memory only, never persisted. */
-  readonly draft?: CompanionDraft;
-  /** A view she drafted (#5482 criterion 9), parked until the member taps one of its three exits —
-   *  in memory only, never persisted, like `draft`. */
-  readonly conviction?: ChatConvictionDraft;
-  /** A follow-up she drafted on the member's own filing (#7286 slice 8), parked until the member
-   *  taps "Post the follow-up" or "Not now" — in memory only, never persisted, like `draft`. */
-  readonly followup?: FollowupDraft;
-  /** A research question she drafted, parked until the member taps "Ask the research desk" or
-   *  "Not now" — in memory only, never persisted, like `draft` and `conviction`. */
-  readonly researchAsk?: ResearchAskDraft;
-  /** Bumps on every saved view — the rail refreshes the Playbooks screen's list on it. */
-  readonly convictionSeq: number;
-  /** A question asked from outside the rail (`ask`), shown at once with her typing line while the
-   *  thread is still being bound to its member — in memory only, never persisted (#7165). */
-  readonly pending?: string;
-  /** Bumps on every successful filing — the rail invalidates the gate-bearing queries on it. */
-  readonly filedSeq: number;
-  /** The side thread the rail is showing (`moneypenny-threads.ts`); undefined = the main
-   *  conversation. In memory only: the rail always reopens on the main one after a reload. */
-  readonly thread?: MpThread;
-  /** The conversation a parked card (`draft`, `conviction`, `researchAsk`) was drafted in — its thread's key, or
-   *  undefined for the main one. Its exits answer only there, so a "submit" typed elsewhere never
-   *  files a card the member cannot see. */
-  readonly parkedIn?: string;
-  /** Show `thread` in the dock and its History — the row's "Continue in the chat". */
-  readonly openThread: (thread: MpThread) => void;
-  /** Back to the main conversation. */
-  readonly closeThread: () => void;
-  /** Open a fresh game-master scene thread and ask for its first scene (#8191). False mid-turn. */
-  readonly startScene: () => boolean;
-  /** Wake the dock: switch the chat on and bind the member, so her moves read the member's own
-   *  facts; with `intro`, play her intro script once per member (the `introDone` flag). */
-  readonly wake: (opts?: { readonly intro?: boolean }) => Promise<void>;
-  /** Back to the compact pane (Escape, a link of hers). */
-  readonly collapse: () => void;
-  /** The member moved to another page or window: leave a side thread for the main conversation
-   *  when no answer is under way. The pane keeps its size: that is the member's taste. */
-  readonly leavePage: () => void;
-  /** Compact ↔ expanded, remembered for this browser. Expanding also un-minimizes. */
-  readonly toggleExpanded: () => void;
-  /** Fold the pane to its header (from either size), remembered for this browser. */
-  readonly minimize: () => void;
-  /** Back from minimized to the compact pane; a no-op when it is not minimized. */
-  readonly restore: () => void;
-  /** Load the member's saved conversation, so a row's thread shows on page load (#7308) and the
-   *  dock's moves read the member's facts; also checks the chat is switched on. Binds only a store nothing else has touched yet, and only to a member the
-   *  read named: a failed read must never bind "anon", which would forget the member's own blob. */
-  readonly hydrate: () => Promise<void>;
-  /** Forget this thread and start over — she introduces herself again. */
-  readonly newConversation: () => Promise<void>;
-  /** The member's turn — a typed message or a chip's canned one. False when not accepted (a
-   *  reply is still arriving), so the composer keeps the text. */
-  readonly send: (text: string, screenshots?: readonly string[]) => Promise<boolean>;
-  /** A question from outside the dock (a quick question, a row's ask): show it at once in the
-   *  dock, then send it once the thread is bound — or after `bindWaitMs`, whichever comes first.
-   *  True when accepted, false when a turn is still under way (the caller keeps the text). With
-   *  `thread`, the question opens (or continues) that row's side thread instead of the main one. */
-  readonly ask: (text: string, thread?: MpThread) => boolean;
-  /** Forget everything for this member — for specs and the new-conversation control. */
-  readonly reset: () => void;
-}
-
-/** Where the pane's size is remembered: a per-browser convenience, never state that must persist. */
-export const EXPANDED_KEY = "mp-dock-expanded";
-function readExpanded(): boolean {
-  try {
-    return globalThis.localStorage?.getItem(EXPANDED_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-function writeExpanded(on: boolean): void {
-  writeFlag(EXPANDED_KEY, on);
-}
-/** Where "minimized" is remembered (#7933) — the same per-browser convenience as the size. */
-export const MINIMIZED_KEY = "mp-dock-minimized";
-function readMinimized(): boolean {
-  try {
-    // never both: a remembered expanded pane wins over a stale minimized flag
-    return !readExpanded() && globalThis.localStorage?.getItem(MINIMIZED_KEY) === "1";
-  } catch {
-    return false;
-  }
-}
-function writeFlag(key: string, on: boolean): void {
-  try {
-    globalThis.localStorage?.setItem(key, on ? "1" : "0");
-  } catch {
-    // a private window or blocked storage: the size simply is not remembered
-  }
-}
 
 export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
   const save = (patch: Partial<Persisted>) => {
@@ -308,6 +160,10 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
    *  member, their open thread and their saved blob all stay (#7307, where one 503 deleted a
    *  member's chat for good). A store not yet bound shows `anon`'s thread meanwhile, as before,
    *  but forgets no one: the next read that answers decides whose chat this device keeps. */
+  /** Whether the server already holds this member's hello — the ladder gate's evidence. Read from
+   *  each bind and set by the first ack that lands, so only the ack that actually lifts the gate
+   *  bumps `gateSeq` (#9168): later messages refresh nothing, and a failed ack refreshes nothing. */
+  let gateRecorded = false;
   const applyBind = (
     read: Onboarding | typeof READ_FAILED,
     carry: readonly MpMessage[] = [],
@@ -343,10 +199,12 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
         });
       }
     }
+    const messaged = ob.steps.some((s) => s.id === "first-message" && s.done);
+    gateRecorded = messaged;
     set({
       connected: ob.account !== undefined,
       firstTradeDone: ob.steps.some((s) => s.id === "first-trade" && s.done),
-      messaged: ob.steps.some((s) => s.id === "first-message" && s.done),
+      messaged,
     });
     return ob;
   };
@@ -558,15 +416,6 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     save({});
   };
 
-  /** The issue the last draft filed as, handed over by the lane's `filed` (#8673). */
-  let filedAs: { readonly number: number; readonly url?: string } | undefined;
-  /** The issue the lane last filed as, once: read and cleared, so no later tap reuses it. */
-  const takeFiled = () => {
-    const as = filedAs;
-    filedAs = undefined;
-    return as;
-  };
-
   /** The newest filing card still waiting in conversation `key` (a thread's key, or the main one). */
   const draftCardAt = (key: string | undefined): number =>
     get().messages.findLastIndex(
@@ -581,6 +430,31 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     save({ messages: messages.map((m, i) => (i === at ? { ...m, filing } : m)) });
   };
 
+  /** The newest card waiting in conversation `key`, any kind: the one a parked tap acts on. */
+  const parkedCardAt = (key: string | undefined): number =>
+    get().messages.findLastIndex((m) => m.role === "draft" && m.thread === key);
+
+  /** A tap landed (#9059): stamp what it did on the card's own line, and let go of the tapped
+   *  button in the same write, so the card never shows "working…" above its answer. */
+  const settled = (outcome: CardOutcome) => {
+    const at = parkedCardAt(get().parkedIn);
+    const messages = get().messages;
+    set({ tapped: undefined });
+    if (messages[at]?.role !== "draft") return;
+    save({ messages: messages.map((m, i) => (i === at ? { ...m, outcome } : m)) });
+  };
+
+  /** The member tapped (or typed) a parked card's exit: keep that button on the card, pressed and
+   *  busy, until the request lands (#9059, the filer's own ask on #7541). Set in the same write that
+   *  unparks the card, so there is no tick where the card has no buttons and no busy mark. */
+  const tap = (label: string | undefined) =>
+    label ? { tapped: { label, thread: get().parkedIn } } : {};
+  const labelOf = <A>(
+    chips: readonly { readonly label: string; readonly msg: string }[],
+    of: (msg: string) => A | undefined,
+    answer: A,
+  ) => chips.find((c) => of(c.msg) === answer)?.label;
+
   /** The filing lane — the only thing here that ever files (`moneypenny-filing.ts`). */
   const lane = createFilingLane({
     kind: () => get().kind,
@@ -589,8 +463,23 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     save,
     say,
     system: (line) => append("sys", [line]),
+    // The card on its way says "Filed as #N" the moment GitHub answers, before her line about it
+    // lands, so the screen and the saved thread never hold her "filed" line under an unfiled card
+    // (#8992). The scripted path has no card on its way, and stamps nothing.
+    // The card readied by the tap is saved as on its way only now, as the POST leaves (#9163): a
+    // page closed during the index reads or the coach's shaping pass posted nothing, and reloads as
+    // "Not filed". Found by state, like `filed`, so the scripted path stamps nothing.
+    posting: () => {
+      const at = get().messages.findLastIndex(
+        (m) => m.role === "draft" && m.filing?.state === "preparing",
+      );
+      stampCard(at, { state: "sending" });
+    },
     filed: (number, url) => {
-      filedAs = { number, ...(url ? { url } : {}) };
+      const at = get().messages.findLastIndex(
+        (m) => m.role === "draft" && m.filing?.state === "sending",
+      );
+      stampCard(at, { state: "filed", number, ...(url ? { url } : {}) });
       set({ filedSeq: get().filedSeq + 1, draft: undefined });
     },
     beat: () => sleep(timing.opsMs),
@@ -600,10 +489,11 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
   const views = createConvictionLane({
     say,
     saved: () => set({ convictionSeq: get().convictionSeq + 1 }),
+    settled,
   });
 
   /** The follow-up lane — the only thing here that posts a follow-up (`moneypenny-followup.ts`). */
-  const followups = createFollowupLane({ say });
+  const followups = createFollowupLane({ say, settled });
 
   /** A parked follow-up's exits: "Post the follow-up" or "Not now", exactly. Busy while the post
    *  runs, like a view's tap; a failed or refused post parks the card again for another tap. */
@@ -611,18 +501,22 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     const { followup, parkedIn } = get();
     const answer = followup ? followupAnswerFor(note) : undefined;
     if (!(followup && answer)) return false;
-    set({ followup: undefined, streaming: true });
+    set({
+      followup: undefined,
+      streaming: true,
+      ...tap(labelOf(FOLLOWUP_CHIPS, followupAnswerFor, answer)),
+    });
     try {
       if (!(await followups.act(answer, followup))) set({ followup, parkedIn });
     } finally {
-      set({ streaming: false });
+      set({ streaming: false, tapped: undefined });
     }
     return true;
   };
 
   /** The research lane — the only thing here that puts a question on the research list
    *  (`moneypenny-research.ts`). */
-  const research = createResearchAskLane({ say });
+  const research = createResearchAskLane({ say, settled });
 
   /** A parked research question's exits: "Ask the research desk" or "Not now", exactly. Busy while
    *  the post runs, like a view's tap; a failed post parks the card again for another tap. */
@@ -630,12 +524,16 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     const { researchAsk, parkedIn } = get();
     const asked = researchAsk ? researchAnswerFor(note) : undefined;
     if (!(researchAsk && asked)) return false;
-    set({ researchAsk: undefined, streaming: true });
+    set({
+      researchAsk: undefined,
+      streaming: true,
+      ...tap(labelOf(RESEARCH_ASK_CHIPS, researchAnswerFor, asked)),
+    });
     try {
       const done = await research.act(asked, researchAsk);
       if (!done) set({ researchAsk, parkedIn });
     } finally {
-      set({ streaming: false });
+      set({ streaming: false, tapped: undefined });
     }
     return true;
   };
@@ -652,11 +550,15 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     if (conviction && answer) {
       // Busy while the save and hand-over run, so the composer and chips wait and her answer
       // never lands inside another turn.
-      set({ conviction: undefined, streaming: true });
+      set({
+        conviction: undefined,
+        streaming: true,
+        ...tap(labelOf(CONVICTION_CHIPS, answerFor, answer)),
+      });
       try {
         await views.act(answer, conviction);
       } finally {
-        set({ streaming: false });
+        set({ streaming: false, tapped: undefined });
       }
       return true;
     }
@@ -669,16 +571,22 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
       // and the GitHub call take seconds): a second "submit" in that window used to find the draft
       // still parked and file it again — one tap filed #7494–#7497, four copies in one second
       // (2026-11-12). A failed filing parks the same draft again, so "submit" still retries it.
+      // The card says "Filing now" in that same tick (#8992), never "Not filed" over a tap in
+      // flight; the lane's `filed` stamps it filed, and a failure gives it back its draft state.
+      // The tap stamps `preparing`, not `sending` (#9163): the lane's `posting` makes it `sending`
+      // only as the POST leaves, so a page closed before that reloads as "Not filed", not "Sent".
       const before = get().filedSeq;
       const at = draftCardAt(parkedIn);
       set({ draft: undefined, streaming: true });
+      stampCard(at, { state: "preparing" });
       try {
         await lane.sendDraft(draft);
       } finally {
         set({ streaming: false });
-        const as = takeFiled();
-        if (get().filedSeq === before) set({ draft });
-        else if (as) stampCard(at, { state: "filed", ...as });
+        if (get().filedSeq === before) {
+          stampCard(at, { state: "draft" });
+          set({ draft });
+        }
       }
       return true;
     }
@@ -700,6 +608,7 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     typing: false,
     streaming: false,
     filedSeq: 0,
+    gateSeq: 0,
     convictionSeq: 0,
 
     wake: async (opts) => {
@@ -790,8 +699,14 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
       append("user", [note], ON_SCREEN, screenshots);
       // The ladder gate's whole bar: a real message, said once, regardless of how it routes —
       // ack the server (it records the evidence) and celebrate locally the first time this
-      // member's own onboarding hasn't already marked it done.
-      void ackMoneypennyMessage();
+      // member's own onboarding hasn't already marked it done. The ack that lifts the gate bumps
+      // `gateSeq`, so the screens reading the gate (the practice pick, onboarding, the ladder)
+      // refresh at once instead of on the next tab switch (#9168).
+      void ackMoneypennyMessage().then((recorded) => {
+        if (!recorded || gateRecorded) return;
+        gateRecorded = true;
+        set({ gateSeq: get().gateSeq + 1 });
+      });
       if (!get().messaged) {
         set({ messaged: true });
         append("sys", [MESSAGE_OPS_LINE], "main");
@@ -817,6 +732,7 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     },
 
     reset: () => {
+      gateRecorded = false;
       try {
         localStorage.removeItem(keyFor(get().member ?? "anon"));
       } catch {
@@ -831,6 +747,7 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
         pending: undefined,
         thread: undefined,
         parkedIn: undefined,
+        tapped: undefined,
         typing: false,
         streaming: false,
         companionEnabled: undefined,

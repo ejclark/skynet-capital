@@ -58,11 +58,48 @@ whether it's ready.
      release or "has this already happened" test, write the nearest input its signal misses (the
      same irreversible ask worded without the listed words; an action that died after its first
      write) and run it; report the check when that input gets the permissive verdict, naming the
-     option text or later step the test never reads.
+     option text or later step the test never reads. When the diff changes a rule that classifies a
+     message or reads state off a conversation, a log or a window, run every input the parent
+     commit's version accepted, plus near wordings of each, through both versions and report any
+     verdict that changed; then run the diff's own cases one event later (one more turn, one more
+     answer, the window slid by one) and report any verdict that flips. For a meter, count or class
+     that matches on words or references, build the input with the real effect and none of the
+     marker (a fix PR that names only the bug issue it closes, never the PR that introduced the bug)
+     and run it; report the check when that input is left out. The converse: where the diff derives a state shown or said to
+     a member from a field or text pattern (an issue's closed state, a status cell's leading word),
+     list the other values that field or wording takes in the repo's live data (closed as a
+     duplicate, closed with its remainder relayed, a `**resolved**` cell) and say what each reads as;
+     report it when one reads as the wrong state. For that state, and any mode or flag a branch keys
+     on, also list every stored input the real behaviour depends on (a bot's own switch, the fleet
+     hold, watch-only, stop-opening, the breaker; for a conversation, whether an answer landed and
+     how old the ask is), compare the word with what the same `/api` payload and the screen that
+     owns the record say for it, and report each input the derivation ignores. For every label,
+     stamp, sentence or offered move the client shows about such a state (filed, sent, parked,
+     linked), name the stored or server-decided fact it asserts and the one place that decides it (a
+     server gate, the write that stores it); report it when the client reads a stand-in instead
+     (buttons showing, a chat flag, the last message in the list), and say what it reads in each
+     state where the stand-in and the fact can differ (a turn in flight, a member with no linked
+     account, a reload mid-write, the member saying something before the tap).
    - For every read that feeds a verdict, say what it returns when it fails or its window holds no
-     sample, and report it if that equals the all-clear answer. Also name what the claim covers and
-     what the read can reach, and report it when a filter, a current-state query or a hard-coded
-     path leaves part of the claim unread.
+     sample, and report it if that equals the all-clear answer. Say too what it returns while still
+     loading, and when its key is simply missing from a list the path does not treat as complete
+     (read that list's own header or comment for a note like 'a miss is never a block' or a
+     known-gaps list); report it when a failed read, a pending one or a missing key gives the same
+     words or value as a definite negative ('no seat', 'names no stock', 'cleaned up', an empty list
+     with exit 0). When a spec, a comment or the PR body says a missing, unreported or empty input
+     claims nothing, counts as none or means nothing was done, grep the repo for its own rule on that
+     input (a comment, doc or acceptance line saying what an unreported value reads as) and read
+     every other source of the same fact (merged PRs, a state block, a live poll, another screen
+     showing it); report it when the diff gives the none or positive reading and any of those says
+     unknown or the opposite. Also name what the claim covers and what the read can reach, and
+     report it when a filter, a current-state query or a hard-coded path leaves part of the claim
+     unread. When the read compares or looks up a path that came from another tool, a scan or an
+     agent, name every form it can arrive in (absolute, root- or src-relative, with a `:line`
+     suffix) and the fixture case for each, and report any form that falls through to no match.
+   - For every message, log line, sentence or card the diff adds so a person can see a failure or a
+     state, walk the failing input from its real entry point to that line, and report it when an
+     earlier guard, filter or early return stops first, or when the call site discards the output
+     (`2>/dev/null`, a once-per-run flag set by a call whose output nobody sees).
    - When the diff adds code that parses or windows real repo history (PR bodies, git log, digests),
      replay it over the last 20 to 50 real merged PRs or commits on `origin/main` and report any it
      drops, splits or leaves out of every window. A spec built from one hand-made shape, or a window
@@ -85,7 +122,13 @@ whether it's ready.
      `replaces` (src/alpaca/alpaca-trading-client.ts) and in the OPASN journal lines.
    - When the diff relaxes a condition in a predicate several callers share, or adds a new kind or
      value to a shared flag, enum or marker, grep every caller and reader of it, not only the one the
-     task names, and say what each now returns for an input the task never mentioned.
+     task names, and say what each now returns for an input the task never mentioned. The twin: when
+     the diff adds a guard, fix or refusal on one path to a state (one price cell, one command, one
+     window), or adds a new path or reader to a state other paths already guard, list every other way
+     in: the other taps and controls on that screen, a sibling command or entry point, an earlier step
+     on the same path that reaches the state before the guard runs, the roll-up above a per-part
+     verdict, and the refusals other readers of the same record already make. Run each where you can,
+     and report each path left open and each refusal the new path skips.
    - When the diff drops or loosens an ownership or visibility check, or returns a field or runs a
      lookup for viewers who got none before, name every reader of that field (client links, section
      switches, caches) and where each lands for a viewer who does not own the account, and the path's
@@ -94,12 +137,20 @@ whether it's ready.
    - For every test a diff uses to decide 'this is already done or in flight' (a file exists, an id was
      seen, an open PR holds the branch), say what re-opens it when the new request differs from the old
      and how long a stalled one can hold the slot, and report any marker with neither a re-open path
-     nor an age limit.
+     nor an age limit. A flag stored per member needs an age limit or a release that does not wait on
+     the member typing again; report one set by an ask and cleared only by their next message.
    - For every link or router call that jumps to an in-app hash (any call without
      `hashScrollIntoView: false`), name the view it lands on with the link's own query params, and
      report it when no element with that id renders there or the target has no `scroll-margin-top`
      clearing the sticky head (under the cockpit head, the measured `--landing-clear` that
      `publishClearance` writes in `app/src/shell/landing.ts`).
+   - For every URL search param the diff adds or reads as a one-shot hand-off (which contract to
+     manage, how many shares, which section or play to open), say whether it leaves the URL once its
+     effect has run. Then replay the same tap twice in a row, and a remount or a switch to another
+     symbol with the param still set, and report any param that stays: a repeat that navigates to the
+     identical URL re-keys nothing, and a remount re-seeds the value for a symbol or order it was not
+     meant for. A `RESETS` reason in `tests/arch/same-page-scroll.spec.ts` is a claim to check against
+     that replay, not proof.
    - Any new comment that narrates history instead of stating a non-obvious WHY — a bare issue/PR
      number, "used by X", "added for the Y flow" (docs/ENGINEERING.md's WHY-vs-narration split)? Flag
      it for deletion; git blame and the PR already carry that history.

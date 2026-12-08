@@ -23,6 +23,12 @@ import { Route } from "../../src/routes/trade";
 
 const OCC = "NVDA261218C00180000";
 let heldCount = "2";
+/** The row's market value on the desk: a refetch that moves it is a real change the card re-renders on. */
+let deskValue = "$1,200.00";
+/** Set by a case that holds the close order in flight; the order answers when it is called. */
+let holdSubmit:
+  | { promise: Promise<unknown>; answer: (result: unknown) => void; calls: number }
+  | undefined;
 
 const position = (quantity: string) => ({
   symbol: OCC,
@@ -33,7 +39,7 @@ const position = (quantity: string) => ({
   costPerShare: "$5.00",
   price: "$6.00",
   costBasis: "$1,000.00",
-  value: "$1,200.00",
+  value: deskValue,
 });
 
 rstest.mock("../../src/live/settings", () => ({
@@ -93,6 +99,10 @@ rstest.mock("../../src/live/options", () => ({
       },
     }),
   submitOption: () => {
+    if (holdSubmit) {
+      holdSubmit.calls += 1;
+      return holdSubmit.promise;
+    }
     heldCount = String(Number(heldCount) - 1);
     return Promise.resolve({ ok: true, status: "filled" });
   },
@@ -136,6 +146,8 @@ const settle = () => new Promise((resolve) => setTimeout(resolve, 150));
 
 beforeEach(() => {
   heldCount = "2";
+  deskValue = "$1,200.00";
+  holdSubmit = undefined;
   scrolls = [];
   // Docked: `useBenchWidth` reads the bench query; every other query (reduced motion) answers no.
   Object.defineProperty(window, "matchMedia", {
@@ -183,7 +195,7 @@ function mountTrade(initialPath: string) {
       <RouterProvider router={router} />
     </QueryClientProvider>,
   );
-  return router;
+  return { router, client };
 }
 
 /** The handed-off close row, queried fresh: a re-keyed row is a new element. */
@@ -203,7 +215,7 @@ async function firstHandOff() {
 
 describe("/trade — a repeat Close for the same held contract still lands (#8997)", () => {
   it("lands on the close row again when the badge is tapped a second time", async () => {
-    const router = mountTrade("/trade?play=302&symbol=NVDA");
+    const { router } = mountTrade("/trade?play=302&symbol=NVDA");
     const before = await firstHandOff();
     expect(router.state.location.search).toMatchObject({ section: "orders", manage: OCC });
     const href = router.state.location.href;
@@ -244,5 +256,108 @@ describe("/trade — a repeat Close for the same held contract still lands (#899
       expect(within(closeRow()).getByRole("button", { name: "Close…" })).toBeEnabled(),
     );
     expect(within(closeRow()).queryByText("Sent and filled.")).not.toBeInTheDocument();
+  });
+
+  it("keeps a row whose close is in flight, and shows that order's answer, on a repeat Close (#9027)", async () => {
+    let answer: (result: unknown) => void = () => undefined;
+    const promise = new Promise((resolve) => {
+      answer = resolve;
+    });
+    holdSubmit = { promise, answer, calls: 0 };
+    mountTrade("/trade?play=302&symbol=NVDA");
+    const before = await firstHandOff();
+
+    fireEvent.change(within(closeRow()).getByLabelText("Contracts to close"), {
+      target: { value: "1" },
+    });
+    fireEvent.click(within(closeRow()).getByRole("button", { name: "Close 1 of 2…" }));
+    fireEvent.click(await within(closeRow()).findByRole("button", { name: /^Confirm/ }));
+    const inFlight = closeRow();
+    expect(within(inFlight).getByText("closing…")).toBeInTheDocument();
+
+    // a repeat Close while the order is out: the row still lands, but is the same row, still closing
+    fireEvent.click(screen.getByRole("button", { name: "Close your 2 NVDA $180 calls" }));
+    await waitFor(() => expect(rowScrolls()).toBeGreaterThan(before));
+    await settle();
+    expect(closeRow()).toBe(inFlight);
+    expect(within(closeRow()).getByText("closing…")).toBeInTheDocument();
+    expect(within(closeRow()).queryByRole("button", { name: /^Close/ })).not.toBeInTheDocument();
+
+    // the first order's answer renders on that row, and no second order went out
+    holdSubmit.answer({ ok: false, refusals: ["The broker refused the close."] });
+    expect(
+      await within(closeRow()).findByText("The broker refused the close."),
+    ).toBeInTheDocument();
+    expect(holdSubmit.calls).toBe(1);
+  });
+
+  /**
+   * #9159: #9140 kept the row only while it was busy, so the first render after the answer re-keyed
+   * it to the repeat tap and the answer vanished. Each case answers the order, then has the card's
+   * queries refetch with data that really changed, and finds the same row still showing the answer.
+   */
+  async function repeatCloseInFlight() {
+    let answer: (result: unknown) => void = () => undefined;
+    const promise = new Promise((resolve) => {
+      answer = resolve;
+    });
+    const hold = { promise, answer, calls: 0 };
+    holdSubmit = hold;
+    const mounted = mountTrade("/trade?play=302&symbol=NVDA");
+    const before = await firstHandOff();
+    fireEvent.change(within(closeRow()).getByLabelText("Contracts to close"), {
+      target: { value: "1" },
+    });
+    fireEvent.click(within(closeRow()).getByRole("button", { name: "Close 1 of 2…" }));
+    fireEvent.click(await within(closeRow()).findByRole("button", { name: /^Confirm/ }));
+    const inFlight = closeRow();
+    fireEvent.click(screen.getByRole("button", { name: "Close your 2 NVDA $180 calls" }));
+    await waitFor(() => expect(rowScrolls()).toBeGreaterThan(before));
+    await settle();
+    return { ...mounted, hold, inFlight };
+  }
+
+  it("keeps 'Sent and filled.' on the row through the fill's own refresh after a repeat Close (#9159)", async () => {
+    const { client, hold, inFlight } = await repeatCloseInFlight();
+    expect(closeRow()).toBe(inFlight);
+
+    // the order fills: the desk now holds 1, and the fill's refresh re-reads the card's queries
+    heldCount = "1";
+    hold.answer({ ok: true, status: "filled" });
+    expect(await within(closeRow()).findByText("Sent and filled.")).toBeInTheDocument();
+    await client.invalidateQueries({ queryKey: ["desk", "human-eric"] });
+    await client.invalidateQueries({ queryKey: ["option-positions", "human-eric"] });
+    await screen.findByRole("button", { name: "Close your 1 NVDA $180 call" });
+    await settle();
+
+    expect(closeRow()).toBe(inFlight);
+    expect(within(closeRow()).getByText("Sent and filled.")).toBeInTheDocument();
+    expect(hold.calls).toBe(1);
+
+    // a NEW Close after the answer still brings the row back, ready to close again (#8997)
+    fireEvent.click(screen.getByRole("button", { name: "Close your 1 NVDA $180 call" }));
+    await waitFor(() =>
+      expect(within(closeRow()).getByRole("button", { name: "Close…" })).toBeEnabled(),
+    );
+    expect(within(closeRow()).queryByText("Sent and filled.")).not.toBeInTheDocument();
+  });
+
+  it("keeps a refusal on the row through a later refetch after a repeat Close (#9159)", async () => {
+    const { client, hold, inFlight } = await repeatCloseInFlight();
+    expect(closeRow()).toBe(inFlight);
+
+    hold.answer({ ok: false, refusals: ["The broker refused the close."] });
+    expect(
+      await within(closeRow()).findByText("The broker refused the close."),
+    ).toBeInTheDocument();
+
+    // the 30 s (or focus) refetch: the mark moved, so the card re-renders
+    deskValue = "$1,250.00";
+    await client.invalidateQueries({ queryKey: ["desk", "human-eric"] });
+    await screen.findByText("$1,250.00");
+    await settle();
+
+    expect(closeRow()).toBe(inFlight);
+    expect(within(closeRow()).getByText("The broker refused the close.")).toBeInTheDocument();
   });
 });

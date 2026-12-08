@@ -1,9 +1,9 @@
-import type { MpMessage } from "../../src/live/moneypenny";
 import { CONVICTION_CHIPS } from "../../src/live/moneypenny-conviction";
 import { FOLLOWUP_CHIPS } from "../../src/live/moneypenny-followup";
 import {
   BACK_TO_MAIN,
   FILING_WINDOW_MS,
+  filingHeldUntil,
   inFiling,
   justFiled,
   latestLine,
@@ -11,7 +11,8 @@ import {
   movesFor,
 } from "../../src/live/moneypenny-moves";
 import { RESEARCH_ASK_CHIPS } from "../../src/live/moneypenny-research";
-import { answerFailed } from "../../src/live/moneypenny-script";
+import { answerFailed, HI_AGAIN } from "../../src/live/moneypenny-script";
+import type { MpMessage } from "../../src/live/moneypenny-types";
 
 /**
  * HER MOVES AND HER LATEST LINE (#7487 slice 2): the dock draws whatever these say. Precedence is
@@ -170,6 +171,37 @@ describe("justFiled and the filing moves after a filing", () => {
     expect(justFiled([filed, { role: "user", text: "thanks!" }])).toBeUndefined();
   });
 
+  // #9064: a line said BEFORE the Submit tap ("send it" files nothing since #7935, so she answers in
+  // text and the card waits) is not the member's next words after the filing.
+  it.each(["send it", "yes", "ok", "looks good", "can you reword the title?"])(
+    "still names the issue when the member said %j before tapping Submit",
+    (before) => {
+      expect(
+        justFiled([
+          filed,
+          { role: "mp", text: "Moneypenny · drafted." },
+          { role: "user", text: before },
+          { role: "mp", text: "Moneypenny · tap Submit when it reads right." },
+          { role: "user", text: "submit" },
+          { role: "mp", text: "Moneypenny · filed as issue #42" },
+          { role: "sys", text: "sauron·ops · filed" },
+        ]),
+      ).toBe(42);
+    },
+  );
+
+  it("still ends the moment on words said after the tap, whatever came before it", () => {
+    expect(
+      justFiled([
+        filed,
+        { role: "user", text: "send it" },
+        { role: "user", text: "submit" },
+        { role: "mp", text: "Moneypenny · filed as issue #42" },
+        { role: "user", text: "thanks!" },
+      ]),
+    ).toBeUndefined();
+  });
+
   it("is nothing when the newest card is not filed, or there is no card", () => {
     expect(justFiled([filed, card({ state: "dropped" })])).toBeUndefined();
     expect(justFiled([filed, card({ state: "draft" })])).toBeUndefined();
@@ -242,6 +274,25 @@ describe("inFiling — a filing under way with her live", () => {
     expect(inFiling([ask, failed, ask, failed])).toBe(false);
   });
 
+  // #9072: the failure stays a failure once it is no longer her newest line.
+  it("stays off after the failure, whatever she says next, until the member asks again", () => {
+    const ask = you("I want to file feedback");
+    const failed: MpMessage = { role: "mp", text: answerFailed("Lots of chatting just now") };
+    // A different question after the failure, and her answer to it.
+    expect(inFiling([ask, failed, you("How am I doing on my account?")])).toBe(false);
+    expect(
+      inFiling([ask, failed, you("How am I doing on my account?"), her("up 3% this week.")]),
+    ).toBe(false);
+    // Her intro when the dock opens again after the failure.
+    const hiAgain: MpMessage = { role: "mp", text: HI_AGAIN, at: now };
+    expect(inFiling([ask, failed, hiAgain])).toBe(false);
+    expect(inFiling([ask, failed, hiAgain, you("hello"), her("hey.")])).toBe(false);
+    // A failure partway through a filing also stops the hold for good.
+    expect(
+      inFiling([ask, her("what's confusing?"), you("the chips overlap"), failed, her("go on.")]),
+    ).toBe(false);
+  });
+
   it("is off once the ask is older than the filing window, or carries no time", () => {
     const old = now - FILING_WINDOW_MS;
     expect(inFiling([you("I want to file feedback", old), her("what's confusing?")], now)).toBe(
@@ -251,6 +302,21 @@ describe("inFiling — a filing under way with her live", () => {
       true,
     );
     expect(inFiling([{ role: "user", text: "I want to file feedback" }], now)).toBe(false);
+  });
+
+  // #9194: the dock re-renders at this time, so it must name the moment inFiling turns off.
+  it("names when the hold ends: the ask's time plus the window, or nothing when nothing holds", () => {
+    const at = now - 1000;
+    expect(filingHeldUntil([you("I want to file feedback", at), her("what's confusing?")])).toBe(
+      at + FILING_WINDOW_MS,
+    );
+    expect(inFiling([you("I want to file feedback", at)], at + FILING_WINDOW_MS - 1)).toBe(true);
+    expect(inFiling([you("I want to file feedback", at)], at + FILING_WINDOW_MS)).toBe(false);
+    expect(filingHeldUntil([{ role: "user", text: "I want to file feedback" }])).toBeUndefined();
+    expect(
+      filingHeldUntil([you("I want to file feedback", at), { role: "draft", text: "[bug] x" }]),
+    ).toBeUndefined();
+    expect(filingHeldUntil([you("How am I doing on my account?", at)])).toBeUndefined();
   });
 
   it("is off for ordinary questions", () => {

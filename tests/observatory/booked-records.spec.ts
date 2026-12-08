@@ -1,11 +1,22 @@
-import { bookedRecords, bookingDays } from "../../src/observatory/booked-records.js";
+import {
+  bookedRecords,
+  bookingDays,
+  PARTIAL_HISTORY_NOTE,
+} from "../../src/observatory/booked-records.js";
+import { lifecycleOrderId } from "../../src/observatory/option-lifecycle-activity.js";
 import type { RoundTrip } from "../../src/trading/round-trips.js";
 
 /** A closed trip with the fields the records read; the rest are filler. */
 const trip = (
   closedAt: string,
   realized: number,
-  opts: { orderId?: string; symbol?: string; entryPrice?: number; quantity?: number } = {},
+  opts: {
+    orderId?: string;
+    symbol?: string;
+    entryPrice?: number;
+    quantity?: number;
+    short?: boolean;
+  } = {},
 ): RoundTrip => {
   const quantity = opts.quantity ?? 1;
   const entryPrice = opts.entryPrice ?? 1_000;
@@ -20,6 +31,7 @@ const trip = (
     returnPct: (realized / (entryPrice * quantity)) * 100,
     holdMs: 0,
     ...(opts.orderId ? { orderId: opts.orderId } : {}),
+    ...(opts.short ? { short: true } : {}),
   };
 };
 
@@ -117,6 +129,40 @@ describe("booked-P/L records (#8285)", () => {
     });
   });
 
+  // #9056: the durable ledger's lifecycle writer stamps every expiry and assignment with a
+  // `lifecycle:<activity id>` order id, so the trip reaching here HAS an order id. It is still not
+  // a close a member placed.
+  describe("given an expiry the lifecycle sweep journaled with its namespaced order id", () => {
+    it("is not a single close, so a put that expired worthless is no biggest loss", () => {
+      const trips = [
+        trip("2026-11-06T21:00:00.000Z", -1_200, {
+          orderId: lifecycleOrderId("20261106000000000::11111111-2222-3333-4444-555555555555"),
+          symbol: "SPY261106P00500000",
+        }),
+      ];
+      const r = byKind(trips);
+      expect(r["biggest-loss"]).toBeUndefined();
+      expect(r["worst-day"]?.amount).toBe("−$1,200");
+    });
+
+    it("scores a credit vertical left to expire as its day, never leg by leg", () => {
+      const trips = [
+        trip("2026-11-06T21:00:00.000Z", 800, {
+          orderId: lifecycleOrderId("20261106000000000::short"),
+          symbol: "SPY261106P00500000",
+        }),
+        trip("2026-11-06T21:00:00.000Z", -300, {
+          orderId: lifecycleOrderId("20261106000000000::long"),
+          symbol: "SPY261106P00490000",
+        }),
+      ];
+      const r = byKind(trips);
+      expect(r["biggest-win"]).toBeUndefined();
+      expect(r["biggest-loss"]).toBeUndefined();
+      expect(r["best-day"]?.amount).toBe("+$500");
+    });
+  });
+
   describe("given a spread closed in one multi-leg order", () => {
     const trips = [
       trip("2026-11-05T15:00:00.000Z", 800, { orderId: "leg-short", symbol: "SPY261120P00500000" }),
@@ -137,6 +183,97 @@ describe("booked-P/L records (#8285)", () => {
       expect(r["biggest-win"]).toBeUndefined();
       expect(r["biggest-loss"]?.amount).toBe("−$200");
       expect(r["biggest-loss"]?.symbol).toBe("SPY261120P00500000 / SPY261120P00490000");
+    });
+  });
+
+  // #9186: a spread's return is on what the spread cost, never on its legs' premiums added up.
+  // Trip prices are per contract (the ledger scales by 100), so 500 is a $5.00 premium.
+  describe("given a debit vertical closed in one order", () => {
+    // Buy the 600 call @ 5.00, sell the 610 call @ 2.00: a $300 net debit. Closed for +$600.
+    const trips = [
+      trip("2026-11-05T15:00:00.000Z", 800, {
+        orderId: "leg-long",
+        symbol: "SPY261120C00600000",
+        entryPrice: 500,
+      }),
+      trip("2026-11-05T15:00:00.000Z", -200, {
+        orderId: "leg-short",
+        symbol: "SPY261120C00610000",
+        entryPrice: 200,
+        short: true,
+      }),
+    ];
+    const parentOf = new Map([
+      ["leg-long", "spread-1"],
+      ["leg-short", "spread-1"],
+    ]);
+
+    it("measures its return on the $300 net debit, never the $700 of both legs' premiums", () => {
+      const [win] = bookedRecords({ trips }, { parentOf }).records;
+      expect(win).toMatchObject({ kind: "biggest-win", amount: "+$600", returnPct: "+200.00%" });
+    });
+  });
+
+  describe("given a credit vertical closed in one order", () => {
+    // Sell the 500 put @ 8.00, buy the 490 put @ 3.00: a $500 credit on a $10-wide spread, so
+    // $500 of max risk. Closed for −$200.
+    const legs = (longSymbol: string) => [
+      trip("2026-11-12T15:00:00.000Z", -1_000, {
+        orderId: "leg-short",
+        symbol: "SPY261120P00500000",
+        entryPrice: 800,
+        short: true,
+      }),
+      trip("2026-11-12T15:00:00.000Z", 800, {
+        orderId: "leg-long",
+        symbol: longSymbol,
+        entryPrice: 300,
+      }),
+    ];
+    const parentOf = new Map([
+      ["leg-short", "spread-1"],
+      ["leg-long", "spread-1"],
+    ]);
+
+    it("measures its return on the spread's $500 max risk", () => {
+      const [loss] = bookedRecords({ trips: legs("SPY261120P00490000") }, { parentOf }).records;
+      expect(loss).toMatchObject({ kind: "biggest-loss", amount: "−$200", returnPct: "−40.00%" });
+    });
+
+    it("carries no return when its legs expire on different days, so no max risk can be stated", () => {
+      const [loss] = bookedRecords({ trips: legs("SPY261218P00490000") }, { parentOf }).records;
+      expect(loss?.amount).toBe("−$200");
+      expect(loss?.returnPct).toBeUndefined();
+    });
+  });
+
+  describe("given a written put closed alone", () => {
+    it("still measures it on the premium, as the ledger rows do", () => {
+      const [win] = bookedRecords({
+        trips: [
+          trip("2026-11-12T15:00:00.000Z", 300, {
+            orderId: "btc",
+            symbol: "SPY261120P00500000",
+            entryPrice: 400,
+            short: true,
+          }),
+        ],
+      }).records;
+      expect(win?.returnPct).toBe("+75.00%");
+    });
+  });
+
+  // #9186: a sale with no buy on record (shares an assigned put delivered) is outside FIFO, so its
+  // loss never reaches these records. They must not claim to be all-time.
+  describe("given a ledger that is not the whole history", () => {
+    const trips = [trip("2026-11-03T15:00:00.000Z", 300, { orderId: "a" })];
+
+    it("says what is missing instead of claiming all-time", () => {
+      expect(bookedRecords({ trips, truncated: true }).note).toBe(PARTIAL_HISTORY_NOTE);
+    });
+
+    it("carries no note when every sale matched a buy", () => {
+      expect(bookedRecords({ trips, truncated: false }).note).toBeUndefined();
     });
   });
 

@@ -100,6 +100,40 @@ describe("collapseActivity", () => {
     expect(collapseActivity([live, stale])[0]).toMatchObject({ source: "stream" });
   });
 
+  it("keeps a leg's parent when a fuller line without one wins (#9057)", () => {
+    const streamNew = record({
+      status: "new",
+      filledQuantity: 0,
+      at: "2026-08-19T14:00:00.000Z",
+      parentOrderId: "spread-1",
+    });
+    const brokerFill = record({ source: "broker", at: "2026-08-19T14:02:00.000Z" });
+    expect(collapseActivity([streamNew, brokerFill])[0]).toMatchObject({
+      source: "broker",
+      filledQuantity: 10,
+      parentOrderId: "spread-1",
+    });
+  });
+
+  it("takes a leg's parent from a line that loses the fold, when it arrives after the winner", () => {
+    const backfill = record({ source: "backfill", at: "2026-08-19T14:02:00.000Z" });
+    const streamNew = record({
+      status: "new",
+      filledQuantity: 0,
+      at: "2026-08-19T14:00:00.000Z",
+      parentOrderId: "spread-1",
+    });
+    expect(collapseActivity([backfill, streamNew])[0]).toMatchObject({
+      source: "backfill",
+      filledQuantity: 10,
+      parentOrderId: "spread-1",
+    });
+  });
+
+  it("names no parent for an order no line tagged", () => {
+    expect(collapseActivity([record()])[0]?.parentOrderId).toBeUndefined();
+  });
+
   it("keeps distinct orders and returns them newest-first", () => {
     const collapsed = collapseActivity([
       record({ orderId: "old", at: "2026-08-10T14:00:00.000Z" }),

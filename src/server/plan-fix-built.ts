@@ -14,12 +14,33 @@
  *     remainder as a new issue and takes `next-slice` off the closed plan (#4469 → #6045), so the
  *     label the badge reads is gone and only the relay's receipt comment says the fix is elsewhere.
  *
- * So a plan counts as built only when it is closed `completed`, carries no remainder label, and
- * its timeline since the last reopen shows no duplicate or not-planned close and no relay receipt.
- * The timeline is read only for a plan that passes the cheap check, and everything is cached for
- * the same five minutes as the badges. Anything unreadable leaves the plan unbuilt: a missed
+ * A third way (#9040): **every slice declined.** GitHub's sub-issue summary counts a not-planned
+ * close as done, so #3971 read 5/5 with no slice built, and the plan-close lane closed it
+ * `completed`. That lane now closes such a plan `not_planned`; this reader also refuses one by hand.
+ *
+ * But declined sub-issues alone do not make a plan unbuilt (#9177): plans ship slices by PR as often
+ * as by sub-issue. #8005 handed its two sub-issues on as not planned and merged 14 `Part of #8005`
+ * PRs; read by sub-issues alone it was never built, and no member matched to it heard "Fixed — try
+ * it". So a plan with sub-issues is built by the close lane's own rule, imported, never copied:
+ * `planShipped` in scripts/moneypenny/plan-shipped.mjs — a sub-issue closed `completed`, a merged
+ * slice PR, or a trusted state block naming a done slice. The PRs and the state block are read off
+ * the timeline this reader already fetched, so the rule costs no extra request.
+ *
+ * So a plan counts as built only when it is closed `completed` with a readable close time, carries
+ * no remainder label, its timeline since the last reopen shows no duplicate or not-planned close
+ * and no relay receipt, and, when it has sub-issues, that rule says a slice shipped. The
+ * close time goes back with it, so the caller tells only a member who asked before it (#8423).
+ * The timeline and the sub-issues are read only for a plan that passes the cheap check, and
+ * everything is cached for the same five minutes as the badges. Anything unreadable leaves the plan unbuilt: a missed
  * "try it" costs a member nothing, a false one tells them something untrue.
  */
+import {
+  countBuiltSlices,
+  mergedSlicePrs,
+  planShipped,
+  type TimelineRow,
+  trustedDoneSlices,
+} from "../../scripts/moneypenny/plan-shipped.mjs";
 import { fetchJson } from "../http/fetch-json.js";
 import type { FeedbackStatusConfig } from "./feedback-status.js";
 import { labelNamesOf } from "./feedback-status.js";
@@ -27,8 +48,10 @@ import { githubHeaders } from "./github-api.js";
 
 type DoFetch = typeof fetchJson;
 
-/** Which of these plans had their fix built. Never rejects for a single plan's failed read. */
-export type FetchBuiltPlans = (plans: readonly number[]) => Promise<ReadonlySet<number>>;
+/** Which of these plans had their fix built, each with the time it closed (GitHub's `closed_at`),
+ *  so a fix is told only to a member who asked before it (#8423). A plan absent from the map was
+ *  not built, or could not be read. Never rejects for a single plan's failed read. */
+export type FetchBuiltPlans = (plans: readonly number[]) => Promise<ReadonlyMap<number, string>>;
 
 /** The labels that mean a remainder is written on the issue and nobody has built it — the same
  *  pair as relay.mjs's `REMAINDER_LABELS`. */
@@ -45,10 +68,15 @@ const CACHE_TTL_MS = 5 * 60_000;
 /** A plan's timeline is read 100 events a page; past this many pages it reads as unknown. */
 const MAX_TIMELINE_PAGES = 10;
 
-interface TimelineEvent {
-  readonly event?: unknown;
+interface TimelineEvent extends TimelineRow {
   readonly state_reason?: unknown;
-  readonly body?: unknown;
+}
+
+/** When the issue closed, or undefined when GitHub's `closed_at` is missing or unreadable — a
+ *  built plan with no close time tells no member it was fixed since they asked (#8423). */
+export function closedAtOf(issue: unknown): string | undefined {
+  const at = (issue as { closed_at?: unknown } | null)?.closed_at;
+  return typeof at === "string" && !Number.isNaN(Date.parse(at)) ? at : undefined;
 }
 
 /** The cheap half: what the issue itself says, before any timeline is read. */
@@ -72,13 +100,34 @@ export function timelineSaysBuilt(timeline: readonly TimelineEvent[]): boolean {
   });
 }
 
+/** How many sub-issues the issue says it has; zero for a plan that slices by PR, not sub-issue. */
+function subIssueTotal(issue: unknown): number {
+  const summary = (issue as { sub_issues_summary?: { total?: unknown } } | null)
+    ?.sub_issues_summary;
+  return Number(summary?.total) || 0;
+}
+
+/** The slices half, for a plan with sub-issues: the close lane's rule over the sub-issues and the
+ *  plan's whole timeline — a slice shipped before a reopen still shipped (#9177). */
+export function slicesSayBuilt(
+  plan: number,
+  subIssues: readonly unknown[],
+  timeline: readonly TimelineEvent[],
+): boolean {
+  return planShipped({
+    builtSlices: countBuiltSlices(subIssues),
+    slicePrs: mergedSlicePrs(timeline, plan),
+    doneSlices: trustedDoneSlices(timeline),
+  });
+}
+
 /** Build the bound reader, with its own private cache. `doFetch` is injectable so specs never hit
  *  the network, the same discipline as `createStatusFetcher`. */
 export function createBuiltPlanReader(
   config: FeedbackStatusConfig,
   doFetch: DoFetch = fetchJson,
 ): FetchBuiltPlans {
-  const cache = new Map<number, { readonly built: boolean; readonly at: number }>();
+  const cache = new Map<number, { readonly builtAt?: string; readonly at: number }>();
   const get = async (path: string): Promise<unknown> => {
     const res = await doFetch(
       "GET",
@@ -100,6 +149,19 @@ export function createBuiltPlanReader(
     }
     throw new Error(`timeline for #${plan} runs past ${MAX_TIMELINE_PAGES} pages`);
   };
+  // GitHub caps a parent at 100 sub-issues, so one page holds them all.
+  const readSubIssues = async (plan: number): Promise<unknown[]> => {
+    const rows = await get(`issues/${plan}/sub_issues?per_page=100`);
+    if (!Array.isArray(rows)) throw new Error(`sub-issues for #${plan} are not a list`);
+    return rows;
+  };
+  /** Everything past the cheap check: the timeline, then (only for a plan with any) the slices. */
+  const readBuilt = async (plan: number, issue: unknown): Promise<boolean> => {
+    const timeline = await readTimeline(plan);
+    if (!timelineSaysBuilt(timeline)) return false;
+    if (subIssueTotal(issue) === 0) return true;
+    return slicesSayBuilt(plan, await readSubIssues(plan), timeline);
+  };
   return async (plans) => {
     const now = Date.now();
     await Promise.all(
@@ -107,16 +169,24 @@ export function createBuiltPlanReader(
         const hit = cache.get(plan);
         if (hit && now - hit.at <= CACHE_TTL_MS) return;
         try {
+          const issue = await get(`issues/${plan}`);
+          const closedAt = closedAtOf(issue);
           const built =
-            closedAsBuilt(await get(`issues/${plan}`)) &&
-            timelineSaysBuilt(await readTimeline(plan));
-          cache.set(plan, { built, at: now });
+            closedAt !== undefined && closedAsBuilt(issue) && (await readBuilt(plan, issue));
+          cache.set(plan, built ? { builtAt: closedAt, at: now } : { at: now });
         } catch {
-          // Left unread and uncached: the plan is not built as far as any member is told.
+          // Unread: the plan is not built as far as any member is told. An expired entry goes too,
+          // or a plan once read as built would keep reading built for as long as GitHub is down.
+          cache.delete(plan);
         }
       }),
     );
-    return new Set(plans.filter((plan) => cache.get(plan)?.built === true));
+    const built = new Map<number, string>();
+    for (const plan of plans) {
+      const builtAt = cache.get(plan)?.builtAt;
+      if (builtAt) built.set(plan, builtAt);
+    }
+    return built;
   };
 }
 

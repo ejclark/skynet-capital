@@ -368,6 +368,7 @@ scoreable **2026-12-08**.
 | 2026-12-02 | D-5 | **Pulse (full session; stance survives, date still `estimate`, nothing here is action).** **Date:** Tentative Auction Schedule PDF re-fetched direct (HTTP 200) is still **27,527** bytes (same as 11-07 to 11-30), so Mon 12-07 stands; the 12-03 coupon announcement (tomorrow) is the confirming primary. **FOMC (FED:, fomccalendars.htm HTTP 200):** `December 8-9*` stands, D-2 holds. **Rates (Yahoo proxies, not primary; the Treasury par CSV URL 404'd from this runner):** ^FVX 4.76 -> **4.89** and ^TNX 4.92 -> **5.05** on 12-01, about **+13bp** each in one session; a 3Y near 4.85 would sit roughly +22bp over the 11-09 stop (4.627%). **Cause unverified** (one search returned no 12-01 coverage), so the >10bp-on-*fiscal*-news kill is **not fired**, but it is the one to watch at the 12-03 sizes. **VIX (Yahoo):** 23.81 (11-27) -> 21.96 -> **19.26** (12-01); SPX 7,404. **Auctions:** Fiscal Data still returns only the 10-06 3Y ($58B, 2.62, 4.932%); no Nov row. **Tests:** FT-1 and FT-2 stay `_open_` (score-by 12-08); no kill fired. **Peers:** n/a, `symbols: []`. **Corridor:** `--on-date=2026-12-07` shows only this event; the 3 standing proposals are filed; **proposals: none**; nothing dated found past the horizon. Conviction proposals and declared intents: both `[]`. | — (stance holds: stand aside; no falsifier fired; date `estimate`) | 2026-12-04 (medium:0+ 2-day band) |
 | 2026-12-04 | D-3 | **Deterministic screen (no Claude session).** Readings — VIX 18.5 (-0.8pt since last), band unchanged (medium:0+), 40 adjacent event(s) tracked, new in corridor since last pulse: `jgb-30y-auction-2026-12-08`, `toll-brothers-q4-fy2026-2026-12-07` (recorded, not assessed). Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-06 |
 | 2026-12-06 | D-1 | **Pulse (full session; stance survives; date now `confirmed`; nothing here is action).** **Date, size and shape: PROMOTED on the primary.** TreasuryDirect's 12-03 11:00 AM offering announcement (`A_20261203_4.pdf`, HTTP 200, 97,739 bytes, PDF created 12-03 15:17Z, decoded through its ToUnicode maps): **3-Year Note, Reopening `No`, $58,000,000,000, CUSIP 91282CSB8**, competitive close **Mon 12-07 1:00 PM ET** (noncompetitive 12:00 PM), issue **12-15**, maturity **12-15-2029**, max competitive award $20.3B, **maturing coupons $49.999B so net new cash is about $8.0B**. That is the **33rd consecutive $58B new issue**, now an offer and no longer an inference; the 10Y (`R`, 9-Year 11-Month, **$39B**, 12-08) and 30Y (`R`, 29-Year 11-Month, **$22B**, 12-10) legs read the same way, both issuing 12-15. Schedule PDF re-fetched too: still **27,527** bytes. **FOMC (FED:, fomccalendars.htm HTTP 200):** `December 8-9*` stands, D-2 holds. **Rates (Treasury par CSV, primary, 12-03 close; the 12-04 row was not yet in the file at this read):** 3Y **4.89** (11-27 4.72), 2Y 4.86, 10Y 5.08; ^FVX 4.923 -> **4.859** on 12-04, so a 12-07 stop near **4.83** would sit about **+20bp over the 11-09 stop (4.627%)**, an estimate. **Macro (sibling ledgers, BLS primary there):** Nov payrolls **-6k** vs ~86k expected, UR **4.0%**, AHE +0.2% m/m; Dec 25bp hike **98.2%**, 50bp 1.8% (investing.com post-print, secondary, FOMC ledger). CPI 12-10 ahead. **VIX (Yahoo):** 18.46 (12-03) -> **21.67** (12-04, +3.2pt), S&P 500 -1.47%, Nasdaq -2.4%; a weak-labor risk-off day with yields lower, still short of the 25 gate. **Funding deadline 12-11:** no stopgap text or vote; press names a March end, none enacted (funding ledger). **Tests:** FT-1 (concession >=3.5bp) and FT-2 (cover >=2.464, dealer <=18.3%) stay `_open_`, score-by 12-08; the curve's +30bp run since 11-09 and a 21.67 VIX widen the intraday-basis caveat on the 3:30pm par-close proxy; no kill fired. **Peers:** n/a, `symbols: []`. **Corridor:** 40 ids within +/-5d, identical to the 12-04 probe-ref; `--on-date=2026-12-07` shows this event and `toll-brothers-q4-fy2026-2026-12-07` (not mine). **Noted for the owner, not edited:** `treasury-coupon-announcement-2026-12-03` is still `estimate` and its confirming primary is now read (this row's URL). **Proposals: none.** Conviction proposals and declared intents: both `[]`. | Date promoted `estimate` -> `confirmed` (TSY:); stance holds: stand aside, no falsifier fired, no position or size implication | 2026-12-08 (medium:0+, 2-day band; FT-1/-2 score-by, so the close-out waits on the stop's CMT) |
+| 2026-12-08 | D+1 | **Close-out — scored in full in `## Outcome`.** Cache bust had no target (`symbols: []`). Primaries re-fetched today: TreasuryDirect `securities/auctioned` for CUSIP **91282CSB8** (results `R_20261207_3.pdf`, updated 12-07 13:04 ET) and the Treasury par CSV (12-07 row). **Print:** $58B (33rd straight), stop **4.819%**, cover **2.74**, dealer **7.9%**, direct **21.9%**, indirect **70.2%**; concession vs 3Y CMT **4.78** = **+3.9bp**. **FT-1 PASS** (≥ +3.5bp, thin); **FT-2 PASS** (kill did not fire). **Adjacency:** VIX **21.67 (12-04) → 23.26 (12-07)**; ^FVX 4.859 → 4.837; 3Y CMT 4.81 → 4.78; 10Y and 30Y legs (12-08, 12-10) and FOMC 12-09 not yet priced, owned by sibling ledgers. **Proposals: none.** | Date and shape confirmed by the print; stance held (stand aside), no position or size implication | — (closed; the register stays open only if a row is re-opened) |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -402,3 +403,71 @@ this doc goes quiet.
 
 **Last assessed:** 2026-12-06
 <!-- probe-ref: {"symbols":{},"vix":21.67,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-coupon-announcement-2026-12-03","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+**Close-out (2026-12-08, the morning after the stop).** `symbols: []` — rates mode carries no
+`earnings-cycle` / `intraday-edges` run — so the mandated cache bust
+(`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`) had no target.
+Everything below is re-fetched **today** from Treasury's own record: TreasuryDirect
+`securities/auctioned` for CUSIP **91282CSB8** (results release `R_20261207_3.pdf`, updated
+2026-12-07 13:04 ET), the Treasury daily par yield curve CSV (12-07 row), and Yahoo daily VIX / ^FVX.
+**Blocked / lagging source, recorded:** Fiscal Data `auctions_query` returned an empty body for the
+auction at fetch time, so the era statistics add this print by hand to the 32 rows the 11-09 close-out
+held; the results PDF itself was not opened, the TreasuryDirect JSON carrying its figures. The date
+was `confirmed` (`TSY:`) on 2026-12-06 and the auction ran exactly as announced. Bidder shares are
+computed from raw accepted dollars over competitive accepted ($57,389,013,400) and sum to 100.0%.
+
+**What printed — the strongest cover of the era's D-2 pre-FOMC auctions, on the thinnest margin over the price line.**
+
+| Measure | 2026-12-07 | 2026-11-09 | 32-auction prior era | Result |
+|---|---|---|---|---|
+| Offering | **$58,000,000,000** | $58B | $58B | thirty-third straight; `reopening: "No"` |
+| **High yield** | **4.819%** | 4.627% | — | **+19.2bp** on November; coupon 4-3/4%, median 4.780%, low 3.880%; my 12-06 estimate was about 4.83 |
+| **Bid-to-cover** | **2.74** | 2.53 | mean 2.610 (σ 0.097) | **+1.35σ**; inside 2.43–2.85 and the band 2.464–2.760; $158.99B / $58.00B = 2.741 |
+| **Direct** | **21.9%** | 35.0% | mean 21.8% | **back to the era mean** after the 24.8 → 35.0% run; the direct-share trend did not continue |
+| **Indirect** | **70.2%** | 55.5% | mean 64.1% | **+0.9σ**; 14.7pt over the 11-09 print |
+| **Dealer** | **7.9%** | 9.5% | mean 14.1% (σ 3.9) | **−1.6σ**; well under the 18.3% FT-2 line |
+| Allotted at high | 79.26% | 73.41% | — | thick |
+
+Era with this print (n=33, hand-added): cover mean about **2.614**; the `≥ +3.5bp` concession count
+reads **11 of 33 (33%)**. Among the era's four D-2 pre-FOMC auctions (2024-06-10 **+3.9bp**, 2025-05-05
+**+4.4**, 2025-12-08 **+2.4**, 2026-12-07 **+3.9**) the `≥ +3.5bp` rate is **3 of 4** and the mean
+concession about **+3.65bp**, against the rest of the era's **+2.55bp** (n=27, unchanged here).
+
+**Scoring the two registered forward tests.**
+
+- **FT-…-1 — PASS (the price leg), thin.** Stop **4.819%** minus the same-day 3-Year CMT **4.78%** (par
+  CSV, 12-07 row) = **+3.9bp**, at or above **+3.5bp**; the registered 27% base-rate pass landed.
+  **How much weight it carries:** the margin is **0.4bp**, and the proxy compares a 1:00pm stop to a
+  3:30pm close. The 3Y CMT closed **4.78 vs 4.81** on 12-04 and ^FVX fell 4.859 → 4.837 on 12-07, so
+  the day closed 2-3bp lower in yield, and part of the margin may be intraday direction rather than
+  concession. Illustratively, a 1:00pm CMT near 4.80 would put the proxy near +2bp and flip the score;
+  the 1:00pm level is not in any source read here. Void clauses did
+  not fire: the 11-04 statement kept **$58B**, the auction ran on 12-07 and the FOMC is still 12-09.
+  One observation about auction pricing, never a rate view; a fifth and sixth era cut of the same
+  series do not add independent evidence for the "pays a wider concession" claim.
+- **FT-…-2 — PASS (the kill leg did not fire).** Cover **2.74** is at or above **2.464** *and* dealer
+  takedown **7.9%** is at or below **18.3%**. This is the **strongest cover of the four** era D-2
+  pre-FOMC auctions (2.430 · about 2.559 · 2.640 · **2.741**), so the second band break the registration
+  feared did not arrive, and 2024-06-10 stays **1 of 4**: an anecdote, not a rate. The ledger's framing
+  survives: on this occasion FOMC proximity showed up in the **price** (a concession of +3.9bp) and not
+  in whether bidders **showed up** (cover 2.74, dealers 7.9%). **What this does not show:** the test
+  could not fail on a strong book, so it cannot say proximity is *never* rationed, and the 2.74 sits
+  **0.019** under the band's ceiling, so one strong print is not a trend.
+
+**Stance verdict.** Stand aside held; nothing about it was a trade and nothing here licenses one. The
+three null results stand (December seat, Monday slot, mid-quarter block) and the date stayed
+`confirmed` to the end. The reading discipline this doc argued for, concession first and cover second,
+produced a **+3.9bp** concession over a **2.74** cover: the pass leg of FT-1, which carried the lower base
+rate (27%), and the likelier branch of FT-2. The 12-09 FOMC decision, the 12-10 CPI and the 12-11 funding deadline were still
+ahead at fetch time, so the corridor's "unhedged carry" item (a) of the stance has not resolved and
+belongs to the FOMC, CPI and funding ledgers, not this one.
+
+**Loop census (sense · decide · act · verify · remember).** Sense (find the print), verify (score
+against the registered thresholds) and remember (this section and the register) ran unattended. The one
+manual step was again routing around the Fiscal Data lag by reading the TreasuryDirect JSON, the same
+step the 11-09 close-out named; the close-out lane could try TreasuryDirect first.
+
+**Last assessed:** 2026-12-08
+<!-- probe-ref: {"symbols":{},"vix":23.26,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-coupon-announcement-2026-12-03","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->

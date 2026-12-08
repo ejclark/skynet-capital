@@ -1,4 +1,5 @@
 import type { EarningsPrint } from "../../src/domain/earnings-calendar.js";
+import { nextPrintFor } from "../../src/observatory/position-event.js";
 import {
   type Announcement,
   cadenceFills,
@@ -317,10 +318,68 @@ describe("cadenceFills", () => {
     expect(fill?.date).toBe("2027-01-27");
   });
 
-  it("keeps a just-passed estimate while its window is still open: it may not have printed yet", () => {
+  it("keeps a just-passed estimate's window while it is still open: it may not have printed yet", () => {
     const [fill] = cadenceFills([est("AVGO", "2026-09-02")], ["AVGO"], "2026-12-07");
-    expect(fill?.date).toBe("2026-12-02");
     expect(fill?.window).toEqual({ start: "2026-11-25", end: "2026-12-16" });
+  });
+
+  // #8987: the fill above used to be written dated 12-02, five days before the day it was written.
+  // Every reader keyed on `date` took that as a print that happened: event-scan dispatched a
+  // close-out of it the same day, and `nextPrint` dropped AVGO to "No earnings date on file" two
+  // days before the real 12-09 print.
+  it("never writes a fill dated behind today: a passed cadence date is dated on its window's last day", () => {
+    const [fill] = cadenceFills([est("AVGO", "2026-09-02")], ["AVGO"], "2026-12-07");
+    expect(fill?.date).toBe("2026-12-16");
+    expect(fill?.source).toBe(
+      "EST: auto cadence — 13 weeks after the 2026-09-02 print put it on 2026-12-02, already past with its window open, so dated on the window's last day (confirm-print-dates, 2026-12-07); unconfirmed",
+    );
+  });
+
+  it("keeps the fill's date ahead for every day its window is open, so it reads as a print still to come", () => {
+    const [fill] = cadenceFills([est("AVGO", "2026-09-02")], ["AVGO"], "2026-12-07");
+    if (!fill) throw new Error("expected a fill");
+    for (const day of ["2026-12-07", "2026-12-10", "2026-12-16"]) {
+      expect(nextPrintFor("AVGO", `${day}T15:00:00Z`, [fill]).label).toBe(
+        "Earnings Dec 16 (estimated)",
+      );
+    }
+  });
+
+  // #9083: once the 12-16 fill's day passed, it became the base and pushed the next quarter to
+  // 03-17 (window 03-10..03-31), so a real print near 03-03 fell outside S2 and the blackout.
+  it("chains the next quarter from the cadence date a window-end fill recorded, never from its shifted date", () => {
+    // The weekday refresh, day by day, with Nasdaq never confirming (Zacks' "estimated" only).
+    let rows: EarningsPrint[] = [est("AVGO", "2026-09-02")];
+    const written: string[] = [];
+    for (let d = 7; d <= 17; d++) {
+      const today = `2026-12-${String(d).padStart(2, "0")}`;
+      const fills = cadenceFills(rows, ["AVGO"], today);
+      for (const f of fills) written.push(`${today} ${f.date}`);
+      rows = [...rows, ...fills];
+    }
+    expect(written).toEqual(["2026-12-07 2026-12-16", "2026-12-17 2027-03-03"]);
+    const next = rows.at(-1);
+    expect(next?.window).toEqual({ start: "2027-02-24", end: "2027-03-17" });
+    expect(next?.source).toBe(
+      "EST: auto cadence — 13 weeks after 2026-12-02 (the cadence date behind the unconfirmed 2026-12-16 estimate) (confirm-print-dates, 2026-12-17); unconfirmed",
+    );
+  });
+
+  it("chains from a moved row's own date: the company's word outranks the cadence it was moved off", () => {
+    const moved = est("AVGO", "2026-12-10", {
+      source:
+        "EST: auto cadence — 13 weeks after the 2026-09-02 print put it on 2026-12-02, already past with its window open, so dated on the window's last day (confirm-print-dates, 2026-12-07); unconfirmed · CAL: Nasdaq calls 2026-12-10 the company's date (checked 2026-12-08) — a move off 2026-12-16, so held as an estimate until an IR read",
+      window: { start: "2026-11-25", end: "2026-12-16" },
+    });
+    const [fill] = cadenceFills([moved], ["AVGO"], "2026-12-17");
+    expect(fill?.date).toBe("2027-03-11");
+  });
+
+  it("moves a window-end date off a holiday and widens the window to cover it", () => {
+    // 13 weeks from 09-11 is Fri 12-11; its window ends Christmas Day, so the date moves to Mon 12-28.
+    const [fill] = cadenceFills([est("AVGO", "2026-09-11")], ["AVGO"], "2026-12-14");
+    expect(fill?.date).toBe("2026-12-28");
+    expect(fill?.window).toEqual({ start: "2026-12-04", end: "2026-12-28" });
   });
 
   it("moves an estimate that lands on a closed day to the next session (#8252: MRVL on Thanksgiving)", () => {

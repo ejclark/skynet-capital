@@ -26,6 +26,8 @@ interface Account {
   kind: "human" | "bot";
   suspended?: boolean;
   breaker?: string;
+  watching?: string;
+  standingUnreported?: boolean;
   settings?: { watchOnly: boolean; holdOpens: boolean; maxBetaPicks: number; changes: [] };
 }
 
@@ -260,12 +262,55 @@ describe("your bots in the member menu", () => {
       expect(within(bots).getByText("Its owner stopped new positions")).toBeInTheDocument();
     });
 
-    it("a tripped breaker reads ◐ Exits only and names the breaker", async () => {
-      own({ breaker: "daily loss limit" });
+    // #9017: the server sends the whole phrase (src/alerts/bot-watch.ts BREAKERS), so the row
+    // prints it as sent; wrapping it again read "Held by the the daily-loss breaker breaker".
+    it.each([
+      "the daily-loss breaker",
+      "the order-rate breaker",
+      "the errors breaker",
+      "the data-gap breaker",
+    ])("a tripped breaker (%s) reads ◐ Exits only and names it once", async (breaker) => {
+      own({ breaker });
       const bots = await row();
       expect(within(bots).queryByText("Trading")).toBeNull();
       expect(within(bots).getByText("Exits only")).toBeInTheDocument();
-      expect(within(bots).getByText("Held by the daily loss limit breaker")).toBeInTheDocument();
+      expect(within(bots).getByText(`Held by ${breaker}`)).toBeInTheDocument();
+    });
+
+    // #9018: the house mode and the readiness gate are said by the server, in the Bots screen's words.
+    it("a house that only watches reads ◐ Watching, never ● Trading", async () => {
+      own({ watching: "the house mode places no orders" });
+      const bots = await row();
+      expect(within(bots).queryByText("Trading")).toBeNull();
+      expect(within(bots).getByText("Watching").parentElement).toHaveTextContent("◐ Watching");
+      expect(within(bots).getByText("The house mode places no orders")).toBeInTheDocument();
+    });
+
+    it("a bot its readiness gate holds says so on its row", async () => {
+      own({ watching: "not cleared by its readiness gate" });
+      const bots = await row();
+      expect(within(bots).queryByText("Trading")).toBeNull();
+      expect(within(bots).getByText("Watching")).toBeInTheDocument();
+      expect(within(bots).getByText("Not cleared by its readiness gate")).toBeInTheDocument();
+    });
+
+    // #9084: until the bots process reports, "Trading" is a claim nothing backs.
+    it("a bot whose standing is not reported yet reads ○ Not reported, never ● Trading", async () => {
+      own({ standingUnreported: true });
+      const bots = await row();
+      expect(within(bots).queryByText("Trading")).toBeNull();
+      expect(within(bots).getByText("Not reported").parentElement).toHaveTextContent(
+        "○ Not reported",
+      );
+      expect(within(bots).getByText("Standing not reported yet")).toBeInTheDocument();
+      expect(within(bots).getByRole("button", { name: "Suspend Day Trader" })).toBeInTheDocument();
+    });
+
+    it("a hold the app knows itself still outranks not reported: watch only reads ◐ Watching", async () => {
+      own({ standingUnreported: true }, true);
+      const bots = await row();
+      expect(within(bots).queryByText("Not reported")).toBeNull();
+      expect(within(bots).getByText("Its owner set it to watch only")).toBeInTheDocument();
     });
 
     it("its own suspend still outranks watch only: ■ Suspended", async () => {

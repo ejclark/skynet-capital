@@ -1,7 +1,7 @@
 import type { CoachMessage, FeedbackKind } from "./feedback";
-import type { MpMessage } from "./moneypenny";
 import type { Flow } from "./moneypenny-script";
 import { isThread, type MpThread } from "./moneypenny-threads";
+import type { MpMessage } from "./moneypenny-types";
 
 /**
  * THE THREAD'S PERSISTENCE — split from `moneypenny.ts` at the 300-line cap. One blob per MEMBER
@@ -44,13 +44,24 @@ export function load(member: string): Persisted {
     return {
       ...EMPTY,
       ...parsed,
-      messages: Array.isArray(parsed.messages) ? parsed.messages : [],
+      messages: Array.isArray(parsed.messages) ? parsed.messages.map(settledFiling) : [],
       // A blob saved before threads existed has none.
       threads: Array.isArray(parsed.threads) ? parsed.threads.filter(isThread) : [],
     };
   } catch {
     return EMPTY;
   }
+}
+
+/** A card saved while its filing was on its way (#8992: the page closed, or a phone discarded the
+ *  tab, before GitHub answered) loads as `sent`: no tap is in flight any more, and nothing on this
+ *  device knows whether it landed, so the card neither claims a filing nor denies one. A card saved
+ *  before the POST went out (#9163: closed during the coach's shaping pass) loads as `draft`, which
+ *  reads "Not filed" with no parked draft behind it: nothing was posted, and that is true. */
+function settledFiling(m: MpMessage): MpMessage {
+  if (m.filing?.state === "sending") return { ...m, filing: { state: "sent" } };
+  if (m.filing?.state === "preparing") return { ...m, filing: { state: "draft" } };
+  return m;
 }
 
 export function persist(member: string, state: Persisted): void {

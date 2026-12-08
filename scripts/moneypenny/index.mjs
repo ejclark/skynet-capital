@@ -388,7 +388,10 @@ function keepSeat(issue, slug, admission = {}) {
     recountInFlight ? { ...rest, readInFlight: recountInFlight } : rest,
   );
   if (seat.keep) return seat;
-  setInProgress(issue.number, false);
+  // The lease goes below either way, so a mark left on would count a seat no build stands behind
+  // until the audit's stale sweep. A failed `gh issue edit` falls back to REST, as releaseBuild does.
+  if (!setInProgress(issue.number, false))
+    setLabelRest(issue.number, LABELS.inProgress.name, false);
   releaseClaim(slug);
   return seat;
 }
@@ -1810,8 +1813,9 @@ function executeSweepIntent(i) {
   }
   if (RELAY_KINDS.has(i.kind)) {
     // The writes (file the relay or not, receipt the source, clear the remainder label) live in
-    // relay.mjs so its own CLI can reuse them without importing this router.
-    const line = executeRelay(i);
+    // relay.mjs so its own CLI can reuse them without importing this router. Under the issue's lease,
+    // like an ask: two sweeps planning one relay filed it twice (#9020).
+    const line = executeRelay(i, { lease: ASK_LEASE });
     console.log(`::notice::${line}`);
     return line;
   }

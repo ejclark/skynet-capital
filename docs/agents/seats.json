@@ -1300,10 +1300,10 @@
       "name": "Debt head coach and drills (governor)",
       "kind": "skill",
       "job": "One dispatch cycle per coach: WIP check, gate-named target, collision check, cheap athlete via the governor chore, one cycle PR; also owns the merge-policy table",
-      "wakesOn": "'run the coaches', 'clean up the code', 'burn down debt'",
-      "speaksOn": "a cycle PR; ratcheted *-budget.json",
-      "cadence": "0 cycles in the 30-day sunset window; nothing schedules it",
-      "invoker": "eric",
+      "wakesOn": "Daily loops Routine step 7 (docs/process/LOOPS-ROUTINE.md, 10:00 America/Chicago); also 'run the coaches', 'clean up the code', 'burn down debt'",
+      "speaksOn": "a cycle PR; ratcheted *-budget.json; the Routine's `governor` clause",
+      "cadence": "daily at the dial's governorDispatches (4 normal, 1 conserve, 8 surge); before #4527, 0 of 41 reps in 30 days began outside a surge",
+      "invoker": "schedule",
       "status": "hired",
       "codeRoots": [
         ".claude/skills/governor/SKILL.md",
@@ -1313,7 +1313,7 @@
         ".claude/skills/bury/SKILL.md",
         ".claude/skills/backfill/SKILL.md"
       ],
-      "cite": "CLAUDE.md:383-384; docs/COACHES.md:464-466, 471; #4527 'nothing triggers the debt correction loop — 0 ratchets in 30 days' (OPEN); docs/COACHES.md:434-435, 473, 536-539; docs/grind/README.md:178"
+      "cite": "docs/process/LOOPS-ROUTINE.md step 7 (#4527, 12-08 call sheet); CLAUDE.md:383-384; docs/COACHES.md:464-466, 471;docs/COACHES.md:434-435, 473, 536-539; docs/grind/README.md:178"
     },
     {
       "id": "config-audit",

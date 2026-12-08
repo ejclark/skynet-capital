@@ -94,6 +94,18 @@ describe("the IA ledger generator", () => {
       expect(stateOf("waiting (1 screen; not resolved by #5448)")).toBe("waiting");
     });
 
+    it("reads the day a fix landed only from the fixed cell's opening clause (#8423)", () => {
+      const row = (cell: string) => rowOf(["U17", "**t**", "", "", "", cell], REGISTRY);
+      const dated = row(
+        "**resolved** by #6952 slice 2b and #7034 on 2026-11-11 — joins the queue · §8.4 (2026-11-24)",
+      );
+      expect(dated).toMatchObject({ state: "fixed", fixedBy: 6952, fixedOn: "2026-11-11" });
+      // A date after the opening clause is a later note's, never the fix's.
+      expect(row("**resolved** by #7034 — a note · §8.4 (2026-11-24)").fixedOn).toBeUndefined();
+      expect(row("**fixed in #8100 on 2026-13-45** (2 screens)").fixedOn).toBeUndefined();
+      expect(row("waiting (2 screens; not fixed on 2026-11-11)").fixedOn).toBeUndefined();
+    });
+
     it("ships every §10 row the doc marks resolved as fixed (#8080)", () => {
       const { ia, registry } = readLedgerInputs();
       const u17 = buildLedger(ia, registry).rows.find((r) => r.id === "U17");

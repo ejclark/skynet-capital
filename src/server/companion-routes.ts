@@ -22,6 +22,7 @@ import { SCREENSHOT_ID } from "./companion-screenshots-store.js";
 import { resolveCurrentId } from "./dashboard-identity.js";
 import type { DashboardServerConfig } from "./dashboard-server-config.js";
 import { opaqueMemberId } from "./feedback-issue.js";
+import { type Announced, announcementKey, filingsAnnounced } from "./fix-announcement-store.js";
 import { knownProblemFixes } from "./known-problem-fixes.js";
 import { readClockFor } from "./market-clock.js";
 import { onboardingView } from "./onboarding-api-routes.js";
@@ -148,7 +149,7 @@ async function memberContextFor(
   page?: string,
   holding?: string,
   onScreen?: string,
-): Promise<{ readonly text: string; readonly announcing: readonly number[] } | undefined> {
+): Promise<{ readonly text: string; readonly announcing: readonly string[] } | undefined> {
   try {
     // The owner desk (the Moneypenny operator plan): only the server's own owner check turns it
     // on — nothing in the request or the prompt can — and a slow or failed read drops the line,
@@ -167,11 +168,26 @@ async function memberContextFor(
       return fix ? [{ issueNumber: f.issueNumber, title: f.title, ...fix }] : [];
     });
     // "Once" is a server record, not the transcript (#8078): the client resends ten lines of one
-    // thread, so her own announcement ages out and a new thread never had it. Announced filings
+    // thread, so her own announcement ages out and a new thread never had it. Announced fixes
     // stay as a fact; the rest are announced at most two per reply, so a third gets its turn.
-    const told = allFixed.length > 0 ? announcedFor(config, session) : new Set<number>();
-    const fixed = allFixed.filter((f) => !told.has(f.issueNumber)).slice(0, MAX_FIXED_ANNOUNCED);
-    const announcedFixed = allFixed.filter((f) => told.has(f.issueNumber));
+    // "Once" is per fix, not per filing (#9041): the record names the plan and its close time, so
+    // a plan reopened and closed built again is told again. A plan GitHub cannot read is not
+    // built (`plan-fix-built.ts`), so an outage announces nothing rather than everything.
+    const told = allFixed.length > 0 ? announcedFor(config, session) : new Set<Announced>();
+    const keyOf = (f: { issueNumber: number; event: string }) =>
+      announcementKey(f.issueNumber, f.event);
+    // A bare number is the record from before #9041: pin it to the fix current now, once.
+    const pinned = allFixed.filter((f) => !told.has(keyOf(f)) && told.has(f.issueNumber));
+    recordAnnounced(config, session, pinned.map(keyOf));
+    // A ledger row marked fixed is the ledger catching up with a fix, not a new one: told about
+    // any fix for that filing is told. Only a plan's new close is news.
+    const toldFilings = filingsAnnounced(told);
+    const isTold = (f: (typeof allFixed)[number]) =>
+      told.has(keyOf(f)) ||
+      told.has(f.issueNumber) ||
+      (f.event.startsWith("row ") && toldFilings.has(f.issueNumber));
+    const fixed = allFixed.filter((f) => !isTold(f)).slice(0, MAX_FIXED_ANNOUNCED);
+    const announcedFixed = allFixed.filter(isTold);
     const text = memberContext({
       now: new Date(),
       onboarding,
@@ -188,7 +204,7 @@ async function memberContextFor(
       ...(fixed.length > 0 ? { fixed } : {}),
       ...(announcedFixed.length > 0 ? { announcedFixed } : {}),
     });
-    return { text, announcing: fixed.map((f) => f.issueNumber) };
+    return { text, announcing: fixed.map(keyOf) };
   } catch {
     return undefined;
   }
@@ -196,7 +212,7 @@ async function memberContextFor(
 
 /** What she has already announced to this member; an unreadable record reads as nothing told,
  *  which costs one more announcement, never the turn. */
-function announcedFor(config: DashboardServerConfig, session: Session): ReadonlySet<number> {
+function announcedFor(config: DashboardServerConfig, session: Session): ReadonlySet<Announced> {
   try {
     return config.fixAnnouncements?.announced(opaqueMemberId(session.email)) ?? new Set();
   } catch {
@@ -204,11 +220,12 @@ function announcedFor(config: DashboardServerConfig, session: Session): Readonly
   }
 }
 
-/** Record the fixes a completed reply was told to announce. Never throws into the stream. */
+/** Record the fixes a delivered reply was told to announce (`announcementKey`s). Never throws
+ *  into the stream. */
 function recordAnnounced(
   config: DashboardServerConfig,
   session: Session,
-  announcing: readonly number[],
+  announcing: readonly string[],
 ): void {
   if (announcing.length === 0) return;
   try {
@@ -298,6 +315,16 @@ async function serveChat(
   const screenshotStore = config.companionScreenshots;
   openSseStream(res);
   let seq = 0;
+  // The announcement is the reply the member received, not the turn the server finished (#8211):
+  // a reload or a closed tab mid-turn drops the connection while the model keeps going, and
+  // recording that undelivered reply would silence the one announcement for good. So it counts
+  // only when she wrote reply text and the member's connection was still open when she finished.
+  let wroteReply = false;
+  let memberLeft = false;
+  res.once("close", () => {
+    memberLeft = true;
+  });
+  const stillConnected = () => !(memberLeft || res.destroyed || res.writableEnded);
   await config.companion(
     {
       messages,
@@ -314,11 +341,15 @@ async function serveChat(
     },
     {
       onText: (chunk) => {
+        if (chunk.trim() !== "" && stillConnected()) wroteReply = true;
         res.write(sseFrame(JSON.stringify({ text: chunk }), "delta", seq++));
       },
       onDone: () => {
-        // The reply that carried the announce line is the announcement: record it (#8078).
-        recordAnnounced(config, session, member?.announcing ?? []);
+        // The reply that carried the announce line is the announcement: record it (#8078), once
+        // it had text and reached a member still connected (#8211).
+        if (wroteReply && stillConnected()) {
+          recordAnnounced(config, session, member?.announcing ?? []);
+        }
         res.write(sseFrame("{}", "done", seq++));
         res.end();
       },
