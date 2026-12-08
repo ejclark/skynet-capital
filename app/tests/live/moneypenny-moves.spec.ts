@@ -3,6 +3,7 @@ import { FOLLOWUP_CHIPS } from "../../src/live/moneypenny-followup";
 import {
   BACK_TO_MAIN,
   FILING_WINDOW_MS,
+  filingHeldUntil,
   inFiling,
   justFiled,
   latestLine,
@@ -301,6 +302,21 @@ describe("inFiling — a filing under way with her live", () => {
       true,
     );
     expect(inFiling([{ role: "user", text: "I want to file feedback" }], now)).toBe(false);
+  });
+
+  // #9194: the dock re-renders at this time, so it must name the moment inFiling turns off.
+  it("names when the hold ends: the ask's time plus the window, or nothing when nothing holds", () => {
+    const at = now - 1000;
+    expect(filingHeldUntil([you("I want to file feedback", at), her("what's confusing?")])).toBe(
+      at + FILING_WINDOW_MS,
+    );
+    expect(inFiling([you("I want to file feedback", at)], at + FILING_WINDOW_MS - 1)).toBe(true);
+    expect(inFiling([you("I want to file feedback", at)], at + FILING_WINDOW_MS)).toBe(false);
+    expect(filingHeldUntil([{ role: "user", text: "I want to file feedback" }])).toBeUndefined();
+    expect(
+      filingHeldUntil([you("I want to file feedback", at), { role: "draft", text: "[bug] x" }]),
+    ).toBeUndefined();
+    expect(filingHeldUntil([you("How am I doing on my account?", at)])).toBeUndefined();
   });
 
   it("is off for ordinary questions", () => {
