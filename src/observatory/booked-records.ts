@@ -1,5 +1,8 @@
 import { cachedDateTimeFormat } from "../domain/intl-format.js";
 import { MARKET_TIMEZONE, marketDayKeyer } from "../domain/market-day.js";
+import type { DraftLeg } from "../trading/draft-order.js";
+import { draftPreview } from "../trading/draft-order-preview.js";
+import { OPTION_MULTIPLIER, parseOccSymbol } from "../trading/option-symbols.js";
 import type { RoundTrip, RoundTripLedger } from "../trading/round-trips.js";
 import { lifecycleActivityId } from "./option-lifecycle-activity.js";
 import { formatSigned, formatSignedPercent, plClass } from "./render-atoms.js";
@@ -23,6 +26,16 @@ import { formatSigned, formatSignedPercent, plClass } from "./render-atoms.js";
  *   total exactly — specced.
  * - **A spread closed in one multi-leg order is one close**: the caller hands in each leg order's
  *   parent (`parentOf`), so a winning short leg never stands in for a vertical that lost.
+ * - **A spread's return is on what the spread cost, never on its legs' premiums added up** (#9186).
+ *   A close mixing bought and written legs is a spread: a debit one is measured on its net debit
+ *   (`premiumOut` in `option-book.ts`), a credit one on its max risk at expiry (`draftPreview`'s,
+ *   the trade form's own number). Summing the legs counted a written leg's credit as cost: a debit
+ *   vertical that tripled its $300 read +85.71% on $700. A credit spread whose max risk cannot be
+ *   stated (legs on different expiries, an uncovered call) carries no return rather than a wrong one.
+ * - **A ledger that is not the whole history says so** (#9186). When a sale had no buy on record
+ *   (`truncated`: shares an assigned put delivered, which the fill ledger does not score yet, or
+ *   shares bought before the record starts), its loss is missing from these records, so the view
+ *   carries a `note` instead of letting "biggest loss" read as all-time.
  * - **No record without a result.** An account with no winning close shows no win record rather
  *   than a $0 one (a result that rounds to $0 is no result); with no closed trips there is no row.
  * - **A tie keeps the first close that set it** — a record is broken only by a strictly bigger one.
@@ -54,7 +67,14 @@ export interface BookedRecord {
 export interface BookedRecordsView {
   /** In display order: win, loss, best day, worst day — each present only when earned. */
   readonly records: readonly BookedRecord[];
+  /** Present only when the ledger is not the whole history (`truncated`): says what is missing,
+   *  so the records never claim to be all-time when a sale's loss could not be scored. */
+  readonly note?: string;
 }
+
+/** What the records say when a sale had no buy on record. Plain words, no coined name. */
+export const PARTIAL_HISTORY_NOTE =
+  "Some shares were sold with no purchase on record (from an assigned option, or bought before this record starts), so their profit or loss is not in these records.";
 
 /** One US/Eastern day's booked result. */
 export interface BookingDay {
@@ -64,7 +84,8 @@ export interface BookingDay {
 
 interface Close {
   readonly realized: number;
-  readonly basis: number;
+  /** What the close's return is measured on; undefined when no honest figure exists. */
+  readonly basis: number | undefined;
   readonly closedAt: string;
   readonly symbols: readonly string[];
 }
@@ -97,30 +118,65 @@ export function bookingDays(
  *  (`lifecycleOrderId`) — every expiry and assignment in the durable ledger carries one (#9056).
  *  A leg of a multi-leg order groups under its parent (`parentOf`), so a spread close is one close. */
 function closesOf(trips: readonly RoundTrip[], parentOf?: ReadonlyMap<string, string>): Close[] {
-  const byOrder = new Map<
-    string,
-    { realized: number; basis: number; closedAt: string; symbols: string[] }
-  >();
+  const byOrder = new Map<string, RoundTrip[]>();
   for (const t of trips) {
     if (!t.orderId || lifecycleActivityId(t.orderId) !== undefined) continue;
     const key = parentOf?.get(t.orderId) ?? t.orderId;
-    const c = byOrder.get(key);
-    const basis = t.entryPrice * t.quantity;
-    if (!c) {
-      byOrder.set(key, {
-        realized: t.realized,
-        basis,
-        closedAt: t.closedAt,
-        symbols: [t.symbol],
-      });
-      continue;
-    }
-    c.realized += t.realized;
-    c.basis += basis;
-    if (t.closedAt > c.closedAt) c.closedAt = t.closedAt;
-    if (!c.symbols.includes(t.symbol)) c.symbols.push(t.symbol);
+    const group = byOrder.get(key);
+    if (group) group.push(t);
+    else byOrder.set(key, [t]);
   }
-  return [...byOrder.values()];
+  return [...byOrder.values()].map((group) => ({
+    realized: group.reduce((sum, t) => sum + t.realized, 0),
+    basis: costOf(group),
+    closedAt: group.reduce((at, t) => (t.closedAt > at ? t.closedAt : at), ""),
+    symbols: [...new Set(group.map((t) => t.symbol))],
+  }));
+}
+
+/** Dollars a trip's lot was opened at: paid for a bought lot, received for a written one. */
+const opened = (t: RoundTrip): number => t.entryPrice * t.quantity;
+
+/**
+ * What one close's return is measured on. Lots all one way (bought, or all written): their opening
+ * dollars, the same blend `realizedByOrder` gives the ledger rows. Bought and written legs together
+ * are a spread: its net debit when it cost money, its max risk when it took in a credit.
+ */
+function costOf(group: readonly RoundTrip[]): number | undefined {
+  const written = group.some((t) => t.short);
+  const bought = group.some((t) => !t.short);
+  if (!(written && bought)) return group.reduce((sum, t) => sum + opened(t), 0);
+  const netDebit = group.reduce((sum, t) => sum + (t.short ? -1 : 1) * opened(t), 0);
+  return netDebit > 0 ? netDebit : creditMaxRisk(group);
+}
+
+/** A credit spread's max loss at expiry, from the trade form's own payoff math; undefined when the
+ *  legs are not all options on one underlying and expiry, or the risk is unlimited or nil. */
+function creditMaxRisk(group: readonly RoundTrip[]): number | undefined {
+  const legs: DraftLeg[] = [];
+  for (const [i, t] of group.entries()) {
+    const parts = parseOccSymbol(t.symbol);
+    if (!parts) return undefined;
+    legs.push({
+      id: String(i),
+      underlying: parts.underlying,
+      optionType: parts.type,
+      strike: parts.strike,
+      expiration: parts.expiration,
+      action: t.short ? "sell" : "buy",
+      contracts: t.quantity,
+      limitPrice: t.entryPrice / OPTION_MULTIPLIER,
+    });
+  }
+  const [first] = legs;
+  if (
+    !first ||
+    legs.some((l) => l.underlying !== first.underlying || l.expiration !== first.expiration)
+  ) {
+    return undefined;
+  }
+  const { maxLoss } = draftPreview({ phase: "empty", legs, refusals: [], nextLegId: legs.length });
+  return typeof maxLoss === "number" && maxLoss > 0 ? maxLoss : undefined;
 }
 
 /** The first item strictly beating every later one in `better`'s sense, among those `qualifies`. */
@@ -161,7 +217,13 @@ function closeRecord(
     day,
     date: displayDate(day),
     symbol: close.symbols.join(" / "),
-    returnPct: formatSignedPercent(close.basis > 0 ? (close.realized / close.basis) * 100 : 0),
+    ...(close.basis === undefined
+      ? {}
+      : {
+          returnPct: formatSignedPercent(
+            close.basis > 0 ? (close.realized / close.basis) * 100 : 0,
+          ),
+        }),
     realized: close.realized,
   };
 }
@@ -178,9 +240,10 @@ function dayRecord(kind: BookedRecordKind, d: BookingDay): BookedRecord {
   };
 }
 
-/** The four booked-P/L records for one account, from its closed round trips only. */
+/** The four booked-P/L records for one account, from its closed round trips only, with a note
+ *  when the ledger says it is not the whole history (`truncated`). */
 export function bookedRecords(
-  ledger: Pick<RoundTripLedger, "trips">,
+  ledger: Pick<RoundTripLedger, "trips"> & Partial<Pick<RoundTripLedger, "truncated">>,
   opts: { readonly parentOf?: ReadonlyMap<string, string>; readonly timezone?: string } = {},
 ): BookedRecordsView {
   const timezone = opts.timezone ?? MARKET_TIMEZONE;
@@ -212,5 +275,5 @@ export function bookedRecords(
   if (loss) records.push(closeRecord("biggest-loss", loss, dayOf));
   if (best) records.push(dayRecord("best-day", best));
   if (worst) records.push(dayRecord("worst-day", worst));
-  return { records };
+  return ledger.truncated ? { records, note: PARTIAL_HISTORY_NOTE } : { records };
 }

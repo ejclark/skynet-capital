@@ -1,5 +1,6 @@
 import type { ServerResponse } from "node:http";
 import type { AlpacaTradingClient } from "../../src/alpaca/alpaca-trading-client.js";
+import { PARTIAL_HISTORY_NOTE } from "../../src/observatory/booked-records.js";
 import type { DashboardServerConfig } from "../../src/server/dashboard-server-config.js";
 import { serveNetWorthJson } from "../../src/server/networth-api-routes.js";
 
@@ -393,6 +394,76 @@ describe("serveNetWorthJson", () => {
         session,
       );
       expect(ericRow(out).records).toBeUndefined();
+    });
+
+    // #9186: an assigned put delivers shares through OPTRD, which round-tripping does not score,
+    // so selling them is a sale with no buy on record. Its loss cannot reach the records, and the
+    // records say so instead of reading as all-time.
+    it("says the records are not the whole history when assigned shares were sold", async () => {
+      const { res, out } = fakeRes();
+      const put = "SPY261120P00500000";
+      const line = (
+        orderId: string,
+        symbol: string,
+        side: "buy" | "sell",
+        quantity: number,
+        price: number,
+        status: string,
+        at: string,
+        source: string,
+      ) => ({
+        orderId,
+        participantId: "human-eric",
+        symbol,
+        side,
+        quantity,
+        filledQuantity: quantity,
+        price,
+        status,
+        at,
+        source,
+      });
+      const readTradeActivity = async () => [
+        line("sto", put, "sell", 1, 5, "filled", "2026-11-10T15:00:00.000Z", "stream"),
+        line(
+          "lifecycle:asn",
+          put,
+          "sell",
+          1,
+          0,
+          "assigned",
+          "2026-11-20T21:00:00.000Z",
+          "lifecycle",
+        ),
+        line(
+          "lifecycle:trd",
+          "SPY",
+          "buy",
+          100,
+          500,
+          "option settlement",
+          "2026-11-20T21:00:00.000Z",
+          "lifecycle",
+        ),
+        line(
+          "sell-shares",
+          "SPY",
+          "sell",
+          100,
+          480,
+          "filled",
+          "2026-11-23T15:00:00.000Z",
+          "stream",
+        ),
+      ];
+      await serveNetWorthJson(
+        res,
+        configWith({ resolveOwnerIds: () => ["human-eric"], readTradeActivity } as never),
+        session,
+      );
+      const row = ericRow(out) as RecordRow & { recordsNote?: string };
+      expect(row.recordsNote).toBe(PARTIAL_HISTORY_NOTE);
+      expect(row.records?.map((r) => r.kind)).not.toContain("biggest-loss");
     });
 
     it("omits them for an account with no closed trade — no zero row", async () => {
