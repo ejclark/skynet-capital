@@ -178,6 +178,7 @@ function Conversation({
   // 0, so the first render anchors too: a page load opens on the start of her latest reply
   const seen = useRef(0);
   const sizeWas = useRef(size);
+  const moved = useRef(0);
   const last = messages.at(-1);
   const expanded = size === "expanded";
   const minimized = size === "minimized";
@@ -197,20 +198,26 @@ function Conversation({
     // a size change re-anchors too: the list's height moved under the member's reading position
     const resized = sizeWas.current !== size;
     sizeWas.current = size;
+    // each write that actually moves the list is counted: the rewind forgets its place on one (#9180)
+    const moveTo = (top: number) => {
+      const was = el.scrollTop;
+      el.scrollTop = top;
+      if (Math.abs(el.scrollTop - was) > 2) moved.current += 1;
+    };
     if ((grew || resized) && last?.role === "mp") {
       const entries = el.querySelectorAll<HTMLElement>(".mp-entry");
       const newest = entries[messages.length - 1];
-      if (newest) el.scrollTop = anchorTop(newest.offsetTop);
+      if (newest) moveTo(anchorTop(newest.offsetTop));
       atEnd.current = false;
       return;
     }
     // the member just sent, or she is typing: their own line and her beat are at the end
-    if (waiting || pending !== undefined) el.scrollTop = el.scrollHeight;
-    else if (grew && atEnd.current) el.scrollTop = el.scrollHeight;
+    if (waiting || pending !== undefined) moveTo(el.scrollHeight);
+    else if (grew && atEnd.current) moveTo(el.scrollHeight);
   }, [messages.length, waiting, pending, size]);
   // ↑ Earlier and the way back (#7542, `mp-rewind.ts`); declared after the anchor, so it measures
-  // the list where the anchor just put it.
-  const rewind = useRewind(list, messages.length, size);
+  // the list where the anchor just put it, and forgets the member's place only when the anchor moved it.
+  const rewind = useRewind(list, thread?.key ?? "", moved);
   const onScroll = () => {
     const el = list.current;
     // a couple of px of slack: fractional layouts rarely land the end on an exact zero
@@ -286,7 +293,15 @@ function Conversation({
       ) : expanded ? (
         <ThreadIndex disabled={busy} />
       ) : null}
-      <div className="mp-list" ref={list} aria-live="polite" onScroll={onScroll} hidden={minimized}>
+      <div
+        className="mp-list"
+        ref={list}
+        aria-live="polite"
+        onScroll={onScroll}
+        hidden={minimized}
+        // focus lands here when ↑ Earlier and the way back are both gone, so Alt+↑/↓ still reach (#9180)
+        tabIndex={-1}
+      >
         {messages.length === 0 && pending === undefined && !waiting ? (
           <p className="mp-convo-empty">
             Ask me anything about the market, your account or this page.
