@@ -143,9 +143,14 @@ export const CLOSE_WINDOW_MS = 10 * 60 * 1000;
  *  #6880: but not so loose that a FINAL slice reads as unfinished. "remaining"/"remainder" alone is
  *  how a last slice describes itself ("Closes #5214 — slice 2, the remaining 8 files"), so the word
  *  counts only where it names work still to build: as a label ("Remaining: the stop-limit leg") or
- *  in "remains to be built/done". Read through `statesRemainder`, which drops HTML comments first. */
+ *  in "remains to be built/done". Read through `statesRemainder`, which drops HTML comments first.
+ *
+ *  #9144: and the way the lanes word a sliced close — "one slice remains", "slices 2 and 3 remain",
+ *  "two slices remaining", "slice 5 is the next pickup" (the state block's own words, docs/ISSUES.md).
+ *  "slice(s)" has to sit right before the verb, with only slice numbers between, so a final slice's
+ *  "slice 2, the remaining 8 files" still reads as finished. */
 const REMAINDER_TEXT =
-  /\b(?:remain(?:ing|der)(?: work)?\s*:|remains? to (?:be )?(?:built|build|done|do)\b|next slice|slice \d+ (?:is )?(?:left|next)|left to (?:build|do)|still to (?:build|do)|not (?:yet )?built)/i;
+  /\b(?:remain(?:ing|der)(?: work)?\s*:|remains? to (?:be )?(?:built|build|done|do)\b|next slice|next pickup\b|slices?(?:\s+[\d#()]+(?:(?:,\s*|\s+(?:and|&)\s+)[\d#()]+)*)?\s+(?:still\s+)?(?:remains?|remaining|left|to go)\b|slice \d+ (?:is )?(?:left|next)|left to (?:build|do)|still to (?:build|do)|not (?:yet )?built)/i;
 
 /** HTML comments are what a PR template leaves behind, never what its author wrote. The template's
  *  Follow-ups comment says "…, the next slice." and every build PR that follows it keeps it (#6880). */
@@ -156,12 +161,17 @@ const HTML_COMMENT = /<!--[\s\S]*?(?:-->|$)/g;
 const NOTHING_LEFT =
   /\b(?:nothing|no (?:work|more|remainder))\s+(?:is\s+)?(?:left|remaining|still)\s+to\s+(?:be\s+)?(?:built|build|done|do)\b/gi;
 
+/** "Next pickup: none" is a state block saying the plan is done (#9144). "None buildable until …"
+ *  is not: work is left, only blocked, so it still counts. */
+const NO_PICKUP = /\bnext pickup\b[\s:*_]*(?:none|nothing)\b(?!\s+buildable)/gi;
+
 /** Does this PR body or comment state work still to build? */
 function statesRemainder(text) {
   return REMAINDER_TEXT.test(
     String(text ?? "")
       .replace(HTML_COMMENT, " ")
-      .replace(NOTHING_LEFT, " "),
+      .replace(NOTHING_LEFT, " ")
+      .replace(NO_PICKUP, " "),
   );
 }
 
@@ -262,8 +272,11 @@ const OWN_RECEIPT = /\*\*Remainder (?:relayed|label cleared)\*\*/;
  *   - By a repo member or one of this repo's bots (`trustedComment`). The repo is public, and a
  *     stranger's "already shipped #1" must not make a real remainder disappear.
  *   - Says shipped AND cites a PR or a commit. A bare "done" is not evidence of where it landed.
- *   - Does not also name work left (`statesRemainder`): "shipped in #9001; next slice: the stop leg"
- *     still relays.
+ *   - No trusted comment in that window names work left (`statesRemainder`): "shipped in #9001;
+ *     next slice: the stop leg" still relays, and so does "Shipped in #9001." followed a few
+ *     seconds later by "Next slice: the stop leg." (#9144: the first version read only the one
+ *     comment that said shipped, so a remainder in its neighbour was lost). Trusted only, for the
+ *     same reason as the shipped side: a stranger's comment never decides a member's close.
  *
  * Pure: reads `issue.timeline`, like `finalSliceBy`.
  */
@@ -272,12 +285,16 @@ export function shippedCloseCites(issue) {
   if (!Array.isArray(timeline)) return null;
   const closedMs = Date.parse(String(issue.closedAt ?? ""));
   if (!Number.isFinite(closedMs)) return null;
-  for (const row of timeline) {
-    if (row?.event !== "commented" || !trustedComment(row)) continue;
+  const near = timeline.flatMap((row) => {
+    if (row?.event !== "commented" || !trustedComment(row)) return [];
     const atMs = Date.parse(String(row.created_at ?? ""));
-    if (!Number.isFinite(atMs) || Math.abs(atMs - closedMs) > CLOSE_WINDOW_MS) continue;
+    if (!Number.isFinite(atMs) || Math.abs(atMs - closedMs) > CLOSE_WINDOW_MS) return [];
     const body = String(row.body ?? "").replace(HTML_COMMENT, " ");
-    if (OWN_RECEIPT.test(body) || !SHIPPED_TEXT.test(body) || statesRemainder(body)) continue;
+    return OWN_RECEIPT.test(body) ? [] : [body];
+  });
+  if (near.some(statesRemainder)) return null;
+  for (const body of near) {
+    if (!SHIPPED_TEXT.test(body)) continue;
     const cited = CITATION.exec(body);
     if (cited) return cited[0];
   }
