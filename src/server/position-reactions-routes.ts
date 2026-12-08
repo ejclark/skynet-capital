@@ -31,6 +31,14 @@ function isAccount(config: DashboardServerConfig, id: string): boolean {
   return config.hub.getState().participants.some((p) => p.id === id);
 }
 
+/** The symbols the account holds now, from the desk's last broker read; undefined when that read
+ *  failed, so the store keeps counting every reaction rather than dropping any on a hiccup (#9062). */
+function heldSymbols(config: DashboardServerConfig, id: string): ReadonlySet<string> | undefined {
+  const desk = config.hub.getState().participants.find((p) => p.id === id);
+  if (!desk || desk.error !== undefined) return undefined;
+  return new Set(desk.positions.map((p) => p.symbol));
+}
+
 /** Handle `/api/position-reactions`. Returns true when answered, false when the route doesn't apply. */
 export async function servePositionReactionsApi(
   req: IncomingMessage,
@@ -77,7 +85,13 @@ export async function servePositionReactionsApi(
     sendJson(res, 200, { ok: false, error: "Reactions aren't wired in this deployment." });
     return true;
   }
-  const done = store.react(account, symbol, member, kind ?? undefined);
+  const done = store.react(
+    account,
+    symbol,
+    member,
+    kind ?? undefined,
+    heldSymbols(config, account),
+  );
   sendJson(res, 200, done.ok ? { ok: true } : { ok: false, error: done.reason });
   return true;
 }

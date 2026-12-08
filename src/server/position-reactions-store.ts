@@ -18,8 +18,11 @@ import { siblingPath } from "../storage/sibling-path.js";
  * and no order: no trading path, bot runtime or standing reads it (the route is its one reader).
  *
  * Keyed by the position's symbol on its account, so a reaction stays with the symbol after the
- * position closes and shows again if the same symbol is bought again. Named, not fixed, in this
- * slice: the row only reads tallies for positions on screen.
+ * position closes and shows again if the same symbol is bought again. The row only draws reactions
+ * for positions still held, so a closed one can't be taken back: the caps count held positions
+ * only, and a full account drops closed positions' reactions first (#9062). When the account's
+ * holdings are unknown (the broker read failed), every stored reaction counts, so a broker hiccup
+ * can never wipe anything.
  */
 
 export type PositionReactionsState = Readonly<
@@ -82,15 +85,18 @@ export class PositionReactionsStore {
   }
 
   /** Set the member's reaction on one position, or take it back with `undefined`. Writing what is
-   *  already stored writes nothing; a position or account at its bound refuses a NEW reactor. */
+   *  already stored writes nothing; a position or account at its bound refuses a NEW reactor.
+   *  `held` is the account's current holdings when known: only those count toward the caps, and a
+   *  full account makes room by dropping closed positions' reactions, oldest first (#9062). */
   react(
     account: string,
     symbol: string,
     member: string,
     kind: ReactionKind | undefined,
+    held?: ReadonlySet<string>,
   ): { readonly ok: boolean; readonly reason?: string } {
     const state = this.file.load();
-    const symbols = state[account] ?? {};
+    let symbols = state[account] ?? {};
     const members = symbols[symbol] ?? {};
     if (members[member] === kind) return { ok: true };
     if (kind === undefined) {
@@ -98,20 +104,47 @@ export class PositionReactionsStore {
       this.file.write(put(state, account, symbol, rest));
       return { ok: true };
     }
-    const mineHere = Object.values(symbols).filter((m) => m[member] !== undefined).length;
+    const counts = (s: string) => held === undefined || held.has(s);
+    const mineHere = Object.entries(symbols).filter(
+      ([s, m]) => m[member] !== undefined && counts(s),
+    ).length;
     if (members[member] === undefined && mineHere >= MAX_REACTIONS_PER_MEMBER_PER_ACCOUNT)
       return {
         ok: false,
         reason: `You can react to ${String(MAX_REACTIONS_PER_MEMBER_PER_ACCOUNT)} positions on one account; take one back first.`,
       };
-    const newSymbol = symbols[symbol] === undefined;
-    if (newSymbol && Object.keys(symbols).length >= MAX_REACTION_SYMBOLS_PER_ACCOUNT)
+    if (symbols[symbol] === undefined && held !== undefined)
+      symbols = withRoom(symbols, held, symbol);
+    if (
+      symbols[symbol] === undefined &&
+      Object.keys(symbols).length >= MAX_REACTION_SYMBOLS_PER_ACCOUNT
+    )
       return { ok: false, reason: "This account has too many reacted positions to add one." };
     if (members[member] === undefined && Object.keys(members).length >= MAX_REACTORS_PER_POSITION)
       return { ok: false, reason: "This position has too many reactions to add one." };
-    this.file.write(put(state, account, symbol, { ...members, [member]: kind }));
+    const pruned = symbols === state[account] ? state : { ...state, [account]: symbols };
+    this.file.write(put(pruned, account, symbol, { ...members, [member]: kind }));
     return { ok: true };
   }
+}
+
+/** The account's reactions with enough closed positions dropped, oldest first, to fit one more
+ *  symbol under the bound; unchanged when there is room already or nothing closed to drop. */
+function withRoom(
+  symbols: Readonly<Record<string, Readonly<Record<string, ReactionKind>>>>,
+  held: ReadonlySet<string>,
+  adding: string,
+): Readonly<Record<string, Readonly<Record<string, ReactionKind>>>> {
+  let over = Object.keys(symbols).length - MAX_REACTION_SYMBOLS_PER_ACCOUNT + 1;
+  if (over <= 0) return symbols;
+  const kept = { ...symbols };
+  for (const s of Object.keys(symbols)) {
+    if (over <= 0) break;
+    if (held.has(s) || s === adding) continue;
+    delete kept[s];
+    over--;
+  }
+  return kept;
 }
 
 /** The state with one position's reactions replaced; an emptied position or account leaves. */
