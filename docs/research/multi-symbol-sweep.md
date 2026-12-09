@@ -71,6 +71,14 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The Tuesday eight days after the month's first Monday governs the December 2026 IMI release date (FT-sp-global-investment-manager-index-2026-12-15-1)"** — added 2026-12-09 from the
+  [sp-global-investment-manager-index-2026-12-15 close-out](events/sp-global-investment-manager-index-2026-12-15.md). The edition released **2026-12-08**, a week before the rule's 12-15, on the publisher's own calendar listing; the rule stood 12 for 12 across 34 months and failed on its 13th use.
+  Do not derive IMI release dates from the first Monday; the window opened Tuesday 12-01 this month. Read the publisher's rolling listing, or the first Tuesday after the collection window closes (5 of 5 checkable editions, a hypothesis not a rule).
+
+- **"The December 2026 IMI panel is polled across the 12-09 FOMC decision (FT-sp-global-investment-manager-index-2026-12-15-3)"** — added 2026-12-09 from the
+  [sp-global-investment-manager-index-2026-12-15 close-out](events/sp-global-investment-manager-index-2026-12-15.md). The Note to Editors reads *"Data were collected 1-4 December 2026"*, ending five days before the decision; the panel's +34-point jump (+14% to +48%) came after the 12-04 jobs print and on valuations, not on the dots.
+  Do not quote the December IMI as a read on the FOMC outcome or the dot plot; it priced a 25bp hike in advance and nothing after it.
+
 - **"The GDPNow vintage on the M3-2 full-report day moves the Q4 equipment contribution by under 0.05pp (FT-m3-full-report-2026-12-03-1)"** — added 2026-12-09 from the
   [m3-full-report-2026-12-03 close-out](events/m3-full-report-2026-12-03.md). Equipment read 1.6933pp on 12-01 and 1.5031pp on 12-03, **−0.1902pp**; the 12-03 vintage's text is "ISM Services, Auto sales (12/2)", not M3-2.
   Do not quote the M3-2 "indistinguishable from zero" class as covering a day that shares its slot with auto sales; the M3-2-alone vintage of 11-03 did move only +0.0022pp, so the class result is not refuted, only this co-release day.
