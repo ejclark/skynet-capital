@@ -797,3 +797,95 @@ describe("relay — a shipped close that names slices still to come (#9144)", ()
     expect(kindFor([closeRow, shipped, stranger])).toBe("relay-clear-built");
   });
 });
+
+// #9204 (2026-12-09). Even after #9151, a close escaped only when the remainder deny-list matched,
+// and the shipped side matched any "shipped as|in|by|with" anywhere: negated ("not shipped as"),
+// or said of one slice ("Slice 1 landed as #N"). #3811 closed at 02:28:53Z still carrying
+// `next-slice`; the bot's slice report four minutes later read as a whole-issue ship and cited
+// #4502, and slices 3+ were real (built later, the plan closed 10-26 via #6029). The rows below are
+// #3811's trusted comments in that window, verbatim but for the long tail of the report.
+describe("relay — a shipped phrase that is negated or about one slice (#9204)", () => {
+  const closedAt = "2026-10-03T02:28:53Z";
+  const closeRow = { event: "closed", created_at: closedAt } satisfies TimelineRow;
+  const bot = (created_at: string, body: string) =>
+    ({
+      event: "commented",
+      created_at,
+      author_association: "CONTRIBUTOR",
+      user: { type: "Bot" },
+      body,
+    }) satisfies TimelineRow;
+  const owner = (body: string) =>
+    ({
+      event: "commented",
+      created_at: "2026-10-03T02:28:54Z",
+      author_association: "OWNER",
+      body,
+    }) satisfies TimelineRow;
+  const issue3811 = (timeline: readonly TimelineRow[]) =>
+    closed({
+      number: 3811,
+      title: "Sector coverage: which sectors do we actually cover?",
+      labels: ["plan", "next-slice"],
+      closedAt,
+      timeline: [...timeline],
+    });
+  const kindFor = (timeline: readonly TimelineRow[]) =>
+    only(routeRelay({ closedWithRemainder: [issue3811(timeline)] })).kind;
+
+  const release = bot(
+    "2026-10-03T02:30:33Z",
+    ":tada: This issue has been resolved in version 1.647.0 :tada:\n\nThe release is available on [GitHub release](https://github.com/ejclark/skynet-capital/releases/tag/v1.647.0)",
+  );
+  const sliceReport = bot(
+    "2026-10-03T02:32:17Z",
+    [
+      "**Slice 2 shipped — five shapes are drawn, and the one thing left is yours: name one.**",
+      "",
+      "- **#4502** opens `docs/design/lofi/sector-coverage.html` into the tree: shapes **A–E** at 390 and 1280, with real values from `coverageBySector()` and a red pass per shape.",
+      "- **#4496 merged** on the way through. It was still open and **red** when this session started, not shipped as the block had recorded — the R&D known-good screenshot was stale twice over. Re-shot, full e2e green. The block's slice table is corrected.",
+      "",
+      "**`needs-eric` is back on, for exactly one thing.** Slice 3 builds the placed shape, so it cannot start until a shape is placed.",
+    ].join("\n"),
+  );
+
+  it("relays #3811's real close: a negated 'not shipped as' and a slice report are not a ship", () => {
+    const timeline = [closeRow, release, sliceReport];
+
+    expect(shippedCloseCites(issue3811(timeline))).toBe(null);
+    expect(kindFor(timeline)).toBe("relay-remainder");
+  });
+
+  it.each([
+    "never shipped in #9001, the PR was reverted",
+    "Slice 1 landed as #9001; the stop leg comes in a follow-up",
+    "Shipped in #9001. Slice 3 is blocked on #9002",
+    "It hasn't shipped in #9001 yet.",
+    "Shipped in #9001, not the final slice.",
+  ])("relays %j", (body) => {
+    const timeline = [closeRow, owner(body)];
+
+    expect(shippedCloseCites(issue3811(timeline))).toBe(null);
+    expect(kindFor(timeline)).toBe("relay-remainder");
+  });
+
+  it.each([
+    ["Slice 3 (final) shipped in #9001.", "#9001"],
+    ["Shipped in #9001, the final slice.", "#9001"],
+    ["Slice 2 landed as #9001. Nothing left to build.", "#9001"],
+    ["Slice 2 shipped in #9001. Next pickup: none.", "#9001"],
+    ["#9001 already shipped; closing.", "#9001"],
+    ["Not a regression. Already shipped in #9001.", "#9001"],
+  ])("still clears %j, citing the PR the claim names", (body, cite) => {
+    const timeline = [closeRow, owner(body)];
+
+    expect(shippedCloseCites(issue3811(timeline))).toBe(cite);
+    expect(kindFor(timeline)).toBe("relay-clear-built");
+  });
+
+  it("cites the PR the claim names, not the first one the comment mentions", () => {
+    const body = "Superseded #8000. Shipped in #9001.";
+
+    expect(shippedCloseCites(issue3811([closeRow, owner(body)]))).toBe("#9001");
+  });
+});
