@@ -503,6 +503,71 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(false);
   });
 
+  // #9252: #9207 read a filing noun as a label ("my bug report: …") or "my <filing> was about …"
+  // as a report written out, and stopped there, so a question about that filing in the same line
+  // opened the filing question and, with live chat off, the next line filed a new issue.
+  it.each([
+    "My feature request — has it been built yet?",
+    "my bug report: any update on it?",
+    "what's the status of my issue? my issue was about the chart freezing",
+    "my last bug report was about the order form. is it fixed?",
+    "my bug: has it been fixed?",
+    "My bug is a week old, any update on it?",
+    "Status request: issue #8673",
+    "my wish - any update on it?",
+    "my feedback: did it get picked up?",
+    "my idea from Monday: where does it stand?",
+    "our bug report — any news on it?",
+    "my issue was about the order form, what happened to it?",
+    "my bug: any update?",
+    "my feature request is a week old. Is anyone working on it?",
+  ])("%s → a check, and the next line files nothing (#9252)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    const first = routeNote(note, "idle");
+    expect(first).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    if (first.kind !== "say") throw new Error("unreachable");
+    expect(routeNote("no, I only want to know where it stands", first.flow).kind).not.toBe("file");
+  });
+
+  // The question has to be about the filing itself: a report that only describes a screen, even
+  // with "update" or "is it" in it, still reaches the filing question.
+  it.each([
+    "my bug is the order status never updates, is it just me?",
+    "my feedback: the update on the chart is slow",
+    "my bug: the progress bar on the order never fills",
+    "my feature request: show any update on my order as it fills",
+    "my bug: the status of my order never updates",
+  ])("%s → a new report, into the filing question (#9252)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  // #9255: "wish" is also a verb ("I wish you gave…", the Journal composer's own stem) and a
+  // possessive that carries the wish itself ("my wish is to…"). A new wish holding a status word
+  // is a new filing, so with live chat off it reaches the filing question, never "nothing new".
+  it.each([
+    "I wish you gave me a progress bar on each order",
+    "I wish you sent me an update on my fills",
+    "I wish you made the status of each order easier to find",
+    "my wish is to see the status of each order",
+    "my wish would be a progress bar on the ladder",
+    "my wish for the app: show order status on the chart",
+    "my wish list: 1. status of each order 2. dark mode",
+  ])("%s → a new wish, into the filing question (#9255)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  // A wish already sent, named with "the", "that" or "my", is still a check.
+  it.each([
+    "what happened to the wish you made for me?",
+    "any update on that wish I left?",
+    "where's my wish list?",
+    "my wish for dark mode, any update on it?",
+  ])("%s → still a check (#9255)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+  });
+
   it("opening a filing on an issue is never a check, contraction and all", () => {
     expect(isStatusCheck("I'd like to add something to issue #12 — any update on it?")).toBe(false);
   });

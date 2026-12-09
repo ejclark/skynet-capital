@@ -235,6 +235,10 @@ const STATUS_WORDS =
 const FILING = "(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|wish(?:es)?)";
 /** A describing word between "my" and the filing noun. */
 const WORD = "[\\w'&-]+";
+/** A filing noun followed by who sent it ("the wish you made"). "wish" counts only right after
+ *  "the", "that", "my" and the like: in "I wish you gave me…" (the Journal composer's own stem)
+ *  it is the verb, and the line is a new wish (#9255). */
+const SENT_FILING = `(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|(?<=\\b(?:the|this|that|these|those|a|one|my|our|your)\\s+)wish(?:es)?)`;
 /** The member (or Moneypenny, "you") having sent it: "I've just filed", "we had raised". */
 const SENT_IT =
   "(?:'ve|'d|\\s+have|\\s+had)?\\s+(?:just\\s+|already\\s+)?(?:filed|sent|submitted|reported|raised|requested|logged|opened|left|gave";
@@ -246,7 +250,7 @@ const OWN_FILING = new RegExp(
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\b`,
     `\\b(?:yesterday|today)'s\\s+(?:${WORD}\\s+){0,2}(?:issue|bug|feedback|filing|request|idea|feature|wish)(?:e?s)?\\b`,
     "\\bstatus\\s+of\\s+(?:the|this|that)\\s+(?:issue|bug|feedback|filing|idea|feature|request|wish)(?:e?s)?\\b",
-    `\\b${FILING}\\s+(?:that\\s+)?(?:i|we|you)${SENT_IT}|made)\\b`,
+    `\\b${SENT_FILING}\\s+(?:that\\s+)?(?:i|we|you)${SENT_IT}|made)\\b`,
     `\\b(?:i|we)${SENT_IT})\\s+(?:${WORD}\\s+){0,2}${FILING}\\b`,
   ].join("|"),
   "i",
@@ -267,11 +271,35 @@ const OPENS_FILING =
 /** A filing written out in the same line (#9196): "my" names whose it is, not that it was sent.
  *  A filing noun as a label ("my feedback: …", "my feedback is: …", "here's my bug report: …") or
  *  "my <filing> is the …" carries the report itself, so the status word inside it ("the status
- *  bar") is its subject. */
+ *  bar") is its subject. A wish says itself in more shapes (#9255): "my wish is to…", "my wish
+ *  would be…", "my wish list: …" and "my wish for the app: …". */
 const WRITES_FILING = new RegExp(
   [
     `^(?:here(?:'s|\\s+is)\\s+)?(?:(?:my|our|a|an)\\s+)?(?:${WORD}\\s+){0,2}${FILING}(?:\\s+(?:is|was))?(?:\\s*[:—–]|\\s+-\\s)`,
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\s+(?:is|was)\\s+(?:that|the|a|an|how|when|with|about)\\b`,
+    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}wish(?:es)?\\s+(?:list\\s*[:—–]|for\\s+[^:?]{1,40}:|(?:is|was|would\\s+be|will\\s+be)\\s+(?:to|that|the|a|an|for|how|when|with|about)\\b)`,
+  ].join("|"),
+  "i",
+);
+/** The same line asking how that filing is coming along (#9252): "my bug report: any update on
+ *  it?", "my feature request — has it been built yet?", "my issue was about X, is it fixed?". A
+ *  label or "my <filing> was about …" then names the filing being asked after, not a report being
+ *  written. Read only after WRITES_FILING matched, so it needs no STATUS_WORDS ("did it get
+ *  picked up?" holds none), and a bare "any update?" elsewhere stays #9065's. Each shape points at the filing ("it", "my
+ *  issue", a status word as the label's own head), so a report that describes a screen with
+ *  "update" or "is it" in it ("the update on the chart is slow", "is it just me?") stays a report. */
+const ASKS_AFTER_IT = new RegExp(
+  [
+    `\\b(?:update|news|word|progress)\\s+(?:on|about|with)\\s+(?:it|that|this|them|(?:my|our|the|this|that)\\s+(?:${WORD}\\s+){0,2}${FILING})\\b`,
+    "\\bany\\s+(?:update|news|word|progress)\\s*(?:yet\\s*)?(?:[?.!]|$)",
+    "\\b(?:has|have|had)\\s+(?:it|they|this|that)\\s+been\\b",
+    "\\b(?:is|are|was|were)\\s+(?:it|they|this|that)\\s+(?:built|fixed|done|shipped|resolved|live|in|being)\\b",
+    "\\bdid\\s+(?:it|they|you|anyone|someone)\\s+(?:get|fix|build|ship|look|pick)\\b",
+    "\\bwhere\\s+(?:does|do|is|are)\\s+(?:it|they|that|this)\\s+(?:stand|at)\\b",
+    "\\bwhat(?:'s|\\s+is)?\\s+happen(?:ed|ing)\\s+(?:to|with)\\s+(?:it|that|them)\\b",
+    "\\b(?:anyone|someone|you)\\s+(?:working|looking)\\s+(?:on|at|into)\\s+(?:it|that|this|them)\\b",
+    `\\bstatus\\s+(?:of|on)\\s+(?:it\\b|them\\b|(?:my|our|the|this|that)\\s+(?:${WORD}\\s+){0,2}${FILING}\\b)`,
+    "^(?:status|progress)\\s+(?:request|check|update)\\b",
   ].join("|"),
   "i",
 );
@@ -293,7 +321,9 @@ const plainLine = (text: string): string =>
 export function isStatusCheck(text: string): boolean {
   const t = plainLine(text);
   const start = t.replace(LEAD_IN, "");
-  if (OPENS_FILING.test(start) || WRITES_FILING.test(start)) return false;
+  if (OPENS_FILING.test(start)) return false;
+  // The line names its filing itself, so the question after it is all a check needs.
+  if (WRITES_FILING.test(start)) return ASKS_AFTER_IT.test(t);
   if (STATUS_WORDS.test(t) && OWN_FILING.test(t)) return true;
   return FILING_NEWS.test(t) && THE_FILING.test(t);
 }
