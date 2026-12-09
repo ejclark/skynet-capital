@@ -455,6 +455,38 @@ describe("a status check is not a filing", () => {
     expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
   });
 
+  // #9254: the wider describing word let a leading "where's" / "what's" stand in front of the
+  // filing noun as if it described it, so "where's my bug - any update?" read as a report written
+  // out in the line; and "my wish was about …" read the same way once "wish" became a filing noun.
+  it.each([
+    "where's my bug - any update?",
+    "where's my issue — any update?",
+    "where's my bug: the chart one?",
+    "what's the bug - has it been fixed?",
+    "how's my feature request - any progress?",
+    "my wish was about dark mode, any update on #8673?",
+    "any update on #8673? my stale-price bug was about the chart",
+  ])("%s → a check, and the next line files nothing (#9254)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    const first = routeNote(note, "idle");
+    expect(first).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    if (first.kind !== "say") throw new Error("unreachable");
+    expect(routeNote("no, I just wanted to know where it stands", first.flow).kind).not.toBe(
+      "file",
+    );
+  });
+
+  // A describing word that is not a question still labels a report written out in the line.
+  it.each([
+    "my P&L bug - the status bar overlaps the chart",
+    "today's bug: the status of my order never updates",
+    "my bug was the status bar overlapping the chart",
+    "my wish is about the status of each order",
+  ])("%s → a new report, into the filing question (#9254)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
   it.each([
     "any news on yesterday's jobs report?",
     "what's the status of the order? the chart shows the wrong fill",

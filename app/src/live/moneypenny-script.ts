@@ -233,8 +233,10 @@ const STATUS_WORDS =
  *  filing noun must follow the verb within two words, and the verbs "raised", "requested" and
  *  "logged" with "had"/"'d" ("the issue I had filed", "the feature I'd requested"). */
 const FILING = "(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|wish(?:es)?)";
-/** A describing word between "my" and the filing noun. */
-const WORD = "[\\w'&-]+";
+/** A describing word between "my" and the filing noun. Never a question word's contraction
+ *  ("where's", "what's", "how's"): those ask about the filing, they don't describe it, and
+ *  read as a describing word "where's my bug - any update?" became a report written out (#9254). */
+const WORD = "(?!(?:where|what|how|who|when|why|which)')[\\w'&-]+";
 /** The member (or Moneypenny, "you") having sent it: "I've just filed", "we had raised". */
 const SENT_IT =
   "(?:'ve|'d|\\s+have|\\s+had)?\\s+(?:just\\s+|already\\s+)?(?:filed|sent|submitted|reported|raised|requested|logged|opened|left|gave";
@@ -266,11 +268,13 @@ const OPENS_FILING =
   /^(?:i(?:\s+(?:want|would like)|\s*'?d like)\s+to\s+(?:file|give|leave|send|report|add|submit)\b|(?:please\s+)?(?:file|submit|log)\s+(?:a|an|my|our|this)\b)/i;
 /** A filing written out in the same line (#9196): "my" names whose it is, not that it was sent.
  *  A filing noun as a label ("my feedback: …", "here's my bug report: …") or "my <filing> is the
- *  …" carries the report itself, so the status word inside it ("the status bar") is its subject. */
+ *  …" carries the report itself, so the status word inside it ("the status bar") is its subject.
+ *  Not "my <filing> was about …": that recalls a filing already made ("my wish was about dark
+ *  mode, any update on #8673?"), where "is about" writes a new one (#9254). */
 const WRITES_FILING = new RegExp(
   [
     `^(?:here(?:'s|\\s+is)\\s+)?(?:(?:my|our|a|an)\\s+)?(?:${WORD}\\s+){0,2}${FILING}(?:\\s*[:—–]|\\s+-\\s)`,
-    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\s+(?:is|was)\\s+(?:that|the|a|an|how|when|with|about)\\b`,
+    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\s+(?:is\\s+(?:that|the|a|an|how|when|with|about)|was\\s+(?:that|the|a|an|how|when|with))\\b`,
   ].join("|"),
   "i",
 );
