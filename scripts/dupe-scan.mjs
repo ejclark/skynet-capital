@@ -58,6 +58,11 @@ const SCOPES = {
       // unions, one of them a literal-reason union), a thrown paper-only host error, and an HTTP 200
       // refusal responder. Same name, six jobs; a shared generic would couple unrelated modules.
       "refuse",
+      // `EMPTY` is each JSON store's private (unexported) seed for its own state type, handed to
+      // `createJsonFileStore` as `empty` (book health history, campaigns, chains, follows, position
+      // reactions) — same name, five different state types, no shared body; a shared one would
+      // couple unrelated stores or need a cast.
+      "EMPTY",
     ]),
   },
   app: {
