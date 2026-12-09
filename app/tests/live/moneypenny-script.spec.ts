@@ -652,6 +652,29 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(true);
   });
 
+  // #9203: the status phrase and the filing were each matched anywhere in the line, in any order,
+  // so a new idea or report that held both ("my idea is to show the status…", "the issue is the
+  // news on… never loads", "issue 1: … issue 2: …") was answered "nothing new was filed".
+  it.each([
+    "my idea is to show the status of each bot on the landing page",
+    "the feature I'd like is a daily update on my positions",
+    "the chart is freezing again, I thought that issue had been fixed",
+    "can you check on this bug: the orders page is blank",
+    "the issue is the news on the landing page never loads",
+    "issue 1: where is the search box? issue 2: the chart is blank",
+    "same as issue 8673 but on the ladder page: the status never updates",
+  ])("%s → a new report, into the filing question (#9203)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  it.each(["has the bug been fixed?", "any update on the issue?", "what happened to my idea?"])(
+    "%s → still a check (#9203)",
+    (note) => {
+      expect(isStatusCheck(note)).toBe(true);
+    },
+  );
+
   it("an answer inside the feedback questions stays the filing's answer", () => {
     expect(routeNote("where is my status bar? it's gone", "fb")).toMatchObject({ kind: "ask" });
     expect(routeNote("the issue's status never updates", "fb2")).toMatchObject({ kind: "file" });

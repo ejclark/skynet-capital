@@ -265,14 +265,29 @@ const OWN_FILING = new RegExp(
   ].join("|"),
   "i",
 );
-/** "the bug" alone could be anyone's, so it counts as a filing only beside a word that asks how
- *  a filing is coming along ("has the bug been fixed?", "any update on the issue?"). Not "status",
+/** "the bug" alone could be anyone's, so it counts as a filing only where a phrase asks how that
+ *  filing is coming along ("has the bug been fixed?", "any update on the issue?"). Not "status",
  *  "where", "what happened" or "progress": those also ask about the status bar, a market report or
- *  a progress bar. "report" is left out: "any news on the report" is as likely a market one. */
-const FILING_NEWS =
-  /\b(?:update on|news on|any word|been (?:built|fixed|picked)|is it (?:built|fixed|done|shipped)|check on)\b/i;
+ *  a progress bar. "report" is left out: "any news on the report" is as likely a market one.
+ *  #9203: the phrase must point at the filing, not sit anywhere in the line beside it. "the issue
+ *  is the news on the landing page never loads", "the feature I'd like is a daily update on…" and
+ *  "I thought that issue had been fixed" (a regression reported) each held both and asked nothing.
+ *  A filing noun as a label ("check on this bug: the orders page is blank") carries a report. */
 const THE_FILING =
-  /\b(?:the|this|that)\s+(?:(?:issue|bug|feedback|filing|idea|feature|request)s?|wish(?:es)?)\b/i;
+  "(?:the|this|that)\\s+(?:(?:issue|bug|feedback|filing|idea|feature|request)s?|wish(?:es)?)\\b(?!\\s*[:—–]|\\s+-\\s)";
+const ASKS_ABOUT_THE_FILING = new RegExp(
+  [
+    `\\b(?:update|news|word|check)\\s+on\\s+${THE_FILING}`,
+    `\\b(?:has|have)\\s+${THE_FILING}\\s+been\\s+(?:built|fixed|picked)\\b`,
+    `\\b${THE_FILING}[^?!:;—–]{0,40}?\\b(?:any\\s+word|is\\s+it\\s+(?:built|fixed|done|shipped))\\b`,
+  ].join("|"),
+  "i",
+);
+/** Where one clause of a line ends (#9203): "issue 1: where is the search box? issue 2: …" lists
+ *  two reports, and "same as issue 8673 but on the ladder page: the status never updates" names an
+ *  old issue to describe a new one. Only a colon or dash followed by a space, so a link's "https:"
+ *  and "P/L" stay whole; never a full stop, so "issue no. 8673" does. */
+const CLAUSE_END = /[?!;]+|:\s|[—–]|\s-\s/;
 /** Opening a filing ("i'd like to file…", "i want to submit my feedback…", "file a bug: …", "i
  *  want to add something to issue #N"): never a check, even with a status word in it. The
  *  contraction has no space after "i" ("i'd"). */
@@ -286,7 +301,8 @@ const OPENS_FILING =
 const WRITES_FILING = new RegExp(
   [
     `^(?:here(?:'s|\\s+is)\\s+)?(?:(?:my|our|a|an)\\s+)?(?:${WORD}\\s+){0,2}${FILING}(?:\\s+(?:is|was))?(?:\\s*[:—–]|\\s+-\\s)`,
-    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\s+(?:is|was)\\s+(?:that|the|a|an|how|when|with|about)\\b`,
+    // "to" and "for" (#9203): "my idea is to show the status of each bot" is the idea itself.
+    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\s+(?:is|was)\\s+(?:that|the|a|an|how|when|with|about|to|for)\\b`,
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}wish(?:es)?\\s+(?:list\\s*[:—–]|for\\s+[^:?]{1,40}:|(?:is|was|would\\s+be|will\\s+be)\\s+(?:to|that|the|a|an|for|how|when|with|about)\\b)`,
   ].join("|"),
   "i",
@@ -334,8 +350,12 @@ export function isStatusCheck(text: string): boolean {
   if (OPENS_FILING.test(start)) return false;
   // The line names its filing itself, so the question after it is all a check needs.
   if (WRITES_FILING.test(start)) return ASKS_AFTER_IT.test(t);
-  if (STATUS_WORDS.test(t) && OWN_FILING.test(t)) return true;
-  return FILING_NEWS.test(t) && THE_FILING.test(t);
+  // The status phrase and the member's filing in one clause (#9203), never anywhere in the line.
+  if (t.split(CLAUSE_END).some((c) => STATUS_WORDS.test(c) && OWN_FILING.test(c))) return true;
+  // A filing named, then asked after in a later clause ("issue 8673: any update on it?").
+  const own = OWN_FILING.exec(t);
+  if (own && ASKS_AFTER_IT.test(t.slice(own.index + own[0].length))) return true;
+  return ASKS_ABOUT_THE_FILING.test(t);
 }
 
 export type Routed =
