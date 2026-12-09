@@ -322,13 +322,51 @@ const LENSES = [
 // folded on place alone it was never refuted, never filed, and missing from its lens's numbers. So a
 // fold also needs sameClaim: the two one-line summaries share most of their words. Doubt fails open,
 // toward two sets of refuters: a double payment costs tokens, a wrong fold costs a defect.
+// Words two summaries share because they name the same place are not a shared claim (#9011): a
+// visibility claim and a cost claim on `botPlaybookOf` in src/server/desk-json-routes.ts shared 7 of
+// 11 words, every one of them the function or the path. So a word both summaries hold that only names
+// the place (a piece of the file path, either line number, or a code name: camelCase, snake_case, or
+// inside backticks) is dropped from both before comparing, and the claim words left (verb, effect) must
+// still mostly match. A place word only one summary holds stays and counts against the fold. With no
+// claim word left on one side, nothing says the claims agree, so they stay two.
+// The other direction (#9011, 2026-12-08): two lenses telling one defect in their own words rarely
+// matched, because "recomputes" and "recomputed", "blocks" and "blocking" were different words. A
+// correctness and a performance report of one leaderboard recompute shared 4 of 10 and were filed
+// twice. So every word is stemmed first: -ies/-ied to -y, else a plural -es or -s (never -ss, -us,
+// -is), then -ing or -ed (never the -eed of "speed"), then a trailing -e. So "cache", "caches",
+// "cached" and "caching" are one word, and so are "standings" and "standing". A stem keeps 3 letters
+// at least, and numbers are left alone. Light on purpose: a stemmer that over-merges would fold two
+// claims, and a wrong fold costs a defect. Place words are stemmed the same way, so they still match.
 const sameDefect = (f, g) => g.lens !== f.lens && g.file === f.file && Number.isInteger(f.line) && Number.isInteger(g.line) && Math.abs(g.line - f.line) <= 3
 const FILLER = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'to', 'in', 'on', 'at', 'by', 'for', 'with', 'from', 'is', 'are', 'it', 'its', 'this', 'that', 'be', 'as'])
-const claimWords = (f) => new Set(String(f.summary ?? '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !FILLER.has(w)))
+const stem = (w) => {
+  if (/^\d+$/.test(w)) return w
+  const cut = (word, re) => {
+    const left = word.replace(re, '')
+    return left !== word && left.length >= 3 ? left : word
+  }
+  if (/ie[sd]$/.test(w) && w.length >= 6) return w.slice(0, -3) + 'y'
+  const single = /(ss|us|is)$/.test(w) ? w : cut(w, /es$/) !== w ? cut(w, /es$/) : cut(w, /s$/)
+  const base = cut(single, /(ing|(?<!e)ed)$/)
+  return base.endsWith('e') && base.length > 3 ? base.slice(0, -1) : base
+}
+const wordsOf = (text) => String(text ?? '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !FILLER.has(w)).map(stem)
+const claimWords = (f) => new Set(wordsOf(f.summary))
+const codeNames = (f) => {
+  const text = String(f.summary ?? '')
+  const ticked = [...text.matchAll(/`([^`]*)`/g)].flatMap((m) => wordsOf(m[1]))
+  const shaped = text.split(/[^A-Za-z0-9_]+/).filter((w) => /[a-z][A-Z]|_/.test(w)).flatMap(wordsOf)
+  return [...ticked, ...shaped]
+}
+const placeWords = (f, g) => new Set([...wordsOf(f.file), String(f.line), String(g.line), ...codeNames(f), ...codeNames(g)])
 const sameClaim = (f, g) => {
-  const [a, b] = [claimWords(f), claimWords(g)]
-  const shared = [...a].filter((w) => b.has(w)).length
-  return shared * 2 > Math.max(a.size, b.size)
+  const place = placeWords(f, g)
+  const [all, other] = [claimWords(f), claimWords(g)]
+  const own = (words, them) => [...words].filter((w) => !(place.has(w) && them.has(w)))
+  const [a, b] = [own(all, other), new Set(own(other, all))]
+  if (!a.length || !b.size) return false
+  const shared = a.filter((w) => b.has(w)).length
+  return shared * 2 > Math.max(a.length, b.size)
 }
 const oneDefect = (f, g) => sameDefect(f, g) && sameClaim(f, g)
 const oncePerDefect = (serious) => {
