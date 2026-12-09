@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"A December full FT-900 report moves GDPNow's net-exports line less than 0.10pp, as the five prior December editions did (FT-intl-trade-full-report-2026-12-08-1)"** — added 2026-12-09 from the
+  [intl-trade-full-report-2026-12-08 close-out](events/intl-trade-full-report-2026-12-08.md). The 12-08 vintage (solo, October data, month 1 of Q4) moved Q4 net exports **−0.3780pp** (−1.9523 → −2.3302), 2.3x the month-1 class median of 0.167pp.
+  Do not carry the five-December record (median 0.049pp, n=5) forward as a seasonal prior, and do not read a month-1 FT-900 as a rounding correction; one draw, so it retires the December call as registered and favors the position-in-quarter model without proving it.
+
 - **"Marvell's real earnings 8-K is separable from a non-print Item-2.02 8-K by filer prefix: the print carries `0001835632` (Marvell's own filer id), a non-print does not (FT-mrvl-investor-day-2026-10-06-2)"** — added 2026-12-08 from the
   [mrvl-investor-day-2026-10-06 forward-test scoring](events/mrvl-investor-day-2026-10-06.md). The FQ3 FY27 print 8-K of 2026-12-01 (`0001104659-26-133339`) was filed through an outside agent, not under `0001835632`; the 2021-2026 record of 22 self-filed in 24 Item-2.02 8-Ks broke on the first print after the rule was written.
   Do not ship a filer-prefix repair for `earningsDates()` on this evidence, or read an agent prefix as "not an earnings print"; Marvell uses both routes, and the one-name sample is why it was only ever a hypothesis.
