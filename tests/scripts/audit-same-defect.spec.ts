@@ -134,6 +134,36 @@ describe("the audit's same-defect fold", () => {
     expect(result?.low).toEqual([]);
   });
 
+  // #9011, the other direction. Two lenses telling one defect in their own words matched only 4 of
+  // their words on main ("recomputes" against "recomputed", "blocks" against "blocking"), so one
+  // leaderboard recompute paid two refuter pairs and was filed twice. Stemmed, they fold.
+  it("folds one defect told in two inflections, so it pays its refuters once", async () => {
+    const recompute = {
+      severity: "high",
+      file: "src/observatory/leaderboard.ts",
+      line: 40,
+      summary: "leaderboard recomputes all standings on every fill and blocks the request",
+      failure_scenario: "a fill arrives and the member's request waits on the full recompute",
+    };
+    const retold = {
+      severity: "medium",
+      file: "src/observatory/leaderboard.ts",
+      line: 41,
+      summary: "every fill recomputed the full leaderboard standing, blocking each request",
+      failure_scenario: "200 members and 50 fills a minute recompute 10,000 rows a minute",
+    };
+    const { calls, result } = await runWorkflow(
+      "post-merge-audit",
+      { prs: [9011] },
+      replyFor({ correctness: [recompute], performance: [retold] }, "nothing refutes"),
+    );
+    expect(traces(calls)).toHaveLength(1);
+    expect(result?.confirmed).toEqual([expect.objectContaining({ lens: "correctness", line: 40 })]);
+    expect(result?.low).toEqual([
+      expect.objectContaining({ lens: "performance", line: 41, sameAs: "correctness" }),
+    ]);
+  });
+
   it("counts a lens that reviewed a PR and found nothing, so its per-PR rate has a denominator", async () => {
     const { result } = await runWorkflow(
       "post-merge-audit",

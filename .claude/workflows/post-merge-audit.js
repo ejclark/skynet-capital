@@ -329,9 +329,28 @@ const LENSES = [
 // inside backticks) is dropped from both before comparing, and the claim words left (verb, effect) must
 // still mostly match. A place word only one summary holds stays and counts against the fold. With no
 // claim word left on one side, nothing says the claims agree, so they stay two.
+// The other direction (#9011, 2026-12-08): two lenses telling one defect in their own words rarely
+// matched, because "recomputes" and "recomputed", "blocks" and "blocking" were different words. A
+// correctness and a performance report of one leaderboard recompute shared 4 of 10 and were filed
+// twice. So every word is stemmed first: -ies/-ied to -y, else a plural -es or -s (never -ss, -us,
+// -is), then -ing or -ed (never the -eed of "speed"), then a trailing -e. So "cache", "caches",
+// "cached" and "caching" are one word, and so are "standings" and "standing". A stem keeps 3 letters
+// at least, and numbers are left alone. Light on purpose: a stemmer that over-merges would fold two
+// claims, and a wrong fold costs a defect. Place words are stemmed the same way, so they still match.
 const sameDefect = (f, g) => g.lens !== f.lens && g.file === f.file && Number.isInteger(f.line) && Number.isInteger(g.line) && Math.abs(g.line - f.line) <= 3
 const FILLER = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'to', 'in', 'on', 'at', 'by', 'for', 'with', 'from', 'is', 'are', 'it', 'its', 'this', 'that', 'be', 'as'])
-const wordsOf = (text) => String(text ?? '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !FILLER.has(w))
+const stem = (w) => {
+  if (/^\d+$/.test(w)) return w
+  const cut = (word, re) => {
+    const left = word.replace(re, '')
+    return left !== word && left.length >= 3 ? left : word
+  }
+  if (/ie[sd]$/.test(w) && w.length >= 6) return w.slice(0, -3) + 'y'
+  const single = /(ss|us|is)$/.test(w) ? w : cut(w, /es$/) !== w ? cut(w, /es$/) : cut(w, /s$/)
+  const base = cut(single, /(ing|(?<!e)ed)$/)
+  return base.endsWith('e') && base.length > 3 ? base.slice(0, -1) : base
+}
+const wordsOf = (text) => String(text ?? '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !FILLER.has(w)).map(stem)
 const claimWords = (f) => new Set(wordsOf(f.summary))
 const codeNames = (f) => {
   const text = String(f.summary ?? '')
