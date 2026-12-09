@@ -462,6 +462,46 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(false);
   });
 
+  // #9202: the member names the filing verb first ("I filed a bug…"), with a verb the after-noun
+  // list lacked ("requested", "raised", "had filed"), or as a wish beside a progress phrase. Each
+  // opened the filing question, so with live chat off the next line filed a new issue.
+  it.each([
+    "I filed a bug yesterday, has it been fixed?",
+    "I sent feedback last week, any update on it?",
+    "we reported two bugs on Monday, any word?",
+    "I've already submitted an idea, what happened to it?",
+    "I requested a feature, is it built yet?",
+    "what's the status of my wish?",
+    "what happened to the wish I sent?",
+    "what's the status of the feature I requested?",
+    "what's the status of the issue I raised?",
+    "what's the status of the issue I had filed?",
+    "what happened to the issue I raised?",
+    "what happened to the feature I'd requested?",
+    "has the wish been built?",
+    "any update on that wish?",
+  ])("%s → a check, and the next line files nothing (#9202)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    const first = routeNote(note, "idle");
+    expect(first).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    if (first.kind !== "say") throw new Error("unreachable");
+    expect(routeNote("no, I just wanted to know where it stands", first.flow).kind).not.toBe(
+      "file",
+    );
+  });
+
+  // The verb-first shape needs the filing noun right after the verb: a member who did something
+  // else, or who files a new report that mentions a status, still reaches the filing question.
+  it.each([
+    "I filed my taxes, where is the status page?",
+    "I sent an order and the status never updated, that's a bug",
+    "I made a trade, where is the status of my fill?",
+    "I want to report a bug: has the fill been picked up?",
+    "I'd like to file a wish: show the status of each order",
+  ])("%s → not a status check (#9202)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+
   it("opening a filing on an issue is never a check, contraction and all", () => {
     expect(isStatusCheck("I'd like to add something to issue #12 — any update on it?")).toBe(false);
   });

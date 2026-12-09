@@ -228,10 +228,16 @@ const STATUS_WORDS =
  *  #9195 put back what the parent of #9016 answered: "wish" (the Journal's word for a filing), a
  *  describing word with a hyphen or "&" ("my stale-price bug", "my P&L bug"), "issue number N",
  *  "yesterday's bug" (never "report": "yesterday's jobs report" is a market one), and "the status
- *  of the issue", where "status of" sits right against the filing, so it cannot be the status bar. */
+ *  of the issue", where "status of" sits right against the filing, so it cannot be the status bar.
+ *  #9202 added the verb-first shape ("I filed a bug yesterday…", "we reported two bugs"), where the
+ *  filing noun must follow the verb within two words, and the verbs "raised", "requested" and
+ *  "logged" with "had"/"'d" ("the issue I had filed", "the feature I'd requested"). */
 const FILING = "(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|wish(?:es)?)";
 /** A describing word between "my" and the filing noun. */
 const WORD = "[\\w'&-]+";
+/** The member (or Moneypenny, "you") having sent it: "I've just filed", "we had raised". */
+const SENT_IT =
+  "(?:'ve|'d|\\s+have|\\s+had)?\\s+(?:just\\s+|already\\s+)?(?:filed|sent|submitted|reported|raised|requested|logged|opened|left|gave";
 const OWN_FILING = new RegExp(
   [
     "#\\d+",
@@ -240,7 +246,8 @@ const OWN_FILING = new RegExp(
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\b`,
     `\\b(?:yesterday|today)'s\\s+(?:${WORD}\\s+){0,2}(?:issue|bug|feedback|filing|request|idea|feature|wish)(?:e?s)?\\b`,
     "\\bstatus\\s+of\\s+(?:the|this|that)\\s+(?:issue|bug|feedback|filing|idea|feature|request|wish)(?:e?s)?\\b",
-    `\\b${FILING}\\s+(?:that\\s+)?(?:i|we|you)(?:'ve|\\s+have)?\\s+(?:just\\s+|already\\s+)?(?:filed|sent|submitted|reported|made|left|gave|opened)\\b`,
+    `\\b${FILING}\\s+(?:that\\s+)?(?:i|we|you)${SENT_IT}|made)\\b`,
+    `\\b(?:i|we)${SENT_IT})\\s+(?:${WORD}\\s+){0,2}${FILING}\\b`,
   ].join("|"),
   "i",
 );
@@ -250,7 +257,8 @@ const OWN_FILING = new RegExp(
  *  a progress bar. "report" is left out: "any news on the report" is as likely a market one. */
 const FILING_NEWS =
   /\b(?:update on|news on|any word|been (?:built|fixed|picked)|is it (?:built|fixed|done|shipped)|check on)\b/i;
-const THE_FILING = /\b(?:the|this|that)\s+(?:issue|bug|feedback|filing|idea|feature|request)s?\b/i;
+const THE_FILING =
+  /\b(?:the|this|that)\s+(?:(?:issue|bug|feedback|filing|idea|feature|request)s?|wish(?:es)?)\b/i;
 /** Opening a filing ("i'd like to file…", "i want to submit my feedback…", "file a bug: …", "i
  *  want to add something to issue #N"): never a check, even with a status word in it. The
  *  contraction has no space after "i" ("i'd"). */
