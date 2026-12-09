@@ -419,3 +419,45 @@ data (cache busted first), never from memory — after which this doc goes quiet
 
 **Last assessed:** 2026-12-07
 <!-- probe-ref: {"symbols":{},"vix":21.67,"daysBand":"medium:0+","adjacentIds":["boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":1} -->
+
+## Outcome
+
+**Close-out (2026-12-09, D+1; inside `closeOutWithinDays`).** Scored from the BLS Public Data API
+(`PRS85006091/092/093`, `101/102/103`, `111/112/113`, `031/032/033`, `041/042/043`, `171/173`, fetched direct
+2026-12-09) and the BLS release text (`bls.gov/news.release/prod2.nr0.htm`, WebFetch 2026-12-09, embargo line
+*"8:30 a.m. (ET) Tuesday, December 8, 2026"*), never from memory. The instrument caches were cleared first; neither
+instrument is keyed to a macro print, so there is no instrument cell. `symbols: []`, so no price outcome is scored.
+**Score: FT-1 kill · FT-2 pass · FT-3 kill.** The calendar entry is untouched.
+
+**What printed (revised vs preliminary, Table B1).** Productivity **+4.9%** SAAR (prelim 3.6), output **+4.9%**
+(3.7), hours **0.0%** (+0.1), hourly compensation **+2.8%** (2.9), unit labor costs **−2.0%** (−0.7); ULC
+**+1.8% y/y** (2.4), productivity **+2.4% y/y**. The ULC revision of **−1.3pp** is the largest in the record (prior
+worst −1.1) and, as the stance's dovish skew said, negative. Productivity index 121.922 → **122.317**; ULC index
+124.393 → **123.648**; labor-share index 93.729 → **93.279**.
+
+**The thesis half that held:** read 12-08 as confirmation, not decision. The date held (`confirmed`, no slip). The
+preliminary's kill switch (SAAR ≥1.81%) never fired. A ULC revision this large moved y/y from 2.4% to 1.8%, but it
+did not change the picture the preliminary drew (disinflationary quarter, record-low labor share), and the
+12-09 FOMC was the next day. **The half that failed:** the revision channel. It was output (+1.2pp, BEA's 11-25
+GDP second estimate) and, for the first time in six vintages, hours (−0.1pp), not compensation (−0.1pp).
+
+**FT-1 — kill.** Hours revised −0.1pp (0.1→0.0; unrounded +0.11% → +0.03%). The 12-05 row had already flagged
+Q3 hours as probably revised after the 12-04 jobs report (September payrolls −6k, level +3k vs +60k); that cause
+is the likely one and was not verified separately. **FT-2 — pass, for a reason the row did not register.** ULC y/y
+**1.8%** (123.648 ÷ 121.494 = 1.77%). The Q3 revision itself was worth ~0.33pp of y/y at the registered 0.25
+pass-through (−1.3pp × 0.25); the other ~0.25pp came from the revised **Q2** ULC index (124.600 → 124.289), a
+prior-quarter revision the identity arithmetic did not carry. The 11-08 stance saw a ≥2.0% print as the expected
+outcome and was wrong; the "≤ −1.68pp needed" bar was set on a one-quarter reading and missed the Q2 leg.
+**FT-3 — kill.** |output revision| **1.2pp** > |compensation revision| **0.1pp**; the channel was output, so the
+11-25 preview rule in "What the conditions support" was the right one to watch and the "compensation channel"
+claim (three of five vintages, Q3-2024 analog) did not generalise to a quarter with a +0.9pp GDP revision.
+
+**Tape (not scored; no symbols).** VIX 21.83 on 12-08 vs 23.26 on 12-07 (Yahoo close). The cause is not read
+first-hand here and nothing is attributed to this print.
+
+**Loop stage a person still did:** *sense*. The release was read by hand after the day, and the Table B1 text had
+to be quoted from a page that serves plain curl a 403; a scheduled fetch of the BLS API series list would have
+closed it without a session.
+
+**Last assessed:** 2026-12-09
+<!-- probe-ref: {"symbols":{},"vix":21.83,"daysBand":"medium:0+","adjacentIds":["cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","fomc-2026-12-09","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09"],"screenStreak":0} -->

@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The GDPNow vintage on the M3-2 full-report day moves the Q4 equipment contribution by under 0.05pp (FT-m3-full-report-2026-12-03-1)"** — added 2026-12-09 from the
+  [m3-full-report-2026-12-03 close-out](events/m3-full-report-2026-12-03.md). Equipment read 1.6933pp on 12-01 and 1.5031pp on 12-03, **−0.1902pp**; the 12-03 vintage's text is "ISM Services, Auto sales (12/2)", not M3-2.
+  Do not quote the M3-2 "indistinguishable from zero" class as covering a day that shares its slot with auto sales; the M3-2-alone vintage of 11-03 did move only +0.0022pp, so the class result is not refuted, only this co-release day.
+
 - **"Marvell's real earnings 8-K is separable from a non-print Item-2.02 8-K by filer prefix: the print carries `0001835632` (Marvell's own filer id), a non-print does not (FT-mrvl-investor-day-2026-10-06-2)"** — added 2026-12-08 from the
   [mrvl-investor-day-2026-10-06 forward-test scoring](events/mrvl-investor-day-2026-10-06.md). The FQ3 FY27 print 8-K of 2026-12-01 (`0001104659-26-133339`) was filed through an outside agent, not under `0001835632`; the 2021-2026 record of 22 self-filed in 24 Item-2.02 8-Ks broke on the first print after the rule was written.
   Do not ship a filer-prefix repair for `earningsDates()` on this evidence, or read an agent prefix as "not an earnings print"; Marvell uses both routes, and the one-name sample is why it was only ever a hypothesis.
@@ -265,6 +269,11 @@ robust, alpha fragile — is the finding.
   [productivity-costs-q3-2026-11-05 close-out](events/productivity-costs-q3-2026-11-05.md). The ledger's identity arithmetic was exact (151.663 ÷ 121.922 × 100 = 124.393), but every anchor
   came from a vintage the 2026 NIPA annual update then revised: ULC y/y printed **2.4%** (called <2.0%), productivity y/y **2.1%** (called 1.0–2.0%), labor-share index **93.729**
   (called <93.446). Do not register a level-keyed threshold on a BLS productivity release without checking whether BEA's annual update lands before it, and key it to the q/q SAAR instead.
+
+- **"The revision cannot move hours or the output line — it is a compensation event" (FT-productivity-costs-q3-revised-2026-12-08-1, -3)** — added 2026-12-09 from the
+  [productivity-costs-q3-revised-2026-12-08 close-out](events/productivity-costs-q3-revised-2026-12-08.md). Hours were revised **−0.1pp** (0.1→0.0) and output **+1.2pp** (3.7→4.9) against a
+  hourly-compensation revision of **−0.1pp**: the five-vintage record (hours 0.0 every time, comp the usual channel) did not hold once BEA's 11-25 GDP second estimate moved +0.9pp and the
+  12-04 jobs report cut September hours. Do not register a "which line revises" test off a five-vintage base without checking whether the quarter's GDP revision and payroll revisions were already large.
 
 - **"The strip is pricing a hike no forecaster the Bank asks expects, so the meeting holds" (FT-boe-decision-2026-11-05-1)** — added 2026-11-06 from the
   [boe-decision-2026-11-05 close-out](events/boe-decision-2026-11-05.md). The MPC raised Bank Rate 25bp to **4%** on an **8–1** vote. Do not take the under on a central-bank strip off surveys and

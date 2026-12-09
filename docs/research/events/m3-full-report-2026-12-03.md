@@ -482,6 +482,53 @@ in the same PR — your own file, never another event's canonical one (#1717). C
 `## Outcome` below from re-run instrument data (cache busted first), never from memory — after which
 this doc goes quiet.
 
+## Outcome
+
+**Close-out (2026-12-09, D+6 — inside the `closeOutWithinDays` window; all four forward tests were scored on their
+score-by date).** Macro-print mode, `symbols: []`: the earnings-cycle / intraday-edges caches were busted per the
+contract and held nothing. "Re-run instrument data" here is the release and the series the tests key on, all fetched
+direct this session: Census's current release page (`census.gov/manufacturing/m3/current/`, CB26-186, HTTP 200) and
+Table 2 (`prel/table2p.xlsx`, HTTP 200); the Atlanta Fed's `GDPTrackingModelDataAndForecasts.xlsx` (HTTP 200,
+last-modified 2026-12-08; its `ContribHistory` tab carries the Q4 vintages, `ContribArchives` still ends 2026-10-28)
+and `GDPNowcastDataReleaseDates.xlsx`; Yahoo daily bars for SPY and ^VIX. Date held: Census published on 2026-12-03.
+
+**What the print said** (October 2026, seasonally adjusted, preliminary): new orders **$685.4B**, +1.0% (September
++2.0%); shipments **$677.2B**, +1.2%; unfilled orders **$1,637.4B**, +0.8%; inventories **$981.1B**, +0.4%, up
+thirteen consecutive months, I/S **1.45** from 1.46. Durable-goods new orders **$346,848M**, +0.2%, against the
+advance's +0.2% to $346.7B: a **0.0pp** revision, inside `-4`'s bound.
+
+**Scorecard:** `-1` **kill** · `-2` **pass** · `-3` **pass** · `-4` **pass**.
+
+- **`-1` is the one miss, and it is a kill on the registered cell, not a clean read of the report.** Q4 equipment
+  contribution 1.6933pp (12-01) to 1.5031pp (12-03), **−0.1902pp** against a 0.05pp line. The 12-03 vintage's own
+  text is "ISM Services, Auto sales (12/2)": it names no trigger from the void list, so it is scorable, but it does not
+  name M3-2 at all and shares the day with auto sales (the class the 11-03 ledger row measured at 0.03–0.23pp).
+  Two controls from the same tab: the **11-03** vintage, which names M3-2 alone, moved equipment **+0.0022pp** and
+  inventories −0.0188pp (a new clean member of the class, n=17 against the stance's 16); and equipment moved
+  **−0.2076pp on 12-04** (Employment situation only) and **+0.5415pp on 11-27**, so the line was swinging well past
+  0.05pp on vintages with no M3 report. The honest reading: the registered claim failed, the M3-2-alone result
+  survived its first fresh draw, and the test as worded could not separate the two. The kill switch asks for Leg 4's
+  classifier to be re-derived rather than patched; that is a follow-up for the next session that touches this series,
+  not something this close-out rewrites.
+- **`-2` pass.** SPY 12-03 range **1.050%** against the 1.574% line. VIX 18.38 on 12-02 and a calm tape, as the
+  12-03 pre-print row expected.
+- **`-3` pass, on the minority side.** 1.050% on 12-03 against **1.446%** on 12-04: the M3-2 session was the narrower
+  of the pair, so the pair now reads 8 narrower to 9 wider across 17.
+- **`-4` pass.** Leg 5's sample now has a third 2026 pair, Oct-26 +0.2 → +0.2 (0.0pp): 18 pairs, mean |revision|
+  about 0.35pp, max still 1.80pp, sign flips still 0.
+
+**What the stance got right and wrong.** Stand aside held: no instrument attached and nothing here licensed an entry.
+The "revision, not a reading" frame held on the headline (0.0pp) and on the tape (a quiet 12-03 inside the
+ISM-Services-and-pre-payrolls slot). The nowcast-footprint claim is the part that did not survive as registered.
+12-03 also fell inside a larger Q4 GDPNow slide (3.104 on 12-01 to 2.676 on 12-03 to 1.792 on 12-04). On 12-03 the
+−0.43pp split roughly PCE −0.23pp and private investment −0.21pp, of which equipment was −0.19pp; on 12-04 PCE
+carried −0.59pp of the −0.88pp.
+
+**Loop census (sense · decide · act · verify · remember).** The one step a person would still have had to do was
+*sense*: the scorer could not read the 12-03 vintage text from `ContribArchives` (it holds only closed quarters) and
+had to find it in `CurrentQtrEvolution`. A registered GDPNow test should name the tab it reads at registration.
+Scorecard cell: no conviction claim reads these rows (`research:claims` below), no proposal or intent was waiting.
+
 **Last assessed:** 2026-11-03
 <!-- probe-ref: {"symbols":{},"vix":20.42,"daysBand":"low:15+","adjacentIds":["adp-employment-2026-12-02","aws-reinvent-2026","chicago-pmi-2026-11-30","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eia-steo-2026-12-08","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","intl-trade-full-report-2026-12-08","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","jgb-2y-auction-2026-11-30","jobs-2026-12-04","jolts-2026-12-01","msft-annual-meeting-2026-12-08","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sp-rebalance-proforma-2026-12-04","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03"],"adjacentStrongIds":["jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0} -->
 
@@ -493,3 +540,6 @@ this doc goes quiet.
 
 **Last assessed:** 2026-12-03
 <!-- probe-ref: {"symbols":{},"vix":18.38,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eia-steo-2026-12-08","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","intl-trade-full-report-2026-12-08","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-gdp-q3-second-2026-12-08","jgb-2y-auction-2026-11-30","jgb-30y-auction-2026-12-08","jobs-2026-12-04","jolts-2026-12-01","msft-annual-meeting-2026-12-08","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sp-rebalance-proforma-2026-12-04","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0} -->
+
+**Last assessed:** 2026-12-09
+<!-- probe-ref: {"symbols":{},"vix":21.83,"daysBand":"low:0+","adjacentIds":["bowman-oversight-testimony-2026-12-01","eia-steo-2026-12-08","fomc-2026-12-09","intl-trade-full-report-2026-12-08","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","productivity-costs-q3-revised-2026-12-08","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08"],"adjacentStrongIds":["fomc-2026-12-09","spcx-lockup-expiry-2026-12-08"],"screenStreak":0} -->
