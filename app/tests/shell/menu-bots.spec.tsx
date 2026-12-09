@@ -313,6 +313,23 @@ describe("your bots in the member menu", () => {
       expect(within(bots).getByText("Its owner set it to watch only")).toBeInTheDocument();
     });
 
+    // #9201: "Exits only" still claims the bot sells. With nothing reported, the house mode may be
+    // observe (no exits at all), so the row says what the Bots screen says: not reported.
+    it.each([
+      ["the owner's stop opening", {}, true],
+      ["a tripped breaker", { breaker: "the daily-loss breaker" }, false],
+    ] as const)(
+      "not reported outranks %s: ○ Not reported, never ◐ Exits only",
+      async (_, extra, holdOpens) => {
+        own({ standingUnreported: true, ...extra }, false, holdOpens);
+        const bots = await row();
+        expect(within(bots).queryByText("Exits only")).toBeNull();
+        expect(within(bots).getByText("Not reported").parentElement).toHaveTextContent(
+          "○ Not reported",
+        );
+      },
+    );
+
     it("its own suspend still outranks watch only: ■ Suspended", async () => {
       own({ suspended: true }, true);
       const bots = await row();
