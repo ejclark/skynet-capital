@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"Japan's second preliminary GDP revises the first print upward: the July–September 2026 revision prints above −0.1% annualized (FT-japan-gdp-q3-second-2026-12-08-2)"** — added 2026-12-09 from the
+  [japan-gdp-q3-second-2026-12-08 close-out](events/japan-gdp-q3-second-2026-12-08.md). Printed **−0.8%** annualized (−0.7pp), the largest of three measured revisions, while two of three forecasts found sat above the first print.
+  Do not register a revision-direction call for a Japanese GDP print from a split forecast set and a coin-flip prior; one observation, and the first-print-to-revision sign has now gone up once and down twice.
+
 - **"A December full FT-900 report moves GDPNow's net-exports line less than 0.10pp, as the five prior December editions did (FT-intl-trade-full-report-2026-12-08-1)"** — added 2026-12-09 from the
   [intl-trade-full-report-2026-12-08 close-out](events/intl-trade-full-report-2026-12-08.md). The 12-08 vintage (solo, October data, month 1 of Q4) moved Q4 net exports **−0.3780pp** (−1.9523 → −2.3302), 2.3x the month-1 class median of 0.167pp.
   Do not carry the five-December record (median 0.049pp, n=5) forward as a seasonal prior, and do not read a month-1 FT-900 as a rounding correction; one draw, so it retires the December call as registered and favors the position-in-quarter model without proving it.
