@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"A December full FT-900 report moves GDPNow's net-exports line less than 0.10pp, as the five prior December editions did (FT-intl-trade-full-report-2026-12-08-1)"** — added 2026-12-09 from the
+  [intl-trade-full-report-2026-12-08 close-out](events/intl-trade-full-report-2026-12-08.md). The 12-08 vintage (solo, October data, month 1 of Q4) moved Q4 net exports **−0.3780pp** (−1.9523 → −2.3302), 2.3x the month-1 class median of 0.167pp.
+  Do not carry the five-December record (median 0.049pp, n=5) forward as a seasonal prior, and do not read a month-1 FT-900 as a rounding correction; one draw, so it retires the December call as registered and favors the position-in-quarter model without proving it.
+
 - **"The GDPNow vintage on the M3-2 full-report day moves the Q4 equipment contribution by under 0.05pp (FT-m3-full-report-2026-12-03-1)"** — added 2026-12-09 from the
   [m3-full-report-2026-12-03 close-out](events/m3-full-report-2026-12-03.md). Equipment read 1.6933pp on 12-01 and 1.5031pp on 12-03, **−0.1902pp**; the 12-03 vintage's text is "ISM Services, Auto sales (12/2)", not M3-2.
   Do not quote the M3-2 "indistinguishable from zero" class as covering a day that shares its slot with auto sales; the M3-2-alone vintage of 11-03 did move only +0.0022pp, so the class result is not refuted, only this co-release day.
