@@ -541,6 +541,32 @@ describe("a status check is not a filing", () => {
     expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
   });
 
+  // #9255: "wish" is also a verb ("I wish you gave…", the Journal composer's own stem) and a
+  // possessive that carries the wish itself ("my wish is to…"). A new wish holding a status word
+  // is a new filing, so with live chat off it reaches the filing question, never "nothing new".
+  it.each([
+    "I wish you gave me a progress bar on each order",
+    "I wish you sent me an update on my fills",
+    "I wish you made the status of each order easier to find",
+    "my wish is to see the status of each order",
+    "my wish would be a progress bar on the ladder",
+    "my wish for the app: show order status on the chart",
+    "my wish list: 1. status of each order 2. dark mode",
+  ])("%s → a new wish, into the filing question (#9255)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  // A wish already sent, named with "the", "that" or "my", is still a check.
+  it.each([
+    "what happened to the wish you made for me?",
+    "any update on that wish I left?",
+    "where's my wish list?",
+    "my wish for dark mode, any update on it?",
+  ])("%s → still a check (#9255)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+  });
+
   it("opening a filing on an issue is never a check, contraction and all", () => {
     expect(isStatusCheck("I'd like to add something to issue #12 — any update on it?")).toBe(false);
   });

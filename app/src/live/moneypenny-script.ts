@@ -235,6 +235,10 @@ const STATUS_WORDS =
 const FILING = "(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|wish(?:es)?)";
 /** A describing word between "my" and the filing noun. */
 const WORD = "[\\w'&-]+";
+/** A filing noun followed by who sent it ("the wish you made"). "wish" counts only right after
+ *  "the", "that", "my" and the like: in "I wish you gave me…" (the Journal composer's own stem)
+ *  it is the verb, and the line is a new wish (#9255). */
+const SENT_FILING = `(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|(?<=\\b(?:the|this|that|these|those|a|one|my|our|your)\\s+)wish(?:es)?)`;
 /** The member (or Moneypenny, "you") having sent it: "I've just filed", "we had raised". */
 const SENT_IT =
   "(?:'ve|'d|\\s+have|\\s+had)?\\s+(?:just\\s+|already\\s+)?(?:filed|sent|submitted|reported|raised|requested|logged|opened|left|gave";
@@ -246,7 +250,7 @@ const OWN_FILING = new RegExp(
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\b`,
     `\\b(?:yesterday|today)'s\\s+(?:${WORD}\\s+){0,2}(?:issue|bug|feedback|filing|request|idea|feature|wish)(?:e?s)?\\b`,
     "\\bstatus\\s+of\\s+(?:the|this|that)\\s+(?:issue|bug|feedback|filing|idea|feature|request|wish)(?:e?s)?\\b",
-    `\\b${FILING}\\s+(?:that\\s+)?(?:i|we|you)${SENT_IT}|made)\\b`,
+    `\\b${SENT_FILING}\\s+(?:that\\s+)?(?:i|we|you)${SENT_IT}|made)\\b`,
     `\\b(?:i|we)${SENT_IT})\\s+(?:${WORD}\\s+){0,2}${FILING}\\b`,
   ].join("|"),
   "i",
@@ -266,11 +270,14 @@ const OPENS_FILING =
   /^(?:i(?:\s+(?:want|would like)|\s*'?d like)\s+to\s+(?:file|give|leave|send|report|add|submit)\b|(?:please\s+)?(?:file|submit|log)\s+(?:a|an|my|our|this)\b)/i;
 /** A filing written out in the same line (#9196): "my" names whose it is, not that it was sent.
  *  A filing noun as a label ("my feedback: …", "here's my bug report: …") or "my <filing> is the
- *  …" carries the report itself, so the status word inside it ("the status bar") is its subject. */
+ *  …" carries the report itself, so the status word inside it ("the status bar") is its subject.
+ *  A wish says itself in more shapes (#9255): "my wish is to…", "my wish would be…", "my wish
+ *  list: …" and "my wish for the app: …". */
 const WRITES_FILING = new RegExp(
   [
     `^(?:here(?:'s|\\s+is)\\s+)?(?:(?:my|our|a|an)\\s+)?(?:${WORD}\\s+){0,2}${FILING}(?:\\s*[:—–]|\\s+-\\s)`,
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\s+(?:is|was)\\s+(?:that|the|a|an|how|when|with|about)\\b`,
+    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}wish(?:es)?\\s+(?:list\\s*[:—–]|for\\s+[^:?]{1,40}:|(?:is|was|would\\s+be|will\\s+be)\\s+(?:to|that|the|a|an|for|how|when|with|about)\\b)`,
   ].join("|"),
   "i",
 );
