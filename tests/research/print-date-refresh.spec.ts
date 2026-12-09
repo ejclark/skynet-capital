@@ -229,6 +229,91 @@ describe("runConfirm", () => {
   });
 });
 
+// #9199: a fill born past-dated (#8987) is dated on its window's last day, a display date cadence
+// never chose. MRVL's 08-27 print stepped to 11-27, so on 12-07 the fill read "Earnings Dec 11
+// (estimated)" though MRVL had reported on 12-01, and the confirm half held every company answer
+// (`past`, `far`) without correcting it: the row kept calling a print that happened still to come.
+describe("runConfirm on a fill dated on its window's last day (#9199)", () => {
+  const base: EarningsPrint = { ...est("MRVL", "2026-08-27"), status: "confirmed" };
+  const [fill] = cadenceFills([base], ["MRVL"], "2026-12-07");
+  if (!fill) throw new Error("expected a fill");
+
+  it("is the MRVL fill the audit traced: dated 12-11, its window 11-20..12-11", () => {
+    expect(fill).toMatchObject({
+      date: "2026-12-11",
+      status: "estimate",
+      window: { start: "2026-11-20", end: "2026-12-11" },
+    });
+  });
+
+  it("moves it to a company date already past inside its window: the print happened there", async () => {
+    const result = await runConfirm(
+      [base, fill],
+      "2026-12-08",
+      answering({ MRVL: EXPECTED("12/01/2026") }),
+    );
+
+    const corrected = result.updates.find((u) => u.from.date === "2026-12-11");
+    expect(corrected?.to).toMatchObject({
+      date: "2026-12-01",
+      status: "estimate",
+      window: { start: "2026-11-20", end: "2026-12-11" },
+      ledgerId: "mrvl-2026-12-11-print",
+    });
+    expect(result.needsIr.map((n) => n.why)).toEqual(["moved"]);
+    if (!corrected) throw new Error("expected a correction");
+    expect(nextPrintFor("MRVL", "2026-12-08T15:00:00Z", [corrected.to]).label).not.toBe(
+      "Earnings Dec 11 (estimated)",
+    );
+  });
+
+  it("dates it back on its cadence day when the company names next quarter: its print is behind us", async () => {
+    const result = await runConfirm(
+      [base, fill],
+      "2026-12-08",
+      answering({ MRVL: EXPECTED("03/02/2027") }),
+    );
+
+    const corrected = result.updates.find((u) => u.from.date === "2026-12-11");
+    expect(corrected?.to).toEqual({
+      symbol: "MRVL",
+      date: "2026-11-27",
+      status: "estimate",
+      source: `${fill.source} · CAL: Nasdaq calls 2027-03-02 the company's date (checked 2026-12-08) — the next quarter's, so the print this window held is behind us: dated back on its cadence day 2026-11-27, window kept, until an IR read`,
+      window: { start: "2026-11-20", end: "2026-12-11" },
+      ledgerId: "mrvl-2026-12-11-print",
+    });
+    expect(result.needsIr).toEqual([{ print: fill, said: "2027-03-02", why: "behind" }]);
+    expect(result.outcome).toBe("needs-ir");
+  });
+
+  it("then chains the next quarter from the company's word, never re-asking the same run", async () => {
+    const result = await runConfirm(
+      [base, fill],
+      "2026-12-08",
+      answering({ MRVL: EXPECTED("03/02/2027") }),
+    );
+    const corrected = result.updates[0]?.to;
+    if (!corrected) throw new Error("expected a correction");
+    // The window still guards entries until 12-11; the day after, the next fill steps from 11-27.
+    expect(cadenceFills([base, corrected], ["MRVL"], "2026-12-11")).toEqual([]);
+    expect(cadenceFills([base, corrected], ["MRVL"], "2026-12-12")[0]?.window).toEqual({
+      start: "2027-02-19",
+      end: "2027-03-12",
+    });
+  });
+
+  it("still holds a past company date before its window opened: that is not this print", async () => {
+    const result = await runConfirm(
+      [base, fill],
+      "2026-12-08",
+      answering({ MRVL: EXPECTED("11/10/2026") }),
+    );
+    expect(result.updates).toEqual([]);
+    expect(result.needsIr.map((n) => n.why)).toEqual(["past"]);
+  });
+});
+
 describe("confirmCandidates", () => {
   it("checks only estimates still ahead and inside the lookahead — never a past one", () => {
     const prints: EarningsPrint[] = [
