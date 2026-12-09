@@ -121,6 +121,8 @@ const NEEDS_IR_WORDS: Record<NeedsIr["why"], (said: string) => string> = {
     `the company's date is ${said}, too far off to be this print; left alone. Read IR for which quarter it is.`,
   past: (said) =>
     `the company's date ${said} has passed while the estimate's window is still open; left alone. Read IR.`,
+  behind: (said) =>
+    `the company's date is ${said}, next quarter's, so this window's print is behind us; dated back on its cadence day, window kept. An IR read dates it.`,
 };
 
 /** The last line a job reads: the outcome word, and the exit code that goes with it. */
