@@ -281,11 +281,35 @@ const WRITES_FILING = new RegExp(
   ].join("|"),
   "i",
 );
+/** The same line asking how that filing is coming along (#9252): "my bug report: any update on
+ *  it?", "my feature request — has it been built yet?", "my issue was about X, is it fixed?". A
+ *  label or "my <filing> was about …" then names the filing being asked after, not a report being
+ *  written. Read only after WRITES_FILING matched, so it needs no STATUS_WORDS ("did it get
+ *  picked up?" holds none), and a bare "any update?" elsewhere stays #9065's. Each shape points at the filing ("it", "my
+ *  issue", a status word as the label's own head), so a report that describes a screen with
+ *  "update" or "is it" in it ("the update on the chart is slow", "is it just me?") stays a report. */
+const ASKS_AFTER_IT = new RegExp(
+  [
+    `\\b(?:update|news|word|progress)\\s+(?:on|about|with)\\s+(?:it|that|this|them|(?:my|our|the|this|that)\\s+(?:${WORD}\\s+){0,2}${FILING})\\b`,
+    "\\bany\\s+(?:update|news|word|progress)\\s*(?:yet\\s*)?(?:[?.!]|$)",
+    "\\b(?:has|have|had)\\s+(?:it|they|this|that)\\s+been\\b",
+    "\\b(?:is|are|was|were)\\s+(?:it|they|this|that)\\s+(?:built|fixed|done|shipped|resolved|live|in|being)\\b",
+    "\\bdid\\s+(?:it|they|you|anyone|someone)\\s+(?:get|fix|build|ship|look|pick)\\b",
+    "\\bwhere\\s+(?:does|do|is|are)\\s+(?:it|they|that|this)\\s+(?:stand|at)\\b",
+    "\\bwhat(?:'s|\\s+is)?\\s+happen(?:ed|ing)\\s+(?:to|with)\\s+(?:it|that|them)\\b",
+    "\\b(?:anyone|someone|you)\\s+(?:working|looking)\\s+(?:on|at|into)\\s+(?:it|that|this|them)\\b",
+    `\\bstatus\\s+(?:of|on)\\s+(?:it\\b|them\\b|(?:my|our|the|this|that)\\s+(?:${WORD}\\s+){0,2}${FILING}\\b)`,
+    "^(?:status|progress)\\s+(?:request|check|update)\\b",
+  ].join("|"),
+  "i",
+);
 
 /** A status check, not a filing: never routed into the feedback questions. */
 export function isStatusCheck(text: string): boolean {
   const t = text.trim();
-  if (OPENS_FILING.test(t) || WRITES_FILING.test(t)) return false;
+  if (OPENS_FILING.test(t)) return false;
+  // The line names its filing itself, so the question after it is all a check needs.
+  if (WRITES_FILING.test(t)) return ASKS_AFTER_IT.test(t);
   if (STATUS_WORDS.test(text) && OWN_FILING.test(text)) return true;
   return FILING_NEWS.test(text) && THE_FILING.test(text);
 }
