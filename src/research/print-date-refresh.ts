@@ -20,8 +20,9 @@ import { isSession, nextSession } from "../domain/market-calendar.js";
  *     `ledgerId` keeps the research id it was opened under (#5714). It is then held for an IR read:
  *     a later run that finds the same day does not confirm it on its own.
  *   - NEEDS IR — every company-dated answer the run does not turn into a confirmation (a move, a
- *     held move, a date too far off to be this print, a date already past) is reported by name and
- *     sets the `needs-ir` outcome, so no answer is dropped without a word.
+ *     held move, a date too far off to be this print, a date already past, a window-end fill dated
+ *     back once the source names next quarter: #9199) is reported by name and sets the `needs-ir`
+ *     outcome, so no answer is dropped without a word.
  *   - FILL — a playbook or campaign symbol with no print in the next ~100 days gets its next one
  *     estimated from cadence, on a session (#8252: the edition's census found AVGO and MRVL with
  *     no next row, because only playbook symbols were filled). An estimate only ever WIDENS a safety window and never opens an entry (the date
@@ -91,9 +92,10 @@ export interface NeedsIr {
   /**
    * `moved` — this run moved the row to it; `held` — the row already moved there once, so one
    * source is not enough to confirm it; `far` — too far off the estimate to be the same print;
-   * `past` — the day has gone while the estimate's window has not.
+   * `past` — the day has gone while the estimate's window has not; `behind` — a fill dated on its
+   * window's last day, the source naming next quarter, so it was dated back on its cadence day (#9199).
    */
-  readonly why: "moved" | "held" | "far" | "past";
+  readonly why: "moved" | "held" | "far" | "past" | "behind";
 }
 
 export interface ConfirmResult {
@@ -157,9 +159,11 @@ const PASSED_NOTE = / put it on (\d{4}-\d{2}-\d{2}), already past with its windo
  * Not "confirmed rows only": AVGO's 09-02 is an `estimate` too (a company PR, its IR fetch
  * blocked), and skipping it would leave AVGO with no base at all.
  */
-const cadenceAnchor = (p: EarningsPrint): string =>
-  (p.status === "estimate" && !movedByRun(p) ? p.source.match(PASSED_NOTE)?.[1] : undefined) ??
-  p.date;
+const cadenceAnchor = (p: EarningsPrint): string => bornPast(p) ?? p.date;
+
+/** A fill born past-dated and not yet moved: the cadence date it was moved off, else undefined. */
+const bornPast = (p: EarningsPrint): string | undefined =>
+  p.status === "estimate" && !movedByRun(p) ? p.source.match(PASSED_NOTE)?.[1] : undefined;
 
 /** The estimates worth checking today: still ahead (window included) and inside the lookahead. */
 export function confirmCandidates(
@@ -201,11 +205,38 @@ export async function runConfirm(
     const hold = (why: NeedsIr["why"]): void => {
       needsIr.push({ print, said: said.date as string, why });
     };
-    if (daysUntil(at(today), said.date) < 0) {
+    const span = printSpan(print);
+    // A FILL BORN PAST-DATED (#9199) carries a display date, its window's last day, that cadence
+    // never chose, so the `past` and `far` rules below, measured from that date, refuse the two
+    // answers that settle it. MRVL, 12-08: the 12-11 fill held both Nasdaq's 12-01 (past) and its
+    // 03-02 (far), and the row kept calling a print that happened on 12-01 still to come.
+    //   - a company date inside the window, past or not, is this print: the move below takes it;
+    //   - one past the window by more than a same-print miss is next quarter's, so this window's
+    //     print is behind us: date it back on its cadence day (the reading before #8987, true here),
+    //     keeping the window so S2 and the option blackout guard exactly as long as before.
+    const cadence = bornPast(print);
+    const inWindow = said.date >= span.start && said.date <= span.end;
+    if (cadence && !inWindow && daysUntil(at(print.date), said.date) > SAME_PRINT_DAYS) {
+      updates.push({
+        from: print,
+        to: {
+          symbol: print.symbol,
+          date: cadence,
+          status: "estimate",
+          source: `${print.source}${MOVE_NOTE}${said.date} the company's date (checked ${today}) — the next quarter's, so the print this window held is behind us: dated back on its cadence day ${cadence}, window kept, until an IR read`,
+          window: span,
+          ledgerId: printEventId(print),
+        },
+      });
+      hold("behind");
+      continue;
+    }
+    const thisPrint = cadence !== undefined && inWindow;
+    if (!thisPrint && daysUntil(at(today), said.date) < 0) {
       hold("past");
       continue;
     }
-    if (Math.abs(daysUntil(at(print.date), said.date)) > SAME_PRINT_DAYS) {
+    if (!thisPrint && Math.abs(daysUntil(at(print.date), said.date)) > SAME_PRINT_DAYS) {
       hold("far");
       continue;
     }
@@ -226,7 +257,6 @@ export async function runConfirm(
       });
       continue;
     }
-    const span = printSpan(print);
     updates.push({
       from: print,
       to: {
