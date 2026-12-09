@@ -463,6 +463,46 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(false);
   });
 
+  // #9256: #9195's shapes matched only their literal tokens, so the nearest wordings of the same
+  // questions (a "/" in the describing word, "no." or "# 8673", a noun other than "issue" before
+  // the number, a day other than yesterday or today, "status on", "the issue's status") still
+  // opened the filing question, and with live chat off the next line filed a new issue.
+  it.each([
+    "any update on my P/L bug?",
+    "any update on issue no. 8673?",
+    "any update on issue # 8673?",
+    "what's the status of bug 8673?",
+    "any update on last week's bug?",
+    "any update on Monday's bug?",
+    "what's the status on the issue?",
+    "what's the issue's status?",
+  ])("%s → a check, and the next line files nothing (#9256)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    const first = routeNote(note, "idle");
+    expect(first).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    if (first.kind !== "say") throw new Error("unreachable");
+    expect(routeNote("it was about the chart freezing", first.flow).kind).not.toBe("file");
+  });
+
+  // The near misses stay where they were: a report written out, a market report, the order form.
+  it.each([
+    "my P/L bug: the status bar overlaps the chart",
+    "my Day P/L issue is the status bar hiding the total",
+  ])("%s → a new report, into the filing question (#9256)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  it.each([
+    "any news on last week's jobs report?",
+    "any update on Friday's jobs report?",
+    "what's the status on the order? the chart shows the wrong fill",
+    "what's the order's status? the fill never showed",
+    "where's the ticket no. 3 I sent?",
+  ])("%s → not a status check (#9256)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+
   // #9202: the member names the filing verb first ("I filed a bug…"), with a verb the after-noun
   // list lacked ("requested", "raised", "had filed"), or as a wish beside a progress phrase. Each
   // opened the filing question, so with live chat off the next line filed a new issue.

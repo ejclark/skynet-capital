@@ -233,8 +233,15 @@ const STATUS_WORDS =
  *  filing noun must follow the verb within two words, and the verbs "raised", "requested" and
  *  "logged" with "had"/"'d" ("the issue I had filed", "the feature I'd requested"). */
 const FILING = "(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|wish(?:es)?)";
-/** A describing word between "my" and the filing noun. */
-const WORD = "[\\w'&-]+";
+/** A filing noun with no "report": in "Friday's jobs report", "report 3" or "the report's status"
+ *  it is as likely a market one. The shapes away from "my" and a sent verb use this one. */
+const FILED = "(?:issue|bug|feedback|filing|request|idea|feature|wish)(?:e?s)?";
+/** A describing word between "my" and the filing noun: "stale-price", "P&L", "P/L" (#9256: the
+ *  app's own labels say "Unrealized P/L" and "Day P/L"). */
+const WORD = "[\\w'&/-]+";
+/** A day the member says they filed it on (#9256 widened #9195's yesterday and today). */
+const DAY =
+  "(?:yesterday|today|tonight|last\\s+(?:night|week|month)|this\\s+(?:morning|week)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)";
 /** A filing noun followed by who sent it ("the wish you made"). "wish" counts only right after
  *  "the", "that", "my" and the like: in "I wish you gave me…" (the Journal composer's own stem)
  *  it is the verb, and the line is a new wish (#9255). */
@@ -245,11 +252,14 @@ const SENT_IT =
 const OWN_FILING = new RegExp(
   [
     "#\\d+",
-    "\\bissues?\\s+(?:number\\s+)?#?\\d+\\b",
+    // #9256: any filing noun before the number ("bug 8673"), and "no.", "num" or "# 8673".
+    `\\b${FILED}\\s+(?:(?:number|num\\.?|no\\.?)\\s*)?(?:#\\s*)?\\d+\\b`,
     "/issues/\\d+",
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\b`,
-    `\\b(?:yesterday|today)'s\\s+(?:${WORD}\\s+){0,2}(?:issue|bug|feedback|filing|request|idea|feature|wish)(?:e?s)?\\b`,
-    "\\bstatus\\s+of\\s+(?:the|this|that)\\s+(?:issue|bug|feedback|filing|idea|feature|request|wish)(?:e?s)?\\b",
+    `\\b${DAY}'s\\s+(?:${WORD}\\s+){0,2}${FILED}\\b`,
+    // "status of" or "on" right against the filing, or the filing's own status (#9256).
+    `\\bstatus\\s+(?:of|on)\\s+(?:the|this|that)\\s+${FILED}\\b`,
+    `\\b(?:the|this|that|my|our)\\s+(?:${WORD}\\s+){0,2}${FILED}'s\\s+status\\b`,
     `\\b${SENT_FILING}\\s+(?:that\\s+)?(?:i|we|you)${SENT_IT}|made)\\b`,
     `\\b(?:i|we)${SENT_IT})\\s+(?:${WORD}\\s+){0,2}${FILING}\\b`,
   ].join("|"),
