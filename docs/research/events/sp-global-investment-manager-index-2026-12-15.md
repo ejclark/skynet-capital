@@ -435,3 +435,43 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-08
 <!-- probe-ref: {"symbols":{},"vix":23.26,"daysBand":"low:0+","adjacentIds":["avgo-2026-12-09-print","boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+**Close-out (written 2026-12-09 00:27–00:45 UTC, the evening of 12-08 in New York).** Read straight from the publisher: `pmi.spglobal.com/Public/Home/PressRelease/5e6ed3dd021a488491d625ea3c06094a` — **HTTP 200, `application/pdf`, 453,029 B, 3 pages, md5 `fd769f4a8a83e3ba603aee6cd2e2001d`**, found through the press-release index (100,490 B), which lists *December 08 2026 15:00 UTC*. Text extracted with `pypdf` in a scratch venv. Instrument caches were busted first (`symbols: []`, so they hold nothing for this event). Nothing is read from this ledger's earlier rows.
+
+**The verdict: the stand-aside call was right and free; the 12-15 rule date was wrong; the publisher's listing was right a month early. Date stays `estimate` in the calendar, because `CONFIRMED_PREFIXES` has no slot for S&P Global's own site and an after-the-fact `confirmed` would license nothing.**
+
+### What the release said
+
+- **Masthead:** *"Embargoed until 1000 EST (1500 UTC) 8 December 2026"* — date as listed, local label and UTC annotation consistent.
+- **Headline:** *"Risk appetite surges to highest since April 2021"*. **Risk Appetite Index +14% → +48%**, a level not beaten since April 2021; the expected 30-day US equity return is the most positive in survey history; valuations are seen as supportive to the greatest degree since collection began in late 2020; tech favor is at a survey high.
+- **Rotation:** cyclicals over defensives (healthcare, utilities, staples out of favor); energy bearish for the first time since July; real estate the least favored sector.
+- **Policy:** monetary policy is the biggest drag, the largest since July 2023. Panel *"anticipate a 25 basis point hike by the FOMC in December"* and 50bp more in 2027. Fiscal drag widest since May 2025.
+- **Panel and window:** *"just under 300"* participants, about $3,500bn (unchanged). **Data were collected 1-4 December 2026**, which ends before the 12-09 FOMC decision. The release's claim is expectations of the decision, not a reaction.
+
+### Tape — read, not attributed
+
+Yahoo daily bars through `scripts/research/market-data.mjs` (cache busted, fetched 2026-12-09 00:3x UTC; the 12-08 bar looks final). SPY **722.79 open → 724.36 close, +0.22%** (range 719.36–725.82); QQQ **646.23 → 649.73, +0.54%**; `^VIX` **23.26 → 21.83** close. The two sessions before were down (SPY −1.50% on 12-04 and −0.95% on 12-07, close to close; QQQ fell 2.64% and 1.57% on the same days), so the survey's *"recent drawdown"* language matches what the tape did *before* the 12-08 bounce, and nothing here shows the release moving anything. The same date holds `spcx-lockup-expiry-2026-12-08` (high), the MSFT annual meeting, the 10Y note auction, Japan GDP revisions and the eve of the FOMC and AVGO. **Attribution is destroyed on this day and none is claimed.** No tape forward test was ever registered for this event.
+
+### Forward tests, scored
+
+| Test | Registered | Measured | Verdict |
+|---|---|---|---|
+| FT-…-1 | release on 2026-12-15 (rule) | released **2026-12-08** | **kill** |
+| FT-…-2 | masthead *1000 EST (1500 UTC) 15 December 2026* | *1000 EST (1500 UTC) 8 December 2026* — time as registered, date not | **pass** on the kill switch; date clause is FT-1's |
+| FT-…-3 | window contains 12-09 (base case Dec 7-10) | *1-4 December 2026* | **kill** |
+| FT-…-4 | Jan 2027 rule output 2027-01-12 within 5 days of CPI/PPI | not scoreable before 2027-01-15; **left open**. Its premise (the rule sets the date) failed with FT-1 | open |
+| FT-…-5 | publisher listing governs; masthead *8 December 2026* | exactly that | **pass** |
+
+`node scripts/conviction-proposals.mjs --event=…` and `node scripts/intents.mjs --event=…` both printed `[]`; `npm run research:claims` ran with nothing to score (see the PR).
+
+### What this changes, and the loop stage a person would still have had to do
+
+- **Stance:** none. Stand aside held, nothing was ever sized, and no signal came off this event.
+- **Lesson for the series, not a rule:** the Tuesday-eight-days-after-the-first-Monday rule went 12 for 12, then 3 for 3 live, then failed on a month whose first day was a Tuesday. The window (Tue 12-01 to Fri 12-04) and the date (the following Tuesday) both moved to the week *before* the first Monday. Treat the publisher's rolling listing (`[today+2, today+28]`) as the date source and the rule as a fallback beyond it; that is what the 11-15 pulse did, one month ahead.
+- **Process:** the sense step that found the publisher's date change was a manual re-read of a web page every pulse, and the masthead was again read by hand from a PDF with a scratch `pypdf` venv. A script that fetches a listed release's PDF and compares date, local label, UTC annotation and collection window against the calendar entry would close both. It is not built here.
+
+
+**Last assessed:** 2026-12-09
+<!-- probe-ref: {"symbols":{},"vix":21.83,"daysBand":"low:0+","adjacentIds":["avgo-2026-12-09-print","boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->
