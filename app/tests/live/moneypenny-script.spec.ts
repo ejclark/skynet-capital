@@ -427,6 +427,41 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(false);
   });
 
+  // #9195: wordings the parent of #9016 answered as a check that still opened the filing question,
+  // so with live chat off the member's next line filed a new issue titled with the question.
+  it.each([
+    "Where does my stale-price bug stand? Is anyone fixing it?",
+    "what's the status of my wish?",
+    "where's my wish?",
+    "any update on issue number 8673?",
+    "any update on yesterday's bug?",
+    "any update on my P&L bug?",
+    "what's the status of the issue?",
+  ])("%s → a check, and the next line files nothing (#9195)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    const first = routeNote(note, "idle");
+    expect(first).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    if (first.kind !== "say") throw new Error("unreachable");
+    expect(routeNote("it was about the chart freezing", first.flow).kind).not.toBe("file");
+  });
+
+  // The widened words still leave a report written out in the line, and a market report, alone.
+  it.each([
+    "my P&L bug: the status bar overlaps the chart",
+    "my stale-price bug is the status of the order never updates",
+    "my wish: show the status of each order",
+  ])("%s → a new report, into the filing question (#9195)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  it.each([
+    "any news on yesterday's jobs report?",
+    "what's the status of the order? the chart shows the wrong fill",
+  ])("%s → not a status check (#9195)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+
   it("opening a filing on an issue is never a check, contraction and all", () => {
     expect(isStatusCheck("I'd like to add something to issue #12 — any update on it?")).toBe(false);
   });
