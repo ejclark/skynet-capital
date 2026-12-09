@@ -83,8 +83,16 @@ function str(value: unknown): string | undefined {
   return typeof value === "string" && value.trim() ? value.trim() : undefined;
 }
 
-function positiveQuantity(value: unknown): number | undefined {
-  const parsed = Number(value);
+/**
+ * The contract count a lifecycle row moves, as a size. Alpaca's published non-trade-activity
+ * samples sign `qty` as a position change — OPEXP and OPEXC report a held contract as "-2", OPASN
+ * as "2", OPTRD as "200" or "-200" — so a `> 0` guard silently dropped every long option's expiry
+ * (#9200). The sign is direction, which this module never takes from `qty`: the synthetic close is
+ * directionless (`round-trips.ts`), and OPTRD's `side` is read only from its own field. Zero is
+ * still refused — a row that moved nothing has nothing to close.
+ */
+function contractCount(value: unknown): number | undefined {
+  const parsed = Math.abs(Number(value));
   return Number.isFinite(parsed) && parsed > 0 ? parsed : undefined;
 }
 
@@ -127,7 +135,7 @@ export function parseLifecycleActivity(
   const id = str(raw.id);
   const type = str(raw.activity_type);
   const symbol = str(raw.symbol);
-  const quantity = positiveQuantity(raw.qty);
+  const quantity = contractCount(raw.qty);
   // The precise execution stamp wins when the activity carries one. `date` is the date-only field
   // non-trade activities report, so it goes through `endOfDayIfTimeless` and sorts after the fills
   // it closes rather than before them.
