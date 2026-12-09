@@ -267,15 +267,15 @@ const THE_FILING =
  *  want to add something to issue #N"): never a check, even with a status word in it. The
  *  contraction has no space after "i" ("i'd"). */
 const OPENS_FILING =
-  /^(?:i(?:\s+(?:want|would like)|\s*'?d like)\s+to\s+(?:file|give|leave|send|report|add|submit)\b|(?:please\s+)?(?:file|submit|log)\s+(?:a|an|my|our|this)\b)/i;
+  /^(?:i(?:\s+(?:want|would like)|\s*'?d like)\s+to\s+(?:file|give|leave|send|report|add|submit|share)\b|(?:(?:can|could|would|will)\s+you\s+)?(?:please\s+)?(?:file|submit|log)\s+(?:a|an|my|our|this)\b)/i;
 /** A filing written out in the same line (#9196): "my" names whose it is, not that it was sent.
- *  A filing noun as a label ("my feedback: …", "here's my bug report: …") or "my <filing> is the
- *  …" carries the report itself, so the status word inside it ("the status bar") is its subject.
- *  A wish says itself in more shapes (#9255): "my wish is to…", "my wish would be…", "my wish
- *  list: …" and "my wish for the app: …". */
+ *  A filing noun as a label ("my feedback: …", "my feedback is: …", "here's my bug report: …") or
+ *  "my <filing> is the …" carries the report itself, so the status word inside it ("the status
+ *  bar") is its subject. A wish says itself in more shapes (#9255): "my wish is to…", "my wish
+ *  would be…", "my wish list: …" and "my wish for the app: …". */
 const WRITES_FILING = new RegExp(
   [
-    `^(?:here(?:'s|\\s+is)\\s+)?(?:(?:my|our|a|an)\\s+)?(?:${WORD}\\s+){0,2}${FILING}(?:\\s*[:—–]|\\s+-\\s)`,
+    `^(?:here(?:'s|\\s+is)\\s+)?(?:(?:my|our|a|an)\\s+)?(?:${WORD}\\s+){0,2}${FILING}(?:\\s+(?:is|was))?(?:\\s*[:—–]|\\s+-\\s)`,
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\s+(?:is|was)\\s+(?:that|the|a|an|how|when|with|about)\\b`,
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}wish(?:es)?\\s+(?:list\\s*[:—–]|for\\s+[^:?]{1,40}:|(?:is|was|would\\s+be|will\\s+be)\\s+(?:to|that|the|a|an|for|how|when|with|about)\\b)`,
   ].join("|"),
@@ -304,14 +304,28 @@ const ASKS_AFTER_IT = new RegExp(
   "i",
 );
 
+/** The ✎ mark's tags in front of the line (`prompt-tags.ts` → `taggedLine`): "✎ Market: …". The
+ *  first colon followed by a space ends them, so a time in a label ("2:00") does not. */
+const TAG_PREFIX = /^✎[^\n]*?:\s+/u;
+/** What may stand in front of an opener or a label and still leave it the line's start (#9253):
+ *  a greeting ("Hi, my feedback: …") or "this is" ("this is my feedback: …"). A short list, never
+ *  any word: "what's the status of my bug report: the chart one?" asks about a filing. */
+const LEAD_IN = /^(?:(?:hi|hey|hello|ok|okay|so|also|btw)\b[\s,.!—–-]*|this\s+is\s+)+/i;
+
+/** The line as the filing patterns read it: a phone's curly apostrophe ("here’s", "I’d") folded to
+ *  the straight one the patterns spell, and the ✎ tags dropped (#9253). */
+const plainLine = (text: string): string =>
+  text.trim().replace(/[‘’]/g, "'").replace(TAG_PREFIX, "");
+
 /** A status check, not a filing: never routed into the feedback questions. */
 export function isStatusCheck(text: string): boolean {
-  const t = text.trim();
-  if (OPENS_FILING.test(t)) return false;
+  const t = plainLine(text);
+  const start = t.replace(LEAD_IN, "");
+  if (OPENS_FILING.test(start)) return false;
   // The line names its filing itself, so the question after it is all a check needs.
-  if (WRITES_FILING.test(t)) return ASKS_AFTER_IT.test(t);
-  if (STATUS_WORDS.test(text) && OWN_FILING.test(text)) return true;
-  return FILING_NEWS.test(text) && THE_FILING.test(text);
+  if (WRITES_FILING.test(start)) return ASKS_AFTER_IT.test(t);
+  if (STATUS_WORDS.test(t) && OWN_FILING.test(t)) return true;
+  return FILING_NEWS.test(t) && THE_FILING.test(t);
 }
 
 export type Routed =
