@@ -531,3 +531,53 @@ which this doc goes quiet.
 
 **Last assessed:** 2026-12-07
 <!-- probe-ref: {"symbols":{},"vix":21.67,"daysBand":"medium:0+","adjacentIds":["boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","toll-brothers-q4-fy2026-2026-12-07","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":1} -->
+
+## Outcome
+
+**Close-out (2026-12-09, D+1).** Scored from Treasury's own record, never from memory of the tape:
+TreasuryDirect announcement `A_20261203_5.xml` and results `R_20261208_2.xml` (read direct, HTTP 200),
+`securities/auctioned`, Treasury's par-yield CSV and Yahoo 5-minute `^TNX` bars. Fiscal Data
+`auctions_query` returned zero rows dated after 12-01 (HTTP 200, a lag, not a block), so the era baselines
+below are the 11-08 row's re-cut of that same table and the 12-08 line is TreasuryDirect's. The event's
+`symbols` is `[]`, so the symbol instruments (`earnings-cycle`, `intraday-edges`) do not apply; their cache
+was cleared anyway. `intents.mjs --event` and `conviction-proposals.mjs --event` printed `[]`.
+
+**Verdict: an ordinary $39B first reopening that cleared above its band mean on every demand measure, with
+no SOMA add-on, and all five forward tests pass. The stand-aside call cost nothing, and the one risk this
+document named, the three sessions after the stop, has not happened yet.** Date status stays `estimate`:
+this calendar has no confirmed-prefix for a Treasury announcement, and the auction ran on its date.
+
+| Test | Registered | Printed | Verdict |
+|---|---|---|---|
+| FT-1 size | $39B on 12-03, not $42B | **$39B** (91282CRX1) | **pass** |
+| FT-2 block shape | 3Y Mon 12-07, 10Y Tue 12-08, 30Y Thu 12-10, all settle 12-15 | as announced | **pass** |
+| FT-3 demand | cover 2.34–2.70 AND indirect ≥ 61.4% | **2.64** and **73.41%** | **pass** |
+| FT-4 SOMA ceiling | total accepted ≤ $40.26B | **$39.000B** (add-on $0) | **pass** |
+| FT-5 reopened security | dated 2026-11-15, matures 2036-11-15, first coupon 2027-05-15, `9-Year 11-Month`, reopening | all four | **pass** |
+
+- **The print.** High yield **4.977%** (price 100.1699), median **4.930%**, low **4.500%**, **14.77%**
+  allotted at the high, stop minus median **4.7bp**. Total tendered **$103.07B** against **$39.00B**
+  accepted, bid-to-cover **2.64**. Competitive awards **$38.785B**: indirect **73.41%**, direct **22.59%**,
+  dealers **4.00%**. Against the 11-08 row's re-cut record (22 reopenings: cover 2.34–2.77, mean 2.572;
+  indirect mean 72.4%, floor 61.4%) that is **+0.07 on cover and +1.0pp on indirect**, both above
+  their means. Stops in the same family: 09-09 **4.834%**, 10-07 **5.300%**, the 11-10 new issue **5.020%**.
+- **FT-3's second clause was not tested by a weak print.** The leg-6 reading (end-investor share below its
+  own control in 11 of 15 pre-decision auctions, mean −2.10pp) stays **MIXED**: one print at 73.4%
+  indirect is n=1 and does not promote it to a finding either way.
+- **The tape was quiet where the document said it would be, and not at the stop.** Par 10Y **5.01 → 5.01**
+  (12-07 → 12-08, 0bp; 2Y 4.79 → 4.83, 30Y 5.37 → 5.38, 2s10s 22bp → 18bp). `^TNX` 5-minute bars:
+  open **5.010**, down to **4.979** by 12:30pm ET, **4.981** at the 1:00pm bar, **4.989** at 2:00pm, last
+  bar **5.004**. So the 1:00pm stop (4.977%) printed about **0.4bp through** that bar and the session
+  gave the ~3bp pre-auction dip back by the close. VIX **21.83** (12-08 close, Yahoo `^VIX`).
+- **Not scoreable here, on purpose.** The document's "rally into the decision close" observation (six of
+  six D-1 auctions) and its closing risk, the sessions after the stop, all sit after this read: the
+  FOMC decision and dot plot (12-09), CPI (12-10), the funding deadline (12-11) and settlement (12-15)
+  have their own ledgers, and no row of this event's fragment depends on them.
+- **No kills, so nothing moves to the sweep kill list.** No void condition fired: size $39B, auction on
+  12-08, `fomccalendars.htm` still `December 8-9*` (HTTP 200, 166,359 bytes, identical to the 11-22 read).
+- **Process note.** A close-out on D+1 reads TreasuryDirect first: `securities/auctioned` carried the
+  12-08 row and both XMLs while Fiscal Data had nothing after 12-01 (same finding as the
+  [11-10 sibling](treasury-10y-note-2026-11-10.md)).
+
+**Last assessed:** 2026-12-09
+<!-- probe-ref: {"symbols":{},"vix":21.83,"daysBand":"medium:0+","adjacentIds":["boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","toll-brothers-q4-fy2026-2026-12-07","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->
