@@ -235,3 +235,91 @@ first), never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-02
 <!-- probe-ref: {"symbols":{},"vix":19.26,"daysBand":"low:0+","adjacentIds":["boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[{"url":"https://home.treasury.gov/resource-center/data-chart-center/interest-rates/daily-treasury-rates.csv/2026/all?type=daily_treasury_yield_curve&field_tdr_date_value=2026&page&_format=csv","status":404,"at":"2026-12-02"}]} -->
+
+## Outcome
+
+**Close-out (2026-12-09, D+1 — inside `closeOutWithinDays`).** Rates mode runs no `earnings-cycle` /
+`intraday-edges` instrument (`symbols: []` by design), so "re-run instrument data" means every number
+below was re-fetched from a primary **this session**, after the mandated cache bust (`rm -rf
+node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`): MOF's result page and MOF's
+par-yield CSV. Yahoo readings (VIX, USD/JPY, `^TYX`, the four tracked equities) are labelled secondary.
+**No fetch of a cited source failed** (the MOF par CSV had not yet published 12-08 at fetch time, so
+the curve below ends 12-07). Nothing is scored from memory of the tape. The `estimate` label stays:
+the confirmed-prefix taxonomy has no slot for MOF; it widened caution and licensed nothing.
+
+**The verdict: the stand-aside was right and cost nothing; both registered predictions passed; the
+auction printed a strong cover on a moderate tail, so the regime line did not fire.**
+
+### What Japan sold — MOF's own result page
+
+`policy/jgbs/auction/calendar/eresul/eresul20261208.htm`, fetched direct 2026-12-09 (HTTP 200,
+18,543 bytes):
+
+| Field | Value |
+|---|---|
+| Security · issue · coupon · maturity | 30-Year · **92** · **4.2%** · **9/20/2056** |
+| Auction / issue date | **12/8/2026** / **12/9/2026** |
+| Competitive bids | **¥2,051.3bn** |
+| Competitive accepted | **¥462.8bn** |
+| **Bid-to-cover** | **4.432x** (2,051.3 / 462.8) |
+| Lowest accepted price · **yield** | 103.50 · **3.944%** |
+| Weighted average price · **yield** | 103.68 · **3.931%** |
+| **Tail** | **1.3bp** (3.944 − 3.931) |
+| Allotment at the low | **19.1099%** |
+| Non-price-competitive Ⅰ | **¥136.3bn** (Ⅱ: none) |
+| **Total issued** | **¥599.1bn** (462.8 + 136.3), the announced "about ¥600bn" |
+
+Against the ledger's own calibration: cover **4.432x** is above the full-history p90 of **4.23x** (a
+strong cover) and well clear of the **2.97x** regime floor; tail **1.3bp** is under both the **2.44bp**
+regime line and the old **1.69bp** line, but above the **0.60bp** median the strong-print rule asks
+for, so by the stance's own wording this is **not a "strong print"** (cover alone qualified). Neighbours
+(cover · tail): 10-08 3.877x · 1.2bp, 11-10 3.356x · 2.4bp. The average yield **3.931%** is **8.4bp
+above** the 11-10 average of 3.847% (and 17.8bp below 10-08's 4.109%). Issue 92's third and last
+auction, as MOF's notice said.
+
+### The forward tests
+
+- **`FT-1` — pass.** Issue **92**, maturity **9/20/2056**, coupon **4.2%**, auction date 12/8, total
+  issued **¥599.1bn** (inside ¥590–610bn). Size and rotation held, as in 34 of 34 prior issues.
+- **`FT-2` — pass.** Tail **1.3bp < 2.44bp** and cover **4.432x ≥ 2.97x**: the print did not cross the
+  regime line. One draw, so it neither confirms nor refutes the 25.5% / 40% base-rate reading of the
+  old line (which this print also would not have fired: 1.3bp < 1.69bp, cover > 2.96x). The
+  persistence call is not reopened: two consecutive prints (11-10 2.4bp, 12-08 1.3bp) do not fire the
+  line.
+
+### Kill switches
+
+- **1 (no price channel) — not fired, with a limit.** The tracked names did move more than 2% on
+  sessions in the window (Yahoo, secondary): NVDA −3.2% (12-02), **−7.8%** (12-04), **−5.7%** (12-07);
+  AVGO −7.8% (12-04); CRWV −12.2% (12-04), −5.7% (12-07); MRVL −5.9% (12-04). On 12-08 itself NVDA
+  −0.8%, AVGO +0.6%, MRVL 0.0%, CRWV −0.8%. The 12-04 reporting (Semafor on a delayed Nvidia 10-Q,
+  the WSJ on OpenAI trailing its revenue target, a weak November payrolls print) attributes the sell-off
+  to AI-demand news, not to a JGB or yen headline; no source found ties any move to either. The link is
+  the press's, not measured here.
+- **2 (terms) — not fired** (`FT-1`). **3 (regime line) — not fired** (`FT-2`).
+- **4 (pivot reading) — not decidable yet** (due 2026-12-31). MOF par to 12-07: 30Y **4.019%**
+  (3.937% on 12-01, +8.2bp, with a 4.043% peak on 12-04), 20Y 3.701%, 40Y 4.090%; **20s30s +31.8bp**
+  and 30s40s +7.1bp (12-01: +31.2bp, +9.8bp).
+
+### Tape on the day (secondary, Yahoo)
+
+VIX 23.26 → **21.83** (18.38 on 12-02); USD/JPY 160.74 → 160.33 (160.84 on 12-09); `^TYX` 5.366 →
+5.367. The auction session rallied nothing and sold nothing the tape could read.
+
+### Honest limits
+
+- **Japan's Q3 GDP second preliminary (08:50 JST, 12-08) was not read this session** — searches returned
+  only the 2025 release — so the stance's "name the GDP release in the same sentence" rule is met by
+  stating that the contamination is **unmeasured**, not by reading it. The US 10-year auction result,
+  FOMC day 1 and the SPCX lockup were likewise not read.
+- **The 12-08 par-yield row was not yet published**, so the curve numbers end on 12-07; no same-day JGB
+  curve reaction to the print is reported.
+- **No percentile rank was recomputed** (the MOF workbook was not re-downloaded): thresholds are the
+  ledger's own 12-02 figures.
+- **Beyond the research horizon / nothing proposed.** A close-out runs no adjacency sweep. The 20-year
+  auction on 12-17 is already canonical. No conviction proposal or declared intent names this event
+  (`conviction-proposals.mjs` and `intents.mjs` both printed `[]`); `npm run research:claims` printed
+  *nothing written*.
+
+**Last assessed:** 2026-12-09
+<!-- probe-ref: {"symbols":{},"vix":21.83,"daysBand":"low:0+","adjacentIds":[],"adjacentStrongIds":[],"screenStreak":0} -->
