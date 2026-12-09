@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The GDPNow vintage on the M3-2 full-report day moves the Q4 equipment contribution by under 0.05pp (FT-m3-full-report-2026-12-03-1)"** — added 2026-12-09 from the
+  [m3-full-report-2026-12-03 close-out](events/m3-full-report-2026-12-03.md). Equipment read 1.6933pp on 12-01 and 1.5031pp on 12-03, **−0.1902pp**; the 12-03 vintage's text is "ISM Services, Auto sales (12/2)", not M3-2.
+  Do not quote the M3-2 "indistinguishable from zero" class as covering a day that shares its slot with auto sales; the M3-2-alone vintage of 11-03 did move only +0.0022pp, so the class result is not refuted, only this co-release day.
+
 - **"Marvell's real earnings 8-K is separable from a non-print Item-2.02 8-K by filer prefix: the print carries `0001835632` (Marvell's own filer id), a non-print does not (FT-mrvl-investor-day-2026-10-06-2)"** — added 2026-12-08 from the
   [mrvl-investor-day-2026-10-06 forward-test scoring](events/mrvl-investor-day-2026-10-06.md). The FQ3 FY27 print 8-K of 2026-12-01 (`0001104659-26-133339`) was filed through an outside agent, not under `0001835632`; the 2021-2026 record of 22 self-filed in 24 Item-2.02 8-Ks broke on the first print after the rule was written.
   Do not ship a filer-prefix repair for `earningsDates()` on this evidence, or read an agent prefix as "not an earnings print"; Marvell uses both routes, and the one-name sample is why it was only ever a hypothesis.
