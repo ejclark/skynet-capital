@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"Japan's second preliminary GDP revises the first print upward: the July–September 2026 revision prints above −0.1% annualized (FT-japan-gdp-q3-second-2026-12-08-2)"** — added 2026-12-09 from the
+  [japan-gdp-q3-second-2026-12-08 close-out](events/japan-gdp-q3-second-2026-12-08.md). Printed **−0.8%** annualized (−0.7pp), the largest of three measured revisions, while two of three forecasts found sat above the first print.
+  Do not register a revision-direction call for a Japanese GDP print from a split forecast set and a coin-flip prior; one observation, and the first-print-to-revision sign has now gone up once and down twice.
+
 - **"Marvell's real earnings 8-K is separable from a non-print Item-2.02 8-K by filer prefix: the print carries `0001835632` (Marvell's own filer id), a non-print does not (FT-mrvl-investor-day-2026-10-06-2)"** — added 2026-12-08 from the
   [mrvl-investor-day-2026-10-06 forward-test scoring](events/mrvl-investor-day-2026-10-06.md). The FQ3 FY27 print 8-K of 2026-12-01 (`0001104659-26-133339`) was filed through an outside agent, not under `0001835632`; the 2021-2026 record of 22 self-filed in 24 Item-2.02 8-Ks broke on the first print after the rule was written.
   Do not ship a filer-prefix repair for `earningsDates()` on this evidence, or read an agent prefix as "not an earnings print"; Marvell uses both routes, and the one-name sample is why it was only ever a hypothesis.
