@@ -22,6 +22,7 @@ import {
   scriptedDraft,
   settledCard,
 } from "../../src/live/moneypenny-script";
+import { taggedLine } from "../../src/live/prompt-tags";
 
 // Moneypenny's script (handoff 2026-09-03 §6) — the pure half of the rail. Every branch of the
 // intro steer and the keyword routing, pinned without a DOM or a network.
@@ -504,6 +505,46 @@ describe("a status check is not a filing", () => {
 
   it("opening a filing on an issue is never a check, contraction and all", () => {
     expect(isStatusCheck("I'd like to add something to issue #12 — any update on it?")).toBe(false);
+  });
+
+  // #9253: the opener and the label matched only at the very start of the line, and only a straight
+  // apostrophe. The ✎ mark prefixes the line with its tags, a phone types "’", and a greeting or
+  // "this is" can come first; each sent a report written out in the line to the status check.
+  const REPORTS = [
+    "my feedback: the status bar overlaps the chart",
+    "here’s my bug report: the order status never updates",
+    "I’d like to submit my feedback: the status bar overlaps the chart",
+    "Hi, my feedback: the status bar overlaps the chart",
+    "this is my feedback: the status bar overlaps the chart",
+    "my feedback is: the status bar overlaps the chart",
+    "can you file a bug: the status of my request never changes",
+    "I want to share my feedback: the status bar overlaps the chart",
+  ];
+  it.each(REPORTS)("%s → a new report, into the filing question (#9253)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  const LABELS = ["Market", "Party · the house bot", "Calendar · CPI (Dec 10)"];
+  it.each(LABELS.flatMap((label) => REPORTS.map((note) => [label, note] as const)))(
+    "✎ %s: %s → still a new report with the tag in front (#9253)",
+    (label, note) => {
+      const line = taggedLine([{ label }], note);
+      expect(isStatusCheck(line)).toBe(false);
+      expect(routeNote(line, "idle")).toEqual({ kind: "ask", note: line });
+    },
+  );
+
+  // The lead-in is a short list, never any word: a line that asks about a filing stays a check
+  // with the tag, the greeting or the curly apostrophe in front.
+  it.each([
+    "what’s the status of my bug report: the chart one?",
+    "where’s the bug report I sent?",
+    "Hi, any update on my feedback?",
+    taggedLine([{ label: "Market" }], "any update on my bug report?"),
+    taggedLine([{ label: "Market" }], "what's the status of my bug report: the chart one?"),
+  ])("%s → still a check (#9253)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
   });
 
   it("an answer inside the feedback questions stays the filing's answer", () => {

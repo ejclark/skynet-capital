@@ -263,24 +263,39 @@ const THE_FILING =
  *  want to add something to issue #N"): never a check, even with a status word in it. The
  *  contraction has no space after "i" ("i'd"). */
 const OPENS_FILING =
-  /^(?:i(?:\s+(?:want|would like)|\s*'?d like)\s+to\s+(?:file|give|leave|send|report|add|submit)\b|(?:please\s+)?(?:file|submit|log)\s+(?:a|an|my|our|this)\b)/i;
+  /^(?:i(?:\s+(?:want|would like)|\s*'?d like)\s+to\s+(?:file|give|leave|send|report|add|submit|share)\b|(?:(?:can|could|would|will)\s+you\s+)?(?:please\s+)?(?:file|submit|log)\s+(?:a|an|my|our|this)\b)/i;
 /** A filing written out in the same line (#9196): "my" names whose it is, not that it was sent.
- *  A filing noun as a label ("my feedback: …", "here's my bug report: …") or "my <filing> is the
- *  …" carries the report itself, so the status word inside it ("the status bar") is its subject. */
+ *  A filing noun as a label ("my feedback: …", "my feedback is: …", "here's my bug report: …") or
+ *  "my <filing> is the …" carries the report itself, so the status word inside it ("the status
+ *  bar") is its subject. */
 const WRITES_FILING = new RegExp(
   [
-    `^(?:here(?:'s|\\s+is)\\s+)?(?:(?:my|our|a|an)\\s+)?(?:${WORD}\\s+){0,2}${FILING}(?:\\s*[:—–]|\\s+-\\s)`,
+    `^(?:here(?:'s|\\s+is)\\s+)?(?:(?:my|our|a|an)\\s+)?(?:${WORD}\\s+){0,2}${FILING}(?:\\s+(?:is|was))?(?:\\s*[:—–]|\\s+-\\s)`,
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\s+(?:is|was)\\s+(?:that|the|a|an|how|when|with|about)\\b`,
   ].join("|"),
   "i",
 );
 
+/** The ✎ mark's tags in front of the line (`prompt-tags.ts` → `taggedLine`): "✎ Market: …". The
+ *  first colon followed by a space ends them, so a time in a label ("2:00") does not. */
+const TAG_PREFIX = /^✎[^\n]*?:\s+/u;
+/** What may stand in front of an opener or a label and still leave it the line's start (#9253):
+ *  a greeting ("Hi, my feedback: …") or "this is" ("this is my feedback: …"). A short list, never
+ *  any word: "what's the status of my bug report: the chart one?" asks about a filing. */
+const LEAD_IN = /^(?:(?:hi|hey|hello|ok|okay|so|also|btw)\b[\s,.!—–-]*|this\s+is\s+)+/i;
+
+/** The line as the filing patterns read it: a phone's curly apostrophe ("here’s", "I’d") folded to
+ *  the straight one the patterns spell, and the ✎ tags dropped (#9253). */
+const plainLine = (text: string): string =>
+  text.trim().replace(/[‘’]/g, "'").replace(TAG_PREFIX, "");
+
 /** A status check, not a filing: never routed into the feedback questions. */
 export function isStatusCheck(text: string): boolean {
-  const t = text.trim();
-  if (OPENS_FILING.test(t) || WRITES_FILING.test(t)) return false;
-  if (STATUS_WORDS.test(text) && OWN_FILING.test(text)) return true;
-  return FILING_NEWS.test(text) && THE_FILING.test(text);
+  const t = plainLine(text);
+  const start = t.replace(LEAD_IN, "");
+  if (OPENS_FILING.test(start) || WRITES_FILING.test(start)) return false;
+  if (STATUS_WORDS.test(t) && OWN_FILING.test(t)) return true;
+  return FILING_NEWS.test(t) && THE_FILING.test(t);
 }
 
 export type Routed =
