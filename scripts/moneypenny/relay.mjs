@@ -247,7 +247,30 @@ export function finalSliceBy(issue) {
  *  shipped", "shipped in", "landed as"), so a stray "shipped" in a sentence about something else
  *  does not count. */
 const SHIPPED_TEXT =
-  /\b(?:already (?:shipped|landed|built|merged)|(?:shipped|landed|built) (?:in|by|as|with) )/i;
+  /\b(?:already (?:shipped|landed|built|merged)|(?:shipped|landed|built) (?:in|by|as|with) )/gi;
+
+/** The words just before a shipped claim that turn it around: "not shipped as", "never shipped
+ *  in", "hasn't yet landed in". #3811's slice report said "#4496 … not shipped as the block had
+ *  recorded", and that sentence was read as the whole plan shipping (#9204). */
+const NEGATED_LEAD =
+  /(?:\bnot|\bnever|n't|\bno longer)\s+(?:(?:yet|been|actually|really|fully|quite)\s+)*$/i;
+
+/** A close that talks in slices. Its shipped claim reports one slice ("Slice 1 landed as #9001"),
+ *  not the issue, unless the claim's own sentence says the slice was the last one (#9204). Any
+ *  mention counts: reading a stray "slice" as sliced files a relay someone closes, while reading a
+ *  real slice report as final drops the remainder from every puller with nothing saying so. */
+const SLICE_WORD = /\bslices?\b/i;
+
+/** The ways a sliced claim's sentence says it was the last slice: "the final slice", "Slice 3
+ *  (final)", "slice 3 of 3", and "slice 2, the remaining 8 files" (the slice IS the rest, #6880).
+ *  "Not the final slice" and "the remaining slices" are the opposite, so neither counts. */
+const FINAL_SLICE =
+  /(?<!\bnot\s+(?:the\s+)?)\b(?:final|last)\s+slice\b|\bslice\s+\S+\s+\((?:the\s+)?(?:final|last)(?:\s+one)?\)|\bslice\s+(\d+)\s+of\s+\1\b|\bslices?\s+\S+\s+the\s+(?:remaining|rest)\b(?!\s+(?:\w+\s+)?slices?\b)/i;
+
+/** A sentence ends at one of these; a line ends at a newline. */
+const SENTENCE_HEAD = /[^.;!?\n]*$/;
+const SENTENCE_TAIL = /^[^.;!?\n]*/;
+const LINE_TAIL = /^[^\n]*/;
 
 /** What a shipped claim has to point at: a PR or issue (`#8129`), or a commit sha. A sha has to mix
  *  digits and letters, so a hex-only word like "defaced" never counts as one. */
@@ -272,6 +295,8 @@ const OWN_RECEIPT = /\*\*Remainder (?:relayed|label cleared)\*\*/;
  *   - By a repo member or one of this repo's bots (`trustedComment`). The repo is public, and a
  *     stranger's "already shipped #1" must not make a real remainder disappear.
  *   - Says shipped AND cites a PR or a commit. A bare "done" is not evidence of where it landed.
+ *     The claim has to be about the whole issue: not negated, and not one slice of a sliced close
+ *     (`wholeIssueShipCites`, #9204).
  *   - No trusted comment in that window names work left (`statesRemainder`): "shipped in #9001;
  *     next slice: the stop leg" still relays, and so does "Shipped in #9001." followed a few
  *     seconds later by "Next slice: the stop leg." (#9144: the first version read only the one
@@ -293,9 +318,38 @@ export function shippedCloseCites(issue) {
     return OWN_RECEIPT.test(body) ? [] : [body];
   });
   if (near.some(statesRemainder)) return null;
+  const sliced = near.some((body) => SLICE_WORD.test(body));
+  const nothingLeft = near.some(
+    (body) => body.search(NOTHING_LEFT) >= 0 || body.search(NO_PICKUP) >= 0,
+  );
   for (const body of near) {
-    if (!SHIPPED_TEXT.test(body)) continue;
-    const cited = CITATION.exec(body);
+    const cited = wholeIssueShipCites(body, { sliced: sliced && !nothingLeft });
+    if (cited) return cited;
+  }
+  return null;
+}
+
+/**
+ * The PR or commit one comment says the WHOLE issue shipped in, or null. #9204: matching the
+ * shipped phrase anywhere let three kinds of sentence through, and the remainder deny-list caught
+ * none of them, so each cleared a real remainder:
+ *   - negated: "not shipped as the block had recorded", "never shipped in #9001";
+ *   - one slice of a sliced close: "Slice 1 landed as #9001; the stop leg comes in a follow-up",
+ *     "Shipped in #9001. Slice 3 is blocked on #9002". When `sliced`, a claim counts only if its
+ *     own sentence calls the slice the last one (`FINAL_SLICE`); the caller drops `sliced` when a
+ *     trusted comment near the close already says nothing is left;
+ *   - the citation was the comment's first `#N`, not the claim's. It is now the first one after the
+ *     claim on its line, else the first one before it in its sentence ("#9001 already shipped").
+ */
+function wholeIssueShipCites(body, { sliced }) {
+  for (const claim of body.matchAll(SHIPPED_TEXT)) {
+    const before = body.slice(0, claim.index);
+    const after = body.slice(claim.index);
+    const lead = SENTENCE_HEAD.exec(before)?.[0] ?? "";
+    if (NEGATED_LEAD.test(lead)) continue;
+    const sentence = lead + (SENTENCE_TAIL.exec(after)?.[0] ?? "");
+    if (sliced && !FINAL_SLICE.test(sentence)) continue;
+    const cited = CITATION.exec(LINE_TAIL.exec(after)?.[0] ?? "") ?? CITATION.exec(lead);
     if (cited) return cited[0];
   }
   return null;
