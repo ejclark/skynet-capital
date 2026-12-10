@@ -6,3 +6,4 @@
 {"date":"2026-12-07","loop":"governor-bury","before":430,"after":423,"tokensM":1.74,"usd":null,"changed":"un-exported 6 internal-only marks, moves and view types in src/domain/edition.ts (root debt 282 to 276; app 148 to 147 by the scan's own recount)"}
 {"date":"2026-12-07","loop":"governor-bury","before":424,"after":417,"tokensM":1.74,"usd":null,"changed":"un-exported 5 consts/functions and 1 type used only inside src/observatory/capital-flow-census.ts (root debt 276 to 270; app 148 to 147 by the scan's own recount)"}
 {"date":"2026-12-09","loop":"governor-bury","before":419,"after":413,"tokensM":0.93,"usd":null,"changed":"un-exported 3 values and 2 types in src/domain/market-clock.ts, used only inside the file (root 273 to 268, app 146 to 145)"}
+{"date":"2026-12-10","loop":"governor-bury","before":413,"after":408,"tokensM":null,"usd":null,"changed":"un-exported 2 constants and 3 types in src/server/what-members-ask.ts that only the file itself uses"}
