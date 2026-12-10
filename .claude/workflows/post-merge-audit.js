@@ -337,6 +337,11 @@ const LENSES = [
 // "cached" and "caching" are one word, and so are "standings" and "standing". A stem keeps 3 letters
 // at least, and numbers are left alone. Light on purpose: a stemmer that over-merges would fold two
 // claims, and a wrong fold costs a defect. Place words are stemmed the same way, so they still match.
+// A code name's camelCase pieces are place words too, as its snake_case pieces already were (#9257):
+// stemmed, "every bot's orders to non-owners" and "every order for every bot on each request" on
+// `listBots` shared bot and order and folded a visibility claim into a cost claim. `listBots` names
+// bots, so a "bot" both summaries hold is the place. And nothing but "not" stems to "not": "note",
+// "notes" and "noted" stem to "note", so a negation never counts as a word shared with a note.
 const sameDefect = (f, g) => g.lens !== f.lens && g.file === f.file && Number.isInteger(f.line) && Number.isInteger(g.line) && Math.abs(g.line - f.line) <= 3
 const FILLER = new Set(['a', 'an', 'the', 'and', 'or', 'of', 'to', 'in', 'on', 'at', 'by', 'for', 'with', 'from', 'is', 'are', 'it', 'its', 'this', 'that', 'be', 'as'])
 const stem = (w) => {
@@ -348,14 +353,16 @@ const stem = (w) => {
   if (/ie[sd]$/.test(w) && w.length >= 6) return w.slice(0, -3) + 'y'
   const single = /(ss|us|is)$/.test(w) ? w : cut(w, /es$/) !== w ? cut(w, /es$/) : cut(w, /s$/)
   const base = cut(single, /(ing|(?<!e)ed)$/)
-  return base.endsWith('e') && base.length > 3 ? base.slice(0, -1) : base
+  const out = base.endsWith('e') && base.length > 3 ? base.slice(0, -1) : base
+  return out === 'not' && w !== 'not' ? 'note' : out
 }
 const wordsOf = (text) => String(text ?? '').toLowerCase().split(/[^a-z0-9]+/).filter((w) => w && !FILLER.has(w)).map(stem)
 const claimWords = (f) => new Set(wordsOf(f.summary))
+const nameWords = (name) => wordsOf(`${name} ${name.replace(/([a-z0-9])([A-Z])/g, '$1 $2')}`)
 const codeNames = (f) => {
   const text = String(f.summary ?? '')
-  const ticked = [...text.matchAll(/`([^`]*)`/g)].flatMap((m) => wordsOf(m[1]))
-  const shaped = text.split(/[^A-Za-z0-9_]+/).filter((w) => /[a-z][A-Z]|_/.test(w)).flatMap(wordsOf)
+  const ticked = [...text.matchAll(/`([^`]*)`/g)].flatMap((m) => nameWords(m[1]))
+  const shaped = text.split(/[^A-Za-z0-9_]+/).filter((w) => /[a-z][A-Z]|_/.test(w)).flatMap(nameWords)
   return [...ticked, ...shaped]
 }
 const placeWords = (f, g) => new Set([...wordsOf(f.file), String(f.line), String(g.line), ...codeNames(f), ...codeNames(g)])
