@@ -117,6 +117,43 @@ describe("the audit's same-defect fold", () => {
         failure_scenario: "each GET reads the whole ledger file from disk",
       },
     },
+    // #9257. Stemmed, these two shared return, every, bot and order, 4 of 7, and folded. `listBots`
+    // names bots, so its camelCase pieces are place words, as a snake_case name's always were.
+    {
+      name: "a visibility claim and a cost claim on listBots",
+      correctness: {
+        severity: "medium",
+        file: "src/server/desk-json-routes.ts",
+        line: 40,
+        summary: "`listBots` returns every bot's orders to non-owners",
+        failure_scenario: "a non-owner lists the bots and sees another member's open orders",
+      },
+      performance: {
+        severity: "medium",
+        file: "src/server/desk-json-routes.ts",
+        line: 41,
+        summary: "`listBots` returns every order for every bot on each request",
+        failure_scenario: "50 bots with 2,000 orders each serialise 100,000 orders per poll",
+      },
+    },
+    // #9257. "notes" stemmed to "not", so a negation counted as a word shared with a note.
+    {
+      name: "a missing flush and a logging cost on flushQueue",
+      correctness: {
+        severity: "high",
+        file: "src/server/wire.ts",
+        line: 120,
+        summary: "`flushQueue` does not flush pending fills on shutdown",
+        failure_scenario: "a deploy stops the server and the queued fills are lost",
+      },
+      performance: {
+        severity: "medium",
+        file: "src/server/wire.ts",
+        line: 121,
+        summary: "`flushQueue` notes pending fills on shutdown",
+        failure_scenario: "a queue of 10,000 fills writes 10,000 log lines before exit",
+      },
+    },
   ])("keeps $name as two findings, each with its own refuters", async (pair) => {
     const { calls, result } = await runWorkflow(
       "post-merge-audit",
