@@ -5,7 +5,9 @@ import {
   cadenceFills,
   confirmCandidates,
   fetchEarningsDate,
+  fetchReportedDates,
   parseReportText,
+  parseSurpriseTable,
   refreshExitCode,
   rewriteCalendar,
   runConfirm,
@@ -314,6 +316,133 @@ describe("runConfirm on a fill dated on its window's last day (#9199)", () => {
   });
 });
 
+// #9296: once a company has reported, Nasdaq's earnings-date answer is no date at all, or Zacks'
+// next-quarter guess, never an "expected*" date, so the #9199 correction above never ran on the
+// real MRVL row (read live 2026-12-10: MRVL and AVGO both answered no date). The earnings-surprise
+// table answers what that page no longer does: the day each past quarter was reported.
+describe("runConfirm on a window-end fill the source gives no company date for (#9296)", () => {
+  const base: EarningsPrint = { ...est("MRVL", "2026-08-27"), status: "confirmed" };
+  const [fill] = cadenceFills([base], ["MRVL"], "2026-12-07");
+  if (!fill) throw new Error("expected a fill");
+  const NO_DATE =
+    "Our vendor, Zacks Investment Research, hasn't provided us with the upcoming earnings report date.";
+  // MRVL's earnings-surprise table, as api.nasdaq.com/api/company/MRVL/earnings-surprise answered 2026-12-10.
+  const REPORTED = ["2026-12-01", "2026-08-27", "2026-05-27", "2026-03-05"];
+  const reporting =
+    (dates: readonly string[]) => async (): Promise<{ ok: boolean; dates: readonly string[] }> => ({
+      ok: true,
+      dates,
+    });
+
+  for (const today of ["2026-12-08", "2026-12-09", "2026-12-10", "2026-12-11"])
+    it(`moves it to the reported day inside its window when the source says no date (${today})`, async () => {
+      const result = await runConfirm(
+        [base, fill],
+        today,
+        answering({ MRVL: NO_DATE }),
+        reporting(REPORTED),
+      );
+
+      const corrected = result.updates.find((u) => u.from.date === "2026-12-11");
+      expect(corrected?.to).toEqual({
+        symbol: "MRVL",
+        date: "2026-12-01",
+        status: "estimate",
+        source: `${fill.source} · CAL: Nasdaq calls 2026-12-01 the day the company reported (earnings-surprise table, api.nasdaq.com/api/company/MRVL/earnings-surprise, checked ${today}) — inside this window, so moved there as an estimate, window kept, until an IR read`,
+        window: { start: "2026-11-20", end: "2026-12-11" },
+        ledgerId: "mrvl-2026-12-11-print",
+      });
+      expect(result.needsIr).toEqual([{ print: fill, said: "2026-12-01", why: "reported" }]);
+      expect(result.outcome).toBe("needs-ir");
+      if (!corrected) throw new Error("expected a correction");
+      expect(nextPrintFor("MRVL", `${today}T15:00:00Z`, [base, corrected.to]).label).not.toBe(
+        "Earnings Dec 11 (estimated)",
+      );
+    });
+
+  it("moves it the same way when the source gives only Zacks' next-quarter guess", async () => {
+    const result = await runConfirm(
+      [base, fill],
+      "2026-12-10",
+      answering({ MRVL: ESTIMATED("03/05/2027") }),
+      reporting(REPORTED),
+    );
+    expect(result.updates[0]?.to).toMatchObject({ date: "2026-12-01", status: "estimate" });
+    expect(result.needsIr.map((n) => n.why)).toEqual(["reported"]);
+  });
+
+  it("then chains the next quarter from the reported day, once its window has closed", async () => {
+    const result = await runConfirm(
+      [base, fill],
+      "2026-12-10",
+      answering({ MRVL: NO_DATE }),
+      reporting(REPORTED),
+    );
+    const corrected = result.updates[0]?.to;
+    if (!corrected) throw new Error("expected a correction");
+    // A moved row is no longer born past-dated: the next run neither re-asks the table nor re-moves it.
+    const again = await runConfirm(
+      [base, corrected],
+      "2026-12-11",
+      answering({ MRVL: NO_DATE }),
+      () => Promise.reject(new Error("a moved row is not re-read")),
+    );
+    expect(again.updates).toEqual([]);
+    expect(again.outcome).toBe("none");
+    expect(cadenceFills([base, corrected], ["MRVL"], "2026-12-12")[0]?.date).toBe("2027-03-02");
+  });
+
+  it("leaves it alone when the table lists no report inside the window yet: it may still be ahead", async () => {
+    const result = await runConfirm(
+      [base, fill],
+      "2026-12-08",
+      answering({ MRVL: NO_DATE }),
+      reporting(REPORTED.slice(1)),
+    );
+    expect(result.updates).toEqual([]);
+    expect(result.needsIr).toEqual([]);
+    expect(result.outcome).toBe("none");
+  });
+
+  it("never takes a reported day after today, and never one outside the window", async () => {
+    const result = await runConfirm(
+      [base, fill],
+      "2026-12-08",
+      answering({ MRVL: NO_DATE }),
+      reporting(["2026-12-10", "2026-11-19", "2026-08-27"]),
+    );
+    expect(result.updates).toEqual([]);
+  });
+
+  it("names the symbol unchecked when the table cannot be read, rather than passing clean", async () => {
+    const result = await runConfirm(
+      [base, fill],
+      "2026-12-08",
+      answering({ MRVL: NO_DATE }),
+      async () => ({ ok: false, dates: [] }),
+    );
+    expect(result.updates).toEqual([]);
+    expect(result.failed).toEqual(["MRVL"]);
+    expect(result.outcome).toBe("none");
+    expect(refreshExitCode(result, ["MRVL"])).toBe(3);
+  });
+
+  it("reads the table only for a window-end fill, never for an ordinary estimate", async () => {
+    let reads = 0;
+    const result = await runConfirm(
+      [est("NVDA", "2026-11-18")],
+      "2026-10-19",
+      answering({ NVDA: NO_DATE }),
+      () => {
+        reads++;
+        return Promise.resolve({ ok: true, dates: ["2026-11-18"] });
+      },
+    );
+    expect(reads).toBe(0);
+    expect(result.outcome).toBe("none");
+  });
+});
+
 describe("confirmCandidates", () => {
   it("checks only estimates still ahead and inside the lookahead — never a past one", () => {
     const prints: EarningsPrint[] = [
@@ -375,6 +504,67 @@ describe("fetchEarningsDate", () => {
     const run = await runConfirm([est("GOOG", "2026-10-28")], "2026-10-19", async () => said);
     expect(run.outcome).toBe("unreachable");
     expect(refreshExitCode(run)).toBe(2);
+  });
+});
+
+describe("fetchReportedDates (#9296)", () => {
+  // api.nasdaq.com/api/company/MRVL/earnings-surprise, as it answered 2026-12-10 (chart trimmed).
+  const MRVL_TABLE = {
+    data: {
+      symbol: "mrvl",
+      earningsSurpriseTable: {
+        rows: [
+          { fiscalQtrEnd: "Oct 2026", dateReported: "12/1/2026", eps: 0.85 },
+          { fiscalQtrEnd: "Jul 2026", dateReported: "8/27/2026", eps: 0.62 },
+          { fiscalQtrEnd: "Apr 2026", dateReported: "5/27/2026", eps: 0.59 },
+          { fiscalQtrEnd: "Jan 2026", dateReported: "3/5/2026", eps: 0.66 },
+        ],
+      },
+    },
+    message: null,
+    status: { rCode: 200, bCodeMessage: null, developerMessage: null },
+  };
+
+  it("reads each row's dateReported as an ISO day, and asks the earnings-surprise endpoint", async () => {
+    const urls: string[] = [];
+    const reported = await fetchReportedDates("MRVL", {
+      fetch: (url) => {
+        urls.push(url);
+        return Promise.resolve(Response.json(MRVL_TABLE));
+      },
+      sleep: noSleep,
+      log: quiet,
+    });
+    expect(reported).toEqual({
+      ok: true,
+      dates: ["2026-12-01", "2026-08-27", "2026-05-27", "2026-03-05"],
+    });
+    expect(urls).toEqual(["https://api.nasdaq.com/api/company/MRVL/earnings-surprise"]);
+  });
+
+  it("skips a cell in a shape it does not read, rather than guessing a day", () => {
+    expect(
+      parseSurpriseTable([
+        { dateReported: "N/A" },
+        { dateReported: 20261201 },
+        {},
+        { dateReported: "1/2/2027" },
+      ]),
+    ).toEqual(["2027-01-02"]);
+  });
+
+  it("reads an error inside a 200, or a table with no rows, as unread — never as nothing reported", async () => {
+    for (const body of [
+      { data: null, status: { rCode: 400, bCodeMessage: "Symbol not exists." } },
+      { data: { symbol: "mrvl", earningsSurpriseTable: null }, status: { rCode: 200 } },
+    ])
+      expect(
+        await fetchReportedDates("MRVL", {
+          fetch: async () => Response.json(body),
+          sleep: noSleep,
+          log: quiet,
+        }),
+      ).toEqual({ ok: false, dates: [] });
   });
 });
 
