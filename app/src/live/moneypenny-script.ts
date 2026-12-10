@@ -230,8 +230,8 @@ const STATUS_WORDS =
  *  "yesterday's bug" (never "report": "yesterday's jobs report" is a market one), and "the status
  *  of the issue", where "status of" sits right against the filing, so it cannot be the status bar.
  *  #9202 added the verb-first shape ("I filed a bug yesterday…", "we reported two bugs"), where the
- *  filing noun must follow the verb within two words, and the verbs "raised", "requested" and
- *  "logged" with "had"/"'d" ("the issue I had filed", "the feature I'd requested"). */
+ *  filing noun must be the verb's object (SENT_OBJECT, narrowed by #9298), and the verbs "raised",
+ *  "requested" and "logged" with "had"/"'d" ("the issue I had filed", "the feature I'd requested"). */
 const FILING = "(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|wish(?:es)?)";
 /** A filing noun with no "report": in "Friday's jobs report", "report 3" or "the report's status"
  *  it is as likely a market one. The shapes away from "my" and a sent verb use this one. */
@@ -249,6 +249,14 @@ const SENT_FILING = `(?:(?:issue|bug|feedback|filing|request|report|idea|feature
 /** The member (or Moneypenny, "you") having sent it: "I've just filed", "we had raised". */
 const SENT_IT =
   "(?:'ve|'d|\\s+have|\\s+had)?\\s+(?:just\\s+|already\\s+)?(?:filed|sent|submitted|reported|raised|requested|logged|opened|left|gave";
+/** The verb-first shape's object (#9298): "a bug", "two bugs", "feedback", "an idea", "a stale-price
+ *  bug", "a feature request", right after the verb. Only a count or "my"/"our" may lead it, never
+ *  "the": "I gave the new feature a try" and "I opened the feedback page" name a part of the app,
+ *  not a filing. "report" and "request" alone are left out: they are as likely the verb ("I logged
+ *  in to report a bug") or a request sent elsewhere ("I submitted a request to alpaca"), and "a
+ *  feature request" or "a bug report" still match on their first noun. A noun naming a part of the
+ *  app ("a feedback page") is not the filing either. */
+const SENT_OBJECT = `(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+)?(?:${WORD}\\s+)?(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b(?!\\s+(?:page|tab|form|button|screen|bar|box|section|panel|link|menu|column)\\b)`;
 const OWN_FILING = new RegExp(
   [
     "#\\d+",
@@ -261,7 +269,7 @@ const OWN_FILING = new RegExp(
     `\\bstatus\\s+(?:of|on)\\s+(?:the|this|that)\\s+${FILED}\\b`,
     `\\b(?:the|this|that|my|our)\\s+(?:${WORD}\\s+){0,2}${FILED}'s\\s+status\\b`,
     `\\b${SENT_FILING}\\s+(?:that\\s+)?(?:i|we|you)${SENT_IT}|made)\\b`,
-    `\\b(?:i|we)${SENT_IT})\\s+(?:${WORD}\\s+){0,2}${FILING}\\b`,
+    `\\b(?:i|we)${SENT_IT})\\s+${SENT_OBJECT}`,
   ].join("|"),
   "i",
 );
