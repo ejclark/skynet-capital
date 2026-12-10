@@ -2002,3 +2002,11 @@ before FT-1's own bar has closed, so the session can write the outcome but not t
 latest *in-window* score-by, and leaving the beyond-window row to the `forward-test-due` door, would save
 that session. Falsifier: count close-outs dispatched with an in-window row still unscoreable.
 _(src: Claude · while: closing out jpx-market-closure-2026-11-23 at D+1)_
+
+- **`forward-test-due` fires on the calendar date, not the release hour.** `advance-services-q3-2026-11-19`
+  FT-1 (score-by 2026-12-10) dispatched at 00:30 UTC for a 15:00 UTC release, so the session could only write
+  `unscoreable — settles …`, which ends the re-dispatch and leaves a 12/12-base-rate test unscored. Holding a
+  macro-print row's dispatch until its event's release time (the ledger's own `10:00 a.m. ET` title text, or
+  a `releaseTimeUtc` field) would let one session score it. Falsifier: count `forward-test-due` rows closed
+  `unscoreable — settles <same day>` over the next month; zero means the gap is rare, drop this.
+  _(src: Claude · while: scoring FT-advance-services-q3-2026-11-19-1 at 00:30 UTC on its score-by day)_
