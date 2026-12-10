@@ -155,6 +155,7 @@ score by **2027-01-21**, in [`../forward-tests/meta-2027-01-20-print.md`](../for
 | Date | Days out | New info / adjacency findings | Stance change | Next check due |
 |---|---|---|---|---|
 | 2026-12-07 | D-44 | Initial research banked; both instruments re-run cold (58 prints through 2026-10-21; 718 sessions). Date (`estimate`): IR events page lists nothing; last Q4 date was IR-announced 2026-01-14 for 01-28, so 01-20 may be a week early. Conviction proposals: none; declared intents: none (both checked). Adjacency: peers' January prints MSFT/GOOG 01-27, AMZN 01-28 are `estimate`; no new peer print since 10-29 re-read (not swept this session); AVGO 12-02 print result not re-read. Macro: FOMC 01-26/27 (`estimate`), blackout opens 01-16; no CPI/jobs surprise re-read. VIX 21.67 (12-04), up from 18.46 on 12-03 (+3.2 pts in a day), vs 16.68 on 10-21. Geopolitical/policy: none read touching META beyond the capex-financing note (JPMorgan, secondary). Event tape (`NEWS:`): 2027 capex consensus ~$210B vs JPMorgan $255B; META −0.8% vs QQQ −8.1% since 10-26; no implied move quotable. Beyond the horizon, nothing proposed. | — (stance set) | 2026-12-10 (critical, 21+d band: every 3d) |
+| 2026-12-10 | D-41 | **Deterministic screen (no Claude session).** Readings — META $651.17 (4.1% since last), VIX 20.7 (-0.9pt since last), band unchanged (critical:21+), 18 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-13 |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -169,3 +170,6 @@ in the row instead (#2946): it can never become due, so a calendar file for it i
 prose in a row is free. Close-out fills `## Outcome` below from re-run instrument data (cache busted
 first), never from memory. After that the assessment is closed; the doc reopens only to score a
 registered forward test whose `Score by` has arrived (`forward-test-due`).
+
+**Last assessed:** 2026-12-10
+<!-- probe-ref: {"symbols":{"META":651.17},"vix":20.73,"daysBand":"critical:21+","adjacentIds":["boj-decision-2027-01-22","fomc-blackout-start-2027-01-16","japan-cpi-2027-01-22","mlk-market-closure-2027-01-18","norway-gpfg-bond-expert-group-2027-01-25","opex-2027-01-15","tic-monthly-2027-01-19","treasury-10y-tips-2027-01-21","treasury-20y-bond-2027-01-20","treasury-2y-note-2027-01-25","treasury-coupon-announcement-2027-01-21","uk-cpi-2027-01-20","uk-gdp-monthly-2027-01-15","uk-labour-market-2027-01-19","uk-ppi-2027-01-20","uk-retail-sales-2027-01-22","vix-expiration-2027-01-20","wef-davos-annual-meeting-2027-01-18"],"adjacentStrongIds":[],"screenStreak":1} -->

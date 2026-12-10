@@ -138,6 +138,7 @@ an IR notice naming anything but 2027-02-04 (it is registered below as a forward
 | Date | Days out | New info / adjacency findings | Stance change | Next check due |
 |---|---|---|---|---|
 | 2026-12-07 | 52 | **Initial research.** Date read from EDGAR: Q4 prints run 14 weeks after Q3 (2024-02-01, 2025-02-06, 2026-02-05), so the likely print is **02-04**, not the 01-28 estimate. Instruments rerun on 87 prints: run-up p=0.84 (no edge), modern gap p10 −7.22% / p90 +12.22%, 8 of the last 12 gaps ≥4%. Q3 reaction day finalized: gap −4.61%, open→close +3.36%, close −1.41% vs QQQ −3.47%. Adjacency: no peer print since Q3; QQQ −9.8% from 10-28 with an AI-led VIX spike to 28.2 on 11-05, VIX now 21.67; no macro surprise read (not material this far out); no new adjacent event (all dated neighbours already tracked). Conviction proposals: none. Declared intents: none. Registered FT-amzn-2027-01-28-print-1 and -2. | New: initial stance (no positioning; flat across). | 2026-12-10 (critical band 21+: every 3 days) |
+| 2026-12-10 | D-49 | **Deterministic screen (no Claude session).** Readings — AMZN $257.55 (1.2% since last), VIX 20.7 (-0.9pt since last), band unchanged (critical:21+), 15 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-13 |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -152,3 +153,6 @@ in the row instead (#2946): it can never become due, so a calendar file for it i
 prose in a row is free. Close-out fills `## Outcome` below from re-run instrument data (cache busted
 first), never from memory. After that the assessment is closed; the doc reopens only to score a
 registered forward test whose `Score by` has arrived (`forward-test-due`).
+
+**Last assessed:** 2026-12-10
+<!-- probe-ref: {"symbols":{"AMZN":257.55},"vix":20.73,"daysBand":"critical:21+","adjacentIds":["boj-summary-of-opinions-2027-02-01","consumer-confidence-2027-01-26","fhfa-hpi-2027-01-26","fomc-2027-01-27","goog-2027-01-27-print","ism-manufacturing-2027-02-01","japan-cpi-tokyo-flash-2027-01-29","msft-2027-01-27-print","norway-gpfg-bond-expert-group-2027-01-25","sloos-2027-02-01","treasury-2y-frn-2027-01-27","treasury-2y-note-2027-01-25","treasury-5y-note-2027-01-26","treasury-7y-note-2027-01-28","treasury-borrowing-estimates-2027-02-01"],"adjacentStrongIds":[],"screenStreak":1} -->
