@@ -142,6 +142,7 @@ the print date (row 1) and the unplayed run-up window (row 2).
 | Date | Days out | New info / adjacency findings | Stance change | Next check due |
 |---|---|---|---|---|
 | 2026-12-07 | D-51 | **Initial research (`never-assessed`).** Readings — GOOG **$281.75**, VIX **21.67** (both 2026-12-04 close, Yahoo chart bars direct); band critical:21+; 14 adjacentIds, 0 confirmed high/critical strong. **Headline: the 2027-01-27 date is probably a week early and the G1 run-up control no longer passes.** Date: EDGAR Item 2.02 gaps 98/98/98 days → est. 2027-02-03; last Q4 announcement 2026-01-08; abc.xyz IR 403 (logged). **Peers** (12-04 closes): MSFT $450.00 (−3.6% on the day, −9.3% since 11-24), META $625.70, AMZN $254.52; MSFT/AMZN prints are on the calendar as estimates (01-27, 01-28). **Macro:** FOMC 2026-12-09 and Jan FOMC 2027-01-26/27 (estimate); VIX 18.46 → 21.67 on 12-04, cause not established. **Geopolitical/policy:** no GOOG-specific item; ad-tech already retired. **Beyond the horizon:** none named. Conviction proposals: none (`[]`); declared intents: none (`[]`). | New: stand aside; date-shift hypothesis and weakened run-up control recorded | 2026-12-10 |
+| 2026-12-10 | D-48 | **Deterministic screen (no Claude session).** Readings — GOOG $278.59 (-1.1% since last), VIX 20.7 (-0.9pt since last), band unchanged (critical:21+), 18 adjacent event(s) tracked, new in corridor since last pulse: `boj-summary-of-opinions-2027-02-01`, `sloos-2027-02-01`, `treasury-borrowing-estimates-2027-02-01`, `uk-retail-sales-2027-01-22` (recorded, not assessed). Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-13 |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -156,3 +157,6 @@ in the row instead (#2946): it can never become due, so a calendar file for it i
 prose in a row is free. Close-out fills `## Outcome` below from re-run instrument data (cache busted
 first), never from memory. After that the assessment is closed; the doc reopens only to score a
 registered forward test whose `Score by` has arrived (`forward-test-due`).
+
+**Last assessed:** 2026-12-10
+<!-- probe-ref: {"symbols":{"GOOG":278.59},"vix":20.73,"daysBand":"critical:21+","adjacentIds":["amzn-2027-01-28-print","boj-decision-2027-01-22","boj-summary-of-opinions-2027-02-01","consumer-confidence-2027-01-26","fhfa-hpi-2027-01-26","fomc-2027-01-27","ism-manufacturing-2027-02-01","japan-cpi-2027-01-22","japan-cpi-tokyo-flash-2027-01-29","msft-2027-01-27-print","norway-gpfg-bond-expert-group-2027-01-25","sloos-2027-02-01","treasury-2y-frn-2027-01-27","treasury-2y-note-2027-01-25","treasury-5y-note-2027-01-26","treasury-7y-note-2027-01-28","treasury-borrowing-estimates-2027-02-01","uk-retail-sales-2027-01-22"],"adjacentStrongIds":[],"screenStreak":1} -->
