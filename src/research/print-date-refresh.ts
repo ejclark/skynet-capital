@@ -21,8 +21,9 @@ import { isSession, nextSession } from "../domain/market-calendar.js";
  *     a later run that finds the same day does not confirm it on its own.
  *   - NEEDS IR — every company-dated answer the run does not turn into a confirmation (a move, a
  *     held move, a date too far off to be this print, a date already past, a window-end fill dated
- *     back once the source names next quarter: #9199) is reported by name and sets the `needs-ir`
- *     outcome, so no answer is dropped without a word.
+ *     back once the source names next quarter: #9199, or moved to the day Nasdaq's earnings-surprise
+ *     table says the company reported inside its window, once the date page names none: #9296) is
+ *     reported by name and sets the `needs-ir` outcome, so no answer is dropped without a word.
  *   - FILL — a playbook or campaign symbol with no print in the next ~100 days gets its next one
  *     estimated from cadence, on a session (#8252: the edition's census found AVGO and MRVL with
  *     no next row, because only playbook symbols were filled). An estimate only ever WIDENS a safety window and never opens an entry (the date
@@ -78,6 +79,32 @@ export function parseReportText(text: string): Announcement {
   return NO_DATE.test(text) ? { ok: true, confirmed: false } : { ok: false, confirmed: false };
 }
 
+/**
+ * The days a company has already reported, from Nasdaq's earnings-surprise table (#9296). Once a
+ * company reports, the earnings-date page above stops naming the print: it answers no date, or
+ * Zacks' next-quarter guess (MRVL and AVGO both read "no date" on 2026-12-10, after their 12-01 and
+ * 12-09 prints). The surprise table still lists each past quarter's `dateReported`, a print that
+ * happened, never a guess. `ok: false` = the source never answered, not "nothing reported".
+ */
+export interface Reported {
+  readonly ok: boolean;
+  readonly dates: readonly string[];
+}
+
+export type FetchReported = (symbol: string) => Promise<Reported>;
+
+/** The table's `dateReported` cells ("12/1/2026") as ISO days; a cell in any other shape is skipped. */
+export function parseSurpriseTable(rows: readonly { dateReported?: unknown }[]): string[] {
+  const dates: string[] = [];
+  for (const row of rows) {
+    const m =
+      typeof row.dateReported === "string" &&
+      row.dateReported.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+    if (m) dates.push(`${m[3]}-${m[1]?.padStart(2, "0")}-${m[2]?.padStart(2, "0")}`);
+  }
+  return dates;
+}
+
 /** A confirmation: the row as it is on file, and what it becomes. */
 export interface PrintUpdate {
   readonly from: EarningsPrint;
@@ -93,9 +120,11 @@ export interface NeedsIr {
    * `moved` — this run moved the row to it; `held` — the row already moved there once, so one
    * source is not enough to confirm it; `far` — too far off the estimate to be the same print;
    * `past` — the day has gone while the estimate's window has not; `behind` — a fill dated on its
-   * window's last day, the source naming next quarter, so it was dated back on its cadence day (#9199).
+   * window's last day, the source naming next quarter, so it was dated back on its cadence day (#9199);
+   * `reported` — such a fill the source gave no company date for, moved to the day the earnings-surprise
+   * table says the company reported inside its window (#9296).
    */
-  readonly why: "moved" | "held" | "far" | "past" | "behind";
+  readonly why: "moved" | "held" | "far" | "past" | "behind" | "reported";
 }
 
 export interface ConfirmResult {
@@ -188,6 +217,7 @@ export async function runConfirm(
   prints: readonly EarningsPrint[],
   today: string,
   fetchSymbol: FetchAnnouncement,
+  fetchReported?: FetchReported,
 ): Promise<ConfirmResult> {
   const checked = confirmCandidates(prints, today);
   const memo = new Map<string, Announcement>();
@@ -196,16 +226,50 @@ export async function runConfirm(
     memo.set(symbol, known);
     return known;
   };
+  const reportedMemo = new Map<string, Reported>();
+  const askReported = async (symbol: string, read: FetchReported): Promise<Reported> => {
+    const known = reportedMemo.get(symbol) ?? (await read(symbol));
+    reportedMemo.set(symbol, known);
+    return known;
+  };
 
   const updates: PrintUpdate[] = [];
   const needsIr: NeedsIr[] = [];
   for (const print of checked) {
     const said = await ask(print.symbol);
+    const span = printSpan(print);
+    // A WINDOW-END FILL THE SOURCE NAMES NO COMPANY DATE FOR (#9296). After a company reports,
+    // the earnings-date page answers no date or Zacks' next-quarter guess, never "expected*", so
+    // the #9199 correction below never saw MRVL's real 12-11 row. The surprise table's reported
+    // day inside the window is this print: move there, window kept, as the in-window move does.
+    // No report inside the window yet means the print may still be ahead: the row is left alone.
+    const cadence = bornPast(print);
+    if (said.ok && !said.confirmed && cadence && fetchReported) {
+      const reported = await askReported(print.symbol, fetchReported);
+      const day = reported.dates
+        .filter((d) => d >= span.start && d <= span.end && d <= today)
+        .sort()
+        .at(-1);
+      if (day) {
+        updates.push({
+          from: print,
+          to: {
+            symbol: print.symbol,
+            date: day,
+            status: "estimate",
+            source: `${print.source}${MOVE_NOTE}${day} the day the company reported (earnings-surprise table, api.nasdaq.com/api/company/${print.symbol}/earnings-surprise, checked ${today}) — inside this window, so moved there as an estimate, window kept, until an IR read`,
+            window: span,
+            ledgerId: printEventId(print),
+          },
+        });
+        needsIr.push({ print, said: day, why: "reported" });
+      }
+      continue;
+    }
     if (!(said.ok && said.confirmed && said.date)) continue;
     const hold = (why: NeedsIr["why"]): void => {
       needsIr.push({ print, said: said.date as string, why });
     };
-    const span = printSpan(print);
     // A FILL BORN PAST-DATED (#9199) carries a display date, its window's last day, that cadence
     // never chose, so the `past` and `far` rules below, measured from that date, refuse the two
     // answers that settle it. MRVL, 12-08: the 12-11 fill held both Nasdaq's 12-01 (past) and its
@@ -214,7 +278,6 @@ export async function runConfirm(
     //   - one past the window by more than a same-print miss is next quarter's, so this window's
     //     print is behind us: date it back on its cadence day (the reading before #8987, true here),
     //     keeping the window so S2 and the option blackout guard exactly as long as before.
-    const cadence = bornPast(print);
     const inWindow = said.date >= span.start && said.date <= span.end;
     if (cadence && !inWindow && daysUntil(at(print.date), said.date) > SAME_PRINT_DAYS) {
       updates.push({
@@ -275,10 +338,16 @@ export async function runConfirm(
   }
 
   const attempts = memo.size;
-  const failed = [...memo.entries()].filter(([, a]) => !a.ok).map(([symbol]) => symbol);
+  const unanswered = [...memo.entries()].filter(([, a]) => !a.ok).map(([symbol]) => symbol);
+  // A window-end fill whose surprise table could not be read went unchecked too (#9296): named, so
+  // a blocked table never passes for "not reported yet".
+  const tableUnread = [...reportedMemo.entries()]
+    .filter(([, r]) => !r.ok)
+    .map(([symbol]) => symbol);
+  const failed = [...new Set([...unanswered, ...tableUnread])];
   const failures = failed.length;
   const outcome =
-    attempts > 0 && failures === attempts
+    attempts > 0 && unanswered.length === attempts
       ? "unreachable"
       : needsIr.length > 0
         ? "needs-ir"
@@ -309,16 +378,16 @@ export interface FetchDeps {
 }
 
 /**
- * Nasdaq's earnings-date answer for one symbol. The endpoint wants browser-like headers, is flaky
- * under bursts (a run of ~8 rapid calls drew a 503), and can stall a connection without answering —
- * so every attempt carries a timeout, failures retry with backoff, and a persistent failure is
- * `ok: false`.
+ * One Nasdaq API answer's `data`, or `undefined` once every attempt failed. The endpoints want
+ * browser-like headers, are flaky under bursts (a run of ~8 rapid calls drew a 503), and can stall a
+ * connection without answering — so every attempt carries a timeout and failures retry with backoff.
+ * `what` names the read in the log ("MRVL", "MRVL earnings-surprise").
  */
-export async function fetchEarningsDate(symbol: string, deps: FetchDeps): Promise<Announcement> {
+async function nasdaqData(url: string, what: string, deps: FetchDeps): Promise<unknown> {
   const { log } = deps;
   for (let attempt = 1; attempt <= 3; attempt++) {
     try {
-      const res = await deps.fetch(`https://api.nasdaq.com/api/analyst/${symbol}/earnings-date`, {
+      const res = await deps.fetch(url, {
         signal: AbortSignal.timeout(deps.timeoutMs ?? FETCH_TIMEOUT_MS),
         headers: {
           "User-Agent": "Mozilla/5.0 (compatible; skynet-capital research)",
@@ -329,7 +398,7 @@ export async function fetchEarningsDate(symbol: string, deps: FetchDeps): Promis
       });
       if (!res.ok) throw new Error(`${res.status} ${res.statusText}`);
       const body = (await res.json()) as {
-        data?: { reportText?: string | null } | null;
+        data?: unknown;
         status?: { rCode?: number; bCodeMessage?: unknown } | null;
       };
       // Nasdaq reports its errors as HTTP 200 with `data: null` and the code in `status.rCode`
@@ -340,19 +409,49 @@ export async function fetchEarningsDate(symbol: string, deps: FetchDeps): Promis
           `answered 200 with rCode ${rCode} ${JSON.stringify(body.status?.bCodeMessage ?? null)}`,
         );
       await deps.sleep(300); // polite between successful calls too
-      const said = parseReportText(body.data.reportText ?? "");
-      if (!said.ok)
-        log(
-          `[confirm-print-dates] ${symbol}: reportText not in any wording we read — "${(body.data.reportText ?? "").slice(0, 160)}"`,
-        );
-      return said;
+      return body.data;
     } catch (error) {
-      log(`[confirm-print-dates] ${symbol} attempt ${attempt} failed: ${error}`);
+      log(`[confirm-print-dates] ${what} attempt ${attempt} failed: ${error}`);
       if (attempt < 3) await deps.sleep(attempt * 1000);
     }
   }
-  log(`[confirm-print-dates] ${symbol}: giving up after 3 attempts.`);
-  return { ok: false, confirmed: false };
+  log(`[confirm-print-dates] ${what}: giving up after 3 attempts.`);
+  return undefined;
+}
+
+/** Nasdaq's earnings-date answer for one symbol; a persistent failure is `ok: false`. */
+export async function fetchEarningsDate(symbol: string, deps: FetchDeps): Promise<Announcement> {
+  const data = (await nasdaqData(
+    `https://api.nasdaq.com/api/analyst/${symbol}/earnings-date`,
+    symbol,
+    deps,
+  )) as { reportText?: string | null } | undefined;
+  if (!data) return { ok: false, confirmed: false };
+  const said = parseReportText(data.reportText ?? "");
+  if (!said.ok)
+    deps.log(
+      `[confirm-print-dates] ${symbol}: reportText not in any wording we read — "${(data.reportText ?? "").slice(0, 160)}"`,
+    );
+  return said;
+}
+
+/**
+ * The days one symbol reported, from Nasdaq's earnings-surprise table (#9296). A table with no rows
+ * array is not one we can read: `ok: false`, never "nothing reported".
+ */
+export async function fetchReportedDates(symbol: string, deps: FetchDeps): Promise<Reported> {
+  const data = (await nasdaqData(
+    `https://api.nasdaq.com/api/company/${symbol}/earnings-surprise`,
+    `${symbol} earnings-surprise`,
+    deps,
+  )) as { earningsSurpriseTable?: { rows?: unknown } | null } | undefined;
+  const rows = data?.earningsSurpriseTable?.rows;
+  if (!Array.isArray(rows)) {
+    if (data)
+      deps.log(`[confirm-print-dates] ${symbol}: earnings-surprise table has no rows we read.`);
+    return { ok: false, dates: [] };
+  }
+  return { ok: true, dates: parseSurpriseTable(rows) };
 }
 
 /**

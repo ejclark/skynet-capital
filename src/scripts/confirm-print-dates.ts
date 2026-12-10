@@ -14,7 +14,9 @@
  * It only ever edits a checked-in, reviewed table — never credentials, never an order — and its
  * output ships as an ordinary auto-merge-on-green PR, like any other plumbing change.
  *
- * SOURCE: api.nasdaq.com/api/analyst/<SYM>/earnings-date, one request per candidate symbol. It
+ * SOURCE: api.nasdaq.com/api/analyst/<SYM>/earnings-date, one request per candidate symbol, plus
+ * api.nasdaq.com/api/company/<SYM>/earnings-surprise for a fill dated on its window's last day that
+ * the first names no company date for (#9296: after a print, it names none). It
  * replaced the by-date calendar (api/calendar/earnings), which lists confirmed dates and Zacks'
  * guesses alike — so on 2026-10-19 it would have "confirmed" NVDA's and CRWV's estimates. Wants
  * browser-like headers (verified live 2026-08-12; Node's fetch answered 200 on 2026-10-19).
@@ -36,6 +38,7 @@ import { G1_GOOG, S1_NVDA } from "../playbooks/registry.js";
 import {
   cadenceFills,
   fetchEarningsDate,
+  fetchReportedDates,
   type NeedsIr,
   refreshExitCode,
   rewriteCalendar,
@@ -58,8 +61,12 @@ async function main(): Promise<void> {
   const today = new Date().toISOString().slice(0, 10);
   const log = (line: string): void => console.log(`[confirm-print-dates] ${line}`);
 
-  const result = await runConfirm(UPCOMING_PRINTS, today, (symbol) =>
-    fetchEarningsDate(symbol, { fetch, sleep, log: (line) => console.warn(line) }),
+  const deps = { fetch, sleep, log: (line: string) => console.warn(line) };
+  const result = await runConfirm(
+    UPCOMING_PRINTS,
+    today,
+    (symbol) => fetchEarningsDate(symbol, deps),
+    (symbol) => fetchReportedDates(symbol, deps),
   );
   log(
     result.checked.length === 0
@@ -123,6 +130,8 @@ const NEEDS_IR_WORDS: Record<NeedsIr["why"], (said: string) => string> = {
     `the company's date ${said} has passed while the estimate's window is still open; left alone. Read IR.`,
   behind: (said) =>
     `the company's date is ${said}, next quarter's, so this window's print is behind us; dated back on its cadence day, window kept. An IR read dates it.`,
+  reported: (said) =>
+    `the source named no company date, but its earnings-surprise table says the company reported ${said}, inside this window; moved there as an estimate, window kept. An IR read confirms it.`,
 };
 
 /** The last line a job reads: the outcome word, and the exit code that goes with it. */
