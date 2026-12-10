@@ -50,13 +50,14 @@ const expiry = (day: string, n: number): AlpacaAccountActivity => ({
 
 type Reader = Pick<AlpacaOptionsClient, "readOptionLifecycleActivitiesAfter">;
 
-/** Pages the way Alpaca documents `direction=asc`: oldest first, starting just past `afterId`. */
+/** Pages the way Alpaca documents `direction=asc`: oldest first, starting just past `afterId`.
+ *  Reads `all` on every call, so a spec can land new activity between passes. */
 function ascendingBroker(all: readonly AlpacaAccountActivity[], pageSize = 100) {
   const asked: (string | undefined)[] = [];
-  const sorted = [...all].sort((a, b) => (a.id < b.id ? -1 : 1));
   const reader: Reader = {
     readOptionLifecycleActivitiesAfter: (afterId) => {
       asked.push(afterId);
+      const sorted = [...all].sort((a, b) => (a.id < b.id ? -1 : 1));
       const start = afterId === undefined ? 0 : sorted.findIndex((a) => a.id > afterId);
       const rows = start < 0 ? [] : sorted.slice(start, start + pageSize);
       return Promise.resolve({ ok: true, rows });
@@ -157,7 +158,7 @@ describe("the dashboard's option expiry/assignment sweep", () => {
     ]);
   });
 
-  it("resumes from the newest report the ledger holds — across a restart, never from the start", async () => {
+  it("re-reads from the start once after a restart, then resumes from the newest report held", async () => {
     const before = new JsonlActivityStore(dir);
     await before.record(soldPut);
     const held = [expiry("2026-10-16", 1), expiry("2026-10-30", 2)];
@@ -175,28 +176,109 @@ describe("the dashboard's option expiry/assignment sweep", () => {
     await pass();
     await pass();
 
-    expect(broker.asked).toEqual([held[1]?.id, fresh.id]);
+    await pass();
+
+    // The boot pass pages all of it (one short page); the passes after resume from the newest.
+    expect(broker.asked).toEqual([undefined, fresh.id, fresh.id]);
     const ids = (await restarted.list("sauron")).map((r) => r.orderId);
     expect(ids.filter((id) => id === `lifecycle:${fresh.id}`)).toHaveLength(1);
+  });
+
+  it("re-reads history once per boot, so a row an older parser refused heals after the cursor passed it (#9297)", async () => {
+    // A credit put vertical that expired 2026-11-20. Before #9247 the parser refused the bought
+    // leg's OPEXP (qty "-1") and journaled only the written leg's, whose id sorts after it, so the
+    // cursor already sits past the refused row when the fixed parser deploys.
+    const SHORT = "SPY261120P00500000";
+    const LONG = "SPY261120P00490000";
+    const leg = (orderId: string, symbol: string, side: "buy" | "sell", price: number) =>
+      ({
+        ...soldPut,
+        orderId,
+        symbol,
+        side,
+        price,
+        at: "2026-11-03T15:00:00Z",
+      }) satisfies TradeActivityRecord;
+    const longExpiry: AlpacaAccountActivity = {
+      id: activityId("2026-11-20", 1),
+      activity_type: "OPEXP",
+      symbol: LONG,
+      qty: "-1",
+      date: "2026-11-20",
+    };
+    const shortExpiry: AlpacaAccountActivity = {
+      id: activityId("2026-11-20", 2),
+      activity_type: "OPEXP",
+      symbol: SHORT,
+      qty: "1",
+      date: "2026-11-20",
+    };
+    const before = new JsonlActivityStore(dir);
+    await before.record(leg("short-leg", SHORT, "sell", 8));
+    await before.record(leg("long-leg", LONG, "buy", 3));
+    // What the old parser's sweep left on the volume: the short leg's report only.
+    const parentBroker = ascendingBroker([shortExpiry]);
+    await lifecycleSweepPass(depsFor(before, { sauron: parentBroker.reader }))();
+
+    const broker = ascendingBroker([longExpiry, shortExpiry]);
+    const restarted = new JsonlActivityStore(dir); // the deploy that ships the fixed parser
+    const pass = lifecycleSweepPass(depsFor(restarted, { sauron: broker.reader }));
+    await pass();
+    await pass();
+
+    const snapshot = {
+      id: "sauron",
+      displayName: "Sauron",
+      kind: "bot" as const,
+      cash: 0,
+      equity: 0,
+      positions: [],
+      activity: [],
+    };
+    const ledger = deskLedger(snapshot, await restarted.list("sauron"));
+    expect(ledger.open).toEqual([]);
+    expect(ledger.trips.reduce((sum, t) => sum + t.realized, 0)).toBe(500);
+    // The boot pass reads from the account's first report; the pass after resumes from the newest.
+    expect(broker.asked).toEqual([undefined, shortExpiry.id]);
   });
 
   it("finishes a burst longer than one page on the passes after it, skipping none", async () => {
     const store = new InMemoryActivityStore();
     const burst = Array.from({ length: 150 }, (_, n) => expiry("2026-11-06", n));
-    const { asked, reader } = ascendingBroker(burst);
+    const history: AlpacaAccountActivity[] = [];
+    const { asked, reader } = ascendingBroker(history);
     const { lines, logger } = capture();
     const pass = lifecycleSweepPass(depsFor(store, { sauron: reader }, { logger }));
 
+    await pass(); // the boot pass, over an account with nothing yet
+    history.push(...burst); // then a burst lands between passes
     await pass();
     await pass();
     await pass();
 
-    expect(asked).toEqual([undefined, burst[99]?.id, burst[149]?.id]);
+    expect(asked).toEqual([undefined, undefined, burst[99]?.id, burst[149]?.id]);
     expect(new Set((await store.list("sauron")).map((r) => r.orderId)).size).toBe(150);
     expect(lines).toEqual([
       "log [activity] sauron: banked 100 expiry/assignment report(s)",
       "log [activity] sauron: banked 50 expiry/assignment report(s)",
     ]);
+  });
+
+  it("pages the whole of a history longer than one page on the boot pass, banking none twice", async () => {
+    const store = new InMemoryActivityStore();
+    const burst = Array.from({ length: 150 }, (_, n) => expiry("2026-11-06", n));
+    const first = ascendingBroker(burst);
+    await lifecycleSweepPass(depsFor(store, { sauron: first.reader }))();
+    expect(first.asked).toEqual([undefined, burst[99]?.id]);
+
+    const again = ascendingBroker(burst);
+    const onAppended: string[] = [];
+    await lifecycleSweepPass(
+      depsFor(store, { sauron: again.reader }, { onAppended: (id) => onAppended.push(id) }),
+    )(); // the next boot reads it all again and finds nothing new
+    expect(again.asked).toEqual([undefined, burst[99]?.id]);
+    expect(await store.list("sauron")).toHaveLength(150);
+    expect(onAppended).toEqual([]);
   });
 
   it("adds nothing when the broker hands back a page the ledger already holds", async () => {
