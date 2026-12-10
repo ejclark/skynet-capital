@@ -435,3 +435,64 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-09
 <!-- probe-ref: {"symbols":{},"vix":21.83,"daysBand":"low:0+","adjacentIds":["avgo-2026-12-09-print","boe-dmp-2026-12-04","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[{"url":"https://www.atlantafed.org/-/media/Project/Atlanta/FRBA/Documents/cqer/researchcq/gdpnow/GDPTrackingModelDataAndForecasts.xlsx","status":"404","at":"2026-12-02"},{"url":"https://www.atlantafed.org/-/media/Documents/cqer/researchcq/gdpnow/GDPNowcastDataReleaseDates.xlsx","status":"404","at":"2026-12-02"}]} -->
+
+## Outcome
+
+**Close-out (2026-12-10, D+1).** `symbols: []` by design, so neither `earnings-cycle` nor `intraday-edges`
+applies (no cache to bust). The re-run data is the Atlanta Fed workbook, re-downloaded today from the
+path the GDPNow page now links (`.../research-and-data/data/gdpnow/`, HTTP 200; the old `cqer/researchcq`
+paths still 404), and Nasdaq's quote API for ITB. Nothing is scored from memory.
+
+**Verdict: the nowcast leg held on its own line and failed in its registered form; the tape leg failed.**
+No position existed, so nothing was lost. The date held (NAR's own, 10:00 ET, 12-09).
+
+| | Registered | Result | Verdict |
+|---|---|---|---|
+| FT-1 Q4 residential Δ under 0.10pp | 82.1% base rate | **−0.0981pp** (−0.2711 → −0.3691) | **pass**, by 0.0019pp |
+| FT-2 \|Δ inventories\| larger than \|Δ residential\| | class medians 0.0639 vs 0.0376pp | **0.0084pp vs 0.0981pp** | **kill** |
+| FT-3 ITB 10:00–11:00 share under 28.7% | decision-day p75 25.8% | **at least 45.1%** (bound) | **kill** |
+
+### The nowcast: the vintage did what Leg 2 said, not what FT-2 said
+
+The 12-09 vintage (`Contributions` tab, Q4-2026) reads "Wholesale trade, Existing-home sales":
+
+| Vintage | GDP | Residential | Inventories | PCE | Net exports |
+|---|---|---|---|---|---|
+| 12-08 (International trade) | 1.6079 | −0.2711 | +0.4414 | 1.6824 | −2.3302 |
+| **12-09** | **1.5080** | **−0.3691** | **+0.4498** | 1.6735 | −2.3273 |
+| Δ | −0.0999 | **−0.0981** | **+0.0084** | −0.0089 | +0.0029 |
+
+The headline move is almost all residential. That is Leg 2's wiring (existing-home sales feed only the
+brokerage-commissions leaf) and it fits the class: residential moved 2.6x the 0.0376pp EHS median and
+the headline 2.2x its 0.0445pp, while inventories moved far less than the wholesale class median
+(0.0639pp). So the orthogonality claim stands in direction, and FT-2 fails on its operational form
+because the wholesale half was quiet, not because the EHS half touched inventories. Kill switch 1
+(residential ≥0.30pp) is **not** met (0.098); kill switch 2 (inventories ≥0.10pp with residential
+<0.01pp) is **not** met. The sign is negative: the nowcast read November closings as weaker. NAR's
+November print itself was **not read** (no result was indexed at close-out), so what printed is open.
+
+### The tape: ITB's 10:00 hour was not compressed
+
+Nasdaq's intraday chart for ITB holds 411 prints for 12-09 but ends at **13:43 ET** and thins after
+11:00, so the full 09:30–16:00 range cannot be measured and the 14:00 decision is not in it. What it does
+show: ITB opened **92.16** and the 10:00–11:00 hour held 60 one-minute prints spanning **94.625 / 92.80
+(1.825)**, about +1.4% from 93.16 to 94.54. Nasdaq's summary gave the day's high/low as **95.6722 /
+91.6265 (4.0457)** at 19:04 ET, which bounds the regular session from above, so the hour's share is
+**at least 45.1%** against the 28.7% line and the 35.8% ordinary-day median. The claim that a homebuilder
+ETF's 10:00 hour is the quiet part of a decision day fails on this date. The cause is not established:
+the EHS print was not read, and a move in that hour is what a surprise would look like; Leg 4's daily
+inertness (122 days) is not overturned by one session. Not void: the FOMC date held per its ledger, and
+a web search found no 10:00-hour headline (it found nothing on 12-09 at all). **Not retried:** Yahoo
+returned 429, stooq a JS challenge, CBOE's VIX CSV a redirect; VIX and SPY 12-09 closes are unrecorded.
+
+### Receipts and what this teaches
+
+- **Kill list:** `-2` and `-3` go to [`multi-symbol-sweep.md`](../multi-symbol-sweep.md).
+- **Source drift:** the Atlanta Fed moved both workbooks; the 404s logged in this ledger's probe-refs
+  from 11-09 to 12-09 were a stale path, not an outage. The live link is on the GDPNow page.
+- **Loop census:** the manual step this lane still did is finding where a blocked source moved to;
+  a script that reads the page's `.xlsx` hrefs would remove it.
+- **Declared intents and conviction proposals:** both print `[]`. Adjacent proposals filed earlier stand.
+
+**Last assessed:** 2026-12-10
+<!-- probe-ref: {"symbols":{},"vix":21.83,"daysBand":"low:0+","adjacentIds":["cpi-2026-12-10","fomc-2026-12-09","g20-sherpa-iv-miami-2026-12-10","japan-cgpi-2026-12-10","mts-november-2026-12-10","qss-q3-2026-12-10","treasury-30y-bond-2026-12-10","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09"],"screenStreak":0,"blocked":[{"url":"https://query1.finance.yahoo.com/v8/finance/chart/ITB","status":"429","at":"2026-12-10"},{"url":"https://stooq.com/q/d/l/?s=itb.us&i=d","status":"JS challenge","at":"2026-12-10"},{"url":"https://cdn.cboe.com/api/global/us_indices/daily_prices/VIX_History.csv","status":"307","at":"2026-12-10"}]} -->
