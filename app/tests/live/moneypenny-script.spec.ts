@@ -608,6 +608,31 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(true);
   });
 
+  // #9303: a describing word between "the" and "wish" ("the last wish", "the dark mode wish"), or a
+  // count in front of it ("both wishes", "two wishes"), still names a wish already sent. With live
+  // chat off each opened a filing, and the member's next line, whatever it said, was filed as one.
+  it.each([
+    "what happened to the last wish I sent?",
+    "any update on the dark mode wish I sent?",
+    "any progress on the two wishes I sent?",
+    "what happened to both wishes I sent?",
+    "what's the status of the last wish I made?",
+    "where are any wishes we sent?",
+  ])("%s → a check, and the next line files nothing (#9303)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    expect(routeNote(note, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    expect(routeNote("never mind", "idle").kind).not.toBe("file");
+  });
+
+  // …while "I wish" stays the verb, even with words in front of it: a new wish, into the question.
+  it.each([
+    "the one thing I wish you made easier is the status of each order",
+    "the last thing we wish you sent is an update on every fill",
+  ])("%s → still a new wish (#9303)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
   it("opening a filing on an issue is never a check, contraction and all", () => {
     expect(isStatusCheck("I'd like to add something to issue #12 — any update on it?")).toBe(false);
   });

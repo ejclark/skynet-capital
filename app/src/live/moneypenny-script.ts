@@ -242,10 +242,14 @@ const WORD = "[\\w'&/-]+";
 /** A day the member says they filed it on (#9256 widened #9195's yesterday and today). */
 const DAY =
   "(?:yesterday|today|tonight|last\\s+(?:night|week|month)|this\\s+(?:morning|week)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)";
-/** A filing noun followed by who sent it ("the wish you made"). "wish" counts only right after
- *  "the", "that", "my" and the like: in "I wish you gave me…" (the Journal composer's own stem)
- *  it is the verb, and the line is a new wish (#9255). */
-const SENT_FILING = `(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|(?<=\\b(?:the|this|that|these|those|a|one|my|our|your)\\s+)wish(?:es)?)`;
+/** A filing noun followed by who sent it ("the wish you made"). "wish" counts only after "the",
+ *  "that", "my", a count and the like: in "I wish you gave me…" (the Journal composer's own stem)
+ *  it is the verb, and the line is a new wish (#9255). Up to two describing words may sit between
+ *  ("the last wish", "the dark mode wish", #9303), but never "I", "we" or "you": in "the one thing
+ *  I wish you made…" the verb is back. */
+const WISH_DET =
+  "(?:the|this|that|these|those|a|one|my|our|your|both|each|every|any|all|some|two|three|four|five|\\d+)";
+const SENT_FILING = `(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|(?<=\\b${WISH_DET}\\s+(?:(?!(?:i|we|you|they)\\s)${WORD}\\s+){0,2})wish(?:es)?)`;
 /** The member (or Moneypenny, "you") having sent it: "I've just filed", "we had raised". */
 const SENT_IT =
   "(?:'ve|'d|\\s+have|\\s+had)?\\s+(?:just\\s+|already\\s+)?(?:filed|sent|submitted|reported|raised|requested|logged|opened|left|gave";
