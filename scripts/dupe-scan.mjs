@@ -63,6 +63,10 @@ const SCOPES = {
       // reactions) — same name, five different state types, no shared body; a shared one would
       // couple unrelated stores or need a cast.
       "EMPTY",
+      // `rowOf` is each view's private builder for its own row type — a Store pair-table row, a bots
+      // roster row, a fit-finder row, a GitHub issue row for the owner queue, an upcoming-event row —
+      // five different inputs and outputs, no shared body; a shared generic would couple unrelated views.
+      "rowOf",
     ]),
   },
   app: {
