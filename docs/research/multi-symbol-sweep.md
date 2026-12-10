@@ -268,6 +268,17 @@ robust, alpha fragile — is the finding.
   October table's dollar rounding. Do not cite a "November revises colder" direction off two winters; weather revisions follow the month's own forecast, not the calendar. The magnitude claim
   (FT-3: no fuel moves more than 5%, no year-on-year sign flips) **passed** on the same edition (largest move heating oil **+3.0%**).
 
+- **"A STEO released on an FOMC day-1 leaves the noon hour inside each name's all-days p90" (FT-eia-steo-2026-12-08-2)** — added 2026-12-10 from the
+  [eia-steo-2026-12-08 close-out](events/eia-steo-2026-12-08.md). Registered at n=2 with p90s from a 2y hourly sample (NVDA 0.92%, MSFT 0.52%, SPY 0.36%) and
+  **failed on its first out-of-sample day**: 12:00–13:00 ET read NVDA **+1.21%**, MSFT **+0.56%** (+0.63% on the 12:30 bar), SPY +0.24%. The release's own 12:00–12:15
+  was flat (NVDA +0.25%, MSFT +0.11%, CL=F +0.07%), so the breach is not the STEO, and a 60-session 5m sample puts the same hour at the 76th–90th percentile of its own
+  distribution at VIX 15–36. Do not register a fixed p90 hour-test off a calm-regime sample for a VIX-20+ week; use a vol-conditioned threshold, and score the release quarter-hour on its own.
+
+- **"National 2027 electricity consumption stays at or above the August edition's 4,391 bkWh" (FT-eia-steo-2026-12-08-4)** — added 2026-12-10 from the
+  [eia-steo-2026-12-08 close-out](events/eia-steo-2026-12-08.md). The December Table 7a reads **4,368** (Sep 4,349, Oct 4,356) after EIA rebased history up (2025 4,195 → 4,216, 2026 4,288 → 4,311);
+  2027 growth over 2026 fell to +1.3% from +1.6% and Texas generation growth to +1.3% from +3.4%, with no data-center cause cited. Do not use an earlier edition's absolute level as a floor
+  for a later edition's number; revisions move the base, so test growth over the same edition's prior year.
+
 - **"An M3-2 update the Atlanta Fed lists as internal-only leaves no observable GDPNow vintage" (FT-m3-full-report-2026-11-03-1)** — added 2026-11-09 from the
   [m3-full-report-2026-11-03 close-out](events/m3-full-report-2026-11-03.md). The workbook's current-quarter tabs carry an **11-03** column ("M3-2 Manufacturing (Full report)", GDPNow 3.7383 to 3.7213),
   and `ContribArchives` already holds vintages on the 2026-06-03, 07-02, 09-02 and 10-02 internal dates. Do not infer "no vintage" from `InternalUpdates`; read the vintage tabs. The registered cell,
