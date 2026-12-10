@@ -335,3 +335,50 @@ never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-09
 <!-- probe-ref: {"symbols":{},"vix":21.83,"daysBand":"low:0+","adjacentIds":["avgo-2026-12-09-print","boe-dmp-2026-12-04","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0} -->
+
+## Outcome
+
+*Close-out, **2026-12-10** (D+1, inside `closeOutWithinDays: 6`). Data is **re-run instrument data**
+(both instrument caches busted first; Yahoo daily and hourly bars, plus the ECB pages fetched direct
+today, HTTP 200). Never memory of the tape. The run started at 00:03 UTC on 12-10.*
+
+**Verdict: no verdict yet, by design. The event itself held; its one forward test cannot be scored
+today and is left `_open_` on purpose.** The quiet period was an `estimate`-dated calendar marker
+(no primary source publishes the start date; the lane never self-confirms it) and its dates held. The
+only prediction it carries is a **seven-session** window (12-09 to 12-15), of which one session has
+traded.
+
+### 1. Dates and clauses: all hold (kill switches clear)
+- **Window kill: clear.** The Guiding Principles page still reads "seven days prior to each scheduled
+  monetary policy meeting of the Governing Council", and the `mgcgc` calendar still lists Day 1
+  **16/12/2026**, so the clause runs **12-09 to 12-15**.
+- **Base-rate kill: clear.** ECB meeting not moved. The Fed's Dec 8-9 meeting took place on its date.
+- **Content kill, channel kill:** no new reading today beyond the 12-09 row; the channel kill needs a
+  session above 2% inside the window, and the one session so far is nowhere near that (below).
+
+### 2. FT-ecb-quiet-period-start-2026-12-09-1: not scoreable, left open
+- **Why it cannot be scored.** The prediction is the mean close-to-close absolute return of
+  `^STOXX50E` over **12-09 to 12-15**, above the 0.75% baseline. The daily-bar series stops at the
+  **12-08** close (6173.87): the 12-09 bar has a null close on Yahoo at run time. Six of seven window
+  sessions have not happened. A score on one session is falsification.
+- **Provisional reading, not a score.** The last hourly print on 12-09 was **6210.30** at 16:30 UTC,
+  **+0.59%** on the 12-08 close. That is one session, unofficial, below the 0.75% baseline, and says
+  nothing about the other six. Same day: `^VIX` closed **20.73** (21.83 on 12-08), EUR/USD **1.0866**.
+- **Door back in.** Score-by is **2026-12-16**, beyond this event's close-out window, so it is listed in
+  `forwardTestsBeyondWindow`. Writing `unscoreable` here would end the re-dispatch for good and lose a
+  test whose data will exist six days from now, so the row stays `_open_`. With `## Outcome` now
+  written, the scanner goes quiet and re-opens this event as `forward-test-due` once the score-by
+  date arrives. That session scores the row from re-run bars and writes the verdict.
+- **Standing caveats carried unchanged.** The prior runs against the prediction (9 of the sibling's 13
+  windows came in below baseline); the regime was already elevated at the last pulse (trailing-20 mean
+  absolute return 1.18% against a 0.757% baseline), so a pass would read as regime, not content. The
+  registered row is untouched.
+
+### 3. Loop census (what a person still had to do)
+Sense and verify were automatic: the scan dispatched the close-out and the scanner holds it for
+forward-test dates. The step still manual is **deciding** whether to write `unscoreable` or leave
+`_open_` for a row that scores six days after the window closes. The doc gives both readings; the
+`forward-test-due` door makes leaving it open the cheaper, loss-free one.
+
+**Last assessed:** 2026-12-10
+<!-- probe-ref: {"symbols":{},"vix":20.73,"daysBand":"low:0+","adjacentIds":["avgo-2026-12-09-print","boe-dmp-2026-12-04","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0} -->
