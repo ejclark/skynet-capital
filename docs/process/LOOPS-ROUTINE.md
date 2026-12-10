@@ -99,6 +99,35 @@ would have missed a loop.
      '.[] | select(.head.ref | startswith("refactor/governed-cycle-")) | .number'`. A number → keep
      `governor skipped (open #N)` for step 8 and dispatch nothing. Yesterday's cycle still in CI is
      open work, and today's reps would only collide with it.
+   - **A cycle still running → skip.** A running cycle has no PR yet (#9251). Its reps push their
+     own branches, the cycle branch is pushed between waves, and the PR opens only after the last
+     wave (`.claude/skills/governor/SKILL.md` step 2). The chore's WIP and collision checks read
+     open PRs only, so they cannot see it either. So read the pushed branches:
+
+     ```bash
+     git fetch -q --prune origin '+refs/heads/main:refs/remotes/origin/main' \
+       '+refs/heads/refactor/governed-cycle-*:refs/remotes/origin/refactor/governed-cycle-*' \
+       '+refs/heads/refactor/decompose-*:refs/remotes/origin/refactor/decompose-*' \
+       '+refs/heads/refactor/dedupe-*:refs/remotes/origin/refactor/dedupe-*' \
+       '+refs/heads/refactor/bury-*:refs/remotes/origin/refactor/bury-*' \
+       '+refs/heads/test/backfill-*:refs/remotes/origin/test/backfill-*'
+     { git log -1 origin/main --grep='^refactor: governed cycle' --format='%ct landed'
+       git for-each-ref --format='%(committerdate:unix) %(refname:lstrip=3)' \
+         'refs/remotes/origin/refactor/governed-cycle-*' 'refs/remotes/origin/refactor/decompose-*' \
+         'refs/remotes/origin/refactor/dedupe-*' 'refs/remotes/origin/refactor/bury-*' \
+         'refs/remotes/origin/test/backfill-*'
+     } | awk -v now="$(date +%s)" '$2 == "landed" { last = $1; next }
+       $1 > last && $1 > now - 10800 { print $2 }'
+     ```
+
+     A branch printed → keep `governor skipped (running <branch>)` for step 8 (the first one
+     printed) and dispatch nothing. A branch counts only when its head is newer than the last
+     governed cycle on main **and** under 3 hours old. Rep branches stay on origin after their cycle
+     lands, because `delete_branch_on_merge` removes only the PR head. On 2026-12-10 there were 147
+     of them, so counting every one would skip every day. The reps of a landed cycle were all
+     committed before its squash merge, so they drop out. Three hours is twice the 45–90 minute
+     cycle, so a cycle that died with no PR stops blocking by the next day's run. The fetch is git,
+     not REST, and takes under a second.
    - **Every eye clean → skip.** Run `node scripts/arch-scan.mjs --candidate`, `node
      scripts/dupe-scan.mjs --candidate`, `node scripts/dead-scan.mjs --candidate` and `node
      scripts/spec-gap-scan.mjs --candidate`. All four `candidate` null (or absent) → keep `governor
@@ -108,13 +137,16 @@ would have missed a loop.
      `docs/grind/governor.instructions.md` (its price line prints and it launches), then one
      `refactor/governed-cycle-<n>` branch and one PR opened with `scripts/ship.sh open`, a ledger row
      per rep in the shape of #9028 and #9050. `<n>` is one more than the highest number in
-     `git log origin/main --grep='^refactor: governed cycle' --format=%s`. At `conserve`, dispatch
+     `git log origin/main --grep='^refactor: governed cycle' --format=%s` and in the cycle branches
+     already on origin, `git for-each-ref --format='%(refname:lstrip=3)'
+     'refs/remotes/origin/refactor/governed-cycle-*'` (fetched by the guard above). A cycle that
+     opened no PR leaves its branch behind, and a second push to that name is refused. At `conserve`, dispatch
      only the first coach in the order and name the rest as deferred. At `surge`, the skill's waves
      apply.
    - **A rep that fails verify or push is left out of the cycle PR and is not retried in this run.**
      It is named in step 8 as `failed <drill>` and the next day's cycle starts from a fresh `main`.
      Nothing parks, and nothing asks Eric. A cycle where every rep skipped or failed opens no PR.
-   - Keep `governor <clean|skipped (open #N)|opened #N, R reps>[, failed <drill>, …][, deferred
+   - Keep `governor <clean|skipped (open #N)|skipped (running <branch>)|opened #N, R reps>[, failed <drill>, …][, deferred
      <drill>, …]` for step 8.
 8. **Report in one line.** `loops: audit <due|not due>[, filed N bugs, M proposals] · flip <due|not
    due>[, readied N of M] · platter <clean|rebuilt #N → #M>[, adopted N][, skipped #N (<reason>); …] ·
