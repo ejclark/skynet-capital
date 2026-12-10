@@ -100,6 +100,7 @@ Q3 FY2026 (company release 2026-08-18, read direct): net signed contracts **2,50
 | Date | Days out | New info / adjacency findings | Stance change | Next check due |
 |---|---|---|---|---|
 | 2026-12-03 | D-4 | **Initial research. Canonical file written from the single proposal for this id (`from-lennar-q4-fy2026-2026-12-16`); `estimate → confirmed` on the company's own 2026-11-10 `IR:` release read direct.** Instruments re-run after cache bust (89 prints, n=15 modern). Gap: **9 up of 15, mean +0.21%, t 0.20**; mean \|gap\| **3.28%** vs 0.88% ordinary; \|gap\|>\|session\| **10/15**; TOL−ITB residual \|·\|>1pp **12/15**; D-20 run-up excess −1.66%, P=0.80. Q3: contracts 2,508 (+5%), adj GM 25.6%, EPS $2.97. Q4 guide: deliveries 3,450–3,550, GM 26.0%; Q4 FY25 contracts 2,598. **Adjacency:** peer DHI gapped −0.70% (10-29); LEN reports 12-16 (confirmed, on calendar); KBH unpublished. Macro: FOMC 12-09 and CPI 12-10 follow; VIX 19.26 → 18.38. Corridor 40 events, 5 strong (ism-services, jobs, spcx-lockup 12-08, fomc, cpi). No dated TOL news found. Conviction proposals: none; declared intents: none. Three forward tests registered. | — (initial research; stand aside on every horizon) | 2026-12-10 (close-out) |
+| 2026-12-10 | D+3 | **Close-out.** Print (SEC 8-K ex. 99.1, read direct): contracts **2,217** (−14.7% vs 2,598), deliveries **3,432** (< 3,450 floor), adj GM **25.3%** (< 26.0%), EPS **$4.11**; FY27 deliveries **8,500–9,500**. TOL gap **−4.77%** (inside p10), session −0.75%, day −5.48%; ITB gap −0.64%. 12-09 close −1.35% vs the 12-07 close. VIX 23.26 (12-07) → 20.73 (12-09). Peers 12-08: DHI −2.70%, LEN −2.86%, PHM −3.97%, KBH −2.56% on a +0.45% SPY. FT-1 **kill**, FT-2/-3 **pass**. Conviction proposals: none; declared intents: none. | — (closed; the "demand break" kill switch fired) | — (closed) |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -116,3 +117,72 @@ registered forward test whose `Score by` has arrived (`forward-test-due`).
 
 **Last assessed:** 2026-12-03
 <!-- probe-ref: {"symbols":{"TOL":147.41},"vix":18.38,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+**Close-out (2026-12-10, D+3 — inside `closeOutWithinDays: 6`; all three registered forward tests score by today).**
+Instrument caches busted first (`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`).
+`earnings-cycle.mjs TOL` re-run live still lists **89 prints ending 2026-08-18** (n=15 modern) — EDGAR has not
+yet indexed this print's 8-K as the 90th — so the reaction is scored from the same split/dividend-adjusted
+daily bars the instrument reads (`scripts/research/market-data.mjs`, through 2026-12-09), never from memory of the
+tape. The figures are from the company's own 8-K exhibit 99.1 (`sec.gov/Archives/edgar/data/0000794170/000079417026000118/tol-10312026x8kexh991.htm`,
+`SEC:`, read direct 2026-12-10 via a summarizing fetch tool; an independent search summary agrees on every figure).
+Not read: the 2026-12-09 FOMC decision and its tape, and the 2026-12-10 CPI (the day of this run).
+
+### What printed vs what the ledger set up
+
+| Line | Q4 FY2026 actual | Set-up in this ledger | Read |
+|---|---|---|---|
+| Net signed contracts | **2,217** units / **$2.11B** | last year 2,598 / $2.53B | **−14.7% units** — the "demand break" side |
+| Deliveries | **3,432** | guide 3,450–3,550 | **missed the floor by 18** |
+| Adjusted home-sales gross margin | **25.3%** | guide 26.00% (last year 27.1%) | **missed by 70bps** |
+| Diluted EPS | **$4.11** | last year $4.58; secondary consensus ≈ $4.9 (undated, not used) | down y/y; below the secondary figure |
+| Home-sales revenue | **$3.55B** (total $3.63B) | my arithmetic ≈ $3.5B | in line |
+| Backlog | **4,097** homes / **$4.81B** | this ledger's arithmetic: 5,312 + orders − deliveries | **exact** at 2,217 orders (5,312 + 2,217 − 3,432) |
+| Selling communities | **488** | guide 480–490 | in range |
+| FY2027 guide | deliveries **8,500–9,500**, adj GM **25.00%**, SG&A **11.00%** | FY2026 guide 10,500–10,600 / 26.10% | midpoint ≈ **−14.7%** vs the FY2026 guide; margin **−110bps** |
+| Q1 FY2027 guide | deliveries **1,600–1,700**, adj GM **25.00%**, SG&A **14.70%** | — | first guide for the new year |
+
+### The reaction, re-measured
+
+| Measure (adjusted bars) | TOL | ITB | Read |
+|---|---|---|---|
+| Gap, 12-07 close → 12-08 open | **−4.77%** | −0.64% | inside the registered p10 (−5.67%) / p90 (+3.54%) band |
+| Session, 12-08 open → close | **−0.75%** | −1.29% | the gap carried 6x the session |
+| Reaction day, 12-07 close → 12-08 close | **−5.48%** | −1.92% | |
+| 12-07 close → 12-09 close | **−1.35%** | +0.49% | most of the 12-08 drop reversed on 12-09 (about +4.4% that day) |
+| 12-08 reaction day, peers | DHI −2.70%, LEN −2.86%, PHM −3.97%, KBH −2.56% | | every builder fell; SPY +0.45% |
+
+12-08 was the session the corridor warned about — SPCX lock-up release and the 10-year auction, one session before FOMC —
+so builder moves are not Toll's alone; the 12-09 rebound landed on FOMC day with the decision unread here, so it is
+**not** attributed to anything. VIX 23.26 (12-07), 21.83 (12-08), 20.73 (12-09), against 18.38 when the stance was written.
+The prior modern-era gap record (9 up of 15) becomes **9 of 16** with this print; the sign still is not a finding.
+
+### Against the stance
+
+- **Stand aside on every horizon — held.** The refusal avoided a −4.77% gap. That is a statement about this one draw
+  (n=16), not an edge: the stance made no call on the gap's sign (t = 0.20 before, still near zero), and S2 forbade
+  carrying the print regardless.
+- **Kill switch "demand break" fired:** contracts **2,217 < 2,598** *and* adjusted margin **25.3% < 26.0%**. The
+  "luxury is insulated" frame this ledger set up is refuted for Q4 — Toll itself cited a meaningful slowdown as mortgage
+  rates rose. The read-through for the housing ledgers that follow (existing-home sales 12-09, Lennar 12-16, housing starts
+  and pending home sales 12-17) is that the builder tape now carries a demand slowdown at the luxury end as well.
+- **Kill switch "the gap leaves its record": did not fire** (−4.77% inside −5.67%/+3.54%).
+- **No builder-keyed playbook** appeared in `docs/plans/trade-playbooks.md`; "avoid as a trade" still describes our toolkit.
+
+### Forward tests
+
+| Test | Verdict | Evidence |
+|---|---|---|
+| `FT-toll-brothers-q4-fy2026-2026-12-07-1` (guide floors met) | **kill** | deliveries 3,432 < 3,450 **and** adjusted margin 25.3% < 26.0% — both floors missed. Moved to the kill list in `multi-symbol-sweep.md`. |
+| `FT-toll-brothers-q4-fy2026-2026-12-07-2` (gap > session) | **pass** | \|gap\| 4.77% > \|session\| 0.75%; the 2x kill (\|session\| ≥ 2x\|gap\|) did not fire |
+| `FT-toll-brothers-q4-fy2026-2026-12-07-3` (TOL gap its own, not the sector's) | **pass** | \|−4.77% − (−0.64%)\| = **4.13pp** > 1.0pp |
+
+### What a person still had to do (the loop)
+
+Nothing new this run: the 8-K figures came from one fetch and the bars from the instrument's own layer. One gap
+named: `earnings-cycle.mjs` did not yet list the print (EDGAR index lag, the same lag the Lennar Q3 close-out recorded),
+so the reaction row was computed by hand from the same bars; the study's n will catch up on its own.
+
+**Last assessed:** 2026-12-10
+<!-- probe-ref: {"symbols":{"TOL":142.69},"vix":20.73,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","ism-services-2026-12-03","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","m3-full-report-2026-12-03","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","ism-services-2026-12-03","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->

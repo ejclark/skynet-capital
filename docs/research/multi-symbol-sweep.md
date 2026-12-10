@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"Toll's own Q4 guide is a floor it can meet: deliveries ≥ 3,450 and adjusted home-sales gross margin ≥ 26.0% (FT-toll-brothers-q4-fy2026-2026-12-07-1)"** — added 2026-12-10 from the
+  [toll-brothers-q4-fy2026-2026-12-07 close-out](events/toll-brothers-q4-fy2026-2026-12-07.md). The 8-K printed deliveries **3,432** and adjusted margin **25.3%**, missing both floors, on contracts of 2,217 (−14.7% y/y).
+  Do not carry "a builder with a luxury buyer meets its own guide floors" forward as a prior; one print in a quarter Toll's CEO tied to rapidly rising mortgage rates, so it retires the call as registered and says nothing about other quarters.
+
 - **"Japan's second preliminary GDP revises the first print upward: the July–September 2026 revision prints above −0.1% annualized (FT-japan-gdp-q3-second-2026-12-08-2)"** — added 2026-12-09 from the
   [japan-gdp-q3-second-2026-12-08 close-out](events/japan-gdp-q3-second-2026-12-08.md). Printed **−0.8%** annualized (−0.7pp), the largest of three measured revisions, while two of three forecasts found sat above the first print.
   Do not register a revision-direction call for a Japanese GDP print from a split forecast set and a coin-flip prior; one observation, and the first-print-to-revision sign has now gone up once and down twice.
