@@ -246,9 +246,15 @@ const DAY =
  *  "the", "that", "my" and the like: in "I wish you gave me…" (the Journal composer's own stem)
  *  it is the verb, and the line is a new wish (#9255). */
 const SENT_FILING = `(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|(?<=\\b(?:the|this|that|these|those|a|one|my|our|your)\\s+)wish(?:es)?)`;
-/** The member (or Moneypenny, "you") having sent it: "I've just filed", "we had raised". */
-const SENT_IT =
-  "(?:'ve|'d|\\s+have|\\s+had)?\\s+(?:just\\s+|already\\s+)?(?:filed|sent|submitted|reported|raised|requested|logged|opened|left|gave";
+/** Between who sent it and the verb: "I've just filed", "we had raised", "I recently filed". */
+const SENT_LEAD = "(?:'ve|'d|\\s+have|\\s+had)?\\s+(?:(?:just|already|recently|also|finally)\\s+)?";
+/** The member (or Moneypenny, "you") having sent it. #9299 added the app's own filing words:
+ *  "suggest" (her intro line), "wrote" (the Journal's "Write a wish or a note") and "asked for". */
+const SENT_IT = `${SENT_LEAD}(?:filed|sent|submitted|reported|raised|requested|logged|opened|left|gave|suggested|wrote|asked\\s+for|made)`;
+/** "you" first means Moneypenny filed it for them ("you filed an issue for me"), so only the verbs
+ *  she files with: "you made a feature…", "you left a bug in…" or "you gave me a bug" is the app
+ *  doing something, and the line is a report (#9299). */
+const YOU_SENT = `you${SENT_LEAD}(?:filed|sent|submitted|reported|raised|logged|opened)`;
 const OWN_FILING = new RegExp(
   [
     "#\\d+",
@@ -260,8 +266,9 @@ const OWN_FILING = new RegExp(
     // "status of" or "on" right against the filing, or the filing's own status (#9256).
     `\\bstatus\\s+(?:of|on)\\s+(?:the|this|that)\\s+${FILED}\\b`,
     `\\b(?:the|this|that|my|our)\\s+(?:${WORD}\\s+){0,2}${FILED}'s\\s+status\\b`,
-    `\\b${SENT_FILING}\\s+(?:that\\s+)?(?:i|we|you)${SENT_IT}|made)\\b`,
-    `\\b(?:i|we)${SENT_IT})\\s+(?:${WORD}\\s+){0,2}${FILING}\\b`,
+    `\\b${SENT_FILING}\\s+(?:that\\s+)?(?:i|we|you)${SENT_IT}\\b`,
+    // Verb first (#9202); #9299 added "you", "made" and "a couple of" / "a few of" before the noun.
+    `\\b(?:(?:i|we)${SENT_IT}|${YOU_SENT})\\s+(?:a\\s+(?:couple|few)\\s+of\\s+)?(?:${WORD}\\s+){0,2}${FILING}\\b`,
   ].join("|"),
   "i",
 );

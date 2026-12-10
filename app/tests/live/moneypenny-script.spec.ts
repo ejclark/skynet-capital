@@ -543,6 +543,39 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(false);
   });
 
+  // #9299: the verb-first shape took only "I"/"we" and no "made", the verb list lacked the app's
+  // own filing words ("suggest" in her intro, "Write a wish" in the Journal, "asked for"), and an
+  // adverb other than just/already or "a couple of" before the noun broke it. Each opened the
+  // filing question, so with live chat off the next line filed a new issue.
+  it.each([
+    "you filed an issue for me yesterday, any update on it?",
+    "I made a wish yesterday, has it been built?",
+    "I suggested a feature last week, is it built yet?",
+    "I wrote a wish yesterday, has it been built?",
+    "what happened to the feature I asked for?",
+    "I reported a couple of bugs last week, any word?",
+    "I recently filed a bug, has it been fixed?",
+    "you've logged a bug for me, any update on it?",
+    "I asked for a feature last week, is it built yet?",
+  ])("%s → a check, and the next line files nothing (#9299)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    const first = routeNote(note, "idle");
+    expect(first).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    if (first.kind !== "say") throw new Error("unreachable");
+    expect(routeNote("no, I just wanted to know where it stands", first.flow).kind).not.toBe(
+      "file",
+    );
+  });
+
+  // "you" + "made", "left" or "gave" is the app doing something, not Moneypenny filing: a report.
+  it.each([
+    "you made a feature that hides my P/L, where is the status page?",
+    "you left a bug in the order form, has it been fixed?",
+    "you gave me a bug: the status never updates",
+  ])("%s → not a status check (#9299)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+
   // #9252: #9207 read a filing noun as a label ("my bug report: …") or "my <filing> was about …"
   // as a report written out, and stopped there, so a question about that filing in the same line
   // opened the filing question and, with live chat off, the next line filed a new issue.
