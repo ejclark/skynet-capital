@@ -393,6 +393,7 @@ most compressed part of it. Nothing here licenses an entry, and there is no inst
 | 2026-11-25 | D-14 | **Pulse (interval elapsed, band `low:0+` 7d). Date holds, `estimate`; stand aside holds; no kill switch fired.** `intents`/`conviction-proposals` `--event` both print `[]`. **Date:** Census `calendar-listview-2026.html` (HTTP 200, direct) still lists Monthly Wholesale Trade Dec 9 10:00 (`A202612091000`), MTIS Dec 16 and Advance Indicators Nov 27 / Dec 28; its 4 `Suspended` rows are unchanged (2 steel, 2 advance reports), none this series. **Content (Sep, 11-09, CB26-168):** sales $840.1bn +2.8% m/m, +19.8% y/y; inventories $1,013.1bn +0.7% (advance said +0.6%: full report revised **+0.1pp**, June's was -0.1pp); **I/S 1.21** (1.34 a year ago), so the slide continues on the post-10-26 basis (June restated 1.24); `-3` stays VOID. **Vol:** VIX 35.89 (11-20) -> **26.36** (11-24) vs 25.64 at the last row; SPY 718.78, QQQ 638.10 (11-24), still below the 11-06 row's SPY 735.29 (Yahoo daily bars); only widens the 12-09 session (`-2` unchanged). **Macro:** Dec hike ~99.8% priced (fomc ledger 11-25, carried). **Policy:** CR to 12-11 unchanged (carried). **Corridor:** `--on-date=2026-12-09` lists 4 (incl. `existing-home-sales-2026-12-09`, `fomc-2026-12-09`); nothing new to propose. Beyond leash: successor 2027-01-08. No test registered. | **None: stance holds; `-1`/`-2` open, `-3` void.** | 2026-12-02 (7d) |
 | 2026-12-02 | D-7 | **Pulse (interval elapsed, band `low:0+` 7d). Date holds, `estimate`; stand aside holds; no kill switch fired.** `intents`/`conviction-proposals` `--event` both print `[]`. **Date:** Census `calendar-listview-2026.html` (HTTP 200, direct) still lists Monthly Wholesale Trade Dec 9 10:00 (`A202612091000`, Oct data), MTIS Dec 16 and Advance Indicators Dec 28; the same 4 `Suspended` rows, none this series (the undated-year listview now rolls to 2027 and lists the successor, Jan 8 2027 10:00, `A202701081000`, Nov data: beyond the leash, prose only). **Content (Census indicator feed, primary):** the 11-27 advance report put October wholesale inventories at **$1,023.4bn, +0.9% m/m** vs September $1,014.3bn (the 11-09 full report said $1,013.1bn; the base is revised **+1.2bn**); retail inventories $893.2bn +0.8%. This print revises the advance; no level for sales or I/S ratio exists until 12-09. **Vol:** VIX 26.36 (11-24 probe) -> **19.26** (12-01 close), -7.1pt, band unchanged; SPY 718.78 -> 732.92 (11-30, Yahoo), QQQ 638.10 -> 658.15; only calms the 12-09 session, `-2` unchanged. **Macro:** Dec hike 92.9% / 50bp 7.1% (fomc ledger 12-02, carried); 10y +13bp to ~5.05 on 12-01 (cpi ledger, carried). **Corridor:** `--on-date=2026-12-09` lists 4, nothing new; new adjacent in the 5-day window: `uk-gdp-monthly-2026-12-11` (low, recorded not assessed). No test registered. | **None: stance holds; `-1`/`-2` open, `-3` void.** | 2026-12-09 (close-out; 7d) |
 | 2026-12-09 | D-0 | **Pulse (interval elapsed, band `low:0+` 7d), run 00:36 UTC, ~9.5h before the 10:00 ET print: reads the 12-08 close, so no result exists yet. Date holds, `estimate`; stand aside holds; no kill switch fired.** `intents`/`conviction-proposals` `--event` print nothing for this id. **Date:** Census `calendar-listview-2026.html` (HTTP 200, direct) still lists Monthly Wholesale Trade Dec 9 10:00 (Oct data), MTIS Dec 16 10:00; the same 4 `Suspended` rows (2 steel, 2 advance reports), none this series; no cancellation. Successor Jan 8 2027 (beyond the leash, prose only). **Vol/tape (Yahoo, 12-08 close):** VIX 19.26 (12-01) -> **21.83** (23.26 on 12-07), band unchanged; SPY 724.36, QQQ 649.73, ^TNX 5.00; only widens the 12-09 session, `-2` unchanged. **Macro:** fomc ledger 12-08 puts a 25bp hike at 96.2% / 50bp 3.8% (carried), CPI 12-10. **Corridor:** `--on-date=2026-12-09` lists 5; new strong adjacent `avgo-2026-12-09-print` (after the close, already tracked, not assessed); nothing new to propose. `-1`/`-2`/`-3` stay open for the 12-10 close-out. No test registered. | **None: stance holds; `-1`/`-2`/`-3` open.** | 2026-12-10 (close-out, re-run data, cache busted) |
+| 2026-12-10 | D+1 | **Close-out (event-passed-unscored; Outcome below).** Print landed on the day filed: Census CB26-189 (fetched direct), Oct sales $849.3bn +1.1% m/m, inventories $1,024.5bn +1.0% (advance +0.9%, +0.1pp revision), I/S 1.21. `-1` PASS (+0.0084pp), `-2` KILL (30.32% vs 30.3%, under one SPY tick), `-3` stays VOID. VIX 21.83 -> 20.73 (12-09). Adjacency: `existing-home-sales-2026-12-09` carried the nowcast move (residential -0.0981 of GDPNow -0.0999); `fomc-2026-12-09` owns the decision score; CPI 12-10 next. Nothing proposed; successor 2027-01-08 is beyond the leash. No test registered. | **None: assessment closed; stance's kill switch 2 fires (same reading as `-2`).** | — (closed) |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -415,3 +416,64 @@ this doc goes quiet.
 
 **Last assessed:** 2026-12-09
 <!-- probe-ref: {"symbols":{},"vix":21.83,"daysBand":"low:0+","adjacentIds":["avgo-2026-12-09-print","boe-dmp-2026-12-04","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2026-12-10, D+1).** Macro-print mode runs no `earnings-cycle` / `intraday-edges` instrument
+(`symbols: []` by design); the cache was busted first (`rm -rf node_modules/.cache/earnings-cycle
+node_modules/.cache/intraday-edges`) and nothing here reads it. The *print* is scored from Census's own
+release (CB26-189, `census.gov/wholesale/current/index.html`), the *nowcast* from the Atlanta Fed GDPNow
+workbook (`ContribHistory`; `PostedUpdates` for the vintage composition), the *tape* from Yahoo 5-minute
+SPY and daily `^VIX` bars — all fetched direct 2026-12-10. The header date stays **estimate**: the release
+landed on the day filed, but this lane does not self-confirm. No October consensus was reachable, so "vs
+expectations" is not claimed.
+
+| Measure | Oct 2026 | Line | Result |
+|---|---|---|---|
+| **GDPNow Q4 change-in-inventory-investment** | **0.4414 -> 0.4498 = +0.0084pp** (shared vintage) | kill at 0.10pp or more | **FT-1 pass** |
+| GDPNow total, same vintage | 1.6079 -> 1.5080 (-0.0999) | — | **-0.0981 is residential**, the Existing-Home Sales half |
+| **SPY 10:00-11:00 ET share of session range** | **30.32%** (3.969 of 13.090) | kill at or above 30.3% | **FT-2 kill**, by less than one tick |
+| Inventories/sales ratio | **1.21** (Oct 2025: 1.35) | registered at-or-below 1.19, basis since restated | **FT-3 stays VOID** |
+| Inventories m/m, full report | **+1.0%** (±0.4), $1,024.5bn, +8.6% y/y | advance (11-27) **+0.9%** | +0.1pp revision, not registered |
+| Sales m/m | **+1.1%** (±0.4), $849.3bn, +21.4% y/y | Sep +2.8% unrevised | not registered |
+| SPY 2026-12-09 session | range **1.81%** of close, close +0.04% (724.35 -> 724.63) | decision-day median 1.358% | a wide day, none of it the print's |
+| SPY 14:00-16:00 ET share of range | **79.5%** | decision-day record 85.7%, baseline 39.4% | the width sat after the statement |
+| VIX | 21.83 -> **20.73** | — | calmed into the decision |
+
+**What happened vs the stance.** Stand aside held: no entry was licensed, and the print gave none.
+
+- **The nowcast was quiet on the line it was registered for.** +0.0084pp is a rounding correction. The
+  shared vintage was louder only where the *other* release lives: residential investment moved -0.0981pp,
+  so nearly all of the -0.0999 total is Existing-Home Sales. The position classifier (month 1 of the
+  nowcast quarter, 84.6% quiet) predicted the inventories cell and the composition classifier (shared,
+  61.8% quiet) predicted the total; each was right about the thing it describes. An attribution caveat on
+  a shared wholesale vintage belongs on the total, not on the inventories line.
+- **The tape: "unreadable" held, the registered number did not.** 14:00-16:00 made 79.5% of the session's
+  range and the 10:00 bar moved -0.05%, so the print did nothing to its own hour. The 10:00-11:00 share
+  came in at 30.32%, 0.003 of a SPY dollar over a line that was a rounded quartile (30.3%): the kill is
+  scored as written, and it is also inside what a non-consolidated feed and a one-decimal line can
+  resolve. The honest read is "at the registered p25", not "the compression ordering is refuted". The
+  10:15-10:30 slide (-0.5%) is not attributed, and the one void clause not checked is a funding-cliff
+  headline in that hour (CR expiry 12-11).
+- **The print was a small revision to the advance.** Inventories +1.0% against the advance's +0.9%, I/S
+  1.21 (September's was 1.21). `-3` was void since the 10-26 restatement moved June 1.19 -> 1.24, so the
+  level is recorded, not scored; read against the original 1.19 anchor it would have been a miss, but the
+  test no longer names that quantity.
+- **Kill switches.** GDPNow move 0.30pp or more: no (0.0084). SPY 10:00-11:00 at or above 30.3%: **yes**
+  (30.32%, the same reading as `-2`, so the frame is re-derived rather than patched: see the sweep doc's
+  kill list). Reference month deleted: no (the release landed). Restatement of June by 0.03 or more: yes,
+  already recorded 2026-11-09 (void `-3`). Macro-keyed playbook before 2026-12-01: no
+  (`docs/plans/trade-playbooks.md` has zero wholesale/inventory hits).
+
+Forward tests: `FT-wholesale-trade-2026-12-09-1` **pass**, `-2` **kill**, `-3` **void**, all in
+[`forward-tests/wholesale-trade-2026-12-09.md`](../forward-tests/wholesale-trade-2026-12-09.md). The kill
+moves to the [sweep doc's kill list](../multi-symbol-sweep.md). The successor print is 2027-01-08 (November
+data), beyond the assessment horizon and not tracked here.
+
+**Loop census (sense · decide · act · verify · remember).** Still manual: the *decide* step on a
+rounded line. `-2` was registered at "30.3%", a quartile rounded to one decimal, and scored at 30.32%;
+a forward-test row carrying its line at the precision of the measure (or a stated tolerance) would let the
+close-out score mechanically instead of by judgment on a 0.02-point edge.
+
+**Last assessed:** 2026-12-10
+<!-- probe-ref: {"symbols":{},"vix":20.73,"daysBand":"low:0+","adjacentIds":["avgo-2026-12-09-print","boe-dmp-2026-12-04","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","japan-cgpi-2026-12-10","livingston-survey-2026-12-11","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-rebalance-reference-close-2026-12-11","uk-gdp-monthly-2026-12-11"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09"],"screenStreak":0} -->

@@ -536,6 +536,13 @@ robust, alpha fragile — is the finding.
   stacked-quiet classes were fitted in a VIX ~14.5 regime. Do not register a session-range bet from
   unconditional class medians without conditioning on the prior close's VIX regime.
 
+- **"SPY's 10:00-11:00 ET range is below 30.3% of the session range on an SEP decision day with a 10:00
+  print" (FT-wholesale-trade-2026-12-09-2)** — added 2026-12-10 from the
+  [wholesale-trade-2026-12-09 close-out](events/wholesale-trade-2026-12-09.md). The share printed
+  **30.32%** (3.969 of 13.090), killed by 0.003 of a SPY dollar against a one-decimal p25; the 14:00-16:00
+  share was 79.5% and the 10:00 bar moved -0.05%. Do not cite this as a refutation of the compression
+  ordering, and do not register a session-share line at a rounded quartile without a stated tolerance.
+
 - **A 30Y reopening's bid-to-cover band as "yield-insensitive", registered as 2.30–2.52 on evidence that
   stopped at a 5.058% clearing yield (FT-treasury-30y-bond-2026-10-08-1)** — added 2026-10-09 from the
   [treasury-30y-bond-2026-10-08 close-out](events/treasury-30y-bond-2026-10-08.md). The 2026-10-08 second
