@@ -1380,6 +1380,11 @@ robust, alpha fragile — is the finding.
 - **"The $42B-era indirect-share floor of 61.7% holds on the November 10-Year new issue (FT-treasury-10y-note-2026-11-10-5)"** — added 2026-11-12 from the
   [treasury-10y-note-2026-11-10 close-out](events/treasury-10y-note-2026-11-10.md). The 11-10 auction printed indirect **61.23%** of competitive awards, 0.47pp under a floor that was simply the minimum of 11 prior prints (2024-11-05). Direct bidders took 29.0% and dealers 9.77%, so end-investor demand held. Do not register a floor equal to a small sample's own minimum; the next print is a coin flip against it.
 
+- **"No Continuing Common Unitholder launches a registered secondary within eight sessions of an Up-C lockup expiry while the stock sits 44% under its IPO price" (FT-qnt-lockup-expiry-2026-11-30-2)** — added 2026-12-10 from the
+  [qnt-lockup-expiry-2026-11-30 ledger](events/qnt-lockup-expiry-2026-11-30.md). Quantinuum filed an S-1 on 2026-12-04 registering up to 124.6M Honeywell-entity shares (2.9x its Class A float) for resale, three sessions after the unlock.
+  The registration read a depressed price as the reason a holder would wait; QNT then ran +52% in four sessions to $56.15, 6.4% under the $60 IPO price, and the filing followed. Do not register "no registered sale" off the
+  price level on the registration date: a holder's resale decision is conditional on price, and a +50% run inside the window moves the premise the bet rests on.
+
 ## Portfolio-level critique — what no single-symbol view sees
 
 1. **Multiple testing.** ~40–70 statistical looks across eight tickers; the family-corrected bar
