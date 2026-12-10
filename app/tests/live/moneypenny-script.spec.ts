@@ -543,6 +543,31 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(false);
   });
 
+  // #9298: the verb-first shape read any "I/we <verb> … <filing noun>" as a filing already made, so
+  // "report" the verb ("I logged in to report a bug"), "feature" and "feedback" in their everyday
+  // sense ("the new feature", "the feedback page") and a request sent somewhere else were each
+  // answered as a status check, and with live chat off the member's report was never filed.
+  it.each([
+    "I logged in to report a bug, the status bar overlaps the chart",
+    "I logged in to request a feature that shows the status of each order",
+    "I gave the new feature a try and the status never updates",
+    "I opened the feedback page and the status column is missing",
+    "I logged in to report a bug: the chart is blank. Did anyone get the same?",
+  ])("%s → the filing question, and the next line files it (#9298)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+    expect(routeNote("it happens on every page after a reload", "fb2")).toEqual({
+      kind: "file",
+      answer: "it happens on every page after a reload",
+    });
+  });
+
+  it("a request sent to Alpaca is a setup question, not a status check (#9298)", () => {
+    const note = "I submitted a request to alpaca for api keys, where do I paste them?";
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "chat", fallback: SETUP_PATH });
+  });
+
   // #9252: #9207 read a filing noun as a label ("my bug report: …") or "my <filing> was about …"
   // as a report written out, and stopped there, so a question about that filing in the same line
   // opened the filing question and, with live chat off, the next line filed a new issue.
