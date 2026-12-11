@@ -259,15 +259,25 @@ const SENT_IT =
  *  not a filing. "report" and "request" alone are left out: they are as likely the verb ("I logged
  *  in to report a bug") or a request sent elsewhere ("I submitted a request to alpaca"), and "a
  *  feature request" or "a bug report" still match on their first noun. A noun naming a part of the
- *  app ("a feedback page") is not the filing either. */
-const SENT_OBJECT = `(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+)?(?:${WORD}\\s+)?(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b(?!\\s+(?:page|tab|form|button|screen|bar|box|section|panel|link|menu|column)\\b)`;
+ *  app ("a feedback page") is not the filing either.
+ *  #9359: the describing word is never itself a determiner ("the", "this", "your" slipped in as
+ *  it), bare "Feedback" after "opened" is the screen (Profile → Feedback), and a filing raised with
+ *  Alpaca or support was sent elsewhere ("I raised an issue with alpaca support"). */
+const NOT_DET = "(?!(?:the|this|that|these|those|your|his|her|their|its)\\s)";
+/** A part of the app named after a filing noun ("the feedback journal", "my feedback pages"):
+ *  the screen, never the filing. Plural too (#9359). Not "list": "my wish list" is the member's
+ *  own wishes (#9255). */
+const NOT_PART_OF_APP =
+  "(?!\\s+(?:page|tab|form|button|screen|bar|box|section|panel|link|menu|column|journal|history|view)s?\\b)";
+const SENT_OBJECT = `(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+(?:${WORD}\\s+)?|(?<!\\bopened\\s+)(?:${NOT_DET}${WORD}\\s+)?)(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b${NOT_PART_OF_APP}(?!\\s+(?:with|to)\\s+(?:${WORD}\\s+)?(?:alpaca|support|broker)\\b)`;
 const OWN_FILING = new RegExp(
   [
     "#\\d+",
     // #9256: any filing noun before the number ("bug 8673"), and "no.", "num" or "# 8673".
     `\\b${FILED}\\s+(?:(?:number|num\\.?|no\\.?)\\s*)?(?:#\\s*)?\\d+\\b`,
     "/issues/\\d+",
-    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\b`,
+    // #9359: "my feedback page" is the screen, not the member's filing.
+    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\b${NOT_PART_OF_APP}`,
     `\\b${DAY}'s\\s+(?:${WORD}\\s+){0,2}${FILED}\\b`,
     // "status of" or "on" right against the filing, or the filing's own status (#9256).
     `\\bstatus\\s+(?:of|on)\\s+(?:the|this|that)\\s+${FILED}\\b`,

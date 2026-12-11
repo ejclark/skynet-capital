@@ -568,6 +568,47 @@ describe("a status check is not a filing", () => {
     expect(routeNote(note, "idle")).toEqual({ kind: "chat", fallback: SETUP_PATH });
   });
 
+  // #9359: the nearest wordings of #9298's own rows. "the", "this", "that" or "your" slipped in as
+  // the one describing word, a part of the app was read only one word on and only as a singular
+  // noun, the my/our shape had no part-of-the-app guard at all, and bare "Feedback" after "opened"
+  // is the screen (Profile → Feedback). Each was answered as a check, so nothing was filed.
+  it.each([
+    "I gave the feature a try and the status never updates",
+    "I gave this feature a try and the status never updates",
+    "I gave that feature a try and the status never updates",
+    "I gave your feature a try and the status never updates",
+    "I opened Feedback and the status column is missing",
+    "I opened the feedback journal and the status column is missing",
+    "I opened the feedback list and the status column is missing",
+    "I opened the feedback history and the status column is missing",
+    "I opened the feedback pages and the status column is missing",
+    "I opened my feedback page and the status column is missing",
+    "I opened my feedback journal and the status column is missing",
+  ])("%s → the filing question, and the next line files it (#9359)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  // "issue" is still a feedback word, so this line reaches the filing question, not the setup path:
+  // what #9359 fixes is the status line it got, which told her nothing new was filed.
+  it("an issue raised with Alpaca support is not a status check (#9359)", () => {
+    const note =
+      "I raised an issue with alpaca support and they said to regenerate the keys, where do I paste them?";
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle").kind).not.toBe("say");
+  });
+
+  // The narrowing leaves a filing the member made a check: a count or "my" still leads it, and a
+  // filing sent with something ("with a screenshot") or to Moneypenny is still theirs.
+  it.each([
+    "I filed a bug with a screenshot yesterday, any update on it?",
+    "I sent my feedback to you last week, what's the status?",
+    "I opened an issue about the chart, where does it stand?",
+    "what's the status of my feedback?",
+  ])("%s → still a check (#9359)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+  });
+
   // #9252: #9207 read a filing noun as a label ("my bug report: …") or "my <filing> was about …"
   // as a report written out, and stopped there, so a question about that filing in the same line
   // opened the filing question and, with live chat off, the next line filed a new issue.
