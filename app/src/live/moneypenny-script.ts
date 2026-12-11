@@ -320,9 +320,13 @@ const OPENS_FILING =
  *  "my <filing> is the …" carries the report itself, so the status word inside it ("the status
  *  bar") is its subject. A wish says itself in more shapes (#9255): "my wish is to…", "my wish
  *  would be…", "my wish list: …" and "my wish for the app: …". */
+const FILING_LABEL = new RegExp(
+  `^(?:here(?:'s|\\s+is)\\s+)?(?:(?:my|our|a|an)\\s+)?(?:${WORD}\\s+){0,2}${FILING}(?:\\s+(?:is|was))?(?:\\s*[:—–]|\\s+-\\s)`,
+  "i",
+);
 const WRITES_FILING = new RegExp(
   [
-    `^(?:here(?:'s|\\s+is)\\s+)?(?:(?:my|our|a|an)\\s+)?(?:${WORD}\\s+){0,2}${FILING}(?:\\s+(?:is|was))?(?:\\s*[:—–]|\\s+-\\s)`,
+    FILING_LABEL.source,
     // "to" and "for" (#9203): "my idea is to show the status of each bot" is the idea itself.
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\s+(?:is|was)\\s+(?:that|the|a|an|how|when|with|about|to|for)\\b`,
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}wish(?:es)?\\s+(?:list\\s*[:—–]|for\\s+[^:?]{1,40}:|(?:is|was|would\\s+be|will\\s+be)\\s+(?:to|that|the|a|an|for|how|when|with|about)\\b)`,
@@ -341,14 +345,26 @@ const ASKS_AFTER_IT = new RegExp(
     `\\b(?:update|news|word|progress)\\s+(?:on|about|with)\\s+(?:it|that|this|them|(?:my|our|the|this|that)\\s+(?:${WORD}\\s+){0,2}${FILING})\\b`,
     "\\bany\\s+(?:update|news|word|progress)\\s*(?:yet\\s*)?(?:[?.!]|$)",
     "\\b(?:has|have|had)\\s+(?:it|they|this|that)\\s+been\\b",
-    "\\b(?:is|are|was|were)\\s+(?:it|they|this|that)\\s+(?:built|fixed|done|shipped|resolved|live|in|being)\\b",
-    "\\bdid\\s+(?:it|they|you|anyone|someone)\\s+(?:get|fix|build|ship|look|pick)\\b",
+    // #9304: "live" only as the question's last word ("is it live yet?"), never "is this live
+    // data…?", and "in" only as a filing's place ("is it in progress?"), never "is it in UTC?".
+    "\\b(?:is|are|was|were)\\s+(?:it|they|this|that)\\s+(?:built|fixed|done|shipped|resolved|being|in\\s+(?:progress|the\\s+(?:works|queue|build|next\\s+(?:build|release|update))))\\b",
+    "\\b(?:is|are|was|were)\\s+(?:it|they|this|that)\\s+live\\s*(?:yet\\s*)?(?:[?.!]|$)",
+    // "get" only with what happens to a filing: "did it get filled?" asks about an order.
+    "\\bdid\\s+(?:it|they|you|anyone|someone)\\s+(?:get\\s+(?:picked|fixed|built|shipped|looked|done|resolved|merged|seen|read)|fix|build|ship|look|pick)\\b",
     "\\bwhere\\s+(?:does|do|is|are)\\s+(?:it|they|that|this)\\s+(?:stand|at)\\b",
     "\\bwhat(?:'s|\\s+is)?\\s+happen(?:ed|ing)\\s+(?:to|with)\\s+(?:it|that|them)\\b",
     "\\b(?:anyone|someone|you)\\s+(?:working|looking)\\s+(?:on|at|into)\\s+(?:it|that|this|them)\\b",
     `\\bstatus\\s+(?:of|on)\\s+(?:it\\b|them\\b|(?:my|our|the|this|that)\\s+(?:${WORD}\\s+){0,2}${FILING}\\b)`,
     "^(?:status|progress)\\s+(?:request|check|update)\\b",
   ].join("|"),
+  "i",
+);
+/** #9304: after a label ("my bug: …") the words are the report itself, so the shapes above, read
+ *  anywhere, matched its own words ("my bug: my order vanished, did it get filled?", "my feedback:
+ *  the update on this chart is slow"). The label is asked after only when the question opens what
+ *  follows it ("my bug: has it been fixed?"), or the label is itself one ("Status request: …"). */
+const OPENS_WITH_ASK = new RegExp(
+  `^(?:(?:any|what(?:'s|\\s+is)(?:\\s+the)?)\\s+)?(?:${ASKS_AFTER_IT.source})`,
   "i",
 );
 
@@ -372,7 +388,13 @@ export function isStatusCheck(text: string): boolean {
   const t = plainLine(text);
   const start = t.replace(LEAD_IN, "");
   if (OPENS_FILING.test(start)) return false;
-  // The line names its filing itself, so the question after it is all a check needs.
+  // The line names its filing itself, so the question after it is all a check needs. After a
+  // label, that question has to come first (#9304).
+  const label = FILING_LABEL.exec(start);
+  if (label) {
+    const rest = start.slice(label[0].length).trimStart();
+    return OPENS_WITH_ASK.test(start) || OPENS_WITH_ASK.test(rest);
+  }
   if (WRITES_FILING.test(start)) return ASKS_AFTER_IT.test(t);
   // The status phrase and the member's filing in one clause (#9203), never anywhere in the line.
   if (t.split(CLAUSE_END).some((c) => STATUS_WORDS.test(c) && OWN_FILING.test(c))) return true;

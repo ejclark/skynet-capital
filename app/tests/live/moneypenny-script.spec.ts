@@ -648,6 +648,35 @@ describe("a status check is not a filing", () => {
     expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
   });
 
+  // #9304: after a label, #9252 read its question shapes anywhere in the line, and the shapes also
+  // match a report's own words ("update on this chart", "any news", "did it get filled?"). Each of
+  // these was answered "nothing new was filed" with live chat off, so the report was never filed.
+  it.each([
+    "my bug: my order vanished from the list, did it get filled?",
+    "my feedback: the update on this chart is slow",
+    "feature request: a daily update on this ticker",
+    "my bug: the news tab doesn't show any news",
+    "my bug: my AAPL position is gone, what happened to it?",
+    "my feature request: show any update on this order as it fills",
+    "my bug: the status of it never updates",
+    "my feedback: is this live data or simulated? the label doesn't say",
+    "my bug: the order time looks off, is it in UTC?",
+    "my bug: the status of the jobs report never changes after the release",
+  ])("%s → a new report, into the filing question (#9304)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  // …while a label followed straight away by the question is still a check.
+  it.each([
+    "my bug report: is it live yet?",
+    "my feedback - did it get looked at?",
+    "Hi, my feature request: is it in progress?",
+    "my bug: what's the status of it?",
+  ])("%s → still a check (#9304)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+  });
+
   // #9255: "wish" is also a verb ("I wish you gave…", the Journal composer's own stem) and a
   // possessive that carries the wish itself ("my wish is to…"). A new wish holding a status word
   // is a new filing, so with live chat off it reaches the filing question, never "nothing new".
