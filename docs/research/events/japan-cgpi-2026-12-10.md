@@ -406,3 +406,42 @@ data (cache busted first), never from memory — after which this doc goes quiet
 
 **Last assessed:** 2026-12-10
 <!-- probe-ref: {"symbols":{},"vix":20.73,"daysBand":"low:0+","adjacentIds":["boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","spcx-lockup-expiry-2026-12-08"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2026-12-11, D+1; inside `closeOutWithinDays`).** Scored from the Bank of Japan's own `cgpi2611.pdf`
+(direct fetch, HTTP 200, 224,073 bytes) and Yahoo's chart API for prices (own calc; 5-minute bars for the 12-10
+Nikkei open, because Yahoo's daily row for 12-10 came back empty and the 12-10 close is backed out of the 12-11
+row's own previous-close fields). The event has `symbols: []`, so the earnings and intraday instruments do not
+apply; their cache was cleared anyway and nothing was re-run. The entry stays `estimate` (no BoJ confirmed-prefix
+slot).
+
+**What printed vs the stance (stand aside).** The PDF is headed "FOR RELEASE 8:50 A.M. Thursday, December 10, 2026"
+and reports the producer price index **+0.6% m/m** (y/y +7.7% per the 12-10 pulse). The date and the minute held.
+
+| Reading (2026-12-10 Tokyo bar, own calc) | Value |
+|---|---|
+| Nikkei open 59,722.32 vs 12-09 close 59,354.99 | **+0.619% gap** |
+| Nikkei 12-10 close 59,814.04 vs 12-09 close | +0.773% close-to-close |
+| S&P 500 2026-12-09 close-to-close (7,257.08 → 7,258.07) | **+0.014%**, a flat FOMC day |
+| USD/JPY 12-09 → 12-10 close | 160.73 → 161.09, +0.22% |
+| VIX 12-09 → 12-10 close | 20.73 → **26.23** |
+
+**Forward tests.**
+
+- `FT-…-1` **pass**: published 2026-12-10 at 8:50 JST on the Bank's own document.
+- `FT-…-2` **pass on the letter, weak as evidence**: Nikkei gap **+0.619%** and S&P **+0.014%** share a sign. The
+  S&P move is 0.014%, so this is closer to a coin flip than the 0.805 base rate suggests. The FOMC decision itself
+  was not found by search.
+- `FT-…-3` **pass**: the gap of 0.619% is below the 1.34% line.
+
+No kill, so nothing moves to the kill list in `multi-symbol-sweep.md`. The channel kill did not fire: the move that
+mattered came a session later, outside this bar. The S&P fell **−2.91%** on 12-10 (7,258.07 → 7,046.57, the US CPI
+day) and the Nikkei **−3.17%** on 12-11, which this ledger does not attribute to a Japanese producer-price print
+(it measured that release at 1.01×).
+
+**What a person still had to do (loop census).** Back out the 12-10 Nikkei close from the next day's fields, and
+find the FOMC outcome, which a scripted dated-news lookup would supply.
+
+**Last assessed:** 2026-12-11
+<!-- probe-ref: {"symbols":{},"vix":26.23,"daysBand":"low:0+","adjacentIds":["boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","spcx-lockup-expiry-2026-12-08"],"screenStreak":0} -->
