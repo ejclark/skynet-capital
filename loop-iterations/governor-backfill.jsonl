@@ -14,3 +14,4 @@
 {"date":"2026-12-07","loop":"governor-backfill","before":40,"after":39,"tokensM":1.74,"usd":null,"changed":"src/domain/ticker-directory/financials.ts gained a direct spec (18 tests: sector label, symbol shape, names, uniqueness, anchors, directory merge, search)"}
 {"date":"2026-12-07","loop":"governor-backfill","before":39,"after":38,"tokensM":1.74,"usd":null,"changed":"behavioral specs for the consumer discretionary ticker-directory slice (consumer-discretionary.ts), 19 tests"}
 {"date":"2026-12-09","loop":"governor-backfill","before":39,"after":38,"tokensM":0.93,"usd":null,"changed":"behavioral specs for src/domain/ticker-directory/healthcare.ts, one fewer untested src file"}
+{"date":"2026-12-11","loop":"governor-backfill","before":38,"after":37,"tokensM":0.88,"usd":null,"changed":"behavioral specs for ticker-directory small-cap slice (src/domain/ticker-directory/small-cap.ts)"}
