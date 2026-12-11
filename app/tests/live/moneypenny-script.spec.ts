@@ -658,6 +658,37 @@ describe("a status check is not a filing", () => {
     expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
   });
 
+  // #9357: #9303 let describing words sit before "wish" only when a sent verb followed. The shapes
+  // that need no sent verb ("status of the …", "update on the …", "has the … been fixed") still
+  // wanted "the" right against the filing, so the same question without "I made" opened a filing
+  // and, with live chat off, the member's next line was filed as one. The verb-first shape took
+  // one describing word, not two.
+  it.each([
+    "what's the status of the last wish?",
+    "any update on the dark mode wish?",
+    "has the last wish been built?",
+    "has the chart bug been fixed?",
+    "I sent a dark mode wish last week, any update on it?",
+  ])("%s → a check, and the next line files nothing (#9357)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    const first = routeNote(note, "idle");
+    expect(first).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    if (first.kind !== "say") throw new Error("unreachable");
+    expect(routeNote("no, I just wanted to know where it stands", first.flow).kind).not.toBe(
+      "file",
+    );
+  });
+
+  // …but a describing word is never "I", "we" or "you" (the verb is back), and never "the" in the
+  // verb-first shape ("I gave the new feature a try" names a part of the app, not a filing).
+  it.each([
+    "any update on the thing I wish you built? the chart never loads",
+    "I gave the new feature a try and the status of my order never updates",
+    "has the one thing we wish you fixed been looked at? the ladder is blank",
+  ])("%s → not a check (#9357)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+
   it("opening a filing on an issue is never a check, contraction and all", () => {
     expect(isStatusCheck("I'd like to add something to issue #12 — any update on it?")).toBe(false);
   });

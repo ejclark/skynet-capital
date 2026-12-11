@@ -239,6 +239,12 @@ const FILED = "(?:issue|bug|feedback|filing|request|idea|feature|wish)(?:e?s)?";
 /** A describing word between "my" and the filing noun: "stale-price", "P&L", "P/L" (#9256: the
  *  app's own labels say "Unrealized P/L" and "Day P/L"). */
 const WORD = "[\\w'&/-]+";
+/** Up to two describing words between a determiner and the filing noun ("the last wish", "the
+ *  dark mode wish", "the chart bug"), the same two #9303 allowed before "wish I sent". Never "I",
+ *  "we", "you" or "they" (in "the thing I wish you built" the verb is back), and never a second
+ *  determiner ("I gave the new feature a try" names a part of the app). #9357 put it in the
+ *  shapes that need no sent verb, and the verb-first object, which took one word, not two. */
+const DESCRIBED = `(?:(?!(?:i|we|you|they|the|this|that|these|those)\\s)${WORD}\\s+){0,2}`;
 /** A day the member says they filed it on (#9256 widened #9195's yesterday and today). */
 const DAY =
   "(?:yesterday|today|tonight|last\\s+(?:night|week|month)|this\\s+(?:morning|week)|(?:mon|tues|wednes|thurs|fri|satur|sun)day)";
@@ -260,7 +266,7 @@ const SENT_IT =
  *  in to report a bug") or a request sent elsewhere ("I submitted a request to alpaca"), and "a
  *  feature request" or "a bug report" still match on their first noun. A noun naming a part of the
  *  app ("a feedback page") is not the filing either. */
-const SENT_OBJECT = `(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+)?(?:${WORD}\\s+)?(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b(?!\\s+(?:page|tab|form|button|screen|bar|box|section|panel|link|menu|column)\\b)`;
+const SENT_OBJECT = `(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+)?${DESCRIBED}(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b(?!\\s+(?:page|tab|form|button|screen|bar|box|section|panel|link|menu|column)\\b)`;
 const OWN_FILING = new RegExp(
   [
     "#\\d+",
@@ -270,7 +276,7 @@ const OWN_FILING = new RegExp(
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\b`,
     `\\b${DAY}'s\\s+(?:${WORD}\\s+){0,2}${FILED}\\b`,
     // "status of" or "on" right against the filing, or the filing's own status (#9256).
-    `\\bstatus\\s+(?:of|on)\\s+(?:the|this|that)\\s+${FILED}\\b`,
+    `\\bstatus\\s+(?:of|on)\\s+(?:the|this|that)\\s+${DESCRIBED}${FILED}\\b`,
     `\\b(?:the|this|that|my|our)\\s+(?:${WORD}\\s+){0,2}${FILED}'s\\s+status\\b`,
     `\\b${SENT_FILING}\\s+(?:that\\s+)?(?:i|we|you)${SENT_IT}|made)\\b`,
     `\\b(?:i|we)${SENT_IT})\\s+${SENT_OBJECT}`,
@@ -285,8 +291,7 @@ const OWN_FILING = new RegExp(
  *  is the news on the landing page never loads", "the feature I'd like is a daily update on…" and
  *  "I thought that issue had been fixed" (a regression reported) each held both and asked nothing.
  *  A filing noun as a label ("check on this bug: the orders page is blank") carries a report. */
-const THE_FILING =
-  "(?:the|this|that)\\s+(?:(?:issue|bug|feedback|filing|idea|feature|request)s?|wish(?:es)?)\\b(?!\\s*[:—–]|\\s+-\\s)";
+const THE_FILING = `(?:the|this|that)\\s+${DESCRIBED}(?:(?:issue|bug|feedback|filing|idea|feature|request)s?|wish(?:es)?)\\b(?!\\s*[:—–]|\\s+-\\s)`;
 const ASKS_ABOUT_THE_FILING = new RegExp(
   [
     `\\b(?:update|news|word|check)\\s+on\\s+${THE_FILING}`,
