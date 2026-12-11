@@ -360,6 +360,11 @@ const ASKS_AFTER_IT = new RegExp(
     "\\b(?:anyone|someone|you)\\s+(?:working|looking)\\s+(?:on|at|into)\\s+(?:it|that|this|them)\\b",
     `\\bstatus\\s+(?:of|on)\\s+(?:it\\b|them\\b|(?:my|our|the|this|that)\\s+(?:${WORD}\\s+){0,2}${FILING}\\b)`,
     "^(?:status|progress)\\s+(?:request|check|update)\\b",
+    // #9305: the bare question, ending its clause ("my bug report: what's the status?", "issue
+    // 8673: what is its status?", "my feedback — status?"), so "what's the status bar for?" stays a
+    // report about a screen.
+    "\\bwhat(?:'s|\\s+is)\\s+(?:the|its)\\s+status\\s*(?:now\\s*)?(?:[?.!]|$)",
+    "(?:^|[:—–,]\\s*|\\s-\\s)status\\s*\\?",
   ].join("|"),
   "i",
 );
@@ -384,10 +389,18 @@ export function isStatusCheck(text: string): boolean {
   const t = plainLine(text);
   const start = t.replace(LEAD_IN, "");
   if (OPENS_FILING.test(start)) return false;
-  // The line names its filing itself, so the question after it is all a check needs.
-  if (WRITES_FILING.test(start)) return ASKS_AFTER_IT.test(t);
+  const clauses = t.split(CLAUSE_END);
   // The status phrase and the member's filing in one clause (#9203), never anywhere in the line.
-  if (t.split(CLAUSE_END).some((c) => STATUS_WORDS.test(c) && OWN_FILING.test(c))) return true;
+  const asksInAClause = (c: string): boolean => STATUS_WORDS.test(c) && OWN_FILING.test(c);
+  // The line names its filing itself, so the question after it is all a check needs. #9305: a
+  // status question that names the filing in a clause of its own ("where is my feedback at? my
+  // feedback was about …") is read too; the clause writing the report out never is, so its status
+  // word ("my bug is the order status never updates") stays the report's subject.
+  if (WRITES_FILING.test(start)) {
+    const writesIt = (c: string): boolean => WRITES_FILING.test(c.trim().replace(LEAD_IN, ""));
+    return ASKS_AFTER_IT.test(t) || clauses.some((c) => !writesIt(c) && asksInAClause(c));
+  }
+  if (clauses.some(asksInAClause)) return true;
   // A filing named, then asked after in a later clause ("issue 8673: any update on it?").
   const own = OWN_FILING.exec(t);
   if (own && ASKS_AFTER_IT.test(t.slice(own.index + own[0].length))) return true;
