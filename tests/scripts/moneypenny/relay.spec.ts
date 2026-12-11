@@ -862,6 +862,16 @@ describe("relay — a shipped phrase that is negated or about one slice (#9204)"
     "Shipped in #9001. Slice 3 is blocked on #9002",
     "It hasn't shipped in #9001 yet.",
     "Shipped in #9001, not the final slice.",
+    // #9301 (2026-12-11): emphasis around the negation, and a word or two between it and the
+    // claim, each read as a whole-issue ship and cleared the remainder.
+    "**Not** shipped in #9001; the PR was reverted.",
+    "It was _never_ shipped in #9001.",
+    "#9001 was **not** shipped as planned.",
+    "It was not in fact shipped in #9001.",
+    "It didn't get shipped in #9001.",
+    "It didn’t get shipped in #9001.",
+    "None of it shipped in #9001.",
+    "Nothing has shipped in #9001 yet.",
   ])("relays %j", (body) => {
     const timeline = [closeRow, owner(body)];
 
@@ -876,6 +886,11 @@ describe("relay — a shipped phrase that is negated or about one slice (#9204)"
     ["Slice 2 shipped in #9001. Next pickup: none.", "#9001"],
     ["#9001 already shipped; closing.", "#9001"],
     ["Not a regression. Already shipped in #9001.", "#9001"],
+    // #9301: a negation only turns the claim around when it sits close to it, in the same clause.
+    ["Not reverted, **shipped in #9001**.", "#9001"],
+    ["Nothing left to do: shipped in #9001.", "#9001"],
+    ["Not reverted but shipped in #9001.", "#9001"],
+    ["**Already shipped:** #9001 merged 2026-11-24.", "#9001"],
   ])("still clears %j, citing the PR the claim names", (body, cite) => {
     const timeline = [closeRow, owner(body)];
 
