@@ -728,6 +728,61 @@ describe("a status check is not a filing", () => {
     expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
   });
 
+  // #9356: the guard on noun "wish" wanted a listed determiner at most two plain words back, so
+  // three describing words, a quoted title, "another" or "several", or a preposition with no
+  // determiner ("what happened to last wish…") opened a filing, and the next line was filed.
+  it.each([
+    "what happened to the last dark mode wish I sent?",
+    "any update on the option chain filter wish I sent?",
+    'what happened to the "dark mode" wish I sent?',
+    "what happened to the “dark mode” wish I sent?",
+    "what happened to last wish I sent?",
+    "any update on another wish I sent?",
+  ])("%s → a check, and the next line files nothing (#9356)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    expect(routeNote(note, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+  });
+
+  // The nearby wordings, crossed: each status phrase against each way of naming a sent wish.
+  const ASKS = [
+    "what happened to %?",
+    "any update on %?",
+    "what's the status of %?",
+    "where does % stand?",
+    "has % been built?",
+    "any word on %?",
+  ];
+  const SENT_WISHES = [
+    "the last dark mode wish I sent",
+    "the option chain filter wish I sent",
+    "the last option chain filter wish I sent",
+    'the "dark mode" wish I sent',
+    "the “option chain filter” wish we sent",
+    "another wish I sent",
+    "several wishes we sent",
+    "six wishes I sent",
+    "the dark mode wish you made for me",
+  ];
+  it.each(ASKS.flatMap((ask) => SENT_WISHES.map((wish) => ask.replace("%", wish))))(
+    "%s → a check (#9356)",
+    (note) => {
+      expect(isStatusCheck(note)).toBe(true);
+    },
+  );
+
+  // …and the widened guard leaves the verb alone: a subject, an adverb or "we all" in front of
+  // "wish" is still a new wish, into the question.
+  it.each([
+    "I really wish you made the status of each order easier to find",
+    "on the ladder I wish you sent an update on each fill",
+    "we all wish you made a progress bar on each order",
+    "honestly they both wish you sent an update on every fill",
+    "for the last two weeks I just wish you made the status of each fill clearer",
+  ])("%s → still a new wish (#9356)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
   it("opening a filing on an issue is never a check, contraction and all", () => {
     expect(isStatusCheck("I'd like to add something to issue #12 — any update on it?")).toBe(false);
   });

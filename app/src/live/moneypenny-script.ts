@@ -246,10 +246,22 @@ const DAY =
  *  "that", "my", a count and the like: in "I wish you gave me…" (the Journal composer's own stem)
  *  it is the verb, and the line is a new wish (#9255). Up to two describing words may sit between
  *  ("the last wish", "the dark mode wish", #9303), but never "I", "we" or "you": in "the one thing
- *  I wish you made…" the verb is back. */
+ *  I wish you made…" the verb is back.
+ *  #9356 widened it: up to four describing words ("the last option chain filter wish"), a quoted
+ *  title ('the "dark mode" wish', curly quotes too), more determiners ("another", "several", "six"),
+ *  and a preposition where the determiner is dropped ("what happened to last wish I sent?"). A
+ *  determiner right after a subject ("we all wish", "they both wish") is the verb's company, not
+ *  the noun's, and an adverb between ("the users really wish") keeps the verb too. */
 const WISH_DET =
-  "(?:the|this|that|these|those|a|one|my|our|your|both|each|every|any|all|some|two|three|four|five|\\d+)";
-const SENT_FILING = `(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|(?<=\\b${WISH_DET}\\s+(?:(?!(?:i|we|you|they)\\s)${WORD}\\s+){0,2})wish(?:es)?)`;
+  "(?:the|this|that|these|those|a|an|one|my|our|your|both|each|every|any|all|some|another|several|last|two|three|four|five|six|seven|eight|nine|ten|\\d+)";
+/** A preposition that can stand where the determiner was dropped: "any update on another wish". */
+const WISH_PREP = "(?:to|on|of|about|with|for|from|regarding)";
+/** A describing word, or one word of a quoted title: "dark", '"dark', 'mode"', "“dark". */
+const TITLE_WORD = "[\\w'&/\"“”-]+";
+/** A word that makes the "wish" after it the verb: its subject, or an adverb leaning on it. */
+const WISH_VERB_LEAD =
+  "(?:i|we|you|they|he|she|i'd|we'd|you'd|they'd|really|just|still|truly|honestly|always|also|kinda|all|both|do|so)";
+const SENT_FILING = `(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|(?<=(?<!\\b(?:i|we|you|they)\\s+)\\b(?:${WISH_DET}|${WISH_PREP})\\s+(?:(?!${WISH_VERB_LEAD}\\s)${TITLE_WORD}\\s+){0,4})wish(?:es)?)`;
 /** The member (or Moneypenny, "you") having sent it: "I've just filed", "we had raised". */
 const SENT_IT =
   "(?:'ve|'d|\\s+have|\\s+had)?\\s+(?:just\\s+|already\\s+)?(?:filed|sent|submitted|reported|raised|requested|logged|opened|left|gave";
