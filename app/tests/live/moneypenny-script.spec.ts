@@ -635,6 +635,39 @@ describe("a status check is not a filing", () => {
     expect(routeNote("no, I only want to know where it stands", first.flow).kind).not.toBe("file");
   });
 
+  // #9305: the label branch returned ASKS_AFTER_IT's verdict and never read further, and that list
+  // had no bare status question, so a label-led "what's the status?" and a status question naming
+  // the filing in an earlier clause ("where is my feedback at? my feedback was about …") opened
+  // the filing question, and the next line filed a new issue.
+  it.each([
+    "my bug report: what's the status?",
+    "my bug report: what is the status?",
+    "my feedback — status?",
+    "issue 8673: what is its status?",
+    "where is my feedback at? my feedback was about the order form",
+    "what happened to my idea? my idea was about a dark mode",
+    "My bug is a week old, what's the status?",
+    "has my feature request been built yet? my feature request was about dark mode",
+  ])("%s → a check, and the next line files nothing (#9305)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    const first = routeNote(note, "idle");
+    expect(first).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    if (first.kind !== "say") throw new Error("unreachable");
+    expect(routeNote("no, I only want to know where it stands", first.flow).kind).not.toBe("file");
+  });
+
+  // A report that names a status in its own words is still a report: the bare question must be
+  // the whole clause, never a status word inside a description.
+  it.each([
+    "my bug report: the status bar never updates",
+    "my bug: what's the status bar for? it never changes",
+    "my feedback: the order status is wrong on the ladder",
+    "my idea is to show the status of each bot",
+  ])("%s → still a new report (#9305)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
   // The question has to be about the filing itself: a report that only describes a screen, even
   // with "update" or "is it" in it, still reaches the filing question.
   it.each([
