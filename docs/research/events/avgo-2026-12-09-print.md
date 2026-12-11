@@ -146,6 +146,7 @@ no size).
 | 2026-12-07 | D-2 | Initial research. Print confirmed 12-09 (Broadcom's release list; time not read). AVGO −7.83% on 12-04 to $317.18 on the WSJ/OpenAI revenue report, $309.66 on 12-07 (−10.0% in two sessions); NVDA −13.9% and AMD −12.7% over the same two sessions; VIX 18.46 → 23.72. Peer print MRVL (12-01) reacted +0.16%. Macro: jobs 12-04 passed; FOMC 12-09 and CPI 12-10 (both confirmed) bracket the reaction. Adjacent dated events already on the calendar (SPCX lock-up 12-08, funding lapse 12-11, NDX/Russell reconstitution 12-11); none new to propose. Beyond the horizon: not swept. Legacy rows naming AVGO (FT-49 ×2, FT-34) left to their own lanes. No conviction proposal or declared intent names this event. | — (initial: stand aside, flat by 12-09 close) | 2026-12-09 |
 | 2026-12-08 | D-1 | **Deterministic screen (no Claude session).** Readings — AVGO $310.22 (0.2% since last), VIX 23.3 (-0.5pt since last), band unchanged (critical:0+), 38 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-09 |
 | 2026-12-09 | D-0 | **Deterministic screen (no Claude session).** Readings — AVGO $312.04 (0.6% since last), VIX 21.8 (-1.4pt since last), band unchanged (critical:0+), 38 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-10 |
+| 2026-12-11 | D+2 | **Close-out** — scored in [`## Outcome`](#outcome) below. The print beat on revenue, EPS and the AI line; the reaction session closed **+1.99%** (opened +2.40%, intraday high +9.27%) while NVDA, AMD and MRVL fell 5.5–6.9% and QQQ 3.2% on CPI morning. FT-avgo-2026-12-09-print-1 scored **kill**. No conviction proposal or declared intent names this event. | — (closed; stand-aside call scored, see Outcome) | — |
 
 **Rules.** Rows append only — editing a past row is falsification.
 
@@ -157,3 +158,83 @@ no size).
 
 **Last assessed:** 2026-12-09
 <!-- probe-ref: {"symbols":{"AVGO":312.04},"vix":21.83,"daysBand":"critical:0+","adjacentIds":["boe-dmp-2026-12-04","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":2} -->
+
+## Outcome
+
+**Close-out (2026-12-11, D+2 — inside `closeOutWithinDays`; the one registered forward test scores by today).**
+Caches busted first (`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`), then
+`earnings-cycle.mjs AVGO --bench QQQ --peers NVDA,MRVL,AMD` and `intraday-edges.mjs AVGO` re-run (price history
+through the settled **2026-12-10** close; 718 intraday sessions). The study's own print list still stops at
+**2026-09-02** (34 prints) although the 8-K is on EDGAR (Item 2.02, filed 2026-12-09), so the instrument's
+tables are the pre-print reading and the reaction below is computed by hand from the same cached Yahoo daily
+bars — never from memory of the tape. Figures are from the company's own 8-K exhibit 99.1
+(`sec.gov/Archives/edgar/data/0001730168/000173016826000089/avgo-11012026x8kxex99.htm`, `SEC:`, read
+2026-12-11 through a summarizing fetch tool). **Not read:** the earnings call (so the FY27 AI target and any
+customer-concentration wording are unscored), the 2026-12-09 after-hours tape, the FOMC decision and the
+12-10 CPI print. Release time: the release is datelined 2026-12-09 with the call at 2:00 p.m. PT, so it came
+after the close, as the ledger's house convention assumed.
+
+### What printed vs what the ledger set up
+
+| The number | Set-up in this ledger | Printed | Read |
+|---|---|---|---|
+| Q4 revenue | guide ~$34.8B; consensus ~$34.9B | **$35.4B** ($35,442M), +97% y/y | beat the guide and consensus |
+| Non-GAAP EPS | consensus $3.81–3.82, whisper $3.89 | **$3.91** | beat the whisper by ~$0.02 |
+| AI semiconductor revenue | Q4 guide $21.7B | **$22.3B**, +245% y/y | beat its own guide |
+| Q1 FY27 AI guide | the watch number (Q4 guide was $21.7B) | **$26.0B** (+17% q/q on the Q4 actual); revenue guide ~$38.7B | the named question's answer, taken from the release |
+| Non-GAAP gross margin | Q4 guided ~73% | **~72.6%** (derived: non-GAAP gross profit $25,722M ÷ $35,442M; the release's own margin line was not quoted) | a few tenths under the guide |
+| FY27 AI ~$115B target | the watch number | not in the release; the call was not read | unscored |
+| Customer-concentration wording | the watch number | not read | unscored |
+
+### The reaction, measured (Yahoo daily bars, 16:00 ET closes)
+
+| | 12-09 close | 12-10 open (gap) | 12-10 high | 12-10 close | close-to-close |
+|---|---|---|---|---|---|
+| **AVGO** | $316.37 | $323.96 (**+2.40%**) | $345.70 (+9.27%) | **$322.66** | **+1.99%** |
+| NVDA | $132.82 | −1.54% | | $125.57 | −5.46% |
+| AMD | $437.85 | −1.88% | | $407.45 | −6.94% |
+| MRVL | $153.88 | −1.31% | | $145.17 | −5.66% |
+| QQQ | $653.69 | −1.04% | | $632.60 | −3.23% |
+
+VIX closed **26.23** on 12-10 (20.73 on 12-09). AVGO opened up, spiked above +9% from the prior close, and gave
+back 7.3 points by the close, but it still finished up on a day its three peers lost 5.5–6.9%. Session
+open→close was −0.40%. The 12-10 session is also CPI morning; this close-out did not read the CPI print,
+so how much of the sector's drop was the print and how much was the AI-demand worry is not decided here.
+
+### The stance, scored
+
+- **"Flat through the print" — held, and the call made no claim about direction.** A holder would have
+  collected +2.40% at the gap and +1.99% by the close, inside the measured spread (p10 −6.50% / p90 +16.23%,
+  modern era). Standing aside forwent that, which is the price of a stand-aside, not a miss: the gap-hold
+  edge stays **kill-listed (#5)**. One print is not "≥3 new prints showing a repriced regime", and this one
+  a +2.40% gap sits between the modern-era median (+0.09%) and its p90 (+16.23%).
+- **"Do not buy the 10% dip into the print" — neither confirmed nor refuted.** Close 12-07 $309.66 → 12-10 $322.66 is
+  +4.2%, but 12-09's close ($316.37) was still 7.0% under the 12-02 level ($340.36), and no dip-entry study covers AVGO.
+- **Kill switch "the OpenAI worry is the swing factor dies if the 12-10 move is the sector's same sign and
+  size" — did not fire.** AVGO rose +1.99% against the sector's −3.2% to −6.9%, so the move was AVGO-specific
+  and the company's own numbers (AI revenue and Q1 guide) answered that day's question better than the
+  sector's. What this does not show is that the customer-demand worry is settled: the call was not read.
+- **Kill switch "stand aside on the dip" (dies if AVGO closes above ~$417 before 2027-01-09) — still open.**
+  Close $322.66, 22.6% below it; it keeps running to its own date and is not a forward-test row.
+- **FT-avgo-2026-12-09-print-1 — kill.** |+1.99%| is inside the 8.0% bar. The 8.0% test is on the close; the
+  intraday high was +9.27%, and that is recorded as context rather than a pass. Moved to the kill list in
+  [`multi-symbol-sweep.md`](../multi-symbol-sweep.md). Base rate over the last twelve prints is unchanged at 7
+  of 12 beyond 8% (median absolute move 9.0%), so one close under the bar does not narrow the distribution.
+
+### Instrument read (re-run 2026-12-11)
+
+`intraday-edges`: overnight +0.299%/day vs full session −0.094%/day over 718 sessions, first hour 30.4% of
+volatility at −0.140% mean (45% win) — the same shape as the 12-07 read. The S1 run-up table cannot score this
+print (it is not yet in the instrument's list); the window itself was D-5→D ≈ −7.0% ($340.36 → $316.37), against the
+modern-era mean of +4.15%. Verdicts of the 12-07 ledger stand.
+
+### What a person still had to do (the loop)
+
+Nothing new this run: figures from one 8-K fetch and the bars from the instrument's own cache. One gap named: the
+instrument's print list lags EDGAR by days (the same lag the Toll Brothers and Lennar close-outs recorded), so
+the reaction row was computed by hand and the study's n will catch up by itself. The one thing only a read of the
+call settles — the FY27 AI target and customer wording — was out of this run's reach; the next ledger that names
+AVGO should score it.
+
+**Last assessed:** 2026-12-11
+<!-- probe-ref: {"symbols":{"AVGO":322.66},"vix":26.23,"daysBand":"critical:0+","adjacentIds":["boe-dmp-2026-12-04","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","japan-cgpi-2026-12-10","livingston-survey-2026-12-11","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-rebalance-reference-close-2026-12-11","treasury-30y-bond-2026-12-10","uk-gdp-monthly-2026-12-11","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09"],"screenStreak":0} -->
