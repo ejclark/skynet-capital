@@ -71,6 +71,9 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The pre-FOMC Tokyo bar opens quieter than the post-FOMC one: the 12-08 Nikkei |opening gap| lands below the 12-10 one (FT-japan-balance-of-payments-2026-12-08-2)"** — added 2026-12-11 from the
+  [japan-balance-of-payments-2026-12-08 close-out](events/japan-balance-of-payments-2026-12-08.md). 12-08 opened **−0.910%** (59,080.78 vs 59,623.36) against **+0.619%** on 12-10 (59,722.32 vs 59,354.99), a miss on a 0.582 base rate, one observation, with Japan's Q3 GDP revision (−0.8% annualized) landing the same minute as the print. Do not carry "D−1 is the quiet Tokyo cell" forward as a pre-committed call on a day a same-minute Japan release is stacked on it; this retires the pair ordering as registered and says nothing about the 0.78× D−1 base rate.
+
 - **"Toll's own Q4 guide is a floor it can meet: deliveries ≥ 3,450 and adjusted home-sales gross margin ≥ 26.0% (FT-toll-brothers-q4-fy2026-2026-12-07-1)"** — added 2026-12-10 from the
   [toll-brothers-q4-fy2026-2026-12-07 close-out](events/toll-brothers-q4-fy2026-2026-12-07.md). The 8-K printed deliveries **3,432** and adjusted margin **25.3%**, missing both floors, on contracts of 2,217 (−14.7% y/y).
   Do not carry "a builder with a luxury buyer meets its own guide floors" forward as a prior; one print in a quarter Toll's CEO tied to rapidly rising mortgage rates, so it retires the call as registered and says nothing about other quarters.
@@ -557,6 +560,15 @@ robust, alpha fragile — is the finding.
   **30.32%** (3.969 of 13.090), killed by 0.003 of a SPY dollar against a one-decimal p25; the 14:00-16:00
   share was 79.5% and the 10:00 bar moved -0.05%. Do not cite this as a refutation of the compression
   ordering, and do not register a session-share line at a rounded quartile without a stated tolerance.
+
+- **A pooled $22B-reopening bid-to-cover band of 2.30–2.52, registered at D-92 for the FOMC-then-CPI
+  session (FT-treasury-30y-bond-2026-12-10-3)** — added 2026-12-11 from the
+  [treasury-30y-bond-2026-12-10 close-out](events/treasury-30y-bond-2026-12-10.md). The 12-10 reopening
+  cleared **2.57** at **5.300%** (indirect 70.8%, dealer 8.1%), the third consecutive reopening above
+  2.52 after 09-10 (2.61) and 10-08 (2.54). It broke upward, so no weak-demand reading fired, and the
+  FOMC-then-CPI arrangement left no footprint. Do not re-register the n=20 band for a later reopening;
+  condition on the recent regime, and note the 5.300% yield sits against the "higher yield pulls in end
+  investors" reading from the 10-08 entry below (one print; the correlation was not recomputed).
 
 - **A 30Y reopening's bid-to-cover band as "yield-insensitive", registered as 2.30–2.52 on evidence that
   stopped at a 5.058% clearing yield (FT-treasury-30y-bond-2026-10-08-1)** — added 2026-10-09 from the
@@ -1456,6 +1468,8 @@ for the full attack transcripts.
 - **"On a vintage shared with wholesale trade, the inventories line moves more than the residential line (FT-existing-home-sales-2026-12-09-2)"** — added 2026-12-10 from the [existing-home-sales-2026-12-09 close-out](events/existing-home-sales-2026-12-09.md). The 12-09 vintage moved inventories **+0.0084pp** and residential **−0.0981pp**; the wholesale half was quiet. Do not register a "which line moves more" test off two class medians when one co-release can print near zero; register each line against its own threshold. One vintage.
 
 - **"ITB's 10:00–11:00 hour is under 28.7% of a decision-day session range (FT-existing-home-sales-2026-12-09-3)"** — added 2026-12-10 from the [existing-home-sales-2026-12-09 close-out](events/existing-home-sales-2026-12-09.md). The hour held at least **45.1%** of the day's range (1.825 of at most 4.0457; the feed ended 13:43 ET). Do not carry the 2023–26 decision-day hourly share (n=24) to a single date without conditioning on the regime and on a release in that hour; one session.
+
+- **"November 2026's DTS cash interest on Treasury securities lands at $85–101B, from mid-month coupon growth alone (FT-mts-november-2026-12-10-4)"** — added 2026-12-11 from the [mts-november-2026-12-10 close-out](events/mts-november-2026-12-10.md). The DTS total was **$147.68B** ($33.46B on 11-02, $87.36B on 11-16, $26.79B on 11-30): October 31 was a Saturday, so its month-end coupon paid on 11-02, and November 30 was a Monday, so its own paid in-month; Nov-25 had neither. Do not band a DTS cash line for a month without first rolling the 15th and month-end coupon dates for weekends; one observation, and the corrected twin (FT-5, $140–170B) passed.
 
 - **"The AVGO reaction session is event-sized: the close-to-close move exceeds 8.0% either way (FT-avgo-2026-12-09-print-1)"** — added 2026-12-11 from the [avgo-2026-12-09-print close-out](events/avgo-2026-12-09-print.md). The 12-10 close printed **+1.99%** ($316.37 → $322.66) after a +2.40% gap and a +9.27% intraday high that faded.
   Do not carry ">8% on the close" forward as a per-print call from the 7-of-12 base rate alone; one print, and the registration already said a lone kill on a modest gap is weak evidence about the distribution.
