@@ -263,9 +263,36 @@ const SLICE_WORD = /\bslices?\b/i;
 
 /** The ways a sliced claim's sentence says it was the last slice: "the final slice", "Slice 3
  *  (final)", "slice 3 of 3", and "slice 2, the remaining 8 files" (the slice IS the rest, #6880).
- *  "Not the final slice" and "the remaining slices" are the opposite, so neither counts. */
+ *  "The remaining slices" and "the last slice before the stop leg" say more is coming, so neither
+ *  counts. Which slice the wording is about is `saysThisSliceIsLast`'s job (#9300). */
 const FINAL_SLICE =
-  /(?<!\bnot\s+(?:the\s+)?)\b(?:final|last)\s+slice\b|\bslice\s+\S+\s+\((?:the\s+)?(?:final|last)(?:\s+one)?\)|\bslice\s+(\d+)\s+of\s+\1\b|\bslices?\s+\S+\s+the\s+(?:remaining|rest)\b(?!\s+(?:\w+\s+)?slices?\b)/i;
+  /\b(?:final|last)\s+slice\b(?!\s+(?:before|ahead\s+of|until|prior\s+to|but\s+one)\b)|\bslice\s+\S+\s+\((?:the\s+)?(?:final|last)(?:\s+one)?\)|\bslice\s+(\d+)\s+of\s+\1\b|\bslices?\s+\S+\s+the\s+(?:remaining|rest)\b(?!\s+(?:\w+\s+)?slices?\b)/gi;
+
+/** The words just before a final wording that point it at some other slice, or turn it around:
+ *  "not the final slice", "isn't the final slice", "same as the last slice", "ahead of the final
+ *  slice" (#9300: the first version guarded only "not (the)"). */
+const OTHER_SLICE_LEAD =
+  /(?:\bnot|\bnever|n't|\bno\s+longer|\bsame\s+as|\blike|\bahead\s+of|\bbefore|\bafter|\bthan|\buntil|\bprior\s+to|\bfollowing|\bbehind)\s+(?:(?:yet|even|actually|really|quite)\s+)*(?:the\s+)?$/i;
+
+/** A slice named by number: "slice 2", "Slice 1", "slices 2". */
+const NAMED_SLICE = /\bslices?\s+(\d+)\b/gi;
+
+/**
+ * Does the claim's sentence say THIS slice was the last one? A final wording counts unless its
+ * lead points it at another slice (`OTHER_SLICE_LEAD`), or it names a slice by number while the
+ * sentence names a different one too: "Slice 1 shipped in #9001 and slice 2, the rest of the
+ * legs, comes in a follow-up" calls slice 2 the rest, and slice 1 is what shipped (#9300).
+ */
+function saysThisSliceIsLast(sentence) {
+  const named = new Set(Array.from(sentence.matchAll(NAMED_SLICE), (m) => m[1]));
+  for (const wording of sentence.matchAll(FINAL_SLICE)) {
+    if (OTHER_SLICE_LEAD.test(sentence.slice(0, wording.index))) continue;
+    const own = /^slices?\s+(\d+)/i.exec(wording[0])?.[1];
+    if (own && [...named].some((n) => n !== own)) continue;
+    return true;
+  }
+  return false;
+}
 
 /** A sentence ends at one of these; a line ends at a newline. */
 const SENTENCE_HEAD = /[^.;!?\n]*$/;
@@ -336,7 +363,7 @@ export function shippedCloseCites(issue) {
  *   - negated: "not shipped as the block had recorded", "never shipped in #9001";
  *   - one slice of a sliced close: "Slice 1 landed as #9001; the stop leg comes in a follow-up",
  *     "Shipped in #9001. Slice 3 is blocked on #9002". When `sliced`, a claim counts only if its
- *     own sentence calls the slice the last one (`FINAL_SLICE`); the caller drops `sliced` when a
+ *     own sentence calls the slice the last one (`saysThisSliceIsLast`); the caller drops `sliced` when a
  *     trusted comment near the close already says nothing is left;
  *   - the citation was the comment's first `#N`, not the claim's. It is now the first one after the
  *     claim on its line, else the first one before it in its sentence ("#9001 already shipped").
@@ -348,7 +375,7 @@ function wholeIssueShipCites(body, { sliced }) {
     const lead = SENTENCE_HEAD.exec(before)?.[0] ?? "";
     if (NEGATED_LEAD.test(lead)) continue;
     const sentence = lead + (SENTENCE_TAIL.exec(after)?.[0] ?? "");
-    if (sliced && !FINAL_SLICE.test(sentence)) continue;
+    if (sliced && !saysThisSliceIsLast(sentence)) continue;
     const cited = CITATION.exec(LINE_TAIL.exec(after)?.[0] ?? "") ?? CITATION.exec(lead);
     if (cited) return cited[0];
   }

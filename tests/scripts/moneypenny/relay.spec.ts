@@ -883,6 +883,34 @@ describe("relay — a shipped phrase that is negated or about one slice (#9204)"
     expect(kindFor(timeline)).toBe("relay-clear-built");
   });
 
+  // #9300 (2026-12-11): "final/last slice" anywhere in the claim's sentence counted, and the only
+  // negation guard was "not (the)". Each of these calls some OTHER slice the last one, or says this
+  // one isn't, so the remainder is real.
+  it.each([
+    "Slice 2 shipped in #9001, same as the last slice.",
+    "Slice 1 shipped in #9001, which isn't the final slice.",
+    "Slice 2 shipped in #9001 ahead of the final slice.",
+    "Slice 2 shipped in #9001, the last slice before the stop leg.",
+    "Slice 1 shipped in #9001 and slice 2, the rest of the legs, comes in a follow-up.",
+  ])("relays %j — the final wording is not about this slice (#9300)", (body) => {
+    const timeline = [closeRow, owner(body)];
+
+    expect(shippedCloseCites(issue3811(timeline))).toBe(null);
+    expect(kindFor(timeline)).toBe("relay-remainder");
+  });
+
+  it.each([
+    "Shipped in #9001 as the final slice.",
+    "Slice 2 of 2 shipped in #9001.",
+    "The last slice shipped in #9001.",
+    "Slice 2 shipped in #9001, the last slice after the entry leg.",
+  ])("still clears %j — the final wording is about this slice (#9300)", (body) => {
+    const timeline = [closeRow, owner(body)];
+
+    expect(shippedCloseCites(issue3811(timeline))).toBe("#9001");
+    expect(kindFor(timeline)).toBe("relay-clear-built");
+  });
+
   it("cites the PR the claim names, not the first one the comment mentions", () => {
     const body = "Superseded #8000. Shipped in #9001.";
 
