@@ -148,9 +148,13 @@ export const CLOSE_WINDOW_MS = 10 * 60 * 1000;
  *  #9144: and the way the lanes word a sliced close — "one slice remains", "slices 2 and 3 remain",
  *  "two slices remaining", "slice 5 is the next pickup" (the state block's own words, docs/ISSUES.md).
  *  "slice(s)" has to sit right before the verb, with only slice numbers between, so a final slice's
- *  "slice 2, the remaining 8 files" still reads as finished. */
+ *  "slice 2, the remaining 8 files" still reads as finished.
+ *
+ *  #9302: and a leg put off or held up — "the stop leg comes in a follow-up", "deferred to a
+ *  follow-up", "Phase 2 is blocked on #9002". Only work sent INTO a follow-up counts: "a follow-up to
+ *  #8990" describes the PR itself, and a template's "Follow-ups: none" says nothing is left. */
 const REMAINDER_TEXT =
-  /\b(?:remain(?:ing|der)(?: work)?\s*:|remains? to (?:be )?(?:built|build|done|do)\b|next slice|next pickup\b|slices?(?:\s+[\d#()]+(?:(?:,\s*|\s+(?:and|&)\s+)[\d#()]+)*)?\s+(?:still\s+)?(?:remains?|remaining|left|to go)\b|slice \d+ (?:is )?(?:left|next)|left to (?:build|do)|still to (?:build|do)|not (?:yet )?built)/i;
+  /\b(?:remain(?:ing|der)(?: work)?\s*:|remains? to (?:be )?(?:built|build|done|do)\b|next slice|next pickup\b|slices?(?:\s+[\d#()]+(?:(?:,\s*|\s+(?:and|&)\s+)[\d#()]+)*)?\s+(?:still\s+)?(?:remains?|remaining|left|to go)\b|slice \d+ (?:is )?(?:left|next)|left to (?:build|do)|still to (?:build|do)|not (?:yet )?built|(?:in|to|for|into) a (?:later |separate |future |new )?follow-?up\b(?!\s+to\b)|(?:is|are|remains?|stays?|still) blocked (?:on|by)\b)/i;
 
 /** HTML comments are what a PR template leaves behind, never what its author wrote. The template's
  *  Follow-ups comment says "…, the next slice." and every build PR that follows it keeps it (#6880). */
@@ -251,21 +255,35 @@ const SHIPPED_TEXT =
 
 /** The words just before a shipped claim that turn it around: "not shipped as", "never shipped
  *  in", "hasn't yet landed in". #3811's slice report said "#4496 … not shipped as the block had
- *  recorded", and that sentence was read as the whole plan shipping (#9204). */
+ *  recorded", and that sentence was read as the whole plan shipping (#9204).
+ *
+ *  #9301: the first version wanted whitespace straight after the negation and only a fixed list of
+ *  filler words before the claim, so "**Not** shipped in", "_never_ shipped in", "not in fact
+ *  shipped in", "didn't get shipped in" and "None of it shipped in" all read as a ship. The lead is
+ *  now tested with emphasis stripped (`EMPHASIS`), and up to three plain words may sit between the
+ *  negation and the claim. A comma, colon or "but" between them ends the negation's reach, so "Not
+ *  reverted, shipped in #9001" and "Nothing left to do: shipped in #9001" still count. Reading too
+ *  much as negated files a relay someone closes; reading too little clears a real remainder. */
 const NEGATED_LEAD =
-  /(?:\bnot|\bnever|n't|\bno longer)\s+(?:(?:yet|been|actually|really|fully|quite)\s+)*$/i;
+  /(?:\bnot|\bcannot|\bnever|n['’]t|\bno longer|\bnone|\bnothing)\s+(?:(?!but\b)[\w'’-]+\s+){0,3}$/i;
+
+/** Markdown emphasis and code marks, which lane comments put around a negation ("**not**"). */
+const EMPHASIS = /[*_~`]+/g;
 
 /** A close that talks in slices. Its shipped claim reports one slice ("Slice 1 landed as #9001"),
  *  not the issue, unless the claim's own sentence says the slice was the last one (#9204). Any
  *  mention counts: reading a stray "slice" as sliced files a relay someone closes, while reading a
- *  real slice report as final drops the remainder from every puller with nothing saying so. */
-const SLICE_WORD = /\bslices?\b/i;
+ *  real slice report as final drops the remainder from every puller with nothing saying so.
+ *  #9302: a numbered part or phase is a slice by another name ("Part 1 landed as #9001", "Phase 1
+ *  shipped in #9001"). The number is required, so "part of #9001" never counts. */
+const SLICE_WORD = /\b(?:slices?|(?:part|phase)\s+\d+)\b/i;
 
 /** The ways a sliced claim's sentence says it was the last slice: "the final slice", "Slice 3
  *  (final)", "slice 3 of 3", and "slice 2, the remaining 8 files" (the slice IS the rest, #6880).
- *  "Not the final slice" and "the remaining slices" are the opposite, so neither counts. */
+ *  "Not the final slice" and "the remaining slices" are the opposite, so neither counts. The first
+ *  three read "part" and "phase" the same way (#9302: "Phase 3 (final)", "Part 2 of 2"). */
 const FINAL_SLICE =
-  /(?<!\bnot\s+(?:the\s+)?)\b(?:final|last)\s+slice\b|\bslice\s+\S+\s+\((?:the\s+)?(?:final|last)(?:\s+one)?\)|\bslice\s+(\d+)\s+of\s+\1\b|\bslices?\s+\S+\s+the\s+(?:remaining|rest)\b(?!\s+(?:\w+\s+)?slices?\b)/i;
+  /(?<!\bnot\s+(?:the\s+)?)\b(?:final|last)\s+(?:slice|part|phase)\b|\b(?:slice|part|phase)\s+\S+\s+\((?:the\s+)?(?:final|last)(?:\s+one)?\)|\b(?:slice|part|phase)\s+(\d+)\s+of\s+\1\b|\bslices?\s+\S+\s+the\s+(?:remaining|rest)\b(?!\s+(?:\w+\s+)?slices?\b)/i;
 
 /** A sentence ends at one of these; a line ends at a newline. */
 const SENTENCE_HEAD = /[^.;!?\n]*$/;
@@ -346,7 +364,7 @@ function wholeIssueShipCites(body, { sliced }) {
     const before = body.slice(0, claim.index);
     const after = body.slice(claim.index);
     const lead = SENTENCE_HEAD.exec(before)?.[0] ?? "";
-    if (NEGATED_LEAD.test(lead)) continue;
+    if (NEGATED_LEAD.test(lead.replace(EMPHASIS, ""))) continue;
     const sentence = lead + (SENTENCE_TAIL.exec(after)?.[0] ?? "");
     if (sliced && !FINAL_SLICE.test(sentence)) continue;
     const cited = CITATION.exec(LINE_TAIL.exec(after)?.[0] ?? "") ?? CITATION.exec(lead);

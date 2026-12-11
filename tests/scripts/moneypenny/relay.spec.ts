@@ -862,6 +862,16 @@ describe("relay — a shipped phrase that is negated or about one slice (#9204)"
     "Shipped in #9001. Slice 3 is blocked on #9002",
     "It hasn't shipped in #9001 yet.",
     "Shipped in #9001, not the final slice.",
+    // #9301 (2026-12-11): emphasis around the negation, and a word or two between it and the
+    // claim, each read as a whole-issue ship and cleared the remainder.
+    "**Not** shipped in #9001; the PR was reverted.",
+    "It was _never_ shipped in #9001.",
+    "#9001 was **not** shipped as planned.",
+    "It was not in fact shipped in #9001.",
+    "It didn't get shipped in #9001.",
+    "It didn’t get shipped in #9001.",
+    "None of it shipped in #9001.",
+    "Nothing has shipped in #9001 yet.",
   ])("relays %j", (body) => {
     const timeline = [closeRow, owner(body)];
 
@@ -876,6 +886,11 @@ describe("relay — a shipped phrase that is negated or about one slice (#9204)"
     ["Slice 2 shipped in #9001. Next pickup: none.", "#9001"],
     ["#9001 already shipped; closing.", "#9001"],
     ["Not a regression. Already shipped in #9001.", "#9001"],
+    // #9301: a negation only turns the claim around when it sits close to it, in the same clause.
+    ["Not reverted, **shipped in #9001**.", "#9001"],
+    ["Nothing left to do: shipped in #9001.", "#9001"],
+    ["Not reverted but shipped in #9001.", "#9001"],
+    ["**Already shipped:** #9001 merged 2026-11-24.", "#9001"],
   ])("still clears %j, citing the PR the claim names", (body, cite) => {
     const timeline = [closeRow, owner(body)];
 
@@ -887,5 +902,59 @@ describe("relay — a shipped phrase that is negated or about one slice (#9204)"
     const body = "Superseded #8000. Shipped in #9001.";
 
     expect(shippedCloseCites(issue3811([closeRow, owner(body)]))).toBe("#9001");
+  });
+});
+
+// #9302 (2026-12-11). #9204 read a close as sliced only when a comment said the word "slice", and
+// the remainder list had no "follow-up" or "blocked on". So #9204's own two relay wordings, with the
+// word slice taken out or swapped for "part"/"phase", still cleared `next-slice` (post-merge audit
+// of #9249). A numbered part or phase now counts as a slice, and a leg deferred to a follow-up or
+// blocked on another issue counts as work left.
+describe("relay — a slice report worded without the word slice (#9302)", () => {
+  const closedAt = "2026-12-11T10:00:00Z";
+  const closeRow = { event: "closed", created_at: closedAt } satisfies TimelineRow;
+  const owner = (body: string) =>
+    ({
+      event: "commented",
+      created_at: "2026-12-11T10:00:01Z",
+      author_association: "OWNER",
+      body,
+    }) satisfies TimelineRow;
+  const planIssue = (timeline: readonly TimelineRow[]) =>
+    closed({
+      number: 9001,
+      title: "Stop-limit orders: the buy leg, then the stop leg",
+      labels: ["plan", "next-slice"],
+      closedAt,
+      timeline: [...timeline],
+    });
+  const kindFor = (timeline: readonly TimelineRow[]) =>
+    only(routeRelay({ closedWithRemainder: [planIssue(timeline)] })).kind;
+
+  it.each([
+    "Part 1 landed as #9001; the stop leg comes in a follow-up.",
+    "Landed as #9001; the stop leg comes in a follow-up.",
+    "Phase 1 shipped in #9001. Phase 2 is blocked on #9002.",
+    "Phase 1 shipped in #9001.",
+    "Shipped in #9001; the stop leg is deferred to a follow-up.",
+    "Shipped in #9001. The stop leg is still blocked by #9002.",
+  ])("relays %j", (body) => {
+    const timeline = [closeRow, owner(body)];
+
+    expect(shippedCloseCites(planIssue(timeline))).toBe(null);
+    expect(kindFor(timeline)).toBe("relay-remainder");
+  });
+
+  it.each([
+    "Phase 3 (final) shipped in #9001.",
+    "Part 2 of 2 landed as #9001.",
+    "Shipped in #9001, the last phase.",
+    "Shipped in #9001, a follow-up to #8990. Nothing left to build.",
+    "Shipped in #9001. Follow-ups: none.",
+  ])("still clears %j", (body) => {
+    const timeline = [closeRow, owner(body)];
+
+    expect(shippedCloseCites(planIssue(timeline))).toBe("#9001");
+    expect(kindFor(timeline)).toBe("relay-clear-built");
   });
 });
