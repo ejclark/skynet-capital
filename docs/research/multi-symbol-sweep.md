@@ -71,6 +71,9 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The pre-FOMC Tokyo bar opens quieter than the post-FOMC one: the 12-08 Nikkei |opening gap| lands below the 12-10 one (FT-japan-balance-of-payments-2026-12-08-2)"** — added 2026-12-11 from the
+  [japan-balance-of-payments-2026-12-08 close-out](events/japan-balance-of-payments-2026-12-08.md). 12-08 opened **−0.910%** (59,080.78 vs 59,623.36) against **+0.619%** on 12-10 (59,722.32 vs 59,354.99), a miss on a 0.582 base rate, one observation, with Japan's Q3 GDP revision (−0.8% annualized) landing the same minute as the print. Do not carry "D−1 is the quiet Tokyo cell" forward as a pre-committed call on a day a same-minute Japan release is stacked on it; this retires the pair ordering as registered and says nothing about the 0.78× D−1 base rate.
+
 - **"Toll's own Q4 guide is a floor it can meet: deliveries ≥ 3,450 and adjusted home-sales gross margin ≥ 26.0% (FT-toll-brothers-q4-fy2026-2026-12-07-1)"** — added 2026-12-10 from the
   [toll-brothers-q4-fy2026-2026-12-07 close-out](events/toll-brothers-q4-fy2026-2026-12-07.md). The 8-K printed deliveries **3,432** and adjusted margin **25.3%**, missing both floors, on contracts of 2,217 (−14.7% y/y).
   Do not carry "a builder with a luxury buyer meets its own guide floors" forward as a prior; one print in a quarter Toll's CEO tied to rapidly rising mortgage rates, so it retires the call as registered and says nothing about other quarters.
