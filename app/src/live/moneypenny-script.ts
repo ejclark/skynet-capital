@@ -251,16 +251,25 @@ const WISH_DET =
   "(?:the|this|that|these|those|a|one|my|our|your|both|each|every|any|all|some|two|three|four|five|\\d+)";
 const SENT_FILING = `(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|(?<=\\b${WISH_DET}\\s+(?:(?!(?:i|we|you|they)\\s)${WORD}\\s+){0,2})wish(?:es)?)`;
 /** The member (or Moneypenny, "you") having sent it: "I've just filed", "we had raised". */
-const SENT_IT =
-  "(?:'ve|'d|\\s+have|\\s+had)?\\s+(?:just\\s+|already\\s+)?(?:filed|sent|submitted|reported|raised|requested|logged|opened|left|gave";
-/** The verb-first shape's object (#9298): "a bug", "two bugs", "feedback", "an idea", "a stale-price
- *  bug", "a feature request", right after the verb. Only a count or "my"/"our" may lead it, never
- *  "the": "I gave the new feature a try" and "I opened the feedback page" name a part of the app,
- *  not a filing. "report" and "request" alone are left out: they are as likely the verb ("I logged
- *  in to report a bug") or a request sent elsewhere ("I submitted a request to alpaca"), and "a
- *  feature request" or "a bug report" still match on their first noun. A noun naming a part of the
- *  app ("a feedback page") is not the filing either. */
-const SENT_OBJECT = `(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+)?(?:${WORD}\\s+)?(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b(?!\\s+(?:page|tab|form|button|screen|bar|box|section|panel|link|menu|column)\\b)`;
+const SENT_TENSE = "(?:'ve|'d|\\s+have|\\s+had)?\\s+(?:just\\s+|already\\s+)?";
+const SENT_IT = `${SENT_TENSE}(?:filed|sent|submitted|reported|raised|requested|logged|opened|left|gave`;
+/** The verb-first shape's object (#9298, widened back by #9358): "a bug", "two bugs", "feedback",
+ *  "a stale-price bug", "a feature request", and the filing named with "the", "that" or "those"
+ *  ("I filed the chart bug", "we reported the two bugs"), right after the verb or after "you" or
+ *  "in" ("I sent you a bug report", "I sent in a feature request"). At most one describing word.
+ *  "report" and "request" alone are left out: they are as likely the verb ("I logged in to report a
+ *  bug") or a request sent elsewhere ("I submitted a request to alpaca"), and "a feature request"
+ *  or "a bug report" still match on their first noun. A noun naming a part of the app ("the
+ *  feedback page") is not the filing, nor one given a try ("I gave the new feature a try"). */
+const SENT_DET =
+  "(?:an?|the|this|that|these|those|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)";
+const SENT_LEAD = `(?:(?:you|in)\\s+(?=${SENT_DET}\\s))?`;
+const APP_PART =
+  "page|tab|form|button|screen|bar|box|section|panel|link|menu|column|list|tracker|board|tour|card|view";
+const SENT_OBJECT = `${SENT_LEAD}(?:${SENT_DET}\\s+)?(?:${WORD}\\s+)?(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b(?!\\s+(?:${APP_PART})\\b|\\s+an?\\s+(?:try|go|shot|spin|whirl|look|chance)\\b)`;
+/** A filing form sent in ("I submitted the feedback form"): "form" names the filing itself after a
+ *  verb that sends it, where "I opened the feedback form" is the part of the app (#9358). */
+const SENT_FORM = `\\b(?:i|we)${SENT_TENSE}(?:filed|sent|submitted)\\s+${SENT_LEAD}(?:${SENT_DET}\\s+)?(?:${WORD}\\s+)?(?:issue|bug|feedback|feature|request)\\s+forms?\\b`;
 const OWN_FILING = new RegExp(
   [
     "#\\d+",
@@ -274,6 +283,7 @@ const OWN_FILING = new RegExp(
     `\\b(?:the|this|that|my|our)\\s+(?:${WORD}\\s+){0,2}${FILED}'s\\s+status\\b`,
     `\\b${SENT_FILING}\\s+(?:that\\s+)?(?:i|we|you)${SENT_IT}|made)\\b`,
     `\\b(?:i|we)${SENT_IT})\\s+${SENT_OBJECT}`,
+    SENT_FORM,
   ].join("|"),
   "i",
 );
