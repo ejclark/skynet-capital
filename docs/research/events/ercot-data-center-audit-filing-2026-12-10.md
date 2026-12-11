@@ -253,6 +253,7 @@ monthly.
 | 2026-12-05 | D-5 | **Deterministic screen (no Claude session).** Readings — VIX 21.7 (+2.4pt since last), band unchanged (medium:0+), 38 adjacent event(s) tracked, new in corridor since last pulse: `jgb-30y-auction-2026-12-08`, `toll-brothers-q4-fy2026-2026-12-07`, `uk-gdp-monthly-2026-12-11` (recorded, not assessed). Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-07 |
 | 2026-12-07 | D-3 | **Deterministic screen (no Claude session).** Readings — VIX 21.7 (+0.0pt since last), band unchanged (medium:0+), 38 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-09 |
 | 2026-12-09 | D-1 | **Full pulse (interval elapsed; D-1; the screens of 12-05/12-07 were mechanical).** **Date: no change, no slip signal, no filing yet.** ERCOT Large Load Integration page (ercot.com, fetched 12-09) carries nothing after 11-24; ercot.com/committees/puct (fetched 12-09) lists the 12-17 meeting with no agenda or Batch Zero material. A 11-30 ERCOT deck (RFI tool, binary PDF, unreadable by the fetcher) is the newest Batch Zero item. Secondary reporting (Gibson Dunn 11-18, Latitude 11-16, MLQ) still says both reports 12-10, PUCT 12-17 "earliest date the audit can be treated as complete"; none is a PUCT primary. Silence, not confirmation: still an ERCOT-set goal, `estimate`. **New framing, not a stance change:** Democrat Gina Hinojosa won the governorship 11-03; Gibson Dunn says existing directives "may be rescinded, narrowed, or expanded" after her **2027-01-19** inauguration, and Latitude says VST/NRG fell ~14% after the election (secondary, unverified here). Inauguration is beyond the 30-day all-impact horizon for a medium event, so no proposal; named here only. **Vol regime:** VIX (FRED) 21.67 (12-04) → **23.26 (12-07)**, +1.6pt, no regime shift. **Peers:** none (`symbols: []`). **Macro:** FOMC 12-09 and CPI 12-10 bracket the filing; tape that week is unattributable to it without a same-day ERCOT/PUCT document. No new proposals (`--on-date` 12-10 read: nothing to add). FT-…-1 stays open (score by 12-11); no conviction proposals or declared intents name this event. **Stance:** unchanged, stand aside; denial-list (high-tier) trigger live. | — (no change) | 2026-12-11 (close-out if filed) |
+| 2026-12-11 | D+1 | **Close-out.** Both reports filed 2026-12-10 per ERCOT's own page listings and PUC-filing cover letters; FT-1 scored HIT; "12-10 slips" lean dead; "no 2026 reopening" open to 12-17. Detail in `## Outcome`. No PUCT primary read; tape unscored. | Slip lean closed; stance otherwise unchanged | closed (forward-test-due only) |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -299,3 +300,52 @@ Sources: [Utility Dive — ERCOT aims to complete Texas governor's data center a
 
 **Last assessed:** 2026-12-09
 <!-- probe-ref: {"symbols":{},"vix":23.26,"daysBand":"medium:0+","adjacentIds":["boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","spcx-lockup-expiry-2026-12-08"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2026-12-11, D+1; inside `closeOutWithinDays`).** **ERCOT met its own goal: both reports were filed
+with the PUCT on 2026-12-10.** Score: **FT-ercot-data-center-audit-filing-2026-12-10-1 HIT** (call was ~60%; the
+`Void` clause did not fire). The "12-10 slips" lean the 09-02 row held is dead, softened on 11-10, now refuted:
+the base rate that row cited (0 for 2) was late-by-days, not a pattern.
+
+**Evidence (ERCOT primary, fetched 2026-12-11).**
+- ercot.com Large Load Integration page lists *Batch_Zero_Verification_and_Audit_Report_2026-12-10* (PDF, 459.7 KB)
+  and *Cover Letter for PUC Filing of Batch Zero Eligibility Verification and Audit Report*, both dated
+  **Dec 10, 2026**.
+- ercot.com/about/legal/data-center-impact-rfi lists *ERCOT Data Center State and Community Impact Report (2026)*
+  (PDF, 8.1 MB) and *Cover Letter for PUC Filing of Data Center State and Community Impact Report*, both **Dec 10,
+  2026**.
+- Not reached: the PUCT filing itself (no `interchange.puc.texas.gov` read this run) and the report PDFs (a guessed
+  file URL returned 404; only the page listings were read). The date rests on ERCOT's own listing dates plus the
+  cover letters "for PUC filing"; secondary reporting agrees (below). `status` stays `estimate`: no PUCT primary.
+
+**What the filing said (secondary only, unverified against the PDF).** ZeroHedge and investinglive (both 12-10/11,
+neither a primary): **344 projects / ~180 GW passed, 18 projects / ~11.2 GW disqualified** (12 advancing base loads
+~7.6 GW, 6 studied loads ~3.6 GW; 69 claimed advancing eligibility, 57 documented it); a 69-page PUC filing late
+afternoon Thursday; ERCOT notifies the 18 developers by **5 pm Monday 12-14**; names not published; ERCOT presents
+findings and a **proposed Batch Zero study schedule** at the **12-17** PUCT meeting. ZeroHedge also lists Fermi America
+(~11 GW cut to ~1.4 GW) and Amazon's abandoned 1.5 GW Granbury site as context, without tying either to this audit.
+
+**Kill switches, adjudicated.**
+- *"12-10 slips"*: **dead** (both reports on time).
+- *"No 2026 reopening"*: **stands, unresolved until 12-17.** The new study timeline is the tell; nothing read says
+  the pause lifts in 2026. Necessary-not-sufficient framing held: the filing sorted who stays in Batch Zero, it
+  did not energize anyone.
+- *"No revenue channel"*: **not tripped on a primary.** The names are unpublished; the Amazon item above is a
+  single secondary line, unattributed to the audit. If a 12-14+ disclosure ties a denial to CRWV, MSFT, GOOG, META
+  or AMZN, reopen.
+- *Docket*: ERCOT's earlier filings sit under PUCT **59142**, as the 12-17 ledger already noted; the "59220" in this
+  doc's header came from a newsletter and is not backed.
+
+**Tape: unscored.** Event `symbols` is `[]`, so no earnings-cycle or intraday-edges cell applies (caches busted
+first anyway). The only reading available was VIX (FRED): **20.73 on 12-09**, down from 23.26 on 12-07; the 12-10
+and 12-11 prints are not yet published, and a direct quote source for VST/NRG/CRWV was blocked. No attribution of
+any 12-10 move to the filing is made, and none is licensed (FOMC 12-09 and CPI 12-10 share the day).
+
+**Next, already tracked:** the 12-14 notices and the 12-17 PUCT meeting
+([`puct-batch-zero-report-open-meeting-2026-12-17`](puct-batch-zero-report-open-meeting-2026-12-17.md)) are the live
+legs; the 2027-01-19 inauguration is past the horizon, named here only. No proposals, no conviction or intent names
+this event. Hard limits honoured: no trades, calendar entry untouched.
+
+**Last assessed:** 2026-12-11
+<!-- probe-ref: {"symbols":{},"vix":20.73,"daysBand":"medium:0+","adjacentIds":["boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","spcx-lockup-expiry-2026-12-08"],"screenStreak":0} -->
