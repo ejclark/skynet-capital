@@ -60,6 +60,20 @@ describe("taggedLine", () => {
   it("joins several subjects with ' + ', in tag order", () => {
     expect(taggedLine([tag("A"), tag("B"), tag("C")], "compare")).toBe("✎ A + B + C: compare");
   });
+
+  it("sends a label's own colon-plus-space as ' · ', so only the tags' end reads ': ' (#9306)", () => {
+    expect(
+      taggedLine(
+        [
+          tag("Quests · Take profit: sell your 2 CRWV $90 calls (Nov 20)"),
+          tag("Calendar · 2:00 call"),
+        ],
+        "file a bug: x",
+      ),
+    ).toBe(
+      "✎ Quests · Take profit · sell your 2 CRWV $90 calls (Nov 20) + Calendar · 2:00 call: file a bug: x",
+    );
+  });
 });
 
 describe("taggedKeys", () => {

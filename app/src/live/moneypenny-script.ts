@@ -343,7 +343,9 @@ const ASKS_AFTER_IT = new RegExp(
 );
 
 /** The ✎ mark's tags in front of the line (`prompt-tags.ts` → `taggedLine`): "✎ Market: …". The
- *  first colon followed by a space ends them, so a time in a label ("2:00") does not. */
+ *  first colon followed by a space ends them, so a time in a label ("2:00") does not. A label's own
+ *  colon-plus-space is sent as " · " (`taggedLine`), so that first one is always the tags' end
+ *  (#9306). */
 const TAG_PREFIX = /^✎[^\n]*?:\s+/u;
 /** What may stand in front of an opener or a label and still leave it the line's start (#9253):
  *  a greeting ("Hi, my feedback: …") or "this is" ("this is my feedback: …"). A short list, never

@@ -46,9 +46,16 @@ export function withTag(tags: readonly PromptTag[], tag: PromptTag): readonly Pr
   return [...tags, tag].slice(-MAX_TAGS);
 }
 
+/** A label as it rides in the line: its own colon-plus-space ("Take profit: sell…", "Next: MRVL…")
+ *  read as the house separator " · ", so the first colon-plus-space in a tagged line is always the
+ *  one that ends the tags. The scripted lane cuts the tags there (`moneypenny-script.ts` →
+ *  `TAG_PREFIX`); a colon left inside a label made it cut mid-label and misroute the member's
+ *  words (#9306). The chip keeps the label as written. A colon with no space ("2:00") stays. */
+const inLine = (label: string): string => label.replace(/:\s+/g, " · ");
+
 /** The member's line as sent with tags: the subjects first, in words, then what they typed. */
 export function taggedLine(tags: readonly PromptTag[], text: string): string {
-  return tags.length === 0 ? text : `✎ ${tags.map((t) => t.label).join(" + ")}: ${text}`;
+  return tags.length === 0 ? text : `✎ ${tags.map((t) => inLine(t.label)).join(" + ")}: ${text}`;
 }
 
 /** The anchors among the tags, for the server's check (`page-keys.ts`). */

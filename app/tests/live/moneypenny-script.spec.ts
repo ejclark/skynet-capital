@@ -690,6 +690,45 @@ describe("a status check is not a filing", () => {
     },
   );
 
+  // #9306: the app's own labels can hold a colon-plus-space (a quest's "Take profit: sell…", the
+  // calendar's "Next: …", an event name). The tag still ends where the member's words start, so
+  // the line routes as it does untagged or under "Market".
+  const COLON_LABELS = [
+    "Quests · Take profit: sell your 2 CRWV $90 calls (Nov 20)",
+    "Quests · Time stop: sell your 2 CRWV $90 calls (Nov 20)",
+    "Calendar · Next: MRVL quarterly results",
+    "Calendar · Manufacturing and Trade: Inventories and Sales (October 2026 data) (Wed, Dec 16)",
+  ];
+  it.each(
+    COLON_LABELS.flatMap((label) =>
+      [
+        "can you file a bug: the status of my request never changes",
+        "file a bug: the status of my request never changes",
+      ].map((note) => [label, note] as const),
+    ),
+  )("✎ %s: %s → a new report, not a check (#9306)", (label, note) => {
+    const line = taggedLine([{ label }], note);
+    expect(isStatusCheck(line)).toBe(false);
+    expect(routeNote(line, "idle")).toEqual({ kind: "ask", note: line });
+  });
+  it.each(COLON_LABELS)("✎ %s: Status request: issue #8673 → still a check (#9306)", (label) => {
+    const line = taggedLine([{ label }], "Status request: issue #8673");
+    expect(routeNote(line, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+  });
+  it.each(["", "Market"])("the controls hold under tag '%s' (#9306)", (label) => {
+    const at = (note: string) => (label ? taggedLine([{ label }], note) : note);
+    for (const note of [
+      "can you file a bug: the status of my request never changes",
+      "file a bug: the status of my request never changes",
+    ])
+      expect(routeNote(at(note), "idle")).toEqual({ kind: "ask", note: at(note) });
+    expect(routeNote(at("Status request: issue #8673"), "idle")).toEqual({
+      kind: "say",
+      lines: [STATUS_CHECK],
+      flow: "idle",
+    });
+  });
+
   // The lead-in is a short list, never any word: a line that asks about a filing stays a check
   // with the tag, the greeting or the curly apostrophe in front.
   it.each([
