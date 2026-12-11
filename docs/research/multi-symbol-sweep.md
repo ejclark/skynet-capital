@@ -558,6 +558,15 @@ robust, alpha fragile — is the finding.
   share was 79.5% and the 10:00 bar moved -0.05%. Do not cite this as a refutation of the compression
   ordering, and do not register a session-share line at a rounded quartile without a stated tolerance.
 
+- **A pooled $22B-reopening bid-to-cover band of 2.30–2.52, registered at D-92 for the FOMC-then-CPI
+  session (FT-treasury-30y-bond-2026-12-10-3)** — added 2026-12-11 from the
+  [treasury-30y-bond-2026-12-10 close-out](events/treasury-30y-bond-2026-12-10.md). The 12-10 reopening
+  cleared **2.57** at **5.300%** (indirect 70.8%, dealer 8.1%), the third consecutive reopening above
+  2.52 after 09-10 (2.61) and 10-08 (2.54). It broke upward, so no weak-demand reading fired, and the
+  FOMC-then-CPI arrangement left no footprint. Do not re-register the n=20 band for a later reopening;
+  condition on the recent regime, and note the 5.300% yield sits against the "higher yield pulls in end
+  investors" reading from the 10-08 entry below (one print; the correlation was not recomputed).
+
 - **A 30Y reopening's bid-to-cover band as "yield-insensitive", registered as 2.30–2.52 on evidence that
   stopped at a 5.058% clearing yield (FT-treasury-30y-bond-2026-10-08-1)** — added 2026-10-09 from the
   [treasury-30y-bond-2026-10-08 close-out](events/treasury-30y-bond-2026-10-08.md). The 2026-10-08 second
