@@ -889,3 +889,57 @@ describe("relay — a shipped phrase that is negated or about one slice (#9204)"
     expect(shippedCloseCites(issue3811([closeRow, owner(body)]))).toBe("#9001");
   });
 });
+
+// #9302 (2026-12-11). #9204 read a close as sliced only when a comment said the word "slice", and
+// the remainder list had no "follow-up" or "blocked on". So #9204's own two relay wordings, with the
+// word slice taken out or swapped for "part"/"phase", still cleared `next-slice` (post-merge audit
+// of #9249). A numbered part or phase now counts as a slice, and a leg deferred to a follow-up or
+// blocked on another issue counts as work left.
+describe("relay — a slice report worded without the word slice (#9302)", () => {
+  const closedAt = "2026-12-11T10:00:00Z";
+  const closeRow = { event: "closed", created_at: closedAt } satisfies TimelineRow;
+  const owner = (body: string) =>
+    ({
+      event: "commented",
+      created_at: "2026-12-11T10:00:01Z",
+      author_association: "OWNER",
+      body,
+    }) satisfies TimelineRow;
+  const planIssue = (timeline: readonly TimelineRow[]) =>
+    closed({
+      number: 9001,
+      title: "Stop-limit orders: the buy leg, then the stop leg",
+      labels: ["plan", "next-slice"],
+      closedAt,
+      timeline: [...timeline],
+    });
+  const kindFor = (timeline: readonly TimelineRow[]) =>
+    only(routeRelay({ closedWithRemainder: [planIssue(timeline)] })).kind;
+
+  it.each([
+    "Part 1 landed as #9001; the stop leg comes in a follow-up.",
+    "Landed as #9001; the stop leg comes in a follow-up.",
+    "Phase 1 shipped in #9001. Phase 2 is blocked on #9002.",
+    "Phase 1 shipped in #9001.",
+    "Shipped in #9001; the stop leg is deferred to a follow-up.",
+    "Shipped in #9001. The stop leg is still blocked by #9002.",
+  ])("relays %j", (body) => {
+    const timeline = [closeRow, owner(body)];
+
+    expect(shippedCloseCites(planIssue(timeline))).toBe(null);
+    expect(kindFor(timeline)).toBe("relay-remainder");
+  });
+
+  it.each([
+    "Phase 3 (final) shipped in #9001.",
+    "Part 2 of 2 landed as #9001.",
+    "Shipped in #9001, the last phase.",
+    "Shipped in #9001, a follow-up to #8990. Nothing left to build.",
+    "Shipped in #9001. Follow-ups: none.",
+  ])("still clears %j", (body) => {
+    const timeline = [closeRow, owner(body)];
+
+    expect(shippedCloseCites(planIssue(timeline))).toBe("#9001");
+    expect(kindFor(timeline)).toBe("relay-clear-built");
+  });
+});
