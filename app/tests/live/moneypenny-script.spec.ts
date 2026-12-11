@@ -568,6 +568,73 @@ describe("a status check is not a filing", () => {
     expect(routeNote(note, "idle")).toEqual({ kind: "chat", fallback: SETUP_PATH });
   });
 
+  // #9358: #9298's narrowing let only a count or "my"/"our" lead the verb's object, so a filing
+  // named with "the"/"that"/"those" and a describing word, or after "you"/"in", opened the filing
+  // question again, and with live chat off the next line filed a new issue (#9202's failure).
+  it.each([
+    "I filed the chart bug yesterday, has it been fixed?",
+    "I sent you a bug report yesterday, has it been fixed?",
+    "we reported the two bugs on Monday, any word?",
+    "I requested the dark-mode feature, is it built yet?",
+    "I've already submitted the dark-mode idea, what happened to it?",
+    "I gave the team feedback last week, any update on it?",
+    "I submitted the feedback form yesterday, any update on it?",
+  ])("%s → a check, and the next line files nothing (#9358)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    const first = routeNote(note, "idle");
+    expect(first).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    if (first.kind !== "say") throw new Error("unreachable");
+    expect(routeNote("no, I just wanted to know where it stands", first.flow).kind).not.toBe(
+      "file",
+    );
+  });
+
+  // The audit's grid (#9358): every filing verb, each object shape the narrowing dropped, and each
+  // way of asking after it, reads as a check.
+  const SENT_VERBS = [
+    "filed",
+    "sent",
+    "submitted",
+    "reported",
+    "raised",
+    "requested",
+    "logged",
+    "opened",
+    "left",
+    "gave",
+  ];
+  const DROPPED_OBJECTS = [
+    "the chart bug",
+    "that stale-price issue",
+    "those two bugs",
+    "the dark-mode idea",
+    "you a bug report",
+    "in a feature request",
+  ];
+  const ASKS = [
+    ", has it been fixed?",
+    " yesterday, any update on it?",
+    " last week, any word?",
+    ", what happened to it?",
+  ];
+  it("every verb × dropped object shape × ask reads as a check (#9358)", () => {
+    const missed = SENT_VERBS.flatMap((verb) =>
+      DROPPED_OBJECTS.flatMap((object) => ASKS.map((ask) => `I ${verb} ${object}${ask}`)),
+    ).filter((note) => !isStatusCheck(note));
+    expect(missed).toEqual([]);
+  });
+
+  // The other side of #9358: "form" after a verb that opens it, and a feature given a try, stay
+  // parts of the app, so a report that names them is still filed.
+  it.each([
+    "I opened the feedback form and the status column is missing",
+    "I gave the dark-mode feature a go and the status never updates",
+    "I opened the bug tracker and the status column is blank",
+  ])("%s → the filing question (#9358)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
   // #9252: #9207 read a filing noun as a label ("my bug report: …") or "my <filing> was about …"
   // as a report written out, and stopped there, so a question about that filing in the same line
   // opened the filing question and, with live chat off, the next line filed a new issue.
