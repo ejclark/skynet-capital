@@ -251,9 +251,20 @@ const SHIPPED_TEXT =
 
 /** The words just before a shipped claim that turn it around: "not shipped as", "never shipped
  *  in", "hasn't yet landed in". #3811's slice report said "#4496 … not shipped as the block had
- *  recorded", and that sentence was read as the whole plan shipping (#9204). */
+ *  recorded", and that sentence was read as the whole plan shipping (#9204).
+ *
+ *  #9301: the first version wanted whitespace straight after the negation and only a fixed list of
+ *  filler words before the claim, so "**Not** shipped in", "_never_ shipped in", "not in fact
+ *  shipped in", "didn't get shipped in" and "None of it shipped in" all read as a ship. The lead is
+ *  now tested with emphasis stripped (`EMPHASIS`), and up to three plain words may sit between the
+ *  negation and the claim. A comma, colon or "but" between them ends the negation's reach, so "Not
+ *  reverted, shipped in #9001" and "Nothing left to do: shipped in #9001" still count. Reading too
+ *  much as negated files a relay someone closes; reading too little clears a real remainder. */
 const NEGATED_LEAD =
-  /(?:\bnot|\bnever|n't|\bno longer)\s+(?:(?:yet|been|actually|really|fully|quite)\s+)*$/i;
+  /(?:\bnot|\bcannot|\bnever|n['’]t|\bno longer|\bnone|\bnothing)\s+(?:(?!but\b)[\w'’-]+\s+){0,3}$/i;
+
+/** Markdown emphasis and code marks, which lane comments put around a negation ("**not**"). */
+const EMPHASIS = /[*_~`]+/g;
 
 /** A close that talks in slices. Its shipped claim reports one slice ("Slice 1 landed as #9001"),
  *  not the issue, unless the claim's own sentence says the slice was the last one (#9204). Any
@@ -346,7 +357,7 @@ function wholeIssueShipCites(body, { sliced }) {
     const before = body.slice(0, claim.index);
     const after = body.slice(claim.index);
     const lead = SENTENCE_HEAD.exec(before)?.[0] ?? "";
-    if (NEGATED_LEAD.test(lead)) continue;
+    if (NEGATED_LEAD.test(lead.replace(EMPHASIS, ""))) continue;
     const sentence = lead + (SENTENCE_TAIL.exec(after)?.[0] ?? "");
     if (sliced && !FINAL_SLICE.test(sentence)) continue;
     const cited = CITATION.exec(LINE_TAIL.exec(after)?.[0] ?? "") ?? CITATION.exec(lead);
