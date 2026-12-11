@@ -63,6 +63,11 @@ const SCOPES = {
       // reactions) — same name, five different state types, no shared body; a shared one would
       // couple unrelated stores or need a cast.
       "EMPTY",
+      // `rowOf` is each view module's own row builder for its own input and output types: a store
+      // pair to a store row, a bot to a roster row, a pair to a fit-finder row, a raw GitHub issue
+      // to a dated queue entry (or undefined), a fast-track event to an upcoming-events row — five
+      // signatures, five jobs, no shared body; a shared one would couple unrelated views.
+      "rowOf",
     ]),
   },
   app: {
