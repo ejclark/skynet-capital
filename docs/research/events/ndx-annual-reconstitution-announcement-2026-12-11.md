@@ -381,3 +381,40 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-11
 <!-- probe-ref: {"symbols":{},"vix":26.23,"daysBand":"low:0+","adjacentIds":["boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","industrial-production-2026-12-16","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mtis-2026-12-16","mts-november-2026-12-10","nahb-hmi-2026-12-16","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","vix-expiration-2026-12-16","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","retail-sales-2026-12-16","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+**Assessed 2026-12-12 (00:4x UTC, Friday 2026-12-11 evening ET) — a provisional close-out.** The event is
+the owner's after-the-close release, and this session ran before any copy of it was retrievable, so it
+records what the owner and the tape showed and leaves all four forward tests open for their own dates.
+
+- **The schedule was confirmed by the owner ahead of the event.** Nasdaq's own release of 2026-12-03, 8:00pm
+  EST (GlobeNewswire, read direct from `nasdaq.com/press-release/anthropic-pbc-join-nasdaq-100-indexr-
+  inclusion-coincide-annual-december`, HTTP 200): the annual reconstitution is *"effective prior to market
+  open on Monday, December 21, 2026"* and *"the full results ... will be announced after the close on
+  Friday, December 11, 2026"*. That is the date and the effective open `FT-…-1` predicted, from a primary
+  source rather than the methodology derivation. The date stays `estimate` in the calendar; this session
+  flips nothing.
+- **The post-close list was NOT read.** Searches (nasdaq.com, ir.nasdaq.com, stocktitan, investing.com) found
+  only previews; ir.nasdaq.com returned 403. So `FT-…-1` is not scored on the announcement itself, and no
+  cohort is named here. Pre-announcement press (J.P. Morgan via Reuters, secondary) expected CoreWeave
+  among the removals; that is a forecast, not a result. The owner's 12-03 release also confirms
+  Anthropic, PBC (ANT) joins by the Fast Entry provision at the same open — a fast-entry add, outside the
+  19-cycle annual-addition sample.
+- **Tape on the session (Yahoo daily bars, fetched this session):** `^VIX` closed **23.25** on 2026-12-11
+  (26.23 on 12-10); `QQQ` **640.57** (632.60 on 12-10, +1.3%). The announcement landed after these closes, so
+  they say nothing about it.
+- **`FT-…-3` is settled as void by its own rule, not yet marked:** VIX closed **above 17.61** (23.25), so the
+  conditional is **void, not scored**. The cell stays open until its `Score by` (2026-12-22) so one lane
+  fills all the cells together.
+- **`FT-…-2` and `-4` cannot be read before 2026-12-14 and 2026-12-18** (reaction session and implementation
+  Friday). `FT-…-1` scores once the release is retrievable. Each re-opens as `forward-test-due` when its
+  `Score by` arrives. Nothing was scored from memory.
+- **Read:** the stance (stand aside on every horizon) is unchanged and untested by the tape; the fiscal
+  corridor named in leg 8 was in play on the session itself. The one thing the owner's release adds is a
+  fast-entry name in the 2026 class, which the 19-cycle study could not have measured.
+- **Loop census:** the sense stage (reading the post-close release) is the manual step — it published after
+  the dispatch ran. A close-out scheduled for the evening of an after-the-close event cannot read it.
+
+**Last assessed:** 2026-12-12
+<!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"low:0+","adjacentIds":["boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","industrial-production-2026-12-16","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mtis-2026-12-16","mts-november-2026-12-10","nahb-hmi-2026-12-16","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","vix-expiration-2026-12-16","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","retail-sales-2026-12-16","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->
