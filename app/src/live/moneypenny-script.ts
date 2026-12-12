@@ -344,17 +344,30 @@ const OWN_FILING = new RegExp(
  *  #9203: the phrase must point at the filing, not sit anywhere in the line beside it. "the issue
  *  is the news on the landing page never loads", "the feature I'd like is a daily update on…" and
  *  "I thought that issue had been fixed" (a regression reported) each held both and asked nothing.
- *  A filing noun as a label ("check on this bug: the orders page is blank") carries a report. */
-const THE_FILING =
-  "(?:the|this|that)\\s+(?:(?:issue|bug|feedback|filing|idea|feature|request)s?|wish(?:es)?)\\b(?!\\s*[:—–]|\\s+-\\s)";
+ *  A filing noun as a label ("check on this bug: the orders page is blank") carries a report.
+ *  #9309: #9203's three shapes were too tight, so questions the parent answered as a check opened
+ *  the filing question. Words may stand between the filing and "been" ("has the feature request
+ *  been built?", "has the issue already been fixed?"), "hasn't" asks too, "any … about" works
+ *  like "on" ("any word about the bug?", never "the news about the feature launch is wrong"), a dash or colon after "any update on the issue" is the
+ *  member going on ("— it's been a week"; only "check on this bug:" is a label), and the question
+ *  after the filing may sit anywhere in its sentence ("the bug where the chart freezes when I
+ *  scroll on mobile, is it fixed?"), though never past a full stop: "the feature request page is
+ *  blank. is it fixed…?" reports the page. */
+const THE_FILING_NOUN =
+  "(?:the|this|that)\\s+(?:(?:issue|bug|feedback|filing|idea|feature|request)s?|wish(?:es)?)\\b";
+const THE_FILING = `${THE_FILING_NOUN}(?!\\s*[:—–]|\\s+-\\s)`;
 const ASKS_ABOUT_THE_FILING = new RegExp(
   [
-    `\\b(?:update|news|word|check)\\s+on\\s+${THE_FILING}`,
-    `\\b(?:has|have)\\s+${THE_FILING}\\s+been\\s+(?:built|fixed|picked)\\b`,
-    `\\b${THE_FILING}[^?!:;—–]{0,40}?\\b(?:any\\s+word|is\\s+it\\s+(?:built|fixed|done|shipped))\\b`,
+    `\\b(?:(?:update|news|word)\\s+on|any\\s+(?:update|news|word)\\s+about)\\s+${THE_FILING_NOUN}`,
+    `\\bcheck\\s+on\\s+${THE_FILING}`,
+    `\\b(?:has|have)(?:n't|\\s+not)?\\s+${THE_FILING}\\s+(?:[\\w'-]+\\s+){0,2}been\\s+(?:built|fixed|picked)\\b`,
+    `\\b${THE_FILING}[^?!:;—–.]*?\\b(?:any\\s+word|is\\s+it\\s+(?:built|fixed|done|shipped))\\b`,
   ].join("|"),
   "i",
 );
+/** "the bug, has it been fixed?": the filing named, then asked after at once, read by
+ *  asksAfterTheFiling beside the member's own filing (#9309). */
+const THE_FILING_FIRST = new RegExp(`\\b${THE_FILING_NOUN}`, "i");
 /** Where one clause of a line ends (#9203): "issue 1: where is the search box? issue 2: …" lists
  *  two reports, and "same as issue 8673 but on the ladder page: the status never updates" names an
  *  old issue to describe a new one. Only a colon or dash followed by a space, so a link's "https:"
@@ -474,6 +487,8 @@ export function isStatusCheck(text: string): boolean {
     [clauses[i - 1], clauses[i + 1]].some((c) => c !== undefined && OWN_FILING.test(c));
   if (clauses.some((c, i) => asksBeside(c) && beside(i))) return true;
   if (asksAfterTheFiling(t)) return true;
+  // "the bug" could be anyone's, so its question stays in the first sentence (#9309).
+  if (asksAfterTheFiling(t.split(/\.\s/)[0] ?? t, THE_FILING_FIRST)) return true;
   return ASKS_ABOUT_THE_FILING.test(t);
 }
 
@@ -498,8 +513,8 @@ const words = (s: string): number => s.split(/\s+/).filter((w) => /\w/.test(w)).
  *  whole rest of the line, a new report that names an old issue on its way ("not sure if this is
  *  related to issue 8673, but the fills page is blank. Has this been reported already?") was
  *  answered "nothing new was filed", and its follow-up got the nudge. */
-function asksAfterTheFiling(t: string): boolean {
-  const own = OWN_FILING.exec(t);
+function asksAfterTheFiling(t: string, filing: RegExp = OWN_FILING): boolean {
+  const own = filing.exec(t);
   if (!own || words(t.slice(0, own.index)) > NEAR_WORDS) return false;
   const rest = t.slice(own.index + own[0].length).replace(/^[\s,.:;—–-]+/, "");
   if (OPENS_WITH_ASK.test(rest)) return true;
