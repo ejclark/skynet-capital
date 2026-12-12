@@ -125,6 +125,42 @@ describe("routeNote", () => {
     });
   });
 
+  // #9390: the word tests read the member's own words, never the ✎ tag's label. A calendar row
+  // named "…new issue" or "…balance" sent a plain question to the filing question or setup path.
+  const ISSUE_ROW =
+    "Calendar · 2-Year Floating Rate Note auction (first reopening of the October new issue) (Tue, Nov 24)";
+  const SETUP_ROWS = [
+    "Calendar · Monthly Treasury Statement (federal budget balance) (Fri, Dec 11)",
+    "Calendar · Current account balance (Q3) (Thu, Dec 17)",
+  ];
+  it.each(["", "Market", ISSUE_ROW, ...SETUP_ROWS])(
+    "a plain question under tag '%s' gets the nudge, never a filing or the setup path (#9390)",
+    (label) => {
+      const at = (note: string) => (label ? taggedLine([{ label }], note) : note);
+      expect(routeNote(at("what does this mean for bonds?"), "idle")).toEqual({
+        kind: "chat",
+        fallback: [NUDGE],
+      });
+    },
+  );
+
+  it("a tagged report still asks, the tag riding along as context (#9390)", () => {
+    const line = taggedLine([{ label: ISSUE_ROW }], "the time on this row is wrong");
+    expect(routeNote(line, "idle")).toEqual({ kind: "ask", note: line });
+  });
+
+  it("a tagged bare 'I want to file feedback' opens the filing like an untagged one (#9390)", () => {
+    expect(routeNote(taggedLine([{ label: "Market" }], "I want to file feedback"), "idle")).toEqual(
+      { kind: "say", lines: [FB_OPEN], flow: "fb" },
+    );
+  });
+
+  it("a tagged setup question is still the setup path (#9390)", () => {
+    expect(
+      routeNote(taggedLine([{ label: ISSUE_ROW }], "where do I find my alpaca key?"), "idle"),
+    ).toEqual({ kind: "chat", fallback: SETUP_PATH });
+  });
+
   it("the scripted question reads exactly as designed", () => {
     expect(FB_QUESTION).toBe(
       "Moneypenny · got it. one question — where in the app does this bite you, and what would a good outcome look like?",
@@ -270,6 +306,22 @@ describe("filing helpers", () => {
     const d = scriptedDraft(note, "on the board");
     expect(d.title).toHaveLength(80);
     expect(d.details).toContain("on the board");
+  });
+
+  // #9390: a tagged filing's kind and title come from the member's words; the tag stays in details.
+  const NEW_ISSUE_ROW = "Calendar · 2-Year FRN auction (first reopening of the October new issue)";
+  it("infers the kind from the member's words, never the tag's label (#9390)", () => {
+    expect(inferKind(taggedLine([{ label: NEW_ISSUE_ROW }], "the rail could show my rank"))).toBe(
+      "idea",
+    );
+  });
+
+  it("the scripted draft titles from the member's words, the tag kept in details (#9390)", () => {
+    const label = "Calendar · Manufacturing and Trade · Inventories and Sales (October 2026 data)";
+    const note = taggedLine([{ label }], "the date on this row is a day off");
+    const d = scriptedDraft(note, "on the calendar");
+    expect(d.title).toBe("the date on this row is a day off");
+    expect(d.details).toContain(note);
   });
 
   it("the filed line carries the issue's link when there is one", () => {
