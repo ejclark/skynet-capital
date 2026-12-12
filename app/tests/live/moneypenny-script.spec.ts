@@ -889,6 +889,73 @@ describe("a status check is not a filing", () => {
     },
   );
 
+  // #9308: #9203 asked the status phrase and the filing to share a clause, and read a later clause
+  // only for a question about "it". So a plain question in the clause beside the filing, before it
+  // or after it, opened the filing question and the member's next line filed a new issue.
+  const ASKED_BESIDE = [
+    "What's the status? I filed a bug yesterday.",
+    "I filed a bug yesterday - what's the status?",
+    "issue 8673: what's the status?",
+    "what's the status? https://github.com/ejclark/skynet-capital/issues/8673",
+  ];
+  it.each(ASKED_BESIDE)("%s → a check, and the next line files nothing (#9308)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    const first = routeNote(note, "idle");
+    expect(first).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    const flow = first.kind === "say" ? first.flow : "fb2";
+    expect(routeNote("no, I just wanted to know where it stands", flow).kind).not.toBe("file");
+  });
+
+  const NAMED_FILINGS = [
+    "I filed a bug yesterday",
+    "issue 8673",
+    "#8673",
+    "my bug report",
+    "my last two feature requests",
+    "yesterday's bug",
+    "the issue I just filed",
+    "we reported two bugs",
+    "the wish you made for me",
+    "https://github.com/ejclark/skynet-capital/issues/8673",
+  ];
+  const PLAIN_ASKS = [
+    "what's the status",
+    "what is the status",
+    "status",
+    "status update",
+    "any update",
+    "any news",
+    "any word yet",
+    "any progress",
+    "where does it stand",
+    "where is it at",
+    "has it been fixed",
+    "is it done yet",
+    "did it get picked up",
+    "what happened to it",
+  ];
+  it("a plain status question beside the filing, either side, is a check (#9308)", () => {
+    const missed: string[] = [];
+    for (const filing of NAMED_FILINGS) {
+      for (const ask of PLAIN_ASKS) {
+        for (const line of [`${ask}? ${filing}.`, `${filing} - ${ask}?`, `${filing}: ${ask}?`]) {
+          if (!isStatusCheck(line)) missed.push(line);
+        }
+      }
+    }
+    expect(missed).toEqual([]);
+  });
+
+  // …while a clause that names something else stays a report: the plain question has to be the
+  // whole clause, so "where is the search box" or "the status never updates" is not one.
+  it.each([
+    "issue 1: where is the search box? issue 2: the chart is blank",
+    "same as issue 8673 but on the ladder page: the status never updates",
+    "issue 8673: the status bar is blank again",
+  ])("%s → still a new report (#9308)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+
   it("an answer inside the feedback questions stays the filing's answer", () => {
     expect(routeNote("where is my status bar? it's gone", "fb")).toMatchObject({ kind: "ask" });
     expect(routeNote("the issue's status never updates", "fb2")).toMatchObject({ kind: "file" });

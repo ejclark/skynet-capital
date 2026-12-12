@@ -322,6 +322,19 @@ const ASKS_ABOUT_THE_FILING = new RegExp(
  *  old issue to describe a new one. Only a colon or dash followed by a space, so a link's "https:"
  *  and "P/L" stay whole; never a full stop, so "issue no. 8673" does. */
 const CLAUSE_END = /[?!;]+|:\s|[—–]|\s-\s/;
+/** A clause that is nothing but a status question (#9308): "what's the status", "any update",
+ *  "where does it stand". It names no subject of its own, so it asks after the filing in the clause
+ *  beside it, either side ("What's the status? I filed a bug yesterday.", "issue 8673: what's the
+ *  status?"). The whole clause must be the question, so "where is the search box" and "the status
+ *  never updates" (#9203's two-report and same-as lines) stay reports. */
+const PLAIN_STATUS_ASK =
+  /^(?:(?:what|how)(?:'s|\s+is)\s+(?:the\s+)?(?:status|progress)|status(?:\s+(?:update|check|request))?|(?:any|an)\s+(?:update|news|word|progress)|where\s+(?:does|do|is|are)\s+(?:it|they|that|this)\s+(?:stand|at))(?:\s+(?:on|of|with)\s+(?:it|that|this|them))?(?:\s+(?:yet|now|please))?[\s.?!]*$/i;
+/** A clause that asks after the filing beside it: the plain question, or one of ASKS_AFTER_IT's
+ *  shapes opening the clause ("has it been fixed", "did it get picked up"). */
+const asksBeside = (clause: string): boolean => {
+  const c = clause.trim().replace(LEAD_IN, "");
+  return PLAIN_STATUS_ASK.test(c) || OPENS_WITH_ASK.test(c);
+};
 /** Opening a filing ("i'd like to file…", "i want to submit my feedback…", "file a bug: …", "i
  *  want to add something to issue #N"): never a check, even with a status word in it. The
  *  contraction has no space after "i" ("i'd"). */
@@ -405,11 +418,17 @@ export function isStatusCheck(text: string): boolean {
   const label = FILING_LABEL.exec(start);
   if (label) {
     const rest = start.slice(label[0].length).trimStart();
-    return OPENS_WITH_ASK.test(start) || OPENS_WITH_ASK.test(rest);
+    // Or the plain question is all that follows it ("my bug report: what's the status?", #9308).
+    return OPENS_WITH_ASK.test(start) || OPENS_WITH_ASK.test(rest) || PLAIN_STATUS_ASK.test(rest);
   }
   if (WRITES_FILING.test(start)) return ASKS_AFTER_IT.test(t);
   // The status phrase and the member's filing in one clause (#9203), never anywhere in the line.
-  if (t.split(CLAUSE_END).some((c) => STATUS_WORDS.test(c) && OWN_FILING.test(c))) return true;
+  const clauses = t.split(CLAUSE_END);
+  if (clauses.some((c) => STATUS_WORDS.test(c) && OWN_FILING.test(c))) return true;
+  // A plain question in the clause beside the filing, before or after it (#9308).
+  const beside = (i: number) =>
+    [clauses[i - 1], clauses[i + 1]].some((c) => c !== undefined && OWN_FILING.test(c));
+  if (clauses.some((c, i) => asksBeside(c) && beside(i))) return true;
   // A filing named, then asked after in a later clause ("issue 8673: any update on it?").
   const own = OWN_FILING.exec(t);
   if (own && ASKS_AFTER_IT.test(t.slice(own.index + own[0].length))) return true;
