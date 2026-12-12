@@ -45,7 +45,7 @@ export interface ExitEntry {
 const wholeCents = (dollars: number): number => Math.round(dollars * 100);
 /** Printed through the same cent rounding the rules use, so a sentence never names a price the
  *  rule didn't judge (49.995 is judged as $50.00, and says so). */
-const usd = (dollars: number): string => `$${(wholeCents(dollars) / 100).toFixed(2)}`;
+const judgedUsd = (dollars: number): string => `$${(wholeCents(dollars) / 100).toFixed(2)}`;
 const positive = (n: number | undefined): n is number =>
   n !== undefined && Number.isFinite(n) && n > 0;
 
@@ -71,14 +71,14 @@ function priceRefusals(exit: TicketExit, limit: number | undefined, refusals: st
     refusals.push("Enter a take-profit price greater than zero.");
   } else if (positive(limit) && wholeCents(exit.takeProfit) < wholeCents(limit) + 1) {
     refusals.push(
-      `The take-profit (${usd(exit.takeProfit)}) must be at least $0.01 above the limit (${usd(limit)}).`,
+      `The take-profit (${judgedUsd(exit.takeProfit)}) must be at least $0.01 above the limit (${judgedUsd(limit)}).`,
     );
   }
   if (!positive(exit.stop)) {
     refusals.push("Enter a stop price greater than zero.");
   } else if (positive(limit) && wholeCents(exit.stop) > wholeCents(limit) - 1) {
     refusals.push(
-      `The stop (${usd(exit.stop)}) must be at least $0.01 below the limit (${usd(limit)}).`,
+      `The stop (${judgedUsd(exit.stop)}) must be at least $0.01 below the limit (${judgedUsd(limit)}).`,
     );
   }
 }
@@ -119,10 +119,10 @@ export function stopLimitWarning(
   limit: number,
 ): string | undefined {
   if (action === "buy" && wholeCents(limit) < wholeCents(stop)) {
-    return `The limit (${usd(limit)}) is below the stop (${usd(stop)}) — once the stop triggers, this buy may not fill.`;
+    return `The limit (${judgedUsd(limit)}) is below the stop (${judgedUsd(stop)}) — once the stop triggers, this buy may not fill.`;
   }
   if (action === "sell" && wholeCents(limit) > wholeCents(stop)) {
-    return `The limit (${usd(limit)}) is above the stop (${usd(stop)}) — once the stop triggers, this sell may not fill.`;
+    return `The limit (${judgedUsd(limit)}) is above the stop (${judgedUsd(stop)}) — once the stop triggers, this sell may not fill.`;
   }
   return undefined;
 }

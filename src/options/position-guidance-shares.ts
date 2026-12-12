@@ -1,3 +1,4 @@
+import { usdCents } from "../ui/usd-cents.js";
 import {
   type LeverContext,
   ledgerFalsifier,
@@ -10,7 +11,6 @@ import {
   DECISION_SESSIONS_BEFORE_PRINT,
   dayText,
   sessionsBefore,
-  usd,
 } from "./position-guidance-rules.js";
 import type { GuidanceInputs, GuidanceReason, LeverCall } from "./position-guidance-types.js";
 
@@ -116,7 +116,7 @@ export function sharesCall({ input, today }: LeverContext): LeverCall {
       ? [
           why(
             "SHARES",
-            `What you paid (${usd(stake.costBasis)}) shapes which strikes are safe to sell — it never decides whether to hold.`,
+            `What you paid (${usdCents(stake.costBasis)}) shapes which strikes are safe to sell — it never decides whether to hold.`,
           ),
         ]
       : [];

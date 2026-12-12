@@ -1,5 +1,6 @@
 import { LIFECYCLE_STATUS } from "../trading/option-lifecycle.js";
 import { OPTION_MULTIPLIER, parseOccSymbol } from "../trading/option-symbols.js";
+import { usdWhole } from "../ui/usd-whole.js";
 import type { TradeActivityRecord } from "./activity-record.js";
 import type { CapitalFlow } from "./capital-flow.js";
 
@@ -269,8 +270,6 @@ export function censusFlows(
   };
 }
 
-const usd = (n: number): string => `$${n.toLocaleString("en-US")}`;
-
 function verdictLine(census: FlowCensus): string {
   if (!census.ready) {
     return `Not ready: ${census.shadowDays} of ${SHADOW_DAYS_WANTED} shadow days recorded.`;
@@ -291,9 +290,9 @@ function verdictLine(census: FlowCensus): string {
       : `${every} witnesses agree, but the fill journal was not read, so an assignment or expiry in a line's window is not ruled out: rerun with --activity before keeping today's rule.`;
   }
   if (census.recommendedFloor === undefined) {
-    return `A disagreeing line clears every candidate floor up to ${usd(CANDIDATE_FLOORS.at(-1) ?? 0)}: a floor alone will not separate them; read the detector, not the tolerance.`;
+    return `A disagreeing line clears every candidate floor up to ${usdWhole(CANDIDATE_FLOORS.at(-1) ?? 0)}: a floor alone will not separate them; read the detector, not the tolerance.`;
   }
-  return `Raise the floor to ${usd(census.recommendedFloor)}: no disagreeing line clears it, at a cost of ${census.agreeDropped} agreeing line(s).`;
+  return `Raise the floor to ${usdWhole(census.recommendedFloor)}: no disagreeing line clears it, at a cost of ${census.agreeDropped} agreeing line(s).`;
 }
 
 /**
@@ -301,7 +300,9 @@ function verdictLine(census: FlowCensus): string {
  * participant id, a timestamp of a flow or an amount, because the run log is public.
  */
 export function censusMarkdown(census: FlowCensus): string {
-  const rows = census.floors.map((row) => `| ${usd(row.floor)} | ${row.agree} | ${row.disagree} |`);
+  const rows = census.floors.map(
+    (row) => `| ${usdWhole(row.floor)} | ${row.agree} | ${row.disagree} |`,
+  );
   return [
     "## Capital-flow shadow census (#4563)",
     "",

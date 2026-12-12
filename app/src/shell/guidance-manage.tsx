@@ -1,7 +1,8 @@
 import type { ReactElement } from "react";
 import { fixedPct } from "../../../src/domain/percent";
-import { DOTS, dayText, usd } from "../../../src/options/position-guidance-rules";
+import { DOTS, dayText } from "../../../src/options/position-guidance-rules";
 import type { ManageCall } from "../../../src/options/position-guidance-types";
+import { usdCents } from "../../../src/ui/usd-cents";
 import { GlossaryTerm } from "./glossary-term";
 
 /**
@@ -25,7 +26,7 @@ export const MANAGE_WORDS: Readonly<Record<ManageCall["call"], string>> = {
 const acting = (m: ManageCall): boolean => m.call === "BUY BACK" || m.call === "ROLL";
 
 export const contractName = (m: ManageCall): string =>
-  `Your ${usd(m.strike)} call, ${dayText(m.expiration)}${m.contracts > 1 ? ` ×${m.contracts}` : ""}`;
+  `Your ${usdCents(m.strike)} call, ${dayText(m.expiration)}${m.contracts > 1 ? ` ×${m.contracts}` : ""}`;
 
 function Confidence({ m }: { readonly m: ManageCall }): ReactElement | null {
   if (m.confidence === "none") return null;
@@ -57,9 +58,9 @@ function agreeing(m: ManageCall): string {
   if (m.call === "ROLL" && m.rollTo) {
     const net =
       m.rollTo.net >= 0
-        ? `you take in about ${usd(m.rollTo.net * 100)} more a contract`
-        : `it costs about ${usd(-m.rollTo.net * 100)} a contract`;
-    return `Two trades in one order: buy this call back and sell the ${usd(m.rollTo.strike)} call for ${dayText(m.rollTo.expiration)}${each} — ${net}. Your shares stay covered until the new date.`;
+        ? `you take in about ${usdCents(m.rollTo.net * 100)} more a contract`
+        : `it costs about ${usdCents(-m.rollTo.net * 100)} a contract`;
+    return `Two trades in one order: buy this call back and sell the ${usdCents(m.rollTo.strike)} call for ${dayText(m.rollTo.expiration)}${each} — ${net}. Your shares stay covered until the new date.`;
   }
   return `You pay to close the call${each}; your shares are free again, and the premium you've kept is locked in.`;
 }

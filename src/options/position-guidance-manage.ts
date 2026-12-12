@@ -1,7 +1,8 @@
 import { fixedPct } from "../domain/percent.js";
+import { usdCents } from "../ui/usd-cents.js";
 import { buildLadder, headlineRow } from "./position-guidance-ladder.js";
 import { type LeverContext, why, windowText } from "./position-guidance-levers.js";
-import { daysBetween, dayText, pulseOf, usd } from "./position-guidance-rules.js";
+import { daysBetween, dayText, pulseOf } from "./position-guidance-rules.js";
 import { decisionDate } from "./position-guidance-shares.js";
 import type {
   GuidanceReason,
@@ -37,16 +38,16 @@ export const BUY_BACK_AT_KEPT = 0.5;
 
 const netText = (net: number): string =>
   net >= 0
-    ? `a net credit of ${usd(net * 100)} a contract`
-    : `a net cost of ${usd(-net * 100)} a contract`;
+    ? `a net credit of ${usdCents(net * 100)} a contract`
+    : `a net cost of ${usdCents(-net * 100)} a contract`;
 
 function keptLine(c: OpenCall, ask: number, kept: number, spot: number): GuidanceReason {
   const where = spot > c.strike ? "past" : "toward";
   return why(
     "MANAGE",
     kept >= 0
-      ? `Buying it back costs ${usd(ask * 100)} a contract now — you've kept ${fixedPct(kept)} of the ${usd(c.premium * 100)} you took in.`
-      : `Buying it back costs ${usd(ask * 100)} a contract — more than the ${usd(c.premium * 100)} you took in, because the stock has risen ${where} the strike.`,
+      ? `Buying it back costs ${usdCents(ask * 100)} a contract now — you've kept ${fixedPct(kept)} of the ${usdCents(c.premium * 100)} you took in.`
+      : `Buying it back costs ${usdCents(ask * 100)} a contract — more than the ${usdCents(c.premium * 100)} you took in, because the stock has risen ${where} the strike.`,
   );
 }
 
@@ -96,7 +97,7 @@ function rollOrBuyBack(
         lead,
         why(
           "MANAGE",
-          `Roll it: buy it back and sell the ${usd(target.strike)} call for ${dayText(target.expiration)} — ${netText(net)}.`,
+          `Roll it: buy it back and sell the ${usdCents(target.strike)} call for ${dayText(target.expiration)} — ${netText(net)}.`,
         ),
       ],
       provesWrong: "",
@@ -138,7 +139,7 @@ function throughEarnings(
     kind === "spans-print" || !decision
       ? why(
           "DTE-PRINT",
-          `It's still open through the earnings report (${windowText(ctx.input)}) — the stock can jump past ${usd(c.strike)} overnight, and this call caps what you keep.`,
+          `It's still open through the earnings report (${windowText(ctx.input)}) — the stock can jump past ${usdCents(c.strike)} overnight, and this call caps what you keep.`,
         )
       : why(
           "DTE-PRINT",
@@ -155,9 +156,9 @@ function nearAssignment(ctx: LeverContext, c: OpenCall, ask: number, dte: number
   const { symbol, spot, stake } = ctx.input;
   const lead = why(
     "MANAGE",
-    `${symbol} is at ${usd(spot)}, above your ${usd(c.strike)} strike, with ${dte} day${dte === 1 ? "" : "s"} left — the shares will likely be called away.`,
+    `${symbol} is at ${usdCents(spot)}, above your ${usdCents(c.strike)} strike, with ${dte} day${dte === 1 ? "" : "s"} left — the shares will likely be called away.`,
   );
-  const provesWrong = `If ${symbol} falls back below ${usd(c.strike)} before ${dayText(c.expiration)} → the call expires worthless and you keep the shares.`;
+  const provesWrong = `If ${symbol} falls back below ${usdCents(c.strike)} before ${dayText(c.expiration)} → the call expires worthless and you keep the shares.`;
   if (stake.goal === "exit") {
     return {
       call: "LET IT GO",
@@ -165,7 +166,7 @@ function nearAssignment(ctx: LeverContext, c: OpenCall, ask: number, dte: number
         lead,
         why(
           "GOAL",
-          `Let it go: ${c.contracts * 100} shares sell at ${usd(c.strike)} — the exit you asked for.`,
+          `Let it go: ${c.contracts * 100} shares sell at ${usdCents(c.strike)} — the exit you asked for.`,
         ),
       ],
       provesWrong,
@@ -180,9 +181,9 @@ function inTheMoney(ctx: LeverContext, c: OpenCall, ask: number, kept: number): 
   const { symbol, spot, stake } = ctx.input;
   const lead = why(
     "MANAGE",
-    `${symbol} is at ${usd(spot)}, above your ${usd(c.strike)} strike — if it closes there on ${dayText(c.expiration)}, ${c.contracts * 100} shares sell at ${usd(c.strike)}.`,
+    `${symbol} is at ${usdCents(spot)}, above your ${usdCents(c.strike)} strike — if it closes there on ${dayText(c.expiration)}, ${c.contracts * 100} shares sell at ${usdCents(c.strike)}.`,
   );
-  const provesWrong = `If ${symbol} falls back below ${usd(c.strike)} before ${dayText(c.expiration)} → the call expires worthless and you keep the shares.`;
+  const provesWrong = `If ${symbol} falls back below ${usdCents(c.strike)} before ${dayText(c.expiration)} → the call expires worthless and you keep the shares.`;
   if (stake.goal === "keep-shares") {
     const v = rollOrBuyBack(ctx, rollTarget(ctx, c, ask, { later: true, credit: true }), ask, lead);
     return { ...v, provesWrong };
@@ -194,13 +195,13 @@ function inTheMoney(ctx: LeverContext, c: OpenCall, ask: number, kept: number): 
       keptLine(c, ask, kept, spot),
       why(
         "MANAGE",
-        `Keeping it is fine if selling at ${usd(c.strike)} suits you; roll or buy it back if you'd rather keep the shares.`,
+        `Keeping it is fine if selling at ${usdCents(c.strike)} suits you; roll or buy it back if you'd rather keep the shares.`,
       ),
     ],
     provesWrong,
     until: {
       date: c.expiration,
-      why: `it's likely exercised — your shares sell at ${usd(c.strike)}`,
+      why: `it's likely exercised — your shares sell at ${usdCents(c.strike)}`,
     },
   };
 }
@@ -215,7 +216,7 @@ function exitVerdict(ctx: LeverContext, c: OpenCall, ask: number, dte: number): 
     reasons: [
       why(
         "GOAL",
-        `Above ${usd(c.strike)} on ${dayText(c.expiration)}, ${c.contracts * 100} shares sell at ${usd(c.strike)} — the exit you asked for; below it you keep the premium and the shares.`,
+        `Above ${usdCents(c.strike)} on ${dayText(c.expiration)}, ${c.contracts * 100} shares sell at ${usdCents(c.strike)} — the exit you asked for; below it you keep the premium and the shares.`,
       ),
       why(
         "MANAGE",
@@ -223,7 +224,7 @@ function exitVerdict(ctx: LeverContext, c: OpenCall, ask: number, dte: number): 
       ),
       keptLine(c, ask, kept, spot),
     ],
-    provesWrong: `If ${symbol} is still below ${usd(c.strike)} near ${dayText(c.expiration)} → the call expires, and you'd sell the shares another way.`,
+    provesWrong: `If ${symbol} is still below ${usdCents(c.strike)} near ${dayText(c.expiration)} → the call expires, and you'd sell the shares another way.`,
     until: { date: c.expiration, why: "it's exercised (your exit) or expires" },
   };
 }
@@ -256,9 +257,9 @@ function verdictFor(ctx: LeverContext, c: OpenCall, ask: number, dte: number): V
     call: "KEEP",
     reasons: [
       keptLine(c, ask, kept, spot),
-      why("MANAGE", `Time does the rest if ${symbol} stays below ${usd(c.strike)}.`),
+      why("MANAGE", `Time does the rest if ${symbol} stays below ${usdCents(c.strike)}.`),
     ],
-    provesWrong: `If ${symbol} climbs toward ${usd(c.strike)} → come back; rolling or buying back may fit.`,
+    provesWrong: `If ${symbol} climbs toward ${usdCents(c.strike)} → come back; rolling or buying back may fit.`,
     until: {
       date: c.expiration,
       why: "it expires — or come back once about half the premium is kept",
