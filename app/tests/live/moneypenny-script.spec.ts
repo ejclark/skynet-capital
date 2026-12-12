@@ -889,6 +889,42 @@ describe("a status check is not a filing", () => {
     },
   );
 
+  // #9311: #9203 split a line into clauses only at a colon, a dash, "?", "!" or ";", its label
+  // guard on "check on this bug" refused only a colon or dash straight after the noun, and "my idea
+  // is to…" took "is" alone. So the same reports written with a comma, a full stop, a question
+  // mark, "bug report:" or "would be" were still answered "nothing new was filed".
+  it.each([
+    "same as issue 8673 but on the ladder page, the status never updates",
+    "same as issue 8673 but on the ladder page. the status never updates",
+    "can you check on this bug? the orders page is blank",
+    "can you check on this bug, the orders page is blank",
+    "can you check on this bug report: the orders page is blank",
+    "my idea would be to show the status of each bot on the landing page",
+    "issue 1, where is the search box? issue 2, the chart is blank",
+    "issue 1. where is the search box? issue 2. the chart is blank",
+  ])("%s → a new report, and the next line files it (#9311)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+    expect(routeNote("the ladder page, I expect the status to update", "fb2")).toEqual({
+      kind: "file",
+      answer: "the ladder page, I expect the status to update",
+    });
+  });
+
+  // …while a filing named in one part of the line and asked after in the next is still a check.
+  it.each([
+    "can you check on this bug?",
+    "can you check on this bug for me?",
+    "I sent my feedback to you last week, what's the status?",
+    "issue 8673. what's the status?",
+    "#8673, any update on it?",
+    "any update on issue no. 8673?",
+    "what's the status of my issue, please?",
+  ])("%s → still a check (#9311)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    expect(routeNote(note, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+  });
+
   it("an answer inside the feedback questions stays the filing's answer", () => {
     expect(routeNote("where is my status bar? it's gone", "fb")).toMatchObject({ kind: "ask" });
     expect(routeNote("the issue's status never updates", "fb2")).toMatchObject({ kind: "file" });

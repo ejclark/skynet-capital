@@ -306,12 +306,19 @@ const OWN_FILING = new RegExp(
  *  #9203: the phrase must point at the filing, not sit anywhere in the line beside it. "the issue
  *  is the news on the landing page never loads", "the feature I'd like is a daily update on…" and
  *  "I thought that issue had been fixed" (a regression reported) each held both and asked nothing.
- *  A filing noun as a label ("check on this bug: the orders page is blank") carries a report. */
+ *  A filing noun as a label ("check on this bug: the orders page is blank") carries a report, and
+ *  so does "bug report:" (#9311: the guard looked only straight after "bug", where it saw
+ *  " report"). */
 const THE_FILING =
-  "(?:the|this|that)\\s+(?:(?:issue|bug|feedback|filing|idea|feature|request)s?|wish(?:es)?)\\b(?!\\s*[:—–]|\\s+-\\s)";
+  "(?:the|this|that)\\s+(?:(?:issue|bug|feedback|filing|idea|feature|request)s?|wish(?:es)?)\\b(?!(?:\\s+reports?)?(?:\\s*[:—–]|\\s+-\\s))";
+/** "check on this bug" is also "look into this bug" (#9311): it asks how the filing is coming
+ *  along only when nothing follows but a courtesy, so "can you check on this bug? the orders page
+ *  is blank" (or the same with a comma) is a report. */
+const CHECK_ON_ENDS = "(?:\\s+(?:for\\s+me|please|again|now|yet))*\\s*[?.!]*\\s*$";
 const ASKS_ABOUT_THE_FILING = new RegExp(
   [
-    `\\b(?:update|news|word|check)\\s+on\\s+${THE_FILING}`,
+    `\\b(?:update|news|word)\\s+on\\s+${THE_FILING}`,
+    `\\bcheck\\s+on\\s+${THE_FILING}${CHECK_ON_ENDS}`,
     `\\b(?:has|have)\\s+${THE_FILING}\\s+been\\s+(?:built|fixed|picked)\\b`,
     `\\b${THE_FILING}[^?!:;—–]{0,40}?\\b(?:any\\s+word|is\\s+it\\s+(?:built|fixed|done|shipped))\\b`,
   ].join("|"),
@@ -322,6 +329,13 @@ const ASKS_ABOUT_THE_FILING = new RegExp(
  *  old issue to describe a new one. Only a colon or dash followed by a space, so a link's "https:"
  *  and "P/L" stay whole; never a full stop, so "issue no. 8673" does. */
 const CLAUSE_END = /[?!;]+|:\s|[—–]|\s-\s/;
+/** The finer split the status phrase and the filing must share (#9311): a clause, and inside it a
+ *  comma or a full stop followed by a space. "same as issue 8673 but on the ladder page, the status
+ *  never updates" and "issue 1, where is the search box?" hold both only across that comma. A full
+ *  stop after "no" or "num" is the number's ("issue no. 8673"), so it does not split. A filing
+ *  named in one part and asked after in the next ("I filed a bug, what's the status?") is still a
+ *  check: the ASKS_AFTER_IT read that follows the named filing catches it. */
+const PART_END = new RegExp(`${CLAUSE_END.source}|,\\s|(?<!\\b(?:no|num))\\.\\s`, "i");
 /** Opening a filing ("i'd like to file…", "i want to submit my feedback…", "file a bug: …", "i
  *  want to add something to issue #N"): never a check, even with a status word in it. The
  *  contraction has no space after "i" ("i'd"). */
@@ -339,8 +353,9 @@ const FILING_LABEL = new RegExp(
 const WRITES_FILING = new RegExp(
   [
     FILING_LABEL.source,
-    // "to" and "for" (#9203): "my idea is to show the status of each bot" is the idea itself.
-    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\s+(?:is|was)\\s+(?:that|the|a|an|how|when|with|about|to|for)\\b`,
+    // "to" and "for" (#9203): "my idea is to show the status of each bot" is the idea itself, and
+    // so is "my idea would be to…" (#9311, the shape the wish line below already took).
+    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\s+(?:is|was|would\\s+be|will\\s+be)\\s+(?:that|the|a|an|how|when|with|about|to|for)\\b`,
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}wish(?:es)?\\s+(?:list\\s*[:—–]|for\\s+[^:?]{1,40}:|(?:is|was|would\\s+be|will\\s+be)\\s+(?:to|that|the|a|an|for|how|when|with|about)\\b)`,
   ].join("|"),
   "i",
@@ -356,6 +371,8 @@ const ASKS_AFTER_IT = new RegExp(
   [
     `\\b(?:update|news|word|progress)\\s+(?:on|about|with)\\s+(?:it|that|this|them|(?:my|our|the|this|that)\\s+(?:${WORD}\\s+){0,2}${FILING})\\b`,
     "\\bany\\s+(?:update|news|word|progress)\\s*(?:yet\\s*)?(?:[?.!]|$)",
+    // #9311: "I sent my feedback, what's the status?" once shared a clause; the comma now parts it.
+    "\\bwhat(?:'s|\\s+is)\\s+the\\s+(?:status|progress)\\s*(?:(?:yet|now|please)\\s*)?(?:[?.!]|$)",
     "\\b(?:has|have|had)\\s+(?:it|they|this|that)\\s+been\\b",
     // #9304: "live" only as the question's last word ("is it live yet?"), never "is this live
     // data…?", and "in" only as a filing's place ("is it in progress?"), never "is it in UTC?".
@@ -408,8 +425,9 @@ export function isStatusCheck(text: string): boolean {
     return OPENS_WITH_ASK.test(start) || OPENS_WITH_ASK.test(rest);
   }
   if (WRITES_FILING.test(start)) return ASKS_AFTER_IT.test(t);
-  // The status phrase and the member's filing in one clause (#9203), never anywhere in the line.
-  if (t.split(CLAUSE_END).some((c) => STATUS_WORDS.test(c) && OWN_FILING.test(c))) return true;
+  // The status phrase and the member's filing in one part of a clause (#9203, #9311), never
+  // anywhere in the line.
+  if (t.split(PART_END).some((c) => STATUS_WORDS.test(c) && OWN_FILING.test(c))) return true;
   // A filing named, then asked after in a later clause ("issue 8673: any update on it?").
   const own = OWN_FILING.exec(t);
   if (own && ASKS_AFTER_IT.test(t.slice(own.index + own[0].length))) return true;
