@@ -430,6 +430,11 @@ const LEAD_IN = /^(?:(?:hi|hey|hello|ok|okay|so|also|btw)\b[\s,.!—–-]*|this\
 const plainLine = (text: string): string =>
   text.trim().replace(/[‘’]/g, "'").replace(TAG_PREFIX, "");
 
+/** The member's own words, the ✎ tags dropped and nothing else touched (#9390). Every word test
+ *  reads these, never the tag's label: a calendar row named "…the October new issue" or "…budget
+ *  balance" sent "what does this mean for bonds?" to the filing question or the setup path. */
+const ownWords = (text: string): string => text.trim().replace(TAG_PREFIX, "");
+
 /** A status check, not a filing: never routed into the feedback questions. */
 export function isStatusCheck(text: string): boolean {
   const t = plainLine(text);
@@ -500,25 +505,31 @@ export function routeNote(note: string, flow: Flow): Routed {
   // Asked where a filing stands: answered as a check, before "issue" or "bug" reads as a new one.
   if (flow !== "fb" && isStatusCheck(text))
     return { kind: "say", lines: [STATUS_CHECK], flow: "idle" };
-  if (flow === "fb" || FEEDBACK.test(text)) {
-    if (flow !== "fb" && (BARE_FEEDBACK.test(text) || text.length < 25))
+  // The word tests read the member's words (#9390); the note keeps its tags, so a filing still
+  // says what it was asked from. The length test reads the whole line on purpose: a short
+  // "this is broken" under a tag names its place, so it gets the one question and keeps the tag.
+  const own = ownWords(text);
+  if (flow === "fb" || FEEDBACK.test(own)) {
+    if (flow !== "fb" && (BARE_FEEDBACK.test(own) || text.length < 25))
       return { kind: "say", lines: [FB_OPEN], flow: "fb" };
     return { kind: "ask", note: text };
   }
-  if (SETUP.test(text)) return { kind: "chat", fallback: SETUP_PATH };
+  if (SETUP.test(own)) return { kind: "chat", fallback: SETUP_PATH };
   return { kind: "chat", fallback: [NUDGE] };
 }
 
 /** The filing's kind, read off the note — the coach and the issue labels both take one. */
 export function inferKind(note: string): FeedbackKind {
-  if (/bug|broken|error|crash|wrong|doesn'?t work|fails?\b/i.test(note)) return "bug";
-  if (/feature|add |new |could you|would be (nice|great)|wish/i.test(note)) return "feature";
+  const own = ownWords(note);
+  if (/bug|broken|error|crash|wrong|doesn'?t work|fails?\b/i.test(own)) return "bug";
+  if (/feature|add |new |could you|would be (nice|great)|wish/i.test(own)) return "feature";
   return "idea";
 }
 
-/** The scripted filing when the coach isn't wired: title = the note's first line, ≤80 chars. */
+/** The scripted filing when the coach isn't wired: title = the member's first line, ≤80 chars
+ *  (the tag stays in the details, #9390). */
 export function scriptedDraft(note: string, answer: string): { title: string; details: string } {
-  const first = (note.split("\n")[0] ?? "").trim();
+  const first = (ownWords(note).split("\n")[0] ?? "").trim();
   return {
     title: first.slice(0, 80),
     details: `${note}\n\n---\n\nWhere it bites / a good outcome:\n${answer}`,
