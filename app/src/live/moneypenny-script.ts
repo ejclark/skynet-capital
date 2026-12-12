@@ -447,6 +447,14 @@ export function isStatusCheck(text: string): boolean {
 
 /** How many words may stand before the filing, or between it and the question after it. */
 const NEAR_WORDS = 4;
+/** #9403: a longer tail, up to this many words, when it only says what the filing was about ("a
+ *  bug with the chart on Monday", "my request about the dark mode toggle for charts") and the plain
+ *  question is all that follows it ("any update?"). It opens on a preposition and holds no word
+ *  that starts a clause of its own, so a new report naming an old issue on its way ("same as bug
+ *  8673 but on the ladder page", "after issue 8673 was fixed the chart froze") keeps #9310's cap. */
+const DESCRIBED_WORDS = 8;
+const DESCRIBES_IT =
+  /^(?:with|about|on|in|from|for|regarding|re|concerning|of|at|to)\b(?!.*\b(?:but|and|so|because|though|although|which|that|was|were|is|are|has|have|had|now|then|still)\b)/i;
 /** Where a piece of the line ends for the read below: a clause end, a comma or a full stop. */
 const PIECE_END = /[?!;,]+\s*|\.\s+|:\s|[—–]|\s-\s/;
 const words = (s: string): number => s.split(/\s+/).filter((w) => /\w/.test(w)).length;
@@ -464,8 +472,11 @@ function asksAfterTheFiling(t: string): boolean {
   const rest = t.slice(own.index + own[0].length).replace(/^[\s,.:;—–-]+/, "");
   if (OPENS_WITH_ASK.test(rest)) return true;
   const end = PIECE_END.exec(rest);
-  if (!end || words(rest.slice(0, end.index)) > NEAR_WORDS) return false;
-  return OPENS_WITH_ASK.test(rest.slice(end.index + end[0].length).trimStart());
+  if (!end) return false;
+  const tail = rest.slice(0, end.index);
+  const after = rest.slice(end.index + end[0].length).trimStart();
+  if (words(tail) <= NEAR_WORDS) return OPENS_WITH_ASK.test(after);
+  return words(tail) <= DESCRIBED_WORDS && DESCRIBES_IT.test(tail) && PLAIN_STATUS_ASK.test(after);
 }
 
 export type Routed =
