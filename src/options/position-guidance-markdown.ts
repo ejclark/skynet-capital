@@ -1,4 +1,5 @@
 import { fixedPct } from "../domain/percent.js";
+import { usdCents } from "../ui/usd-cents.js";
 import {
   CALL_WORDS,
   DOTS,
@@ -8,7 +9,6 @@ import {
   LEVER_NAME,
   PULSE_MARK,
   PULSE_WORDS,
-  usd,
 } from "./position-guidance-rules.js";
 import type { PositionGuidance } from "./position-guidance-types.js";
 
@@ -27,7 +27,7 @@ const tableCell = (s: string): string => s.replaceAll("|", "\\|");
 
 function header(b: PositionGuidance): string[] {
   const session = b.sessionOpen ? "market open" : "market closed — quotes as of close";
-  return [`## ${b.symbol} · ${usd(b.spot)} · as of ${b.asOf} · ${session}`, ""];
+  return [`## ${b.symbol} · ${usdCents(b.spot)} · as of ${b.asOf} · ${session}`, ""];
 }
 
 function pulse(b: PositionGuidance): string[] {
@@ -49,15 +49,17 @@ function stake(b: PositionGuidance): string[] {
   const s = b.stake;
   const parts = [
     `Shares **${s.shares ?? 0}**`,
-    s.costBasis !== undefined ? `paid **${usd(s.costBasis)}** a share` : "paid — (not entered)",
+    s.costBasis !== undefined
+      ? `paid **${usdCents(s.costBasis)}** a share`
+      : "paid — (not entered)",
     s.unrealizedPnl !== undefined
-      ? `unrealized **${s.unrealizedPnl >= 0 ? "+" : "−"}${usd(Math.abs(s.unrealizedPnl))}** (${fixedPct(s.unrealizedPct ?? 0, 1)})`
+      ? `unrealized **${s.unrealizedPnl >= 0 ? "+" : "−"}${usdCents(Math.abs(s.unrealizedPnl))}** (${fixedPct(s.unrealizedPct ?? 0, 1)})`
       : undefined,
-    s.cash !== undefined ? `cash **${usd(s.cash)}**` : "cash —",
+    s.cash !== undefined ? `cash **${usdCents(s.cash)}**` : "cash —",
     s.goal ? `goal **${GOAL_WORDS[s.goal] ?? s.goal}**` : "goal — (not set)",
-    s.happyToOwnAt !== undefined ? `happy to own at **${usd(s.happyToOwnAt)}**` : undefined,
+    s.happyToOwnAt !== undefined ? `happy to own at **${usdCents(s.happyToOwnAt)}**` : undefined,
     s.callsSold ? `**${s.callsSold}** call${s.callsSold === 1 ? "" : "s"} already sold` : undefined,
-    s.premiumsCollected ? `**${usd(s.premiumsCollected)}** premium collected` : undefined,
+    s.premiumsCollected ? `**${usdCents(s.premiumsCollected)}** premium collected` : undefined,
     s.concentration !== undefined ? `**${fixedPct(s.concentration)}** of portfolio` : undefined,
   ].filter(Boolean);
   return ["### 2 · Your stake", "", parts.join(" · "), ""];
@@ -93,7 +95,7 @@ const MANAGE_WORDS: Readonly<Record<string, string>> = {
 function manage(b: PositionGuidance): string[] {
   if (b.manage.length === 0) return [];
   const rows = b.manage.map((m) => {
-    const what = `${usd(m.strike)} call, ${dayText(m.expiration)} (${m.contracts})`;
+    const what = `${usdCents(m.strike)} call, ${dayText(m.expiration)} (${m.contracts})`;
     const kept = m.kept === undefined ? "—" : fixedPct(m.kept);
     const call = `**${MANAGE_WORDS[m.call] ?? m.call}**${m.atOpen ? " _(plan for the open)_" : ""}`;
     const reasons = m.reasons.map((r) => tableCell(r.text)).join("<br>");
@@ -121,7 +123,7 @@ const LONG_WORDS: Readonly<Record<string, string>> = {
 function longCalls(b: PositionGuidance): string[] {
   if (b.longCalls.length === 0) return [];
   const rows = b.longCalls.map((m) => {
-    const what = `${usd(m.strike)} call, ${dayText(m.expiration)} (${m.contracts})`;
+    const what = `${usdCents(m.strike)} call, ${dayText(m.expiration)} (${m.contracts})`;
     const worth = m.multiple === undefined ? "—" : `${m.multiple.toFixed(1)}× paid`;
     const call = `**${LONG_WORDS[m.call] ?? m.call}**${m.atOpen ? " _(plan for the open)_" : ""}`;
     const reasons = m.reasons.map((r) => tableCell(r.text)).join("<br>");
@@ -173,11 +175,11 @@ function ladder(b: PositionGuidance): string[] {
     const outcome =
       r.lever === "covered-calls"
         ? r.returnIfCalled === undefined
-          ? `100 shares sold at ${usd(r.strike)}`
-          : `100 shares sold at ${usd(r.strike)}: ${fixedPct(Math.abs(r.returnIfCalled), 1)} ${r.returnIfCalled >= 0 ? "above" : "below"} what you paid`
-        : `you buy 100 at ${usd(r.effectiveEntry ?? r.strike)} a share`;
+          ? `100 shares sold at ${usdCents(r.strike)}`
+          : `100 shares sold at ${usdCents(r.strike)}: ${fixedPct(Math.abs(r.returnIfCalled), 1)} ${r.returnIfCalled >= 0 ? "above" : "below"} what you paid`
+        : `you buy 100 at ${usdCents(r.effectiveEntry ?? r.strike)} a share`;
     const flag = r.deltaDisagreement !== undefined ? " ⚠ data check: feed and model disagree" : "";
-    return `| ${r.expiration} (${r.dte}d) | ${usd(r.strike)} ${kind} | ${usd(r.bid * 100)} | ${fixedPct(r.annualizedYield, 1)} | ${fixedPct(r.probAssigned)} / ${fixedPct(r.probTouch)} | ${outcome} | 1 of ${r.maxContracts}${flag} |`;
+    return `| ${r.expiration} (${r.dte}d) | ${usdCents(r.strike)} ${kind} | ${usdCents(r.bid * 100)} | ${fixedPct(r.annualizedYield, 1)} | ${fixedPct(r.probAssigned)} / ${fixedPct(r.probTouch)} | ${outcome} | 1 of ${r.maxContracts}${flag} |`;
   });
   return [
     "### 6 · Strike ladder",

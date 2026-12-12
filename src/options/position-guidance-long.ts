@@ -1,7 +1,8 @@
 import { fixedPct } from "../domain/percent.js";
 import { EXIT_DTE, longCallExit, TAKE_PROFIT, timeStopDay } from "../playbooks/long-call-rules.js";
+import { usdCents } from "../ui/usd-cents.js";
 import { type LeverContext, why } from "./position-guidance-levers.js";
-import { daysBetween, dayText, pulseOf, usd } from "./position-guidance-rules.js";
+import { daysBetween, dayText, pulseOf } from "./position-guidance-rules.js";
 import type { GuidanceReason, HeldLongOption, LongCallCall } from "./position-guidance-types.js";
 
 /**
@@ -39,7 +40,7 @@ const owner = (c: HeldLongOption): string =>
 function againstCost(bid: number, paid: number): string {
   const x = bid / paid;
   const how = x >= 1 ? `${x.toFixed(1)}× it` : `${fixedPct(x)} of it`;
-  return `The bid is ${usd(bid)} against the ${usd(paid)} you paid — ${how}`;
+  return `The bid is ${usdCents(bid)} against the ${usdCents(paid)} you paid — ${how}`;
 }
 
 function timeStop(c: HeldLongOption, dte: number): Verdict {
@@ -99,17 +100,17 @@ function hold(c: HeldLongOption, bid: number | undefined): Verdict {
       ...(bid === undefined ? [] : [why("EXIT-PROFIT", `${againstCost(bid, c.costPerContract)}.`)]),
       why(
         "EXIT-PROFIT",
-        `${c.planCarried ? "Your plan takes profit" : "The take-profit rule fires"} at ${usd(target)} a share (${TAKE_PROFIT}× what you paid).`,
+        `${c.planCarried ? "Your plan takes profit" : "The take-profit rule fires"} at ${usdCents(target)} a share (${TAKE_PROFIT}× what you paid).`,
       ),
       why(
         "EXIT-TIME",
         `${c.planCarried ? "Your plan's" : "The"} time stop falls due ${dayText(timeStopDay(c.expiration))}, with ${EXIT_DTE} days left.`,
       ),
     ],
-    provesWrong: `If the bid reaches ${usd(target)} → ${c.planCarried ? "your plan's take-profit" : "the take-profit rule"} fires; if the stock fades first, the time stop still falls due on ${dayText(timeStopDay(c.expiration))}.`,
+    provesWrong: `If the bid reaches ${usdCents(target)} → ${c.planCarried ? "your plan's take-profit" : "the take-profit rule"} fires; if the stock fades first, the time stop still falls due on ${dayText(timeStopDay(c.expiration))}.`,
     until: {
       date: timeStopDay(c.expiration),
-      why: `the time stop falls due — or come back once the bid reaches ${usd(target)}`,
+      why: `the time stop falls due — or come back once the bid reaches ${usdCents(target)}`,
     },
   };
 }

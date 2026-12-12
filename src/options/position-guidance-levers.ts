@@ -1,4 +1,5 @@
 import { fixedPct } from "../domain/percent.js";
+import { usdCents } from "../ui/usd-cents.js";
 import { headlineRow, type LadderDrop, type LadderResult } from "./position-guidance-ladder.js";
 import {
   actionable,
@@ -9,7 +10,6 @@ import {
   richnessCap,
   spanText,
   strikeFloor,
-  usd,
 } from "./position-guidance-rules.js";
 import type {
   Confidence,
@@ -174,7 +174,7 @@ function noBand(ctx: LeverContext, which: LeverCall["lever"]): LeverCall {
 const receive = (row: LadderRow, kind: "call" | "put"): GuidanceReason =>
   why(
     "PRICE-AT-BID",
-    `The best fit: 1 ${kind} at the ${usd(row.strike)} strike, expiring ${dayText(row.expiration)}. You receive ${usd(row.bid * 100)} now — yours whatever happens (≈${fixedPct(row.annualizedYield)} a year only if you could repeat it every time).`,
+    `The best fit: 1 ${kind} at the ${usdCents(row.strike)} strike, expiring ${dayText(row.expiration)}. You receive ${usdCents(row.bid * 100)} now — yours whatever happens (≈${fixedPct(row.annualizedYield)} a year only if you could repeat it every time).`,
   );
 
 function notAvailable(
@@ -265,11 +265,11 @@ export function coveredCallCall(ctx: LeverContext, ladder: LadderResult): LeverC
     net === undefined
       ? ""
       : net >= 0
-        ? ` That's ${usd(net)} more than you paid for those 100${stake.premiumsCollected ? ", counting the premium you've already collected" : ""}.`
-        : ` That's ${usd(-net)} less than you paid for those 100 — a loss, which your exit goal accepts.`;
+        ? ` That's ${usdCents(net)} more than you paid for those 100${stake.premiumsCollected ? ", counting the premium you've already collected" : ""}.`
+        : ` That's ${usdCents(-net)} less than you paid for those 100 — a loss, which your exit goal accepts.`;
   const outcome = why(
     stake.goal === "keep-shares" ? "GOAL" : "STRIKE-BASIS",
-    `If ${symbol} closes above ${usd(best.strike)} on ${dayText(best.expiration)} (${aboutChance(best.probAssigned)}), 100 of your ${shares} shares are sold at ${usd(best.strike)} — you keep the ${usd(keep)} but miss any rise above it.${basisGain}${stake.goal === "keep-shares" ? " You want to keep the shares, so favour the rows with the lowest chance." : ""}`,
+    `If ${symbol} closes above ${usdCents(best.strike)} on ${dayText(best.expiration)} (${aboutChance(best.probAssigned)}), 100 of your ${shares} shares are sold at ${usdCents(best.strike)} — you keep the ${usdCents(keep)} but miss any rise above it.${basisGain}${stake.goal === "keep-shares" ? " You want to keep the shares, so favour the rows with the lowest chance." : ""}`,
   );
   return lever({
     lever: "covered-calls",
@@ -352,7 +352,7 @@ export function cashSecuredPutCall(ctx: LeverContext, ladder: LadderResult): Lev
   }
   const outcome = why(
     "STRIKE-OWN",
-    `If ${symbol} closes below ${usd(best.strike)} on ${dayText(best.expiration)} (${aboutChance(best.probAssigned)}), you must buy 100 shares for ${usd(best.strike * 100)} — even if it's far lower then. Your cost would be ${usd(best.effectiveEntry ?? best.strike)} a share after the premium.`,
+    `If ${symbol} closes below ${usdCents(best.strike)} on ${dayText(best.expiration)} (${aboutChance(best.probAssigned)}), you must buy 100 shares for ${usdCents(best.strike * 100)} — even if it's far lower then. Your cost would be ${usdCents(best.effectiveEntry ?? best.strike)} a share after the premium.`,
   );
   return lever({
     lever: "cash-secured-puts",

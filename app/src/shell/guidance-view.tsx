@@ -1,10 +1,5 @@
 import type { ReactElement } from "react";
-import {
-  DTE_WORD,
-  PULSE_MARK,
-  PULSE_WORDS,
-  usd,
-} from "../../../src/options/position-guidance-rules";
+import { DTE_WORD, PULSE_MARK, PULSE_WORDS } from "../../../src/options/position-guidance-rules";
 import type {
   GuidanceStake,
   LadderRow,
@@ -14,6 +9,7 @@ import type {
   PulseStatus,
 } from "../../../src/options/position-guidance-types";
 import type { SymbolOutlook } from "../../../src/research/symbol-outlook-shape";
+import { usdCents } from "../../../src/ui/usd-cents";
 import { GlanceLine, LeverCard, shortDate } from "./guidance-lever";
 import { GuidanceLongCalls, LongCallGlanceLine } from "./guidance-long-call";
 import { GuidanceManage, ManageGlanceLine } from "./guidance-manage";
@@ -81,7 +77,7 @@ function HeldLine({
   readonly onStake: (next: GuidanceStake) => void;
 }): ReactElement | null {
   if (!held) return null;
-  const summary = `${held.shares} shares${held.costBasis !== undefined ? ` at ${usd(held.costBasis)}` : ""}${held.callsSold ? `, ${held.callsSold} call${held.callsSold === 1 ? "" : "s"} already sold` : ""}`;
+  const summary = `${held.shares} shares${held.costBasis !== undefined ? ` at ${usdCents(held.costBasis)}` : ""}${held.callsSold ? `, ${held.callsSold} call${held.callsSold === 1 ? "" : "s"} already sold` : ""}`;
   if (stakeKey === "account") {
     return (
       <p className="guidance-muted">From your paper account: {summary}. Edit to try a what-if.</p>
@@ -142,7 +138,7 @@ export function GuidanceView({
     <div className="guidance">
       <header className="guidance-head">
         <p>
-          <strong>{g.symbol}</strong> {usd(g.spot)} ·{" "}
+          <strong>{g.symbol}</strong> {usdCents(g.spot)} ·{" "}
           {g.sessionOpen ? "market open" : "market closed — prices as of the close"} · read at{" "}
           {ET_TIME.format(new Date(g.asOf))} ET
         </p>
