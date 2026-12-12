@@ -441,10 +441,31 @@ export function isStatusCheck(text: string): boolean {
   const beside = (i: number) =>
     [clauses[i - 1], clauses[i + 1]].some((c) => c !== undefined && OWN_FILING.test(c));
   if (clauses.some((c, i) => asksBeside(c) && beside(i))) return true;
-  // A filing named, then asked after in a later clause ("issue 8673: any update on it?").
-  const own = OWN_FILING.exec(t);
-  if (own && ASKS_AFTER_IT.test(t.slice(own.index + own[0].length))) return true;
+  if (asksAfterTheFiling(t)) return true;
   return ASKS_ABOUT_THE_FILING.test(t);
+}
+
+/** How many words may stand before the filing, or between it and the question after it. */
+const NEAR_WORDS = 4;
+/** Where a piece of the line ends for the read below: a clause end, a comma or a full stop. */
+const PIECE_END = /[?!;,]+\s*|\.\s+|:\s|[—–]|\s-\s/;
+const words = (s: string): number => s.split(/\s+/).filter((w) => /\w/.test(w)).length;
+
+/** A filing named, then asked after in a later clause ("issue 8673: any update on it?", "my idea
+ *  from Monday: where does it stand?"). #9310: only where the filing is what the line is about. It
+ *  stands near the start ("following up on issue 8673, has it been fixed?"), and the question
+ *  opens what follows it, at once or after a short tail of its own ("from Monday"). Read over the
+ *  whole rest of the line, a new report that names an old issue on its way ("not sure if this is
+ *  related to issue 8673, but the fills page is blank. Has this been reported already?") was
+ *  answered "nothing new was filed", and its follow-up got the nudge. */
+function asksAfterTheFiling(t: string): boolean {
+  const own = OWN_FILING.exec(t);
+  if (!own || words(t.slice(0, own.index)) > NEAR_WORDS) return false;
+  const rest = t.slice(own.index + own[0].length).replace(/^[\s,.:;—–-]+/, "");
+  if (OPENS_WITH_ASK.test(rest)) return true;
+  const end = PIECE_END.exec(rest);
+  if (!end || words(rest.slice(0, end.index)) > NEAR_WORDS) return false;
+  return OPENS_WITH_ASK.test(rest.slice(end.index + end[0].length).trimStart());
 }
 
 export type Routed =
