@@ -418,3 +418,46 @@ records what the owner and the tape showed and leaves all four forward tests ope
 
 **Last assessed:** 2026-12-12
 <!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"low:0+","adjacentIds":["boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","industrial-production-2026-12-16","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mtis-2026-12-16","mts-november-2026-12-10","nahb-hmi-2026-12-16","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","vix-expiration-2026-12-16","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","retail-sales-2026-12-16","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+**Close-out (2026-12-12, D+1 — provisional on the list and the reaction; the date half is settled).**
+Run at ~01:00 UTC 12-12 (Friday evening ET), a few hours after the announcement window. Symbol-less
+sector event, so no `earnings-cycle` / `intraday-edges` run applies; "re-run" means re-fetching every
+source direct (Yahoo `^VIX` / `QQQ` daily bars pulled 12-12, not carried from the 12-11 row).
+
+**The verdict: the announcement date is corroborated by the owner's own release; the membership list
+and the 12-14 reaction are not yet knowable, so the stance (stand aside, every horizon) is unchanged.**
+- **Date (estimate stays `estimate`).** Nasdaq's own 2026-12-03 release (*"Anthropic, PBC to Join the
+  Nasdaq-100 Index; Inclusion to Coincide with Annual December Reconstitution"*, GlobeNewswire, read
+  via Finviz's copy, HTTP 200; the `ir.nasdaq.com` original returned **403**, recorded in the probe-ref
+  `blocked` list) says Anthropic, PBC (ANT) joins *"effective prior to market open on Monday, December
+  21, 2026"* under the Fast Entry provisions, and that *"the full results of the annual reconstitution,
+  including any other additions and removals, will be announced after the close on Friday, December 11,
+  2026."* That is the owner stating both halves of the methodology arithmetic (12-11 announcement,
+  12-21 open) for this cycle, so FT-1's date prediction stands unrefuted. The calendar file is not
+  edited: this run did not retrieve the release published on 12-11 itself.
+- **The list: not retrieved.** Searches (two, one extended) and direct fetches of nasdaq.com's
+  press-release URL pattern, `indexes.nasdaqomx.com` and GlobeNewswire (403) found no 2026 results
+  text. The only removal talk is a Seoul Economic Daily preview (12-10, secondary) naming CoreWeave as
+  a likely removal — an expectation, not a result, and not used here.
+- **Tape into the window.** `^VIX` **23.25** close 12-11 (26.23 on 12-10); `QQQ` **640.57** (632.60).
+  Both are Yahoo readings (secondary vendor).
+- **Forward tests (this event's fragment).**
+  - **FT-3: VOID, scored now.** Its own text says *void, not scored, if VIX closes above 17.61 on
+    2026-12-11*; the close was 23.25. The low-VIX conditional never set up. The hypothesis itself
+    (low-VIX removal effect) is untouched and needs a future low-VIX cycle.
+  - **FT-1, FT-2, FT-4: left `_open_` on purpose.** FT-1 scores by 12-14 (list not yet seen); FT-2
+    needs the 12-14 reaction session and FT-4 the 12-18 witching-day turnover, both after this
+    run, and both score-by dates stand (never shortened, the cells not edited). The
+    `forward-test-due` door re-dispatches this lane when each arrives. FT-2 and FT-4 sit past this
+    event's close-out window (`forwardTestsBeyondWindow`), so this note, not a verdict cell, is the
+    record that they are deliberately pending.
+- **Conviction proposals / declared intents:** `conviction-proposals.mjs` and `intents.mjs` both `[]`.
+  **Campaign** `ai-buildout` (force-linked): the Anthropic fast entry is the live AI-buildout fact
+  here, in the owner's own words above; it licenses nothing (estimate date widens caution).
+- **Loop census (LEARNING-LOOP):** the stage a person would still do is *sense* — fetching the 12-11
+  release from `ir.nasdaq.com`, blocked 403 to this lane's fetchers; no fix proposed here.
+
+**Last assessed:** 2026-12-12
+<!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"low:0+","adjacentIds":["boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","industrial-production-2026-12-16","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mtis-2026-12-16","mts-november-2026-12-10","nahb-hmi-2026-12-16","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","vix-expiration-2026-12-16","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","retail-sales-2026-12-16","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[{"url":"https://ir.nasdaq.com/news-releases/news-release-details/anthropic-pbc-join-nasdaq-100-indexr-inclusion-coincide-annual","status":403,"at":"2026-12-12"},{"url":"https://www.globenewswire.com/en/search/keyword/Nasdaq-100","status":403,"at":"2026-12-12"}]} -->
