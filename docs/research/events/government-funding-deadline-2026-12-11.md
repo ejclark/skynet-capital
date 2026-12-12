@@ -403,3 +403,69 @@ never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-11
 <!-- probe-ref: {"symbols":{},"vix":26.23,"daysBand":"high:0+","adjacentIds":["avgo-2026-12-09-print","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","industrial-production-2026-12-16","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","vix-expiration-2026-12-16","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09","retail-sales-2026-12-16","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[{"url":"https://www.bls.gov/schedule/2026/12_sched_list.htm","status":403,"at":"2026-12-08"}]} -->
+
+## Outcome
+
+**Close-out (2026-12-12, D+1).** `symbols: []`, so `earnings-cycle.mjs` and `intraday-edges.mjs` have no
+target and the cache-bust rule has none either. The only instrument-grade reading is the 12-11 tape,
+re-fetched cold from Yahoo's chart endpoint today (`NEWS:`-grade secondary, not a primary). This
+event carried **no registered forward tests** (no fragment under `forward-tests/`, no legacy row),
+so nothing is scored; `conviction-proposals.mjs` and `intents.mjs` both printed `[]`.
+
+**What happened: the cliff day closed up, and whether a lapse began is not readable from anything
+reachable.** (Date and event stay `estimate`; no statute prefix exists.)
+
+- **Senate, 12-11 (the cliff day), `NEWS:`.** Cloture on the House-passed stopgap (funds most agencies
+  to **2027-03-19**; House adopted it **344–74** on 12-09) cleared **85–14** at 12:40 PM ET
+  (NBC live blog; ABC, Government Executive, Heritage Review agree it was a *procedural* vote). NBC's
+  7:28 PM ET entry says the Senate then took the bill up, "kicking off 30 hours of debate," that
+  senators could waive to vote before the deadline. Trump had said he expected a shutdown to be
+  averted and signalled he would sign (NBC, 12-11). Duckworth/Kaine/Merkley's Iran-operations
+  amendment was rejected (tldrdailynews, dated 12-11 11:34 PM, which says lawmakers "averted a
+  government shutdown" but gives no tally or enactment).
+- **The honest gap.** The newest fetched source is time-stamped 12-11 11:34 PM ET, before the
+  midnight deadline. **No final-passage tally, no signature and no lapse notice was found**; The
+  Hill's page conflates the 85–14 cloture with passage and itself says one more vote remained, by
+  rule on Saturday absent unanimous consent. So three branches are open: enacted by consent before
+  midnight, a brief weekend lapse that ends on Saturday's vote (the shape the 12-08 row had read
+  as likely), or a longer one. **None is established, and this close-out does not pick one.**
+  whitehouse.gov and congress.gov were not fetchable from this runner; bls.gov returned **403** to a
+  plain UA again (recorded in the probe-ref `blocked` array).
+- **Tape (Yahoo daily closes, fetched 12-12).** S&P 500 7,046.57 (12-10) → **7,066.17 (12-11),
+  +0.28%**; Nasdaq-100 25,980.12 → **26,312.85, +1.28%**; **VIX 26.23 → 23.25, −2.98 pt**;
+  ^TNX 4.929 → **4.883**. The market gave back part of the 12-10 rout on the deadline day itself.
+
+**Stance scored against it (reasoning, not probability; nothing was traded).**
+
+- **Kill switch 7 (">2% on a December shutdown headline") — not fired.** The only >2% day in the
+  window was **12-10 (−2.91%)**, before the cliff; the CPI ledger attributes it to AI-financing
+  fears. The 12-09 cloture failure preceded it, so the 12-10 move cannot be cleanly cleared of the
+  headline, but the deadline day itself moved the other way, and the inherited 0.0% base rate
+  holds in this sample. Equity channel: **again a non-event on the one session that could test it.**
+- **Kill switch 3 (new CR expiring after 12-23 enacted before 12-11) — did not fire as written.**
+  The March 19 vehicle it anticipated exists and reached cloture, but enactment before 12-11 did not
+  happen: at best the Senate cleared it on the cliff day itself.
+- **Kill switch 6 (a lapse actually begins 12-12) — unresolved.** Until a source shows whether one
+  began, [`ppi-2026-12-15`](ppi-2026-12-15.md), [`import-export-prices-2026-12-17`](import-export-prices-2026-12-17.md)
+  and [`pce-2026-12-23`](pce-2026-12-23.md) stay `confirmed`-dated prints on a *possible* delay,
+  and leg 5's length-decides-delay-vs-delete rule is the lens: a weekend gap costs 2–5 days.
+- **Structural claims 1–3 — not contradicted.** The cliff still lands after every Fed input
+  (jobs 12-04, FOMC 12-09, CPI 12-10) and on the day the blackout lifted. Whether it blinds the
+  *audit* (PPI 12-15, import/export 12-17, PCE 12-23) turns on the unread lapse question. Claim 2 (lapse
+  length decides delete-vs-delay) is untested: no lapse long enough to swallow a collection window
+  has been shown.
+
+**Where the open question goes.** Reading whether a lapse began is a *dated fact*, not a stance;
+it belongs to the three downstream releases' own ledgers (PPI **12-15** is the first), each of which
+will see BLS's release-day behaviour directly. This ledger does not reopen: `scripts/event-scan.mjs`
+goes silent on it now that `## Outcome` exists.
+
+**Loop census (sense · decide · act · verify · remember).** *Sense* was the stage a person would
+still have had to do: no automated read of "was a funding bill signed / did a lapse begin" exists
+(congress.gov and whitehouse.gov 403, BLS 403), so the close-out ran into the same wall the
+12-08 and 12-11 rows recorded. A committed primary-source probe for enactment is the missing piece.
+
+**This document is now closed.**
+
+**Last assessed:** 2026-12-12
+<!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"high:0+","adjacentIds":["avgo-2026-12-09-print","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","industrial-production-2026-12-16","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","vix-expiration-2026-12-16","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09","retail-sales-2026-12-16","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[{"url":"https://www.bls.gov/schedule/2026/12_sched_list.htm","status":403,"at":"2026-12-08"},{"url":"https://www.bls.gov/schedule/2026/12_sched_list.htm","status":403,"at":"2026-12-12"}]} -->
