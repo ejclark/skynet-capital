@@ -281,19 +281,30 @@ const NOT_DET = "(?!(?:the|this|that|these|those|your|his|her|their|its)\\s)";
  *  own wishes (#9255). */
 const NOT_PART_OF_APP =
   "(?!\\s+(?:page|tab|form|button|screen|bar|box|section|panel|link|menu|column|journal|history|view)s?\\b)";
+/** A status word naming a part of the screen, not a filing's standing (#9307): "the issue's status
+ *  badge is unreadable" reports the badge. */
+const NOT_STATUS_PART = `(?!\\s+(?:badge|pill|chip|label|icon|dot|tag|indicator|colou?r|text)s?\\b)${NOT_PART_OF_APP}`;
+/** A number that counts something, not an issue (#9307): "this bug 3 times", "a bug 10 minutes
+ *  ago". */
+const NOT_A_COUNT =
+  "(?!\\s*(?:x\\b|%|percent\\b|[ap]\\.?m\\b|(?:time|sec(?:ond)?|min(?:ute)?|h(?:ou)?r|day|week|month|year|click|tap|trade|order|share|contract|point|pt|dollar|buck|cent)s?\\b))";
 const SENT_OBJECT = `(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+(?:${WORD}\\s+)?|(?<!\\bopened\\s+)(?:${NOT_DET}${WORD}\\s+)?)(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b${NOT_PART_OF_APP}(?!\\s+(?:with|to)\\s+(?:${WORD}\\s+)?(?:alpaca|support|broker)\\b)`;
 const OWN_FILING = new RegExp(
   [
     "#\\d+",
-    // #9256: any filing noun before the number ("bug 8673"), and "no.", "num" or "# 8673".
-    `\\b${FILED}\\s+(?:(?:number|num\\.?|no\\.?)\\s*)?(?:#\\s*)?\\d+\\b`,
+    // #9256: any filing noun before a marked number ("bug no. 7", "idea # 3"). #9307: a bare
+    // number only after "issue" or long enough to be an issue ("bug 8673"), never a count ("idea
+    // 1 would be…", "this bug 3 times").
+    `\\b${FILED}\\s+(?:(?:number|num\\.?|no\\.?)\\s*(?:#\\s*)?|#\\s*)\\d+\\b`,
+    `\\b(?:issues?\\s+\\d+|${FILED}\\s+\\d{3,})\\b${NOT_A_COUNT}`,
     "/issues/\\d+",
     // #9359: "my feedback page" is the screen, not the member's filing.
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\b${NOT_PART_OF_APP}`,
     `\\b${DAY}'s\\s+(?:${WORD}\\s+){0,2}${FILED}\\b`,
-    // "status of" or "on" right against the filing, or the filing's own status (#9256).
-    `\\bstatus\\s+(?:of|on)\\s+(?:the|this|that)\\s+${FILED}\\b`,
-    `\\b(?:the|this|that|my|our)\\s+(?:${WORD}\\s+){0,2}${FILED}'s\\s+status\\b`,
+    // "status of" or "on" right against the filing, or the filing's own status (#9256), never a
+    // part of the app ("the status on the feedback page", "the issue's status badge", #9307).
+    `\\bstatus\\s+(?:of|on)\\s+(?:the|this|that)\\s+${FILED}\\b${NOT_PART_OF_APP}`,
+    `\\b(?:the|this|that|my|our)\\s+(?:${WORD}\\s+){0,2}${FILED}'s\\s+status\\b${NOT_STATUS_PART}`,
     `\\b${SENT_FILING}\\s+(?:that\\s+)?(?:i|we|you)${SENT_IT}|made)\\b`,
     `\\b(?:i|we)${SENT_IT})\\s+${SENT_OBJECT}`,
   ].join("|"),
@@ -340,7 +351,8 @@ const WRITES_FILING = new RegExp(
   [
     FILING_LABEL.source,
     // "to" and "for" (#9203): "my idea is to show the status of each bot" is the idea itself.
-    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\s+(?:is|was)\\s+(?:that|the|a|an|how|when|with|about|to|for)\\b`,
+    // A day stands where "my" did (#9307): "this morning's issue is the status bar hiding my total".
+    `\\b(?:(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}|${DAY}'s\\s+(?:${WORD}\\s+){0,2}${FILED})\\s+(?:is|was)\\s+(?:that|the|a|an|how|when|with|about|to|for)\\b`,
     `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}wish(?:es)?\\s+(?:list\\s*[:—–]|for\\s+[^:?]{1,40}:|(?:is|was|would\\s+be|will\\s+be)\\s+(?:to|that|the|a|an|for|how|when|with|about)\\b)`,
   ].join("|"),
   "i",

@@ -503,6 +503,46 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(false);
   });
 
+  // #9307: #9256's four widened shapes also matched a count ("bug 3 times", "idea 1"), a day's
+  // report written out ("this morning's issue is …"), the feedback page by name ("the status on
+  // the feedback page") and a badge ("the issue's status badge"). Beside a status word each was
+  // answered "nothing new was filed", and with live chat off the member's report never was.
+  it.each([
+    "I hit this bug 3 times today, the status bar keeps covering the total",
+    "found a bug 10 minutes ago, where is the best place to send it",
+    "idea 1 would be a progress bar on the ladder",
+    "this morning's issue is the status bar hiding my total",
+    "last night's bug was the status bar covering the buy button",
+    "the status on the feedback page never updates",
+    "please show the status on the feedback page",
+    "the issue's status badge is unreadable in dark mode",
+  ])("%s → the filing question, not a status check (#9307)", (note) => {
+    expect(routeNote(note, "idle")).not.toEqual({
+      kind: "say",
+      lines: [STATUS_CHECK],
+      flow: "idle",
+    });
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  // The narrowing keeps every filing #9256 meant: a marked number on any filing noun, a bare one
+  // after "issue" or long enough to be an issue number, a day's filing asked after, and the
+  // filing's own status.
+  it.each([
+    "what's the status of issue 12?",
+    "what's the status of bug 8673?",
+    "any update on idea #3?",
+    "where is bug no. 7?",
+    "any update on issue 4 I sent?",
+    "any update on this morning's bug?",
+    "this morning's issue — has it been fixed?",
+    "what's the status on the feature?",
+    "what's the bug's status?",
+  ])("%s → still a check (#9307)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+  });
+
   // #9202: the member names the filing verb first ("I filed a bug…"), with a verb the after-noun
   // list lacked ("requested", "raised", "had filed"), or as a wish beside a progress phrase. Each
   // opened the filing question, so with live chat off the next line filed a new issue.
