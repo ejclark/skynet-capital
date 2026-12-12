@@ -889,6 +889,55 @@ describe("a status check is not a filing", () => {
     },
   );
 
+  // #9310: #9203's "asked after in a later clause" read ran ASKS_AFTER_IT over the whole rest of
+  // the line after the first filing named, so a new report that mentions an old issue on its way
+  // and closes on a question ("has this been reported already?") was answered "nothing new was
+  // filed". The filing has to be what the line is about: near its start, the question right after.
+  const NEW_REPORTS = [
+    "Not sure if this is related to issue 8673, but the fills page is blank.",
+    "issue 8673 was closed but the chart still freezes on my phone.",
+    "The fills page is blank again, maybe related to #8673.",
+    "Same as bug 8673 but on the ladder page, the order form never loads.",
+    "After issue 8673 was fixed the P/L column shows dashes.",
+    "Like my bug report last week, the bots page is empty after login.",
+    "Since #8673 shipped, the alerts page shows yesterday's prices.",
+    "I filed a bug about the chart before, but now the positions tab is blank too.",
+  ];
+  const CLOSINGS = [
+    "Has this been reported already?",
+    "Is anyone looking at this?",
+    "Are you looking into it?",
+    "Did you get my screenshot?",
+    "Is it in the latest release?",
+    "Any news?",
+    "Has this been tested on mobile?",
+    "Any update?",
+  ];
+  it.each([
+    "Not sure if this is related to issue 8673, but the fills page is blank. Has this been reported already?",
+    "issue 8673 was closed but the chart still freezes on my phone, has this been tested on mobile?",
+  ])("%s → a new report, into the filing question (#9310)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  it("no new report naming an earlier filing reads as a check, whatever question closes it (#9310)", () => {
+    const read = NEW_REPORTS.flatMap((r) => CLOSINGS.map((c) => `${r} ${c}`)).filter(isStatusCheck);
+    expect(read).toEqual([]);
+  });
+
+  it.each([
+    "issue 8673: any update on it?",
+    "my idea from Monday: where does it stand?",
+    "#8673 — has it been fixed yet?",
+    "bug 8673, any news?",
+    "Following up on issue 8673, has it been fixed?",
+    "Hi, my bug report from Monday: is it fixed yet?",
+    "issue 8673 I filed last week, any update?",
+  ])("%s → a filing named, then asked after: still a check (#9310)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+  });
+
   it("an answer inside the feedback questions stays the filing's answer", () => {
     expect(routeNote("where is my status bar? it's gone", "fb")).toMatchObject({ kind: "ask" });
     expect(routeNote("the issue's status never updates", "fb2")).toMatchObject({ kind: "file" });
