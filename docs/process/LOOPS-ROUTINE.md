@@ -99,10 +99,11 @@ would have missed a loop.
      '.[] | select(.head.ref | startswith("refactor/governed-cycle-")) | .number'`. A number → keep
      `governor skipped (open #N)` for step 8 and dispatch nothing. Yesterday's cycle still in CI is
      open work, and today's reps would only collide with it.
-   - **A cycle still running → skip.** A running cycle has no PR yet (#9251). Its reps push their
-     own branches, the cycle branch is pushed between waves, and the PR opens only after the last
-     wave (`.claude/skills/governor/SKILL.md` step 2). The chore's WIP and collision checks read
-     open PRs only, so they cannot see it either. So read the pushed branches:
+   - **A cycle still running → skip.** A running cycle has no PR yet (#9251). It claims its cycle
+     branch before it dispatches (the claim bullet below, #9355), its reps push their own branches,
+     and the PR opens only after the last wave (`.claude/skills/governor/SKILL.md` step 2). The
+     chore's WIP and collision checks read open PRs only, so they cannot see it either. So read the
+     pushed branches:
 
      ```bash
      git fetch -q --prune origin '+refs/heads/main:refs/remotes/origin/main' \
@@ -132,21 +133,44 @@ would have missed a loop.
      scripts/dupe-scan.mjs --candidate`, `node scripts/dead-scan.mjs --candidate` and `node
      scripts/spec-gap-scan.mjs --candidate`. All four `candidate` null (or absent) → keep `governor
      clean` and dispatch nothing.
+   - **Claim the cycle before dispatch.** Push the cycle branch now, before any rep starts (#9355).
+     The guard above reads only pushed refs, and the first rep branch lands 10–35 minutes after
+     dispatch (2026-12-07, -09 and -10), so an unclaimed cycle reads as "not running" for that
+     long. The claim is one empty commit on `origin/main`, pushed without touching the working tree:
+
+     ```bash
+     git fetch -q origin '+refs/heads/main:refs/remotes/origin/main' \
+       '+refs/heads/refactor/governed-cycle-*:refs/remotes/origin/refactor/governed-cycle-*'
+     n=$({ git log origin/main --grep='^refactor: governed cycle' --format=%s
+       git for-each-ref --format='%(refname:lstrip=3)' 'refs/remotes/origin/refactor/governed-cycle-*'
+     } | grep -oE 'governed[ -]cycle[ -][0-9]+' | grep -oE '[0-9]+$' | sort -n | tail -1)
+     n=$(( ${n:-0} + 1 ))
+     c=$(git commit-tree -p origin/main -m "chore: claim governed cycle $n" \
+       -m "claim $(date -u +%FT%TZ) $$-$RANDOM" 'origin/main^{tree}')
+     git push -q origin "$c:refs/heads/refactor/governed-cycle-$n" &&
+       echo "claimed refactor/governed-cycle-$n"
+     ```
+
+     `<n>` is one more than the highest number in the governed-cycle merges on main and in the
+     cycle branches already on origin. A cycle that opened no PR leaves its branch behind, so its
+     number is never reused. The push only creates the branch, so if a racing session claimed `<n>`
+     between this fetch and this push, git refuses it (the second `-m` is a nonce, so two claims made
+     in the same second are never one identical commit that both pushes "succeed" with): the command exits non-zero, prints no
+     `claimed` line, and this run keeps `governor skipped (claim refused)` and dispatches nothing.
+     A cycle whose reps all fail leaves the claim behind with no PR. The guard stops counting it
+     after three hours.
    - **Otherwise run one cycle** by `.claude/skills/governor/SKILL.md`, steps 3–5: the roster in
      `node scripts/cleanup-next.mjs --json` order, the `grind` workflow over
-     `docs/grind/governor.instructions.md` (its price line prints and it launches), then one
-     `refactor/governed-cycle-<n>` branch and one PR opened with `scripts/ship.sh open`, a ledger row
-     per rep in the shape of #9028 and #9050. `<n>` is one more than the highest number in
-     `git log origin/main --grep='^refactor: governed cycle' --format=%s` and in the cycle branches
-     already on origin, `git for-each-ref --format='%(refname:lstrip=3)'
-     'refs/remotes/origin/refactor/governed-cycle-*'` (fetched by the guard above). A cycle that
-     opened no PR leaves its branch behind, and a second push to that name is refused. At `conserve`, dispatch
+     `docs/grind/governor.instructions.md` (its price line prints and it launches), then the reps
+     merged onto the claimed branch (`git checkout -B refactor/governed-cycle-<n>
+     origin/refactor/governed-cycle-<n>` first, so every later push is a fast-forward) and one PR
+     opened with `scripts/ship.sh open`, a ledger row per rep in the shape of #9028 and #9050. At `conserve`, dispatch
      only the first coach in the order and name the rest as deferred. At `surge`, the skill's waves
      apply.
    - **A rep that fails verify or push is left out of the cycle PR and is not retried in this run.**
      It is named in step 8 as `failed <drill>` and the next day's cycle starts from a fresh `main`.
      Nothing parks, and nothing asks Eric. A cycle where every rep skipped or failed opens no PR.
-   - Keep `governor <clean|skipped (open #N)|skipped (running <branch>)|opened #N, R reps>[, failed <drill>, …][, deferred
+   - Keep `governor <clean|skipped (open #N)|skipped (running <branch>)|skipped (claim refused)|opened #N, R reps>[, failed <drill>, …][, deferred
      <drill>, …]` for step 8.
 8. **Report in one line.** `loops: audit <due|not due>[, filed N bugs, M proposals] · flip <due|not
    due>[, readied N of M] · platter <clean|rebuilt #N → #M>[, adopted N][, skipped #N (<reason>); …] ·

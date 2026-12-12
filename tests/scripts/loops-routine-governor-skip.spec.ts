@@ -123,11 +123,83 @@ describe("the loops Routine's debt step, while a governor cycle is still running
   });
 });
 
-describe("the cycle number <n>", () => {
+// #9355: the guard reads only pushed refs, and a cycle used to push nothing for its first 10–35
+// minutes (reps still working in worktrees, the cycle branch not pushed until after the first
+// wave). A firing in that window saw "not running", and its <n> came out as the running cycle's own
+// number. So a cycle now claims its number before it dispatches: the step's claim command pushes
+// `refactor/governed-cycle-<n>` at once, and the guard and the <n> rule both already read that.
+const CLAIM = "**Claim the cycle before dispatch.**";
+const claimCommand = () => {
+  const after = step7.slice(step7.indexOf(CLAIM));
+  const block = /```bash\n([\s\S]*?)\n\s*```/.exec(after)?.[1] ?? "";
+  return block.replace(/^ {5}/gm, "");
+};
+
+/** Runs the doc's claim command in `cwd`, the way a Routine session runs it at dispatch time. */
+const claim = (cwd: string, cmd = claimCommand()) =>
+  spawnSync("bash", ["-c", cmd], {
+    cwd,
+    encoding: "utf8",
+    env: {
+      ...hermeticGitEnv(),
+      GIT_AUTHOR_NAME: "t",
+      GIT_AUTHOR_EMAIL: "t@t",
+      GIT_COMMITTER_NAME: "t",
+      GIT_COMMITTER_EMAIL: "t@t",
+    },
+  });
+
+/** A second, fresh clone of the same origin: another session firing later. */
+const cloneAgain = (clone: string) => {
+  const fresh = `${clone}-${Math.random().toString(36).slice(2, 8)}`;
+  git(join(clone, ".."), ["clone", "-q", join(clone, "..", "origin.git"), fresh]);
+  return fresh;
+};
+
+describe("a cycle that has dispatched but pushed nothing yet (#9355)", () => {
+  it("claims before the dispatch, after the eyes say there is work", () => {
+    expect(step7).toContain(CLAIM);
+    expect(step7.indexOf(CLAIM)).toBeGreaterThan(step7.indexOf("**Every eye clean → skip.**"));
+    expect(step7.indexOf(CLAIM)).toBeLessThan(step7.indexOf("**Otherwise run one cycle**"));
+  });
+
+  it("is seen by the next firing's guard from the moment it claims", () => {
+    const first = origin(now - 30 * HOUR, {});
+    const r = claim(first);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain("claimed refactor/governed-cycle-21");
+    expect(running(cloneAgain(first))).toEqual(["refactor/governed-cycle-21"]);
+  });
+
+  it("never hands the running cycle's number to a second claim", () => {
+    const first = origin(now - 30 * HOUR, {});
+    expect(claim(first).status).toBe(0);
+    const second = claim(cloneAgain(first));
+    expect(second.status, second.stderr).toBe(0);
+    expect(second.stdout).toContain("claimed refactor/governed-cycle-22");
+  });
+
   // Two runs that both took "highest merged plus one" pushed the same name, and the second push is
   // refused (no force-push). A cycle that opened no PR leaves its branch on origin, so count it.
-  it("also counts cycle branches already on origin, not only cycles merged to main", () => {
-    const rule = step7.slice(step7.indexOf("`<n>` is one more than"));
-    expect(rule.slice(0, 400)).toContain("refs/remotes/origin/refactor/governed-cycle-*");
+  it("counts cycle branches already on origin, not only cycles merged to main", () => {
+    const left = origin(now - 30 * HOUR, { "refactor/governed-cycle-23": now - 10 * HOUR });
+    const r = claim(left);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain("claimed refactor/governed-cycle-24");
+  });
+
+  it("refuses to take a number someone else's claim already holds", () => {
+    const clone = origin(now - 30 * HOUR, {});
+    // A racing session pushed its claim between this one's fetch and push: simulate it by giving
+    // origin the branch while this clone's refs still say nothing is there. Same identity, same
+    // second, same message: without the claim's nonce the two commits are byte-identical, and git
+    // takes the second push as a no-op success, so both sessions would think they hold cycle 21.
+    const racer = cloneAgain(clone);
+    git(racer, ["commit", "-q", "--allow-empty", "-m", "chore: claim governed cycle 21"]);
+    git(racer, ["push", "-q", "origin", "HEAD:refs/heads/refactor/governed-cycle-21"]);
+    const cmd = claimCommand().slice(claimCommand().indexOf("n=$("));
+    const r = claim(clone, cmd);
+    expect(r.status, r.stdout).not.toBe(0);
+    expect(r.stdout).not.toContain("claimed");
   });
 });
