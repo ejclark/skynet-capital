@@ -35,6 +35,16 @@ counts those against each entry's prevention type (the "Did the fix hold?" loop,
 
 ---
 
+### `release · deploy` red on main: setup-flyctl asks api.fly.io for a pinned version too, so both attempts hung up
+- **SHA:** 6a65e16   **DATE:** 2026-12-07   **STATUS:** closed
+- **RECURS:** `release · deploy` red on main: a third flyctl download failure, so the Fly jobs retry it once after a pause
+- **SIGNAL:** run [47752096733](https://github.com/ejclark/skynet-capital/actions/runs/47752096733) failed in `Set up flyctl — second attempt` at 04:57:39Z. Both attempts ended in a bare `socket hang up` 30s in, with no `Acquired … from` line, so nothing was downloaded. Capsule #8951 was filed within minutes. `6a65e16` (#8949) was merged but not deployed, and `deploy-bots` was skipped behind it.
+- **ROOT CAUSE:** `superfly/flyctl-actions/setup-flyctl` v1.6 (`src/main.ts`) calls `https://api.fly.io/app/flyctl_releases/<os>/<arch>/<version>` for every version, pinned or not, then downloads the URL that call returns. The 2026-09-05 entry's "a pinned version skips the lookup" was wrong: pinning moved the lookup from GitHub's API to Fly's web app. At about 05:05Z that path still timed out at 20s with 0 bytes. In the same probe, `api.fly.io/graphql` answered (16s), the Machines API answered at once, and the GitHub release asset downloaded in 1.8s. So the deploy itself could have run. Pausing 60s and asking the same host again could not help.
+- **PREVENTION:** script, held for Eric (workflow file, boards the platter). `scripts/install-flyctl.mjs` replaces setup-flyctl in both Fly jobs of `pipeline.yml`. With actions/cache warm (keyed on the script's hash), it uses no network. On a miss, it downloads the fixed GitHub asset with 4 attempts over 100s of waiting, checks a pinned sha256, and checks `flyctl version`. `tests/scripts/install-flyctl.spec.ts` covers the script (12 cases). `tests/arch/workflows.spec.ts` covers the shape (8 assertions, 6 of them red against the old file). One step also means healthy runs run the step a failure is filed against, which settles #7335.
+- **SIDE QUESTS:** six more workflows still use setup-flyctl: `bots-catchup.yml`, `moneypenny-discovery.yml`, `autonomy-ops.yml`, `fly-logs.yml`, `companion-eval.yml` and `flow-census.yml`. Each can take the same two steps once this one has run green on `main`.
+
+---
+
 ### `build plan issue` red on main: the App's REST budget ran out between the claim and the build (capsule #8128)
 - **SHA:** n/a   **DATE:** 2026-11-24   **STATUS:** closed
 - **COVERS:** 3b44f3c
@@ -620,7 +630,7 @@ counts those against each entry's prevention type (the "Did the fix hold?" loop,
 - **SHA:** n/a   **DATE:** 2026-09-06   **STATUS:** closed
 - **COVERS:** e886527
 - **SIGNAL:** a red `deploy-bots` on 2026-09-05 with "Unexpected HTTP response: 403" from the setup step, before flyctl ever ran; the very next run on the same sha was green.
-- **ROOT CAUSE:** `superfly/flyctl-actions/setup-flyctl@master` with no `version` input resolves "latest" by asking GitHub's releases API without a token, and that request shares the runner's anonymous rate budget with everything else the burst above was doing. A pinned version skips the lookup and downloads a fixed asset.
+- **ROOT CAUSE:** `superfly/flyctl-actions/setup-flyctl@master` with no `version` input resolves "latest" by asking GitHub's releases API without a token, and that request shares the runner's anonymous rate budget with everything else the burst above was doing. A pinned version skips the lookup and downloads a fixed asset. *(Corrected 2026-12-07, #8951: v1.6 still asks `api.fly.io/app/flyctl_releases` for a pinned version. The pin only moved the lookup to Fly, and `scripts/install-flyctl.mjs` now removes it.)*
 - **PREVENTION:** gate — pin `with: version:` on all four setup-flyctl uses (`pipeline.yml` ×2, `autonomy-ops.yml`, `fly-logs.yml`; protected paths, boards the platter). A one-off 403 in a setup step is a version-resolution failure, not a flake, and the fix is a pin.
 - **SIDE QUESTS:** none.
 
