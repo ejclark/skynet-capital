@@ -903,6 +903,43 @@ describe("a status check is not a filing", () => {
     expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
   });
 
+  // #9394: the adverbs that keep "wish" a verb were refused anywhere among the describing words,
+  // so a wish described with one ("that really important wish") or named with one ("the do not
+  // disturb wish") opened a filing, and the next line was filed. Only right before "wish" do
+  // they make it the verb.
+  const DESCRIBED_WISHES = [
+    "that really important wish I sent",
+    "the really long wish I sent",
+    "the still open wish I sent",
+    "that also important wish I sent",
+    "the just released wish I sent",
+    "the do not disturb wish I sent",
+    "the always show greeks wish I sent",
+  ];
+  it.each(ASKS.flatMap((ask) => DESCRIBED_WISHES.map((wish) => ask.replace("%", wish))))(
+    "%s → a check (#9394)",
+    (note) => {
+      expect(isStatusCheck(note)).toBe(true);
+    },
+  );
+
+  it("any update on that really important wish I sent? → a check, and the next line files nothing (#9394)", () => {
+    const note = "any update on that really important wish I sent?";
+    expect(routeNote(note, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    expect(routeNote("never mind", "idle").kind).not.toBe("file");
+  });
+
+  // …while an adverb leaning on "wish", or a subject anywhere before it, still makes it the verb.
+  it.each([
+    "the users really wish you made the status of each order easier to find",
+    "the kids all wish you sent an update on every fill",
+    "the traders do wish you made a progress bar on each order",
+    "the one thing I personally wish you made is the status of each order",
+  ])("%s → still a new wish (#9394)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
   it("opening a filing on an issue is never a check, contraction and all", () => {
     expect(isStatusCheck("I'd like to add something to issue #12 — any update on it?")).toBe(false);
   });
