@@ -288,6 +288,16 @@ const NOT_STATUS_PART = `(?!\\s+(?:badge|pill|chip|label|icon|dot|tag|indicator|
  *  ago". */
 const NOT_A_COUNT =
   "(?!\\s*(?:x\\b|%|percent\\b|[ap]\\.?m\\b|(?:time|sec(?:ond)?|min(?:ute)?|h(?:ou)?r|day|week|month|year|click|tap|trade|order|share|contract|point|pt|dollar|buck|cent)s?\\b))";
+/** A filing raised with an outside desk was sent elsewhere (#9359): "with alpaca support", "with
+ *  my broker's support team", "to alpaca", "to my broker", "with alpaca and they said…". #9392:
+ *  only the desk itself counts. "with alpaca sync" or "with the broker balance" names what the bug
+ *  is about, "to support trailing stops" what a feature is for, and bare "support" is Moneypenny
+ *  (her intro calls what she handles "support items"), so each of those is still the member's. */
+const OUTSIDE = "(?:alpaca|broker(?:age)?)(?:'s)?";
+const OUTSIDE_DET = "(?:(?:my|the|our|their|your)\\s+)?";
+const OUTSIDE_DESK =
+  "(?:support|help\\s*desk|team|customer\\s+(?:service|support|care)|service\\s+desk)";
+const NOT_SENT_ELSEWHERE = `(?!\\s+(?:with\\s+(?:${WORD}\\s+)?${OUTSIDE}\\s+${OUTSIDE_DESK}\\b|with\\s+${OUTSIDE_DET}${OUTSIDE}\\b,?\\s+(?:and\\s+)?(?:they|who)\\b|to\\s+${OUTSIDE_DET}${OUTSIDE}\\b))`;
 /** #9391: #9359's bar on "the", "this" and "that" belongs to two verbs, not every sent one. "I gave
  *  the feature a try" and "I opened the feedback" name a part of the app tried; "I filed the bug
  *  yesterday", "I raised the issue" and "I opened the issue" name the member's own filing. So the
@@ -297,7 +307,7 @@ const NOT_A_COUNT =
 const SENT_DET = "(?:the|this|that|these|those)\\s+";
 const SENT_NOUN = "(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b";
 const SENT_THE = `(?:(?<!\\b(?:gave|opened)\\s+)${SENT_DET}(?:${WORD}\\s+)?${SENT_NOUN}|(?<=\\bopened\\s+)${SENT_DET}(?:${WORD}\\s+)?(?:issue|bug|filing|idea|wish)(?:e?s)?\\b)(?!\\s+lists?\\b)`;
-const SENT_OBJECT = `(?:(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+(?:${WORD}\\s+)?|(?<!\\bopened\\s+)(?:${NOT_DET}${WORD}\\s+)?)${SENT_NOUN}|${SENT_THE})${NOT_PART_OF_APP}(?!\\s+(?:with|to)\\s+(?:${WORD}\\s+)?(?:alpaca|support|broker)\\b)`;
+const SENT_OBJECT = `(?:(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+(?:${WORD}\\s+)?|(?<!\\bopened\\s+)(?:${NOT_DET}${WORD}\\s+)?)${SENT_NOUN}|${SENT_THE})${NOT_PART_OF_APP}${NOT_SENT_ELSEWHERE}`;
 const OWN_FILING = new RegExp(
   [
     "#\\d+",
@@ -429,6 +439,11 @@ const LEAD_IN = /^(?:(?:hi|hey|hello|ok|okay|so|also|btw)\b[\s,.!—–-]*|this\
 const plainLine = (text: string): string =>
   text.trim().replace(/[‘’]/g, "'").replace(TAG_PREFIX, "");
 
+/** The member's own words, the ✎ tags dropped and nothing else touched (#9390). Every word test
+ *  reads these, never the tag's label: a calendar row named "…the October new issue" or "…budget
+ *  balance" sent "what does this mean for bonds?" to the filing question or the setup path. */
+const ownWords = (text: string): string => text.trim().replace(TAG_PREFIX, "");
+
 /** A status check, not a filing: never routed into the feedback questions. */
 export function isStatusCheck(text: string): boolean {
   const t = plainLine(text);
@@ -499,25 +514,31 @@ export function routeNote(note: string, flow: Flow): Routed {
   // Asked where a filing stands: answered as a check, before "issue" or "bug" reads as a new one.
   if (flow !== "fb" && isStatusCheck(text))
     return { kind: "say", lines: [STATUS_CHECK], flow: "idle" };
-  if (flow === "fb" || FEEDBACK.test(text)) {
-    if (flow !== "fb" && (BARE_FEEDBACK.test(text) || text.length < 25))
+  // The word tests read the member's words (#9390); the note keeps its tags, so a filing still
+  // says what it was asked from. The length test reads the whole line on purpose: a short
+  // "this is broken" under a tag names its place, so it gets the one question and keeps the tag.
+  const own = ownWords(text);
+  if (flow === "fb" || FEEDBACK.test(own)) {
+    if (flow !== "fb" && (BARE_FEEDBACK.test(own) || text.length < 25))
       return { kind: "say", lines: [FB_OPEN], flow: "fb" };
     return { kind: "ask", note: text };
   }
-  if (SETUP.test(text)) return { kind: "chat", fallback: SETUP_PATH };
+  if (SETUP.test(own)) return { kind: "chat", fallback: SETUP_PATH };
   return { kind: "chat", fallback: [NUDGE] };
 }
 
 /** The filing's kind, read off the note — the coach and the issue labels both take one. */
 export function inferKind(note: string): FeedbackKind {
-  if (/bug|broken|error|crash|wrong|doesn'?t work|fails?\b/i.test(note)) return "bug";
-  if (/feature|add |new |could you|would be (nice|great)|wish/i.test(note)) return "feature";
+  const own = ownWords(note);
+  if (/bug|broken|error|crash|wrong|doesn'?t work|fails?\b/i.test(own)) return "bug";
+  if (/feature|add |new |could you|would be (nice|great)|wish/i.test(own)) return "feature";
   return "idea";
 }
 
-/** The scripted filing when the coach isn't wired: title = the note's first line, ≤80 chars. */
+/** The scripted filing when the coach isn't wired: title = the member's first line, ≤80 chars
+ *  (the tag stays in the details, #9390). */
 export function scriptedDraft(note: string, answer: string): { title: string; details: string } {
-  const first = (note.split("\n")[0] ?? "").trim();
+  const first = (ownWords(note).split("\n")[0] ?? "").trim();
   return {
     title: first.slice(0, 80),
     details: `${note}\n\n---\n\nWhere it bites / a good outcome:\n${answer}`,

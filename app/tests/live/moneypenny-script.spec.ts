@@ -125,6 +125,42 @@ describe("routeNote", () => {
     });
   });
 
+  // #9390: the word tests read the member's own words, never the ✎ tag's label. A calendar row
+  // named "…new issue" or "…balance" sent a plain question to the filing question or setup path.
+  const ISSUE_ROW =
+    "Calendar · 2-Year Floating Rate Note auction (first reopening of the October new issue) (Tue, Nov 24)";
+  const SETUP_ROWS = [
+    "Calendar · Monthly Treasury Statement (federal budget balance) (Fri, Dec 11)",
+    "Calendar · Current account balance (Q3) (Thu, Dec 17)",
+  ];
+  it.each(["", "Market", ISSUE_ROW, ...SETUP_ROWS])(
+    "a plain question under tag '%s' gets the nudge, never a filing or the setup path (#9390)",
+    (label) => {
+      const at = (note: string) => (label ? taggedLine([{ label }], note) : note);
+      expect(routeNote(at("what does this mean for bonds?"), "idle")).toEqual({
+        kind: "chat",
+        fallback: [NUDGE],
+      });
+    },
+  );
+
+  it("a tagged report still asks, the tag riding along as context (#9390)", () => {
+    const line = taggedLine([{ label: ISSUE_ROW }], "the time on this row is wrong");
+    expect(routeNote(line, "idle")).toEqual({ kind: "ask", note: line });
+  });
+
+  it("a tagged bare 'I want to file feedback' opens the filing like an untagged one (#9390)", () => {
+    expect(routeNote(taggedLine([{ label: "Market" }], "I want to file feedback"), "idle")).toEqual(
+      { kind: "say", lines: [FB_OPEN], flow: "fb" },
+    );
+  });
+
+  it("a tagged setup question is still the setup path (#9390)", () => {
+    expect(
+      routeNote(taggedLine([{ label: ISSUE_ROW }], "where do I find my alpaca key?"), "idle"),
+    ).toEqual({ kind: "chat", fallback: SETUP_PATH });
+  });
+
   it("the scripted question reads exactly as designed", () => {
     expect(FB_QUESTION).toBe(
       "Moneypenny · got it. one question — where in the app does this bite you, and what would a good outcome look like?",
@@ -270,6 +306,22 @@ describe("filing helpers", () => {
     const d = scriptedDraft(note, "on the board");
     expect(d.title).toHaveLength(80);
     expect(d.details).toContain("on the board");
+  });
+
+  // #9390: a tagged filing's kind and title come from the member's words; the tag stays in details.
+  const NEW_ISSUE_ROW = "Calendar · 2-Year FRN auction (first reopening of the October new issue)";
+  it("infers the kind from the member's words, never the tag's label (#9390)", () => {
+    expect(inferKind(taggedLine([{ label: NEW_ISSUE_ROW }], "the rail could show my rank"))).toBe(
+      "idea",
+    );
+  });
+
+  it("the scripted draft titles from the member's words, the tag kept in details (#9390)", () => {
+    const label = "Calendar · Manufacturing and Trade · Inventories and Sales (October 2026 data)";
+    const note = taggedLine([{ label }], "the date on this row is a day off");
+    const d = scriptedDraft(note, "on the calendar");
+    expect(d.title).toBe("the date on this row is a day off");
+    expect(d.details).toContain(note);
   });
 
   it("the filed line carries the issue's link when there is one", () => {
@@ -647,6 +699,34 @@ describe("a status check is not a filing", () => {
     "what's the status of my feedback?",
   ])("%s → still a check (#9359)", (note) => {
     expect(isStatusCheck(note)).toBe(true);
+  });
+
+  // #9392: #9359's "sent elsewhere" guard refused any filing followed by "with" or "to" plus
+  // alpaca, support or broker, which is also how a member names what the bug is about ("an issue
+  // with alpaca sync") or what a feature is for ("a feature to support trailing stops"). Each was
+  // asked the filing question, and with live chat off the next line filed a new issue.
+  it.each([
+    "I reported an issue with alpaca sync last week, any update on it?",
+    "I filed a bug with the alpaca connection yesterday, has it been fixed?",
+    "I reported a bug with the broker balance last week, any update on it?",
+    "I requested a feature to support trailing stops last week, any update on it?",
+    "I've already submitted an idea to support dark mode, what happened to it?",
+    "I sent feedback to support last week, any update on it?",
+    "I requested a feature to support alpaca options, any update on it?",
+  ])("%s → still a check (#9392)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    expect(routeNote(note, "idle").kind).toBe("say");
+  });
+
+  // What the guard is for: a filing raised with an outside desk was sent elsewhere.
+  it.each([
+    "I raised an issue with alpaca support and they said to regenerate the keys, where do I paste them?",
+    "I raised an issue with my broker's support team last week, any update on it?",
+    "I sent feedback to alpaca last week, any update on it?",
+    "I reported a bug to my broker yesterday, has it been fixed?",
+    "I raised an issue with alpaca and they said to regenerate the keys, any update on it?",
+  ])("%s → not a check: it was sent elsewhere (#9392)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
   });
 
   // #9391: #9359 barred "the", "this" and "that" before the filing noun after every sent verb, when
