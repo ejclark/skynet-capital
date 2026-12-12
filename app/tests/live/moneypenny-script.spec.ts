@@ -649,6 +649,34 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(true);
   });
 
+  // #9392: #9359's "sent elsewhere" guard refused any filing followed by "with" or "to" plus
+  // alpaca, support or broker, which is also how a member names what the bug is about ("an issue
+  // with alpaca sync") or what a feature is for ("a feature to support trailing stops"). Each was
+  // asked the filing question, and with live chat off the next line filed a new issue.
+  it.each([
+    "I reported an issue with alpaca sync last week, any update on it?",
+    "I filed a bug with the alpaca connection yesterday, has it been fixed?",
+    "I reported a bug with the broker balance last week, any update on it?",
+    "I requested a feature to support trailing stops last week, any update on it?",
+    "I've already submitted an idea to support dark mode, what happened to it?",
+    "I sent feedback to support last week, any update on it?",
+    "I requested a feature to support alpaca options, any update on it?",
+  ])("%s → still a check (#9392)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    expect(routeNote(note, "idle").kind).toBe("say");
+  });
+
+  // What the guard is for: a filing raised with an outside desk was sent elsewhere.
+  it.each([
+    "I raised an issue with alpaca support and they said to regenerate the keys, where do I paste them?",
+    "I raised an issue with my broker's support team last week, any update on it?",
+    "I sent feedback to alpaca last week, any update on it?",
+    "I reported a bug to my broker yesterday, has it been fixed?",
+    "I raised an issue with alpaca and they said to regenerate the keys, any update on it?",
+  ])("%s → not a check: it was sent elsewhere (#9392)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+
   // #9252: #9207 read a filing noun as a label ("my bug report: …") or "my <filing> was about …"
   // as a report written out, and stopped there, so a question about that filing in the same line
   // opened the filing question and, with live chat off, the next line filed a new issue.

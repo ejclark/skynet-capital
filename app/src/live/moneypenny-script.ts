@@ -288,7 +288,17 @@ const NOT_STATUS_PART = `(?!\\s+(?:badge|pill|chip|label|icon|dot|tag|indicator|
  *  ago". */
 const NOT_A_COUNT =
   "(?!\\s*(?:x\\b|%|percent\\b|[ap]\\.?m\\b|(?:time|sec(?:ond)?|min(?:ute)?|h(?:ou)?r|day|week|month|year|click|tap|trade|order|share|contract|point|pt|dollar|buck|cent)s?\\b))";
-const SENT_OBJECT = `(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+(?:${WORD}\\s+)?|(?<!\\bopened\\s+)(?:${NOT_DET}${WORD}\\s+)?)(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b${NOT_PART_OF_APP}(?!\\s+(?:with|to)\\s+(?:${WORD}\\s+)?(?:alpaca|support|broker)\\b)`;
+/** A filing raised with an outside desk was sent elsewhere (#9359): "with alpaca support", "with
+ *  my broker's support team", "to alpaca", "to my broker", "with alpaca and they said…". #9392:
+ *  only the desk itself counts. "with alpaca sync" or "with the broker balance" names what the bug
+ *  is about, "to support trailing stops" what a feature is for, and bare "support" is Moneypenny
+ *  (her intro calls what she handles "support items"), so each of those is still the member's. */
+const OUTSIDE = "(?:alpaca|broker(?:age)?)(?:'s)?";
+const OUTSIDE_DET = "(?:(?:my|the|our|their|your)\\s+)?";
+const OUTSIDE_DESK =
+  "(?:support|help\\s*desk|team|customer\\s+(?:service|support|care)|service\\s+desk)";
+const NOT_SENT_ELSEWHERE = `(?!\\s+(?:with\\s+(?:${WORD}\\s+)?${OUTSIDE}\\s+${OUTSIDE_DESK}\\b|with\\s+${OUTSIDE_DET}${OUTSIDE}\\b,?\\s+(?:and\\s+)?(?:they|who)\\b|to\\s+${OUTSIDE_DET}${OUTSIDE}\\b))`;
+const SENT_OBJECT = `(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+(?:${WORD}\\s+)?|(?<!\\bopened\\s+)(?:${NOT_DET}${WORD}\\s+)?)(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b${NOT_PART_OF_APP}${NOT_SENT_ELSEWHERE}`;
 const OWN_FILING = new RegExp(
   [
     "#\\d+",
