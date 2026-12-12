@@ -388,6 +388,7 @@ Two forward tests are registered in
 | 2026-11-27 | D-14 | **Full pulse; why a session:** the band moved `low:15+` to `low:0+` (7d) and VIX is +8.8pt. **Date UNCHANGED, kill switches 1, 2, 4, 5 not fired:** philadelphiafed.org/calendar-of-events re-fetched direct (HTTP 200, 196,330 B) still carries `December Livingston Survey` day 11, 10:00 a.m.; landing page still `Last updated: June 24, 2026`; `livingston-release-dates.xlsx` unchanged at 22,357 B, so no Livingston-specific December date. New on the same calendar (beyond the horizon, so prose only): June 2027 = **Wed 06-23**, December 2027 = **Fri 12-10**. **Tape (sibling ledgers, Yahoo closes, not re-fetched; 11-26 closed):** SPX **7,182.78** (11-25) = -5.2% vs the Dec base 7,580.07 (10-30 close, sibling-sourced), -5.0% vs the June panel's end-2026 7560, -6.5% vs end-2027 7679.86; VIX **28.29** vs 19.46 (peak 35.89 on 11-20); 10y 4.85. FT-2 is unaffected by the tape until 12-11 (the Dec medians answer to a November questionnaire, collection dates unverified), but a sell-off this size is the first real strain on 'never a down year'. **Peer:** SPF Q4 printed 11-16 (32 forecasters, NEWS: search relay of philadelphiafed.org, 11.5% negative-GDP-quarter odds, CPI/PCE 3.8% Q4/Q4). **Macro/FOMC:** sibling ledgers, 11-25 PCE core +0.3% m/m, hike priced ~99.8% for 12-09. Adjacency: no new confirmed high/critical (CPI 12-10, FOMC 12-09, SPCX 12-08, retail 12-16 as before); two weak adds (`japan-gdp-q3-second-2026-12-08`, `vix-expiration-2026-12-16`), already tracked. `--on-date=2026-12-11` shows 7, none a Livingston re-slug. **Blocked:** Cboe 403, Yahoo 429, FRED/stooq failed (in `probe-ref.blocked`). No proposals; `intents.mjs` and `conviction-proposals.mjs` both `[]` (no declared intent to cite). FT-1 (score-by 12-14) and FT-2 (12-31) stay open, unedited | None: stand aside holds; no stance change | 2026-12-04 per the `low:0+` band (every 7d) |
 | 2026-12-04 | D-7 | **Full pulse; why a session:** screen material on VIX -9.8pt (28.29 to 18.46, 12-03 bar close); band `low:0+` unchanged (7d). **Date UNCHANGED, kill switches 1, 2, 4, 5 not fired:** philadelphiafed.org/calendar-of-events re-fetched direct (HTTP 200, 196,364 B) still carries `December Livingston Survey` day 11, 10:00 a.m. (and June 2027 = 06-23, Dec 2027 = 12-10, both beyond the horizon, prose only); landing page still `Last updated: June 24, 2026`; `livingston-release-dates.xlsx` byte-identical (22,357 B), so no Livingston-specific December date or collection note yet. **Tape (sibling ledgers, secondary):** VIX 18.46 (12-03), SPX 7,404.20 (12-01) = -2.3% vs the Dec base 7,580.07 (sibling-sourced) and -2.1% vs 11-13, recovering from 6,910.39; kill switch 3 and FT-2 settle on the 12-11 file, untouched. **Peers/macro:** SPF Q4 (11-16) and PIES Q4 (11-25) already out; FOMC 12-09 hike ~93-99% priced, CPI 12-10, jobs 12-04 consensus +92k (sibling ledgers). **Adjacency:** no new strong adjacent; five weak adds already tracked (`jgb-30y-auction-2026-12-08`, `lennar-q4-fy2026-2026-12-16`, `toll-brothers-q4-fy2026-2026-12-07`, `japan-gdp-q3-second-2026-12-08`, `vix-expiration-2026-12-16`). `--on-date=2026-12-11` shows 7, none a Livingston re-slug; nothing to propose. `intents.mjs`, `conviction-proposals.mjs` both `[]`. **Blocked:** Cboe 403, Yahoo 429, FRED HTTP/2 error. FT-1 (12-14) and FT-2 (12-31) open, unedited. | None: stand aside holds; no stance change | 2026-12-09 (FOMC day), then 12-11 print |
 | 2026-12-11 | D0 | **Full pulse, run 20:03 ET on 12-10, ~14h before the 10:00 print; why a session:** VIX +7.8pt (18.46 to 26.23, 12-10 bar) and new strong adjacent `avgo-2026-12-09-print`. **Date UNCHANGED, kill switches 1, 2, 4, 5 not fired:** philadelphiafed.org/calendar-of-events re-fetched direct (HTTP 200, 221,252 B) still carries `December Livingston Survey` day 11, 10:00 a.m. (June 2027 = 06-23, Dec 2027 = 12-10, beyond the horizon, prose only); landing page still `Last updated: June 24, 2026`; `livingston-release-dates.xlsx` byte-identical (22,357 B). No December edition exists yet, so FT-1 (12-14) and FT-2 (12-31) stay open, unedited. **Tape (sibling ledgers, Yahoo closes, secondary):** SPX **7,046.57** (12-10, -2.91%) = -7.0% vs the Dec base 7,580.07 (sibling-sourced) and -6.8% vs the June panel's end-2026 7560; the Dec medians answer to a November questionnaire, so FT-2 reads the base, not today's tape, but 'never a down year' is now strained in the tape, not the panel. **Macro:** FOMC 12-09 hiked 25bp, 12-0, 2027 dots +50bp; Nov CPI 12-10 in line (core +0.2%); 10y 4.93; the 12-10 rout is blamed on AI-financing fears (press, secondary). No new in-horizon event; `--on-date=2026-12-11` shows 7, none a Livingston re-slug; nothing proposed. `intents.mjs` and `conviction-proposals.mjs` both `[]`. **Blocked:** Cboe 403, Yahoo 429, FRED error, stooq 404 (in `probe-ref.blocked`). | None: stand aside holds; no stance change | 2026-12-14 (FT-1 score-by); close-out D+1 after the 10:00 print |
+| 2026-12-12 | D+1 | **Close-out; the print landed.** Published **Fri 2026-12-11, 10:00 a.m. ET**: landing page *Last updated: December 11, 2026, 10:00 a.m. ET*; release page `livingston-2026-12`; `livingston-release-dates.xlsx` (22,373 B) carries the Dec-2026 survey at **2026-12-11**. Kill switches 1, 2 not fired; 5 fired (a Livingston-specific primary now names the date); the Oct base stays, so 4 not fired. **Panel (medians.xlsx, 17 participants):** real GDP H2-26 **3.0%** (Jun 2.0), H1-27 **2.0%** (1.8); u/e base **4.10**, 12M **4.20**; `SPIF` base **7580.07**, 12M (end-2027) **7823.26** = **+3.21%**, 2Y (end-2028) **8441.13**; kill switch 3 not fired. **Tape (Yahoo):** SPX **7,066.17** (12-11) = -6.8% vs base; VIX **23.25**; 10y **4.88**. Sibling `government-funding-deadline-2026-12-11` carries the cliff. Nothing proposed. FT-1 (12-14) and FT-2 (12-31) read as pass but are left open for `forward-test-due`. `## Outcome` below. | None: stand aside holds; closed | none; `forward-test-due` re-opens on 12-14 |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint notes
 any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance *change*
@@ -410,3 +411,82 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-11
 <!-- probe-ref: {"symbols":{},"vix":26.23,"daysBand":"low:0+","adjacentIds":["avgo-2026-12-09-print","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","industrial-production-2026-12-16","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","lennar-q4-fy2026-2026-12-16","msft-annual-meeting-2026-12-08","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","vix-expiration-2026-12-16","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09","retail-sales-2026-12-16","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[{"url":"https://cdn.cboe.com/api/global/delayed_quotes/quotes/_VIX.json","status":"403","at":"2026-12-11"},{"url":"https://query1.finance.yahoo.com/v8/finance/chart/%5EGSPC?range=10d&interval=1d","status":"429","at":"2026-12-11"},{"url":"https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS","status":"000","at":"2026-12-11"},{"url":"https://stooq.com/q/l/?s=%5Espx&f=sd2t2ohlc&h&e=csv","status":"404","at":"2026-12-11"}]} -->
+
+## Outcome
+
+**Close-out (2026-12-12, D+1, inside `closeOutWithinDays: 6`).** Macro-print mode runs no `earnings-cycle` /
+`intraday-edges` instrument (`symbols: []` by design); the cache was busted first
+(`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`) and nothing here reads it.
+Everything below is read from the Philadelphia Fed's own files fetched direct today (HTTP 200), never from memory:
+the survey landing page (48,434 B), the release page `livingston-2026-12` (28,685 B), `livingston-release-dates.xlsx`
+(22,373 B), `medians.xlsx` (144,391 B) and `means.xlsx` (148,990 B). The tape is Yahoo daily bars pulled today.
+Date label: **confirmed** (`FRB:`), as in the header.
+
+**The date held, and a Livingston-specific primary now says so.** The December edition published on **Friday
+2026-12-11 at 10:00 a.m. ET**, the 2nd Friday and the date the lapsed FOMC+2 rule predicted, not the 3rd Friday
+(12-18) the last three editions pointed at. The landing page reads *"Last updated: December 11, 2026, 10:00 a.m. ET"*,
+and the release-dates file's last row is survey **2026-12-01 → released 2026-12-11** (Excel serials 46357 → 46367).
+Leg 1's partial discharge is now complete. Leg 2's conclusion (the rule is unpublished and was 0-for-3) still stands:
+it was a return to the rule that happened to land, one observation either way.
+
+| Measure | Jun 2026 | **Dec 2026** | Read |
+|---|---|---|---|
+| Participants | 17 | **17** | same panel size |
+| Real GDP, H2-2026 / H1-2027 (annualized) | 2.0% / 1.8% | **3.0% / 2.0%** | the release headline: *"Forecasters Project Steady Real GDP Growth and a Steady Unemployment Rate in 2027"* |
+| Unemployment, base / 12M | 4.30 / 4.45 | **4.10 / 4.20** | lower base, lower path |
+| 10-year CPI, median / mean | 2.33 / 2.32 | **2.30 / 2.33** | 0.03pp apart: leg 5's no-transfer reading holds |
+| 10-year Treasury, base / 6M | 4.40 / 4.30 | **4.94 / 5.00** | the panel moved to a rising-rate path |
+| `SPIF` base (2026-10-30 close) | 7209.01 | **7580.07** | the base kill switch 4 asked about stays October |
+| `SPIF` year-end 2026 (`ZM`) | 7500 | **7500** | **-1.06%** under the base: a below-base year-end call |
+| `SPIF` 6M | 7560 | **7600** | +0.26% |
+| `SPIF` 12M (end-2027) | 7563.80 | **7823.26** | **+3.21%** raw, **+2.77%/yr** over the 14-month span |
+| `SPIF` 2Y (end-2028) | not asked | **8441.13** | +11.36% raw, +5.53%/yr on a two-year convention |
+
+**Kill switches.** 1 (re-dated off 12-11) and 2 (landing 12-18 or later) **not fired**. 3 (12M at or below its base)
+**not fired**: 7823.26 is above 7580.07. 4 (a base period later than October) **not fired**: the base is the 10-30
+close, the last session of October. 5 **fired**, in the direction of the thesis: a Livingston-specific primary now
+publishes the date.
+
+**What the forward tests read.** Both are left open on purpose, per the close-out rule above: scoring before a row's
+own `Score by` is falsification, and the scanner re-dispatches `forward-test-due` for them.
+
+- **FT-1 (score-by 2026-12-14):** both limbs are observed: published 12-11 at 10:00 a.m. ET, and the release-dates
+  file carries `2026-12 → 2026-12-11`. **Reads as pass.**
+- **FT-2 (score-by 2026-12-31, beyond the close-out window):** 12M above base, and implied growth inside +2.5% to
+  +13.0%/yr under both conventions (+3.21% raw, +2.77%/yr over 14 months). **Reads as pass, narrowly**: 0.27pp
+  above the floor on the 14-month convention. The edition is final, so only the scoring date is pending.
+
+**What the tape did to the panel, and what it did not.** SPX closed **7,066.17** on 12-11 (Yahoo `^GSPC`), **-6.78%**
+against the base and **-5.80%** against the panel's own year-end median (7500); the 12M median (7823.26) now sits
+**+10.7%** above the close. VIX **23.25** (26.23 the day before). 10-year **4.88**. The panel's content is anchored at
+10-30 and collected through November (collection dates unverified), so the sell-off is not in these numbers; the
+first test of that is the **realized year-end 2026 close** against Jun-26's `6M` (7560) and Dec-25's `12M` (6990).
+That arrives with the 2026-12-31 close, and it is the first realization in this series that could add a down year to
+a base rate built on a panel that has never called one.
+
+**Two things this edition adds to the base rate**, both unscored until the index realizes:
+
+- **A below-base year-end call exists for the first time at the nearest horizon.** `ZM` 7500 vs base 7580.07. It
+  sits outside the 84-forecast scored set (the study scores `6M` for June and `12M`/`2Y` for December only), so
+  "never called a down year at 12M/1Y/2Y" is unchanged. It is also within 1.1% of flat.
+- **The two lowest December 12M calls in 23 editions are the last two:** Dec-2025 **+2.19%** raw and Dec-2026
+  **+3.21%**, against a 2004-2024 range of +3.39% to +15.52% on the same raw measure. This is compression after a
+  high base, not skepticism: both still point up. The mean sits **+1.68%** above the median at 12M (7954.56 vs
+  7823.26; Dec-2025 was +1.52%, June-2026 +0.01%). That is ordinary for this series: 2004-2026 gaps reach
+  -3.07% (Jun-2020) and +2.76% (Jun-2008), so nothing about it is a new warning.
+
+**Limits of this close-out.**
+
+- The registered FT-2 band's endpoints do not reproduce exactly from the file as fetched today (Dec-2009's raw
+  +15.52% is +13.2%/yr over 14 months, the ledger registered +12.37%). `medians.xlsx` is 144,391 B against
+  162,457 B at registration, so it was re-issued or re-laid-out. The verdict does not turn on it: +3.21% sits
+  inside the band by either edge.
+- The 84-forecast base rate (MAE 13.90% vs 14.13% for drift) is **not re-run**: no new forecast has a realized
+  year-end yet. It re-scores after the 2026-12-31 close.
+- SPX 7,066.17 and VIX 23.25 are Yahoo's chart API (cboe 403, FRED HTTP/2 error, stooq 404 / JS challenge, all in
+  `probe-ref.blocked`); the panel's own numbers come only from the publisher's files.
+- No release-hour test was run or claimed. Nothing here is advice: paper trading and education only, and the date
+  label on every trading-adjacent line above is **confirmed**.
+
+**Last assessed:** 2026-12-12
+<!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"low:0+","adjacentIds":["avgo-2026-12-09-print","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","industrial-production-2026-12-16","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","lennar-q4-fy2026-2026-12-16","msft-annual-meeting-2026-12-08","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","vix-expiration-2026-12-16","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09","retail-sales-2026-12-16","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[{"url":"https://cdn.cboe.com/api/global/delayed_quotes/quotes/_VIX.json","status":"403","at":"2026-12-12"},{"url":"https://fred.stlouisfed.org/graph/fredgraph.csv?id=VIXCLS","status":"000_HTTP2_INTERNAL_ERROR","at":"2026-12-12"}]} -->
