@@ -503,6 +503,46 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(false);
   });
 
+  // #9307: #9256's four widened shapes also matched a count ("bug 3 times", "idea 1"), a day's
+  // report written out ("this morning's issue is …"), the feedback page by name ("the status on
+  // the feedback page") and a badge ("the issue's status badge"). Beside a status word each was
+  // answered "nothing new was filed", and with live chat off the member's report never was.
+  it.each([
+    "I hit this bug 3 times today, the status bar keeps covering the total",
+    "found a bug 10 minutes ago, where is the best place to send it",
+    "idea 1 would be a progress bar on the ladder",
+    "this morning's issue is the status bar hiding my total",
+    "last night's bug was the status bar covering the buy button",
+    "the status on the feedback page never updates",
+    "please show the status on the feedback page",
+    "the issue's status badge is unreadable in dark mode",
+  ])("%s → the filing question, not a status check (#9307)", (note) => {
+    expect(routeNote(note, "idle")).not.toEqual({
+      kind: "say",
+      lines: [STATUS_CHECK],
+      flow: "idle",
+    });
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  // The narrowing keeps every filing #9256 meant: a marked number on any filing noun, a bare one
+  // after "issue" or long enough to be an issue number, a day's filing asked after, and the
+  // filing's own status.
+  it.each([
+    "what's the status of issue 12?",
+    "what's the status of bug 8673?",
+    "any update on idea #3?",
+    "where is bug no. 7?",
+    "any update on issue 4 I sent?",
+    "any update on this morning's bug?",
+    "this morning's issue — has it been fixed?",
+    "what's the status on the feature?",
+    "what's the bug's status?",
+  ])("%s → still a check (#9307)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+  });
+
   // #9202: the member names the filing verb first ("I filed a bug…"), with a verb the after-noun
   // list lacked ("requested", "raised", "had filed"), or as a wish beside a progress phrase. Each
   // opened the filing question, so with live chat off the next line filed a new issue.
@@ -936,6 +976,73 @@ describe("a status check is not a filing", () => {
     "issue 8673 I filed last week, any update?",
   ])("%s → a filing named, then asked after: still a check (#9310)", (note) => {
     expect(isStatusCheck(note)).toBe(true);
+  });
+
+  // #9308: #9203 asked the status phrase and the filing to share a clause, and read a later clause
+  // only for a question about "it". So a plain question in the clause beside the filing, before it
+  // or after it, opened the filing question and the member's next line filed a new issue.
+  const ASKED_BESIDE = [
+    "What's the status? I filed a bug yesterday.",
+    "I filed a bug yesterday - what's the status?",
+    "issue 8673: what's the status?",
+    "what's the status? https://github.com/ejclark/skynet-capital/issues/8673",
+  ];
+  it.each(ASKED_BESIDE)("%s → a check, and the next line files nothing (#9308)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    const first = routeNote(note, "idle");
+    expect(first).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    const flow = first.kind === "say" ? first.flow : "fb2";
+    expect(routeNote("no, I just wanted to know where it stands", flow).kind).not.toBe("file");
+  });
+
+  const NAMED_FILINGS = [
+    "I filed a bug yesterday",
+    "issue 8673",
+    "#8673",
+    "my bug report",
+    "my last two feature requests",
+    "yesterday's bug",
+    "the issue I just filed",
+    "we reported two bugs",
+    "the wish you made for me",
+    "https://github.com/ejclark/skynet-capital/issues/8673",
+  ];
+  const PLAIN_ASKS = [
+    "what's the status",
+    "what is the status",
+    "status",
+    "status update",
+    "any update",
+    "any news",
+    "any word yet",
+    "any progress",
+    "where does it stand",
+    "where is it at",
+    "has it been fixed",
+    "is it done yet",
+    "did it get picked up",
+    "what happened to it",
+  ];
+  it("a plain status question beside the filing, either side, is a check (#9308)", () => {
+    const missed: string[] = [];
+    for (const filing of NAMED_FILINGS) {
+      for (const ask of PLAIN_ASKS) {
+        for (const line of [`${ask}? ${filing}.`, `${filing} - ${ask}?`, `${filing}: ${ask}?`]) {
+          if (!isStatusCheck(line)) missed.push(line);
+        }
+      }
+    }
+    expect(missed).toEqual([]);
+  });
+
+  // …while a clause that names something else stays a report: the plain question has to be the
+  // whole clause, so "where is the search box" or "the status never updates" is not one.
+  it.each([
+    "issue 1: where is the search box? issue 2: the chart is blank",
+    "same as issue 8673 but on the ladder page: the status never updates",
+    "issue 8673: the status bar is blank again",
+  ])("%s → still a new report (#9308)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
   });
 
   it("an answer inside the feedback questions stays the filing's answer", () => {
