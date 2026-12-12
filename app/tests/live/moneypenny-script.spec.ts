@@ -1125,6 +1125,28 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(true);
   });
 
+  // #9403: #9310's 4-word tail cut off a filing described by what it was about ("a bug with the
+  // chart on Monday", 5 words) before a plain "any update?", which then opened a new filing.
+  it.each([
+    "I reported a bug with the chart on Monday, any update?",
+    "I reported a bug with the positions page on Monday, any update?",
+    "my feature request about the dark mode toggle for charts, any news?",
+    "issue 8673 about the fills page on my phone, any update on it?",
+  ])("%s → a filing described, then the plain question: a check (#9403)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    expect(routeNote(note, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+  });
+
+  it.each([
+    // A longer tail is a check only before the plain question, never before "has this been…".
+    "I reported a bug with the chart on Monday, has this been reported already?",
+    // A tail that turns into its own clause is a new report, whatever its length.
+    "Same as bug 8673 but on the ladder page today, any update?",
+    "After issue 8673 was fixed the chart froze again, any update?",
+  ])("%s → a longer tail that is not a description: not a check (#9403)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+
   // #9308: #9203 asked the status phrase and the filing to share a clause, and read a later clause
   // only for a question about "it". So a plain question in the clause beside the filing, before it
   // or after it, opened the filing question and the member's next line filed a new issue.
