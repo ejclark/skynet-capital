@@ -649,6 +649,36 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(true);
   });
 
+  // #9391: #9359 barred "the", "this" and "that" before the filing noun after every sent verb, when
+  // only "gave the feature a try" and "opened the feedback page" name a part of the app. "I filed
+  // the bug" is the member's own filing, so each of these got the filing question and, with live
+  // chat off, the next line ("no, I just wanted to know where it stands") was filed as a new issue.
+  it.each([
+    "I filed the bug with a screenshot yesterday, any update on it?",
+    "I filed the bug yesterday, any update?",
+    "I reported this bug last week, any update on it?",
+    "I sent the feedback last week, any update on it?",
+    "I raised the issue last week, what's the status?",
+    "I opened the issue about the chart, where does it stand?",
+    "I submitted those ideas on Monday, any update on them?",
+    "I logged that stale-price bug this morning, where does it stand?",
+    "What's the status? I filed the bug yesterday.",
+  ])("%s → a check again, nothing filed (#9391)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    expect(routeNote(note, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+  });
+
+  // The two verbs #9359 was about keep the bar: "gave the" and "opened the feedback/feature" are a
+  // part of the app tried, never a filing, and "the feedback list" is the screen.
+  it.each([
+    "I gave the bug fix a try and the status never updates",
+    "I opened the feature and the status column is missing",
+    "I opened the feedback and the status column is missing",
+    "I filed the feedback list and the status column is missing",
+  ])("%s → still the filing question (#9391)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+
   // #9252: #9207 read a filing noun as a label ("my bug report: …") or "my <filing> was about …"
   // as a report written out, and stopped there, so a question about that filing in the same line
   // opened the filing question and, with live chat off, the next line filed a new issue.

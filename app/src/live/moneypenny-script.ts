@@ -288,7 +288,16 @@ const NOT_STATUS_PART = `(?!\\s+(?:badge|pill|chip|label|icon|dot|tag|indicator|
  *  ago". */
 const NOT_A_COUNT =
   "(?!\\s*(?:x\\b|%|percent\\b|[ap]\\.?m\\b|(?:time|sec(?:ond)?|min(?:ute)?|h(?:ou)?r|day|week|month|year|click|tap|trade|order|share|contract|point|pt|dollar|buck|cent)s?\\b))";
-const SENT_OBJECT = `(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+(?:${WORD}\\s+)?|(?<!\\bopened\\s+)(?:${NOT_DET}${WORD}\\s+)?)(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b${NOT_PART_OF_APP}(?!\\s+(?:with|to)\\s+(?:${WORD}\\s+)?(?:alpaca|support|broker)\\b)`;
+/** #9391: #9359's bar on "the", "this" and "that" belongs to two verbs, not every sent one. "I gave
+ *  the feature a try" and "I opened the feedback" name a part of the app tried; "I filed the bug
+ *  yesterday", "I raised the issue" and "I opened the issue" name the member's own filing. So the
+ *  determiner leads the filing noun after any sent verb but "gave", and after "opened" only before a
+ *  noun that is never a screen's name ("feedback" and "feature" are: Profile → Feedback). "list"
+ *  after it is the screen too ("the feedback list"); "my wish list" never reaches this shape. */
+const SENT_DET = "(?:the|this|that|these|those)\\s+";
+const SENT_NOUN = "(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b";
+const SENT_THE = `(?:(?<!\\b(?:gave|opened)\\s+)${SENT_DET}(?:${WORD}\\s+)?${SENT_NOUN}|(?<=\\bopened\\s+)${SENT_DET}(?:${WORD}\\s+)?(?:issue|bug|filing|idea|wish)(?:e?s)?\\b)(?!\\s+lists?\\b)`;
+const SENT_OBJECT = `(?:(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+(?:${WORD}\\s+)?|(?<!\\bopened\\s+)(?:${NOT_DET}${WORD}\\s+)?)${SENT_NOUN}|${SENT_THE})${NOT_PART_OF_APP}(?!\\s+(?:with|to)\\s+(?:${WORD}\\s+)?(?:alpaca|support|broker)\\b)`;
 const OWN_FILING = new RegExp(
   [
     "#\\d+",
