@@ -729,6 +729,36 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(false);
   });
 
+  // #9391: #9359 barred "the", "this" and "that" before the filing noun after every sent verb, when
+  // only "gave the feature a try" and "opened the feedback page" name a part of the app. "I filed
+  // the bug" is the member's own filing, so each of these got the filing question and, with live
+  // chat off, the next line ("no, I just wanted to know where it stands") was filed as a new issue.
+  it.each([
+    "I filed the bug with a screenshot yesterday, any update on it?",
+    "I filed the bug yesterday, any update?",
+    "I reported this bug last week, any update on it?",
+    "I sent the feedback last week, any update on it?",
+    "I raised the issue last week, what's the status?",
+    "I opened the issue about the chart, where does it stand?",
+    "I submitted those ideas on Monday, any update on them?",
+    "I logged that stale-price bug this morning, where does it stand?",
+    "What's the status? I filed the bug yesterday.",
+  ])("%s → a check again, nothing filed (#9391)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    expect(routeNote(note, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+  });
+
+  // The two verbs #9359 was about keep the bar: "gave the" and "opened the feedback/feature" are a
+  // part of the app tried, never a filing, and "the feedback list" is the screen.
+  it.each([
+    "I gave the bug fix a try and the status never updates",
+    "I opened the feature and the status column is missing",
+    "I opened the feedback and the status column is missing",
+    "I filed the feedback list and the status column is missing",
+  ])("%s → still the filing question (#9391)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+
   // #9252: #9207 read a filing noun as a label ("my bug report: …") or "my <filing> was about …"
   // as a report written out, and stopped there, so a question about that filing in the same line
   // opened the filing question and, with live chat off, the next line filed a new issue.
@@ -899,6 +929,43 @@ describe("a status check is not a filing", () => {
     "honestly they both wish you sent an update on every fill",
     "for the last two weeks I just wish you made the status of each fill clearer",
   ])("%s → still a new wish (#9356)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  // #9394: the adverbs that keep "wish" a verb were refused anywhere among the describing words,
+  // so a wish described with one ("that really important wish") or named with one ("the do not
+  // disturb wish") opened a filing, and the next line was filed. Only right before "wish" do
+  // they make it the verb.
+  const DESCRIBED_WISHES = [
+    "that really important wish I sent",
+    "the really long wish I sent",
+    "the still open wish I sent",
+    "that also important wish I sent",
+    "the just released wish I sent",
+    "the do not disturb wish I sent",
+    "the always show greeks wish I sent",
+  ];
+  it.each(ASKS.flatMap((ask) => DESCRIBED_WISHES.map((wish) => ask.replace("%", wish))))(
+    "%s → a check (#9394)",
+    (note) => {
+      expect(isStatusCheck(note)).toBe(true);
+    },
+  );
+
+  it("any update on that really important wish I sent? → a check, and the next line files nothing (#9394)", () => {
+    const note = "any update on that really important wish I sent?";
+    expect(routeNote(note, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    expect(routeNote("never mind", "idle").kind).not.toBe("file");
+  });
+
+  // …while an adverb leaning on "wish", or a subject anywhere before it, still makes it the verb.
+  it.each([
+    "the users really wish you made the status of each order easier to find",
+    "the kids all wish you sent an update on every fill",
+    "the traders do wish you made a progress bar on each order",
+    "the one thing I personally wish you made is the status of each order",
+  ])("%s → still a new wish (#9394)", (note) => {
     expect(isStatusCheck(note)).toBe(false);
     expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
   });

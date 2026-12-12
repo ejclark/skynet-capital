@@ -258,10 +258,18 @@ const WISH_DET =
 const WISH_PREP = "(?:to|on|of|about|with|for|from|regarding)";
 /** A describing word, or one word of a quoted title: "dark", '"dark', 'mode"', "“dark". */
 const TITLE_WORD = "[\\w'&/\"“”-]+";
-/** A word that makes the "wish" after it the verb: its subject, or an adverb leaning on it. */
-const WISH_VERB_LEAD =
-  "(?:i|we|you|they|he|she|i'd|we'd|you'd|they'd|really|just|still|truly|honestly|always|also|kinda|all|both|do|so)";
-const SENT_FILING = `(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|(?<=(?<!\\b(?:i|we|you|they)\\s+)\\b(?:${WISH_DET}|${WISH_PREP})\\s+(?:(?!${WISH_VERB_LEAD}\\s)${TITLE_WORD}\\s+){0,4})wish(?:es)?)`;
+/** A subject that makes a "wish" after it the verb, wherever it stands among the describing words:
+ *  "the one thing I wish", "the last thing we kind of wish". */
+const WISH_SUBJECT = "(?:i|we|you|they|he|she|i'd|we'd|you'd|they'd)";
+/** An adverb that makes the "wish" the verb only when it leans on it: "the users really wish".
+ *  #9394: further back it describes the wish ("that really important wish I sent", "the still
+ *  open wish"), or is a word of its name ("the do not disturb wish", "the always show greeks
+ *  wish"); refused anywhere, each of those opened a filing and the next line was filed. */
+const WISH_ADVERB = "(?:really|just|still|truly|honestly|always|also|kinda|do|so)";
+/** "all" and "both" lean on the verb after a word ("the kids all wish"), but lead the noun after
+ *  a preposition or with nothing before them ("what happened to both wishes I sent?"). */
+const WISH_ALL_VERB = `(?<!\\b(?!${WISH_PREP}\\b)[\\w']+\\s+(?:all|both)\\s+)`;
+const SENT_FILING = `(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|(?<=(?<!\\b(?:i|we|you|they)\\s+)\\b(?:${WISH_DET}|${WISH_PREP})\\s+(?:(?!${WISH_SUBJECT}\\s)${TITLE_WORD}\\s+){0,4})(?<!\\b${WISH_ADVERB}\\s+)${WISH_ALL_VERB}wish(?:es)?)`;
 /** The member (or Moneypenny, "you") having sent it: "I've just filed", "we had raised". */
 const SENT_IT =
   "(?:'ve|'d|\\s+have|\\s+had)?\\s+(?:just\\s+|already\\s+)?(?:filed|sent|submitted|reported|raised|requested|logged|opened|left|gave";
@@ -298,7 +306,16 @@ const OUTSIDE_DET = "(?:(?:my|the|our|their|your)\\s+)?";
 const OUTSIDE_DESK =
   "(?:support|help\\s*desk|team|customer\\s+(?:service|support|care)|service\\s+desk)";
 const NOT_SENT_ELSEWHERE = `(?!\\s+(?:with\\s+(?:${WORD}\\s+)?${OUTSIDE}\\s+${OUTSIDE_DESK}\\b|with\\s+${OUTSIDE_DET}${OUTSIDE}\\b,?\\s+(?:and\\s+)?(?:they|who)\\b|to\\s+${OUTSIDE_DET}${OUTSIDE}\\b))`;
-const SENT_OBJECT = `(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+(?:${WORD}\\s+)?|(?<!\\bopened\\s+)(?:${NOT_DET}${WORD}\\s+)?)(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b${NOT_PART_OF_APP}${NOT_SENT_ELSEWHERE}`;
+/** #9391: #9359's bar on "the", "this" and "that" belongs to two verbs, not every sent one. "I gave
+ *  the feature a try" and "I opened the feedback" name a part of the app tried; "I filed the bug
+ *  yesterday", "I raised the issue" and "I opened the issue" name the member's own filing. So the
+ *  determiner leads the filing noun after any sent verb but "gave", and after "opened" only before a
+ *  noun that is never a screen's name ("feedback" and "feature" are: Profile → Feedback). "list"
+ *  after it is the screen too ("the feedback list"); "my wish list" never reaches this shape. */
+const SENT_DET = "(?:the|this|that|these|those)\\s+";
+const SENT_NOUN = "(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b";
+const SENT_THE = `(?:(?<!\\b(?:gave|opened)\\s+)${SENT_DET}(?:${WORD}\\s+)?${SENT_NOUN}|(?<=\\bopened\\s+)${SENT_DET}(?:${WORD}\\s+)?(?:issue|bug|filing|idea|wish)(?:e?s)?\\b)(?!\\s+lists?\\b)`;
+const SENT_OBJECT = `(?:(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+(?:${WORD}\\s+)?|(?<!\\bopened\\s+)(?:${NOT_DET}${WORD}\\s+)?)${SENT_NOUN}|${SENT_THE})${NOT_PART_OF_APP}${NOT_SENT_ELSEWHERE}`;
 const OWN_FILING = new RegExp(
   [
     "#\\d+",
