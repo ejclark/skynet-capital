@@ -1,0 +1,11 @@
+{
+  "id": "cpi-2027-02-11",
+  "kind": "macro-print",
+  "title": "CPI release (Jan 2027 data)",
+  "date": "2027-02-11",
+  "status": "estimate",
+  "source": "NEWS: BLS release calendar for February 2027 (bls.gov/schedule/2027/02_sched.htm and bls.gov/schedule/news_release/cpi.htm) as quoted by a web search on 2026-12-13 — Thursday 2027-02-11, 8:30 AM ET, Consumer Price Index for January 2027; the schedule was last modified 2026-10-09 per the same result. A direct fetch of both bls.gov pages returned HTTP 403 from this runner (the standing blind spot in docs/process/EVENT-RESEARCH.md), so the date is read second-hand and stays an estimate until a session reads the BLS page itself",
+  "impact": "high",
+  "symbols": [],
+  "notes": "PROPOSED by the never-assessed initial research of nbis-2027-02-11-print because it lands the same morning as that print (estimate; the Q3 2026 print came before the open with an 8:00 ET call, earlier timings unverified), 08:30 ET against that call, so any NBIS print-day move on 2027-02-11 would carry both. Impact HIGH matches cpi-2026-12-10 and every other US CPI entry on this calendar. Nothing here licenses an entry."
+}
