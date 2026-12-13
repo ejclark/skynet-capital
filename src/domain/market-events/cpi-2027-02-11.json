@@ -1,0 +1,11 @@
+{
+  "id": "cpi-2027-02-11",
+  "kind": "macro-print",
+  "title": "CPI release (Jan 2027 data)",
+  "date": "2027-02-11",
+  "status": "confirmed",
+  "source": "BLS: bls.gov/schedule/news_release/cpi.htm — row reads '| January 2027 | Feb. 11, 2027 | 08:30 AM |', read directly through the session's page fetcher 2026-12-13 (curl to the same URL returned 403); bls.gov/cpi/notices/2026/seasonal-adjustment-2027.htm independently names Thursday 2027-02-11 for the recalculated seasonal factors and the 2026 annual files",
+  "impact": "high",
+  "symbols": [],
+  "notes": "CANONICAL FILE WRITTEN BY THIS EVENT'S OWN never-assessed RESEARCH (2026-12-13), shadowing proposals/cpi-2027-02-11.from-nbis-2027-02-11-print.json (which stays where it is). Promoted estimate -> confirmed on a primary source: the BLS release schedule page itself, not a search snippet. This is the January edition: seasonal factors for 2022-2026 are recalculated and published the same morning (prior five years of seasonally adjusted indexes may revise) and four index titles are renamed; the notice lists no weight or method change. Date risk is appropriations, not BLS: the 2026-12-11 funding deadline's outcome was not confirmed in this session (a 2025 lapse moved BLS dates, bls.gov/bls/2025-lapse-revised-release-dates.htm). Lands the same morning as the estimated nbis-2027-02-11-print. Nothing here licenses an entry."
+}
