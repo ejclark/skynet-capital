@@ -1276,6 +1276,57 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(false);
   });
 
+  // #9430: #9308's beside rule took any clause that only OPENED with a question shape ("Has this
+  // been…", "Was this done…", "Is this being…") and any neighbour that named a filing ANYWHERE, a
+  // "My feedback:" label or a "Bot #2" included. So a new report with its question moved to the
+  // front was answered "nothing new was filed", and its follow-up got the nudge.
+  it.each([
+    "Has this been reported already? Not sure if this is related to issue 8673, but the fills page is blank.",
+    "Has this been tested on mobile? issue 8673 was closed but the chart still freezes on my phone.",
+    "Was this done on purpose? My feedback: the new layout hides my P/L.",
+    "An update: issue 8673 is still broken after the fix",
+    "Is this being counted twice? Bot #2 shows the wrong trade.",
+  ])("%s → a new report, never a check (#9430)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).not.toEqual({
+      kind: "say",
+      lines: [STATUS_CHECK],
+      flow: "idle",
+    });
+  });
+
+  it("no new report naming an earlier filing reads as a check with its question in front (#9430)", () => {
+    const read = NEW_REPORTS.flatMap((r) => CLOSINGS.map((c) => `${c} ${r}`)).filter(isStatusCheck);
+    expect(read).toEqual([]);
+  });
+
+  it("…nor with its question last after any clause end (#9430)", () => {
+    const read = NEW_REPORTS.flatMap((r) =>
+      ["!", "?", ";", " -", " —"].flatMap((j) =>
+        CLOSINGS.map((c) => `${r.replace(/\.$/, "")}${j} ${c}`),
+      ),
+    ).filter(isStatusCheck);
+    expect(read).toEqual([]);
+  });
+
+  it.each([
+    "has it been fixed yet? issue 8673.",
+    "Has it been picked up? I filed a bug yesterday.",
+    "is anyone working on it? #8673",
+    "issue 8673: has it been looked at?",
+    "What's the status? I filed a bug yesterday about the chart on my phone.",
+  ])("%s → the question whole, beside the filing alone: still a check (#9430)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+  });
+
+  it.each([
+    "Any update? My feedback: the new layout hides my P/L.",
+    "Any update? Bot #2 shows the wrong trade.",
+    "Any update? issue 8673 is still broken",
+  ])("%s → a plain question beside a report or a label: not a check (#9430)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+
   it("an answer inside the feedback questions stays the filing's answer", () => {
     expect(routeNote("where is my status bar? it's gone", "fb")).toMatchObject({ kind: "ask" });
     expect(routeNote("the issue's status never updates", "fb2")).toMatchObject({ kind: "file" });
