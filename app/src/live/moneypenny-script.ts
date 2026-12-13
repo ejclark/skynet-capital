@@ -417,7 +417,7 @@ const WRITES_FILING = new RegExp(
  *  picked up?" holds none), and a bare "any update?" elsewhere stays #9065's. Each shape points at the filing ("it", "my
  *  issue", a status word as the label's own head), so a report that describes a screen with
  *  "update" or "is it" in it ("the update on the chart is slow", "is it just me?") stays a report. */
-const ASKS_AFTER_IT = new RegExp(
+const ASKS_ANYWHERE = new RegExp(
   [
     `\\b(?:update|news|word|progress)\\s+(?:on|about|with)\\s+(?:it|that|this|them|(?:my|our|the|this|that)\\s+(?:${WORD}\\s+){0,2}${FILING})\\b`,
     "\\bany\\s+(?:update|news|word|progress)\\s*(?:yet\\s*)?(?:[?.!]|$)",
@@ -432,16 +432,30 @@ const ASKS_AFTER_IT = new RegExp(
     "\\bwhat(?:'s|\\s+is)?\\s+happen(?:ed|ing)\\s+(?:to|with)\\s+(?:it|that|them)\\b",
     "\\b(?:anyone|someone|you)\\s+(?:working|looking)\\s+(?:on|at|into)\\s+(?:it|that|this|them)\\b",
     `\\bstatus\\s+(?:of|on)\\s+(?:it\\b|them\\b|(?:my|our|the|this|that)\\s+(?:${WORD}\\s+){0,2}${FILING}\\b)`,
-    "^(?:status|progress)\\s+(?:request|check|update)\\b",
   ].join("|"),
   "i",
 );
+/** The phrase that asks after a filing only as the line's own label ("Status request: issue
+ *  #8673"). Never read on the words after a label (#9396): there "status update when a bot trades"
+ *  is the report itself. */
+const STATUS_PHRASE = "(?:status|progress)\\s+(?:request|check|update)";
+const ASKS_AFTER_IT = new RegExp(`${ASKS_ANYWHERE.source}|^${STATUS_PHRASE}\\b`, "i");
 /** #9304: after a label ("my bug: …") the words are the report itself, so the shapes above, read
  *  anywhere, matched its own words ("my bug: my order vanished, did it get filled?", "my feedback:
  *  the update on this chart is slow"). The label is asked after only when the question opens what
  *  follows it ("my bug: has it been fixed?"), or the label is itself one ("Status request: …"). */
 const OPENS_WITH_ASK = new RegExp(
   `^(?:(?:any|what(?:'s|\\s+is)(?:\\s+the)?)\\s+)?(?:${ASKS_AFTER_IT.source})`,
+  "i",
+);
+/** The same test on the words after a label (#9396). The status phrase counts there only when it
+ *  is the whole question and points at the filing, if at anything ("my bug: status update on it?",
+ *  "my bug: status check on my bug report"); followed by anything else it opens the report. */
+const OPENS_WITH_ASK_AFTER_LABEL = new RegExp(
+  [
+    `^(?:(?:any|what(?:'s|\\s+is)(?:\\s+the)?)\\s+)?(?:${ASKS_ANYWHERE.source})`,
+    `^${STATUS_PHRASE}(?:\\s+(?:on|of|about|for)\\s+(?:it|that|this|them|#\\d+|(?:my|our|the|this|that)\\s+(?:${WORD}\\s+){0,2}${FILING}(?:\\s+#?\\d+)?))?(?:\\s+(?:yet|now|please))?[\\s.?!]*$`,
+  ].join("|"),
   "i",
 );
 
@@ -476,7 +490,11 @@ export function isStatusCheck(text: string): boolean {
   if (label) {
     const rest = start.slice(label[0].length).trimStart();
     // Or the plain question is all that follows it ("my bug report: what's the status?", #9308).
-    return OPENS_WITH_ASK.test(start) || OPENS_WITH_ASK.test(rest) || PLAIN_STATUS_ASK.test(rest);
+    return (
+      OPENS_WITH_ASK.test(start) ||
+      OPENS_WITH_ASK_AFTER_LABEL.test(rest) ||
+      PLAIN_STATUS_ASK.test(rest)
+    );
   }
   if (WRITES_FILING.test(start)) return ASKS_AFTER_IT.test(t);
   // The status phrase and the member's filing in one clause (#9203), never anywhere in the line.
