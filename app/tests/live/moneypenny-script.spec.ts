@@ -1157,6 +1157,36 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(true);
   });
 
+  // #9434: #9310 anchored the question at the start of what follows the filing, but only "any" or
+  // "what's the" could stand before a status shape there. A question that opens on "is there", "can
+  // I get", "do you know" or "is anyone" got the filing question, and "never mind" filed an issue.
+  it.each([
+    "Issue 8673: is there any update on it?",
+    "issue 8673 - can I get an update on it?",
+    "I filed a bug yesterday! Do you know what happened to it?",
+    "my bug report from Monday: is there any news on it?",
+    "I filed a bug yesterday, is anyone working on it?",
+  ])("%s → a filing named, then a question opener: a check (#9434)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    expect(routeNote(note, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+  });
+
+  // Closers that hold no STATUS_WORDS, so only the read after the filing could take them for a
+  // check. ("Is there any update on it?" closing these reports already reads as a check on main,
+  // through #9203's same-clause rule, since a full stop never ends a clause there: #9444.)
+  it("an opener before the closing question still leaves a new report a filing (#9434)", () => {
+    const opened = [
+      "Is anyone working on it?",
+      "Is someone looking into it?",
+      "Are you working on it?",
+      "Is there anyone looking at it?",
+      "Can we have an update about it?",
+      "Does anyone know what's happening with it?",
+    ];
+    const read = NEW_REPORTS.flatMap((r) => opened.map((c) => `${r} ${c}`)).filter(isStatusCheck);
+    expect(read).toEqual([]);
+  });
+
   // #9403: #9310's 4-word tail cut off a filing described by what it was about ("a bug with the
   // chart on Monday", 5 words) before a plain "any update?", which then opened a new filing.
   it.each([

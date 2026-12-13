@@ -452,8 +452,14 @@ const ASKS_AFTER_IT = new RegExp(`${ASKS_ANYWHERE.source}|^${STATUS_PHRASE}\\b`,
  *  anywhere, matched its own words ("my bug: my order vanished, did it get filled?", "my feedback:
  *  the update on this chart is slow"). The label is asked after only when the question opens what
  *  follows it ("my bug: has it been fixed?"), or the label is itself one ("Status request: …"). */
+/** #9434: the words a question may open on before one of the shapes above, so "is there any
+ *  update on it?", "can I get an update on it?", "do you know what happened to it?" and "is anyone
+ *  working on it?" still open what follows the filing. A short list of question openers, never any
+ *  word: "issue 8673 was closed but…, is anyone looking at this?" keeps #9310's tail cap. */
+const ASK_OPENER =
+  "(?:(?:is|are)\\s+there|(?:can|could|may)\\s+(?:i|we)\\s+(?:get|have)|do(?:es)?\\s+(?:you|anyone|someone)\\s+know|(?:is|are)(?=\\s+(?:anyone|someone|you)\\b))\\s+";
 const OPENS_WITH_ASK = new RegExp(
-  `^(?:(?:any|what(?:'s|\\s+is)(?:\\s+the)?)\\s+)?(?:${ASKS_AFTER_IT.source})`,
+  `^(?:${ASK_OPENER})?(?:(?:any|an|what(?:'s|\\s+is)(?:\\s+the)?)\\s+)?(?:${ASKS_AFTER_IT.source})`,
   "i",
 );
 /** The same test on the words after a label (#9396). The status phrase counts there only when it
