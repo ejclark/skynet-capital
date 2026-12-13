@@ -385,9 +385,30 @@ const CLAUSE_END = /[?!;]+|:\s|[—–]|\s-\s/;
  *  "where does it stand". It names no subject of its own, so it asks after the filing in the clause
  *  beside it, either side ("What's the status? I filed a bug yesterday.", "issue 8673: what's the
  *  status?"). The whole clause must be the question, so "where is the search box" and "the status
- *  never updates" (#9203's two-report and same-as lines) stay reports. */
-const PLAIN_STATUS_ASK =
-  /^(?:(?:what|how)(?:'s|\s+is)\s+(?:the\s+)?(?:status|progress)|status(?:\s+(?:update|check|request))?|(?:any|an)\s+(?:update|news|word|progress)|where\s+(?:does|do|is|are)\s+(?:it|they|that|this)\s+(?:stand|at))(?:\s+(?:on|of|with)\s+(?:it|that|this|them))?(?:\s+(?:yet|now|please))?[\s.?!]*$/i;
+ *  never updates" (#9203's two-report and same-as lines) stay reports.
+ *  #9429: the list holds a subject-less wording for every STATUS_WORDS alternative, the words the
+ *  parent of #9265 answered beside a filing: "what's the current status", "any status update",
+ *  "progress", "where's it at", "where is it", "where are we on it", "where do we stand", "what
+ *  happened", "can you check on it", and her name before or after ("Hi Moneypenny, what's the
+ *  status?"). A subject of its own still makes it a report ("where's the fills page", "what
+ *  happened to my order", "check on the ladder page"); a bare "update" stays one too, since "issue
+ *  8673 - update: the chart is blank again" adds to the filing rather than asking after it. */
+const STATUS_NOUN = "(?:(?:current|latest)\\s+)?(?:status|progress)";
+const PLAIN_STATUS_CORE = [
+  `(?:what|how)(?:'s|\\s+is)\\s+(?:the\\s+)?(?:${STATUS_NOUN}|latest)`,
+  `(?:the\\s+)?${STATUS_NOUN}(?:\\s+(?:update|check|request|report))?`,
+  `(?:any|an)\\s+(?:status\\s+|progress\\s+)?(?:update|news|word|progress)s?`,
+  "(?:update|news|word)\\s+(?:on|of|with|about)\\s+(?:it|that|this|them)",
+  "where(?:'s|\\s+(?:does|do|is|are))\\s+(?:it|they|that|this|we|things)(?:\\s+(?:stand(?:ing)?|at))?",
+  "what(?:'s|\\s+is)?\\s+happen(?:ed|ing)",
+  "(?:(?:can|could|would|will)\\s+you\\s+)?(?:please\\s+)?check\\s+(?:in\\s+)?on\\s+(?:it|that|this|them)",
+].join("|");
+/** Her name called before or after the question, a comma or so between. */
+const CALLS_HER = "moneypenny";
+const PLAIN_STATUS_ASK = new RegExp(
+  `^(?:${CALLS_HER}[\\s,.!—–-]*)?(?:${PLAIN_STATUS_CORE})(?:\\s+(?:on|of|with|to|about|for)\\s+(?:it|that|this|them))?(?:\\s+(?:yet|now|please))?(?:,?\\s*${CALLS_HER})?[\\s.?!]*$`,
+  "i",
+);
 /** A clause that asks after the filing beside it: the plain question, or one of ASKS_AFTER_IT's
  *  shapes opening the clause ("has it been fixed", "did it get picked up"). */
 const asksBeside = (clause: string): boolean => {

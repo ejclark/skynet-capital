@@ -163,3 +163,134 @@ describe("a filing named, then a question that opens with 'is there' or 'can I g
     },
   );
 });
+
+// #9429: #9381 gave the clause beside a filing a short closed list of whole-clause questions, so
+// plain status questions the parent of #9265 answered there ("where's it at", "what happened",
+// "can you check on it", "what's the current status", a name in the clause) still opened the
+// filing question, and the member's next line filed a new issue titled with the question.
+describe("a plain status question beside the filing, in the words a member uses (#9429)", () => {
+  let realFetch: typeof globalThis.fetch;
+  beforeEach(() => {
+    realFetch = globalThis.fetch;
+    timing.typingMs = 0;
+    timing.opsMs = 0;
+    localStorage.clear();
+    useMoneypenny.getState().reset();
+  });
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  const LINES = [
+    "Where's it at? I filed a bug yesterday.",
+    "What's the current status? I filed a bug yesterday.",
+    "What happened? I filed a bug yesterday.",
+    "Can you check on it? I filed a bug yesterday.",
+    "Hi Moneypenny, what's the status? I filed a bug yesterday.",
+    "issue 8673: what happened?",
+  ];
+  it.each(LINES)(
+    "%s → a check through the real store, and the next line files nothing",
+    async (line) => {
+      expect(routeNote(line, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+      const calls: { url: string; body: unknown }[] = [];
+      stubFetch(
+        {
+          "/api/companion": () => ({ enabled: false }),
+          "/api/feedback": (body) =>
+            body
+              ? { ok: true, url: "https://github.com/x/y/issues/1", number: 1 }
+              : { enabled: true, coachEnabled: false, followupEnabled: false, recent: [] },
+        },
+        calls,
+      );
+      const { send } = useMoneypenny.getState();
+      await send(line);
+      await send("no, I just wanted to know where it stands");
+      const said = useMoneypenny.getState().messages.map((m) => m.text);
+      const posts = calls.filter((c) => c.url === "/api/feedback" && c.body).map((c) => c.body);
+      expect({ sawCheck: said.includes(STATUS_CHECK), posts }).toEqual({
+        sawCheck: true,
+        posts: [],
+      });
+    },
+  );
+
+  // #9381's ten filing names, and a subject-less question for every STATUS_WORDS alternative.
+  const NAMED_FILINGS = [
+    "I filed a bug yesterday",
+    "issue 8673",
+    "#8673",
+    "my bug report",
+    "my last two feature requests",
+    "yesterday's bug",
+    "the issue I just filed",
+    "we reported two bugs",
+    "the wish you made for me",
+    "https://github.com/ejclark/skynet-capital/issues/8673",
+  ];
+  const ASKS = [
+    "what's the status",
+    "what's the current status",
+    "what's the latest status",
+    "what's the latest",
+    "how's the progress",
+    "status",
+    "current status",
+    "status update",
+    "any status update",
+    "any updates",
+    "progress",
+    "progress update",
+    "any progress",
+    "update on it",
+    "news on it",
+    "any word",
+    "where's it at",
+    "where's that at",
+    "where is it",
+    "where is it at",
+    "where are we on it",
+    "where do we stand",
+    "where does it stand",
+    "where are things at",
+    "what happened",
+    "what happened to it",
+    "what's happening with it",
+    "check on it",
+    "can you check on it",
+    "could you please check on that",
+    "has it been fixed",
+    "is it built yet",
+    "Moneypenny, any update",
+    "any update, Moneypenny",
+  ];
+  it("every question × filing name, either side, is a check", () => {
+    const missed: string[] = [];
+    for (const filing of NAMED_FILINGS) {
+      for (const ask of ASKS) {
+        for (const line of [
+          `${ask}? ${filing}.`,
+          `${filing} - ${ask}?`,
+          `${filing} — ${ask}?`,
+          `${filing}: ${ask}?`,
+        ]) {
+          if (!isStatusCheck(line)) missed.push(line);
+        }
+      }
+    }
+    expect(missed).toEqual([]);
+  });
+
+  // The question still has to be the whole clause: one that names its own subject is a report.
+  it.each([
+    "issue 1: where is the search box? issue 2: the chart is blank",
+    "issue 8673: where's the fills page gone? it vanished today",
+    "issue 8673: what happened to my order? it never filled",
+    "same as issue 8673: check on the ladder page, the totals are wrong",
+    "issue 8673 - update: the chart is blank again",
+    "issue 8673: the status bar is blank again",
+  ])("%s → still a new report", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+});
