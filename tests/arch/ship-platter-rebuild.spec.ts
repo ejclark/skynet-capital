@@ -269,6 +269,56 @@ describe("ship platter rebuild — an item left off late still holds open an iss
   });
 });
 
+/**
+ * #9380: a cloud session starts on a detached HEAD at origin/main. The rebuild read its start as the
+ * literal `HEAD`, so an early exit (dry run, failed replay, nothing re-boarded) "returned" to the
+ * temporary branch it was standing on, then could not delete it — the checkout was stranded on
+ * `platter/<date>` and the command died on a git error. Same move the rebuild makes: record the
+ * start, cut the work branch, leave it.
+ */
+describe("ship platter rebuild — an early exit returns to where it started", () => {
+  let dir: string;
+  const git = (args: string[]) =>
+    execFileSync("git", args, { cwd: dir, encoding: "utf8", env, stdio: "pipe" }).trim();
+  const ship = (body: string) =>
+    execFileSync("bash", ["-c", `source "${SCRIPTS}/ship.sh"\n${body}`, `${SCRIPTS}/./ship.sh`], {
+      cwd: dir,
+      encoding: "utf8",
+      env,
+      stdio: "pipe",
+    });
+  const roundTrip = (work: string) =>
+    ship(`start="$(platter_start_ref)"
+git checkout -q -B "${work}" main
+platter_leave_work "$start" "${work}"`);
+
+  beforeEach(() => {
+    dir = mkdtempSync(join(TMP, "ship-platter-rebuild-start-"));
+    git(["init", "-q", "-b", "main", "."]);
+    git(["config", "user.email", "spec@example.com"]);
+    git(["config", "user.name", "spec"]);
+    git(["commit", "-q", "--allow-empty", "-m", "chore: seed"]);
+    git(["commit", "-q", "--allow-empty", "-m", "chore: second"]);
+  });
+  afterEach(() => rmSync(dir, { recursive: true, force: true }));
+
+  it("from a detached HEAD, lands back on the starting commit, detached, with the work branch gone", () => {
+    git(["checkout", "-q", "--detach", "HEAD~1"]);
+    const start = git(["rev-parse", "HEAD"]);
+    roundTrip("platter/2026-12-12");
+    expect(git(["rev-parse", "HEAD"])).toBe(start);
+    expect(git(["branch", "--show-current"])).toBe("");
+    expect(git(["branch", "--list", "platter/2026-12-12"])).toBe("");
+  });
+
+  it("from a branch, lands back on that branch, with the work branch gone", () => {
+    git(["checkout", "-q", "-b", "fix/topic", "HEAD~1"]);
+    roundTrip("platter-dry-run/8954");
+    expect(git(["branch", "--show-current"])).toBe("fix/topic");
+    expect(git(["branch", "--list", "platter-dry-run/8954"])).toBe("");
+  });
+});
+
 describe("ship platter rebuild / adopt — refusals before anything moves", () => {
   it("asks for a PR number", () => {
     expect(run(["platter", "rebuild"]).stderr).toContain(
