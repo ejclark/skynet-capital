@@ -68,6 +68,12 @@ const SCOPES = {
       // to a dated queue entry (or undefined), a fast-track event to an upcoming-events row — five
       // signatures, five jobs, no shared body; a shared one would couple unrelated views.
       "rowOf",
+      // `at` is each module's private (unexported) one-line accessor for its own domain: a New York
+      // wall-clock instant from a date and hour (paper-check windows), a UTC-midnight millisecond
+      // stamp from a date (edition sectors), a close picked by session index with a throw when it is
+      // missing (chain replay), and a `T00:00:00Z` ISO string from a date (print-date refresh) —
+      // four signatures, four return types, no shared body; a shared one would couple unrelated modules.
+      "at",
     ]),
   },
   app: {
