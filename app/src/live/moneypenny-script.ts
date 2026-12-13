@@ -389,10 +389,12 @@ const CLAUSE_END = /[?!;]+|:\s|[—–]|\s-\s/;
 const PLAIN_STATUS_ASK =
   /^(?:(?:what|how)(?:'s|\s+is)\s+(?:the\s+)?(?:status|progress)|status(?:\s+(?:update|check|request))?|(?:any|an)\s+(?:update|news|word|progress)|where\s+(?:does|do|is|are)\s+(?:it|they|that|this)\s+(?:stand|at))(?:\s+(?:on|of|with)\s+(?:it|that|this|them))?(?:\s+(?:yet|now|please))?[\s.?!]*$/i;
 /** A clause that asks after the filing beside it: the plain question, or one of ASKS_AFTER_IT's
- *  shapes opening the clause ("has it been fixed", "did it get picked up"). */
+ *  shapes as the whole clause ("has it been fixed", "did it get picked up"). #9430: opening the
+ *  clause was not enough. "Has this been reported already?", "Was this done on purpose?" and "Is
+ *  this being counted twice?" open on the same shapes, then ask about something else. */
 const asksBeside = (clause: string): boolean => {
   const c = clause.trim().replace(LEAD_IN, "");
-  return PLAIN_STATUS_ASK.test(c) || OPENS_WITH_ASK.test(c);
+  return PLAIN_STATUS_ASK.test(c) || ASK_WHOLE.test(c);
 };
 /** Opening a filing ("i'd like to file…", "i want to submit my feedback…", "file a bug: …", "i
  *  want to add something to issue #N"): never a check, even with a status word in it. The
@@ -462,6 +464,16 @@ const OPENS_WITH_ASK = new RegExp(
   `^(?:${ASK_OPENER})?(?:(?:any|an|what(?:'s|\\s+is)(?:\\s+the)?)\\s+)?(?:${ASKS_AFTER_IT.source})`,
   "i",
 );
+/** #9430: one of the shapes above as a whole clause. After it, only what happens to a filing
+ *  ("…been fixed", "…get picked up", "…being looked at"), a word pointing back at it, and "yet",
+ *  "already" or "now" may follow, so "has this been reported already" or "is this being counted
+ *  twice" asks about something else and stays a report. */
+const DONE_TO_IT =
+  "(?:fixed|built|done|shipped|resolved|merged|closed|released|deployed|addressed|handled|reviewed|triaged|seen|read|picked|taken|looked|worked)";
+const ASK_WHOLE = new RegExp(
+  `(?:${OPENS_WITH_ASK.source})(?:\\s+${DONE_TO_IT})?(?:\\s+(?:up|on|at|into|to|with|about))?(?:\\s+(?:it|that|this|them))?(?:\\s+(?:yet|already|now|please|so\\s+far))*[\\s.?!]*$`,
+  "i",
+);
 /** The same test on the words after a label (#9396). The status phrase counts there only when it
  *  is the whole question and points at the filing, if at anything ("my bug: status update on it?",
  *  "my bug: status check on my bug report"); followed by anything else it opens the report. */
@@ -514,9 +526,11 @@ export function isStatusCheck(text: string): boolean {
   // The status phrase and the member's filing in one clause (#9203), never anywhere in the line.
   const clauses = t.split(CLAUSE_END);
   if (clauses.some((c) => STATUS_WORDS.test(c) && OWN_FILING.test(c))) return true;
-  // A plain question in the clause beside the filing, before or after it (#9308).
+  // A plain question in the clause beside the filing, before or after it (#9308), where that
+  // clause is about the filing, not a report naming it on its way (#9430).
   const beside = (i: number) =>
-    [clauses[i - 1], clauses[i + 1]].some((c) => c !== undefined && OWN_FILING.test(c));
+    aboutTheFiling(clauses[i - 1]) ||
+    (aboutTheFiling(clauses[i + 1]) && !isLabel(clauses[i + 1], clauses[i + 2]));
   if (clauses.some((c, i) => asksBeside(c) && beside(i))) return true;
   if (asksAfterTheFiling(t)) return true;
   // "the bug" could be anyone's, so its question stays in the first sentence (#9309).
@@ -537,6 +551,40 @@ const DESCRIBES_IT =
 /** Where a piece of the line ends for the read below: a clause end, a comma or a full stop. */
 const PIECE_END = /[?!;,]+\s*|\.\s+|:\s|[—–]|\s-\s/;
 const words = (s: string): number => s.split(/\s+/).filter((w) => /\w/.test(w)).length;
+
+/** #9430: a short tail that only says when or by whom ("yesterday", "I filed last week"), never one
+ *  that goes on to a subject of its own ("Bot #2 shows the wrong trade", "issue 8673 is still
+ *  broken"): no word that starts a clause and no determiner. */
+const SHORT_TAIL_STOP =
+  /\b(?:but|and|so|because|though|although|which|that|was|were|is|are|has|have|had|now|then|still|the|a|an|my|our|your|this|these|those)\b/i;
+
+/** A clause beside a plain question that is about the member's filing (#9430): the filing named
+ *  near its start, and after it a short tail or a description (#9403's shape) at most. Read
+ *  anywhere in the clause, a new report naming an old issue on its way ("Not sure if this is
+ *  related to issue 8673, but the fills page is blank") was taken for the filing asked after. */
+function aboutTheFiling(clause: string | undefined): boolean {
+  if (clause === undefined) return false;
+  const own = OWN_FILING.exec(clause);
+  if (!own || words(clause.slice(0, own.index)) > NEAR_WORDS) return false;
+  const tail = clause
+    .slice(own.index + own[0].length)
+    .replace(/^[\s,.]+/, "")
+    .replace(/[\s.,]+$/, "");
+  if (words(tail) <= NEAR_WORDS && !SHORT_TAIL_STOP.test(tail)) return true;
+  if (words(tail) > DESCRIBED_WORDS) return false;
+  // The description may follow a word or two of when ("I filed a bug yesterday about the chart").
+  const ws = tail.split(/\s+/);
+  for (let k = 0; k <= 2 && k < ws.length; k++) {
+    if (SHORT_TAIL_STOP.test(ws.slice(0, k).join(" "))) return false;
+    if (DESCRIBES_IT.test(ws.slice(k).join(" "))) return true;
+  }
+  return false;
+}
+
+/** A filing noun with a clause after it is a label ("My feedback: the new layout hides my P/L."):
+ *  the member writing a filing, never one being asked after (#9430). */
+const isLabel = (clause: string | undefined, next: string | undefined): boolean =>
+  clause !== undefined && next !== undefined && FILING_LABEL.test(`${clause.trim()}: `);
 
 /** A filing named, then asked after in a later clause ("issue 8673: any update on it?", "my idea
  *  from Monday: where does it stand?"). #9310: only where the filing is what the line is about. It
