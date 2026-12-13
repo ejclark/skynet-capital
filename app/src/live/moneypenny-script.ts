@@ -543,7 +543,7 @@ export function isStatusCheck(text: string): boolean {
       PLAIN_STATUS_ASK.test(rest)
     );
   }
-  if (WRITES_FILING.test(start)) return ASKS_AFTER_IT.test(t);
+  if (WRITES_FILING.test(start)) return ASKS_AFTER_IT.test(t) || asksBesideWritten(t);
   // The status phrase and the member's filing in one clause (#9203), never anywhere in the line.
   const clauses = t.split(CLAUSE_END);
   if (clauses.some((c) => STATUS_WORDS.test(c) && OWN_FILING.test(c))) return true;
@@ -557,6 +557,20 @@ export function isStatusCheck(text: string): boolean {
   // "the bug" could be anyone's, so its question stays in the first sentence (#9309).
   if (asksAfterTheFiling(t.split(/\.\s/)[0] ?? t, THE_FILING_FIRST)) return true;
   return ASKS_ABOUT_THE_FILING.test(t);
+}
+
+/** #9431: "<day>'s bug was about …" (#9307) and "my bug was about …" (#9252) say what a filing was
+ *  about, and ASKS_AFTER_IT alone, which only knows it/that/my-pointed questions, ended the read
+ *  there. A plain status question as a piece of its own ("yesterday's bug was about the chart
+ *  freezing, what's the status?", "What's the status? My bug was …") asks after that filing, and a
+ *  clause naming a filing beside a status word ("any update on #8673? yesterday's bug was …") asks
+ *  after that one. The written-out clause itself never counts, so "this morning's issue is the
+ *  status bar hiding my total" stays a report. */
+function asksBesideWritten(t: string): boolean {
+  if (t.split(PIECE_END).some(asksBeside)) return true;
+  return t
+    .split(CLAUSE_END)
+    .some((c) => STATUS_WORDS.test(c) && OWN_FILING.test(c) && !WRITES_FILING.test(c.trim()));
 }
 
 /** How many words may stand before the filing, or between it and the question after it. */
