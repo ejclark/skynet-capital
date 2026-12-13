@@ -316,6 +316,14 @@ const SENT_DET = "(?:the|this|that|these|those)\\s+";
 const SENT_NOUN = "(?:issue|bug|feedback|filing|idea|feature|wish)(?:e?s)?\\b";
 const SENT_THE = `(?:(?<!\\b(?:gave|opened)\\s+)${SENT_DET}(?:${WORD}\\s+)?${SENT_NOUN}|(?<=\\bopened\\s+)${SENT_DET}(?:${WORD}\\s+)?(?:issue|bug|filing|idea|wish)(?:e?s)?\\b)(?!\\s+lists?\\b)`;
 const SENT_OBJECT = `(?:(?:(?:an?|one|two|three|four|five|some|several|a\\s+(?:few|couple(?:\\s+of)?)|another|\\d+|my|our)\\s+(?:${WORD}\\s+)?|(?<!\\bopened\\s+)(?:${NOT_DET}${WORD}\\s+)?)${SENT_NOUN}|${SENT_THE})${NOT_PART_OF_APP}${NOT_SENT_ELSEWHERE}`;
+/** The words naming the member's own filing after "my"/"our" or "<day>'s". Two of any word, as
+ *  before; or, #9395, up to four that only name it ("my last option chain filter wish", 'my "dark
+ *  mode" wish'), the same length and quotes #9356 gave the "wish I sent" shape. A longer run is a
+ *  name only while it holds no article, preposition, conjunction or subject: in "my account balance
+ *  after the bug fix" the filing noun belongs to the clause, not to "my". */
+const NAME_STOP =
+  "(?:the|a|an|this|that|and|or|but|so|after|before|since|with|without|to|on|of|in|for|from|at|by|about|into|is|was|are|were|i|we|you|they|it|he|she)";
+const OWN_NAME = `(?:(?:${WORD}\\s+){0,2}|(?:(?!${NAME_STOP}\\s)${TITLE_WORD}\\s+){1,4})`;
 const OWN_FILING = new RegExp(
   [
     "#\\d+",
@@ -326,8 +334,8 @@ const OWN_FILING = new RegExp(
     `\\b(?:issues?\\s+\\d+|${FILED}\\s+\\d{3,})\\b${NOT_A_COUNT}`,
     "/issues/\\d+",
     // #9359: "my feedback page" is the screen, not the member's filing.
-    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\b${NOT_PART_OF_APP}`,
-    `\\b${DAY}'s\\s+(?:${WORD}\\s+){0,2}${FILED}\\b`,
+    `\\b(?:my|our)\\s+${OWN_NAME}${FILING}\\b${NOT_PART_OF_APP}`,
+    `\\b${DAY}'s\\s+${OWN_NAME}${FILED}\\b`,
     // "status of" or "on" right against the filing, or the filing's own status (#9256), never a
     // part of the app ("the status on the feedback page", "the issue's status badge", #9307).
     `\\bstatus\\s+(?:of|on)\\s+(?:the|this|that)\\s+${FILED}\\b${NOT_PART_OF_APP}`,
