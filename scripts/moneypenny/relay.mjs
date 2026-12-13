@@ -263,9 +263,13 @@ const SHIPPED_TEXT =
  *  now tested with emphasis stripped (`EMPHASIS`), and up to three plain words may sit between the
  *  negation and the claim. A comma, colon or "but" between them ends the negation's reach, so "Not
  *  reverted, shipped in #9001" and "Nothing left to do: shipped in #9001" still count. Reading too
- *  much as negated files a relay someone closes; reading too little clears a real remainder. */
+ *  much as negated files a relay someone closes; reading too little clears a real remainder.
+ *
+ *  #9389: a bare determiner was missed too — "No part of it shipped in", "No PR has shipped in",
+ *  "Neither leg shipped in". `\bno` needs whitespace after it, so "No, it shipped in #9001" still
+ *  counts; `\bno longer` stays listed so it keeps its own three words of reach. */
 const NEGATED_LEAD =
-  /(?:\bnot|\bcannot|\bnever|n['’]t|\bno longer|\bnone|\bnothing)\s+(?:(?!but\b)[\w'’-]+\s+){0,3}$/i;
+  /(?:\bnot|\bcannot|\bnever|n['’]t|\bno longer|\bno|\bneither|\bnone|\bnothing)\s+(?:(?!but\b)[\w'’-]+\s+){0,3}$/i;
 
 /** Markdown emphasis and code marks, which lane comments put around a negation ("**not**"). */
 const EMPHASIS = /[*_~`]+/g;

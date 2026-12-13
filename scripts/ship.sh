@@ -1796,6 +1796,24 @@ platter_comment() {
   [ "$(http_of "$resp")" = 201 ] || echo "ship platter: the comment on #$num did not post (HTTP $(http_of "$resp")) — post it by hand." >&2
 }
 
+# Where a command that moves the checkout started, so its early exits can put it back: the branch
+# name, or the commit sha on a detached HEAD. Cloud sessions start detached at origin/main, and
+# `rev-parse --abbrev-ref HEAD` reads the literal `HEAD` there — "returning" to it stayed on the
+# temporary branch, which then could not be deleted (#9380).
+platter_start_ref() { git symbolic-ref -q --short HEAD || git rev-parse HEAD; }
+
+# Return to the start platter_start_ref recorded (detached when it is a sha), then delete the
+# temporary branch.
+platter_leave_work() {
+  local start="$1" work="$2"
+  if git show-ref --verify --quiet "refs/heads/$start"; then
+    git checkout -q "$start"
+  else
+    git checkout -q --detach "$start"
+  fi
+  git branch -q -D "$work"
+}
+
 cmd_platter_rebuild() {
   local src="${1:-}"; shift || true
   case "$src" in ''|*[!0-9]*)
@@ -1845,7 +1863,7 @@ cmd_platter_rebuild() {
   [ "$dry" = 1 ] || [ "$name" != "$old_ref" ] || {
     echo "ship platter rebuild: --name must differ from the old platter's branch ($old_ref) — it is never force-pushed" >&2; exit 1; }
 
-  local start; start="$(git rev-parse --abbrev-ref HEAD)"
+  local start; start="$(platter_start_ref)"
   local work="$name"; [ "$dry" = 0 ] || work="platter-dry-run/$src"
   git checkout -q -B "$work" origin/main
   local drops="/tmp/ship-platter-drops.$$.tsv" rc=0
@@ -1856,7 +1874,7 @@ cmd_platter_rebuild() {
   if [ "$dry" = 1 ] || [ "$rc" != 0 ] || [ "$kept" = 0 ]; then
     [ "$dry" = 1 ] && { cmd_platter_ledger; cat "$drops"; }
     [ "$kept" = 0 ] && [ "$dry" = 0 ] && echo "ship platter rebuild: nothing re-boarded — no PR can open on an empty diff; #$src is untouched." >&2
-    git checkout -q "$start"; git branch -q -D "$work"
+    platter_leave_work "$start" "$work"
     [ "$dry" = 1 ] && [ "$rc" = 0 ] && return 0
     exit "$([ "$rc" != 0 ] && echo "$rc" || echo 1)"
   fi

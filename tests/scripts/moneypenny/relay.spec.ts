@@ -872,6 +872,10 @@ describe("relay — a shipped phrase that is negated or about one slice (#9204)"
     "It didn’t get shipped in #9001.",
     "None of it shipped in #9001.",
     "Nothing has shipped in #9001 yet.",
+    // #9389 (2026-12-13): a bare determiner "no" or "neither" read as a whole-issue ship.
+    "No part of it shipped in #9001.",
+    "No PR has shipped in #9001 yet.",
+    "Neither leg shipped in #9001.",
   ])("relays %j", (body) => {
     const timeline = [closeRow, owner(body)];
 
@@ -890,6 +894,8 @@ describe("relay — a shipped phrase that is negated or about one slice (#9204)"
     ["Not reverted, **shipped in #9001**.", "#9001"],
     ["Nothing left to do: shipped in #9001.", "#9001"],
     ["Not reverted but shipped in #9001.", "#9001"],
+    ["No regressions, shipped in #9001.", "#9001"],
+    ["No, it shipped in #9001.", "#9001"],
     ["**Already shipped:** #9001 merged 2026-11-24.", "#9001"],
   ])("still clears %j, citing the PR the claim names", (body, cite) => {
     const timeline = [closeRow, owner(body)];
