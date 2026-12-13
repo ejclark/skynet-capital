@@ -281,9 +281,13 @@ const SLICE_WORD = /\b(?:slices?|(?:part|phase)\s+\d+)\b/i;
 /** The ways a sliced claim's sentence says it was the last slice: "the final slice", "Slice 3
  *  (final)", "slice 3 of 3", and "slice 2, the remaining 8 files" (the slice IS the rest, #6880).
  *  "Not the final slice" and "the remaining slices" are the opposite, so neither counts. The first
- *  three read "part" and "phase" the same way (#9302: "Phase 3 (final)", "Part 2 of 2"). */
+ *  three read "part" and "phase" the same way (#9302: "Phase 3 (final)", "Part 2 of 2").
+ *  #9388: the bare form stays "final slice" only. "The final part" and "the last phase" are plain
+ *  English ("with the final part still open", "ahead of the final phase"), the same reason
+ *  SLICE_WORD needs a number beside part/phase, and reading them as the last slice cleared a real
+ *  remainder. A close that says only "Phase 3, the final phase" now relays, the cheap direction. */
 const FINAL_SLICE =
-  /(?<!\bnot\s+(?:the\s+)?)\b(?:final|last)\s+(?:slice|part|phase)\b|\b(?:slice|part|phase)\s+\S+\s+\((?:the\s+)?(?:final|last)(?:\s+one)?\)|\b(?:slice|part|phase)\s+(\d+)\s+of\s+\1\b|\bslices?\s+\S+\s+the\s+(?:remaining|rest)\b(?!\s+(?:\w+\s+)?slices?\b)/i;
+  /(?<!\bnot\s+(?:the\s+)?)\b(?:final|last)\s+slice\b|\b(?:slice|part|phase)\s+\S+\s+\((?:the\s+)?(?:final|last)(?:\s+one)?\)|\b(?:slice|part|phase)\s+(\d+)\s+of\s+\1\b|\bslices?\s+\S+\s+the\s+(?:remaining|rest)\b(?!\s+(?:\w+\s+)?slices?\b)/i;
 
 /** A sentence ends at one of these; a line ends at a newline. */
 const SENTENCE_HEAD = /[^.;!?\n]*$/;

@@ -957,4 +957,29 @@ describe("relay — a slice report worded without the word slice (#9302)", () =>
     expect(shippedCloseCites(planIssue(timeline))).toBe("#9001");
     expect(kindFor(timeline)).toBe("relay-clear-built");
   });
+
+  // #9388 (2026-12-13, post-merge audit of #9350). #9302 also let FINAL_SLICE's first form read an
+  // unnumbered "final part" or "last phase", so in a sliced close any sentence using those plain
+  // words was taken for the last slice, and each of these cleared `next-slice` with work left.
+  it.each([
+    "Slice 2 landed in #9001, with the final part still open.",
+    "The last part of slice 1 landed in #9001.",
+    "Slice 1 shipped in #9001, ahead of the final phase.",
+    "Shipped in #9001, the final part of slice 1.",
+  ])("relays a sliced close that only says %j", (body) => {
+    const timeline = [closeRow, owner(body)];
+
+    expect(shippedCloseCites(planIssue(timeline))).toBe(null);
+    expect(kindFor(timeline)).toBe("relay-remainder");
+  });
+
+  it.each(["Slice 3, the final slice, shipped in #9001.", "Phase 2 of 2 shipped in #9001."])(
+    "still clears a sliced close that says %j",
+    (body) => {
+      const timeline = [closeRow, owner(body)];
+
+      expect(shippedCloseCites(planIssue(timeline))).toBe("#9001");
+      expect(kindFor(timeline)).toBe("relay-clear-built");
+    },
+  );
 });
