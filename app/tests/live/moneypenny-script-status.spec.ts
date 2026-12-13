@@ -1,3 +1,5 @@
+import type { EditionDate, EditionStory } from "../../src/live/edition";
+import { chatQuestion, eventQuestion } from "../../src/live/landing-ask";
 import { timing, useMoneypenny } from "../../src/live/moneypenny";
 import { isStatusCheck, routeNote, STATUS_CHECK } from "../../src/live/moneypenny-script";
 import { stubFetch } from "../shell/moneypenny-dock-harness";
@@ -290,6 +292,85 @@ describe("a plain status question beside the filing, in the words a member uses 
     "same as issue 8673: check on the ladder page, the totals are wrong",
     "issue 8673 - update: the chart is blank again",
     "issue 8673: the status bar is blank again",
+  ])("%s → still a new report", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+});
+
+// #9435: #9310 capped the words before the filing at four, counted from the very start of the
+// line. A greeting, an earlier sentence, a follow-up phrase or the row ask box's own `About "…":`
+// prefix each pushed an ordinary status question past the cap, so it opened the filing question
+// and "never mind" filed a new issue titled with the member's question.
+describe("a filing asked after past a greeting, a follow-up phrase or a row's prefix (#9435)", () => {
+  let realFetch: typeof globalThis.fetch;
+  beforeEach(() => {
+    realFetch = globalThis.fetch;
+    timing.typingMs = 0;
+    timing.opsMs = 0;
+    localStorage.clear();
+    useMoneypenny.getState().reset();
+  });
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  const event: EditionDate = {
+    date: "2026-12-02",
+    when: "Dec 2",
+    what: "ADP National Employment Report",
+    status: "confirmed",
+  };
+  const story = {
+    headline: "Chip stocks had their worst day since March 2020.",
+  } as EditionStory;
+  const LINES = [
+    "I wanted to follow up on issue 8673, any update?",
+    "Hi Moneypenny, just following up on my bug report. Any news?",
+    "Good morning! Following up on issue 8673, any update?",
+    "Thanks for the help yesterday. Issue 8673, did it get picked up?",
+    "I wanted to follow up on issue 8673, is it resolved?",
+    "Good morning, I'm following up on issue 8673, any update?",
+    "Hey, I wanted to check in on my bug report, did it get picked up?",
+    eventQuestion(event, "issue 8673, any update?"),
+    chatQuestion(story, "issue 8673, any update?"),
+  ];
+  const FOLLOW_UPS = ["no, I just wanted to know where it stands", "never mind"];
+  it.each(LINES)("%s → a check", (line) => {
+    expect(isStatusCheck(line)).toBe(true);
+    expect(routeNote(line, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+  });
+  it.each(LINES.flatMap((line) => FOLLOW_UPS.map((next): [string, string] => [line, next])))(
+    "%s, then %s → nothing filed through the real store",
+    async (line, next) => {
+      const calls: { url: string; body: unknown }[] = [];
+      stubFetch(
+        {
+          "/api/companion": () => ({ enabled: false }),
+          "/api/feedback": (body) =>
+            body
+              ? { ok: true, url: "https://github.com/x/y/issues/1", number: 1 }
+              : { enabled: true, coachEnabled: false, followupEnabled: false, recent: [] },
+        },
+        calls,
+      );
+      const { send } = useMoneypenny.getState();
+      await send(line);
+      await send(next);
+      const said = useMoneypenny.getState().messages.map((m) => m.text);
+      const posts = calls.filter((c) => c.url === "/api/feedback" && c.body).map((c) => c.body);
+      expect({ sawCheck: said.includes(STATUS_CHECK), posts }).toEqual({
+        sawCheck: true,
+        posts: [],
+      });
+    },
+  );
+
+  // #9310's reports stay reports: a filing far into its own sentence is named on the way to one.
+  it.each([
+    "not sure if this is related to issue 8673, but the fills page is blank. Has this been reported already?",
+    "Hi, the fills page broke right after issue 8673, any update?",
+    "I wanted to say the fills page broke after issue 8673, any update?",
+    eventQuestion(event, "the jobs number on this row is wrong since issue 8673, any update?"),
   ])("%s → still a new report", (note) => {
     expect(isStatusCheck(note)).toBe(false);
   });

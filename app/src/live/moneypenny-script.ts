@@ -586,6 +586,23 @@ const DESCRIBES_IT =
 /** Where a piece of the line ends for the read below: a clause end, a comma or a full stop. */
 const PIECE_END = /[?!;,]+\s*|\.\s+|:\s|[—–]|\s-\s/;
 const words = (s: string): number => s.split(/\s+/).filter((w) => /\w/.test(w)).length;
+/** #9435: what the four words before the filing are counted past. The row ask box's own prefix
+ *  (`landing-ask.ts` → `eventQuestion` / `chatQuestion`: 'About "…" (Dec 2): '), an earlier
+ *  sentence ("Thanks for the help yesterday. Issue 8673, …"), a greeting or her name ("Hi
+ *  Moneypenny,", "Good morning,"), and a follow-up phrase ("I wanted to follow up on", "just
+ *  checking in on"). Each says nothing about the filing, so counted, it pushed a plain status
+ *  question past the cap into a new filing. A filing deep in its own sentence ("the fills page
+ *  broke after issue 8673") is still a new report on its way, as #9310 meant. */
+const ROW_PREFIX = /^about\s+".*?"(?:\s+\([^)]*\))?:\s+/i;
+const SENTENCE_END = /[.!?]+\s+/;
+const GREETING =
+  /^(?:(?:hi|hey|hello|ok|okay|so|also|btw|good\s+(?:morning|afternoon|evening|day)|morning|moneypenny)\b[\s,.!—–-]*)+/i;
+const FOLLOW_UP =
+  /^(?:i(?:'m|\s+am)\s+|i\s+(?:just\s+)?(?:wanted|want|would\s+like|'?d\s+like|was\s+hoping)\s+to\s+)?(?:just\s+)?(?:follow(?:ing)?\s+up|check(?:ing)?(?:\s+(?:in|back))?|circl(?:e|ing)\s+back)\s+(?:on|about|regarding|re|with)\s+/i;
+const leadBefore = (s: string): string =>
+  (s.replace(ROW_PREFIX, "").split(SENTENCE_END).pop() ?? "")
+    .replace(GREETING, "")
+    .replace(FOLLOW_UP, "");
 
 /** #9430: a short tail that only says when or by whom ("yesterday", "I filed last week"), never one
  *  that goes on to a subject of its own ("Bot #2 shows the wrong trade", "issue 8673 is still
@@ -630,7 +647,7 @@ const isLabel = (clause: string | undefined, next: string | undefined): boolean 
  *  answered "nothing new was filed", and its follow-up got the nudge. */
 function asksAfterTheFiling(t: string, filing: RegExp = OWN_FILING): boolean {
   const own = filing.exec(t);
-  if (!own || words(t.slice(0, own.index)) > NEAR_WORDS) return false;
+  if (!own || words(leadBefore(t.slice(0, own.index))) > NEAR_WORDS) return false;
   const rest = t.slice(own.index + own[0].length).replace(/^[\s,.:;—–-]+/, "");
   if (OPENS_WITH_ASK.test(rest)) return true;
   const end = PIECE_END.exec(rest);
