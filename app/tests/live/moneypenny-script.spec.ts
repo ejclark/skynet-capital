@@ -595,6 +595,42 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(true);
   });
 
+  // #9431: #9307's day branch wrote "<day>'s bug was about …" out as a report and stopped there, so
+  // a plain status question beside it, or a numbered issue asked after, opened the filing question
+  // and, with live chat off, the member's next line filed a new issue. "my …" had the same stop.
+  it.each([
+    "yesterday's bug was about the chart freezing, what's the status?",
+    "What's the status? Yesterday's bug was about the chart freezing.",
+    "what's the status of yesterday's issue? yesterday's issue was about the chart freezing",
+    "any update on #8673? yesterday's bug was about the same chart freeze",
+    "this morning's bug was the chart freezing, where is it?",
+    "my bug was about the chart freezing, what's the status?",
+    "any update on #8673? my bug was about the same chart freeze",
+  ])("%s → a check, and the next line files nothing (#9431)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+    const first = routeNote(note, "idle");
+    expect(first).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+    if (first.kind !== "say") throw new Error("unreachable");
+    expect(routeNote("no, I just wanted to know where it stands", first.flow).kind).not.toBe(
+      "file",
+    );
+  });
+
+  it("a check, then the day's filing described with a question, is a check again (#9431)", () => {
+    expect(isStatusCheck("any update on this morning's bug?")).toBe(true);
+    expect(isStatusCheck("this morning's bug was the chart freezing, where is it?")).toBe(true);
+  });
+
+  // The written-out clause itself still never counts: the status word is the report's subject.
+  it.each([
+    "yesterday's bug was the status bar hiding my total",
+    "this morning's issue is the status bar hiding my total, it covers the buy button",
+    "my bug was the progress bar on the ladder, it never fills",
+  ])("%s → still the filing question (#9431)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
   // #9202: the member names the filing verb first ("I filed a bug…"), with a verb the after-noun
   // list lacked ("requested", "raised", "had filed"), or as a wish beside a progress phrase. Each
   // opened the filing question, so with live chat off the next line filed a new issue.
