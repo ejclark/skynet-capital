@@ -112,3 +112,54 @@ describe("a status question about 'the <filing>' (#9309)", () => {
     expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
   });
 });
+
+// #9434: #9310 made the question open what follows the filing, but let only "any" or "what's the"
+// stand in front of a status shape. "Issue 8673: is there any update on it?" got the filing
+// question, and "never mind" filed a new issue titled with the member's question.
+describe("a filing named, then a question that opens with 'is there' or 'can I get' (#9434)", () => {
+  let realFetch: typeof globalThis.fetch;
+  beforeEach(() => {
+    realFetch = globalThis.fetch;
+    timing.typingMs = 0;
+    timing.opsMs = 0;
+    localStorage.clear();
+    useMoneypenny.getState().reset();
+  });
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  const LINES = [
+    "Issue 8673: is there any update on it?",
+    "issue 8673 - can I get an update on it?",
+    "I filed a bug yesterday! Do you know what happened to it?",
+    "my bug report from Monday: is there any news on it?",
+    "I filed a bug yesterday, is anyone working on it?",
+  ];
+  const FOLLOW_UPS = ["no, I just wanted to know where it stands", "never mind"];
+  it.each(LINES.flatMap((line) => FOLLOW_UPS.map((next): [string, string] => [line, next])))(
+    "%s, then %s → a check through the real store, nothing filed",
+    async (line, next) => {
+      const calls: { url: string; body: unknown }[] = [];
+      stubFetch(
+        {
+          "/api/companion": () => ({ enabled: false }),
+          "/api/feedback": (body) =>
+            body
+              ? { ok: true, url: "https://github.com/x/y/issues/1", number: 1 }
+              : { enabled: true, coachEnabled: false, followupEnabled: false, recent: [] },
+        },
+        calls,
+      );
+      const { send } = useMoneypenny.getState();
+      await send(line);
+      await send(next);
+      const said = useMoneypenny.getState().messages.map((m) => m.text);
+      const posts = calls.filter((c) => c.url === "/api/feedback" && c.body).map((c) => c.body);
+      expect({ sawCheck: said.includes(STATUS_CHECK), posts }).toEqual({
+        sawCheck: true,
+        posts: [],
+      });
+    },
+  );
+});
