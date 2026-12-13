@@ -1,0 +1,11 @@
+{
+  "id": "cpi-2027-01-13",
+  "kind": "macro-print",
+  "title": "CPI release (Dec 2026 data) — the first inflation print after the 2026-12-09 rate hike, one day after the 10-Year reopening",
+  "date": "2027-01-13",
+  "status": "estimate",
+  "source": "EST: bls.gov/schedule/2027/01_sched_list.htm (January 2027 calendar, lists the December 2026 CPI and Real Earnings on Wednesday 2027-01-13, 8:30 AM ET; calendar last modified 2026-10-09), reached by web search on 2026-12-13 because the direct fetch of bls.gov/schedule/news_release/cpi.htm returned 403. Filed estimate: a search-reached date, and the event-research lane never self-confirms an event it discovered in-sweep",
+  "impact": "high",
+  "symbols": [],
+  "notes": "Discovered by the treasury-10y-note-2027-01-12 pulse of 2026-12-13. event-scan --on-date=2027-01-13 listed only mts-december-2026-2027-01-13 and treasury-30y-bond-2027-01-13, so no entry carried it. It lands one day after the 01-12 10-Year reopening and the same day as the 30-Year reopening, and the first CPI after the 12-09 25bp hike."
+}
