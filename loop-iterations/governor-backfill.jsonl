@@ -17,4 +17,4 @@
 {"date":"2026-12-11","loop":"governor-backfill","before":38,"after":37,"tokensM":0.88,"usd":null,"changed":"behavioral specs for ticker-directory small-cap slice (src/domain/ticker-directory/small-cap.ts)"}
 {"date":"2026-12-12","loop":"governor-backfill","before":37,"after":36,"tokensM":1.44,"usd":null,"changed":"behavioral specs for src/server/subscribe-live-reads.ts (one untested file covered)"}
 {"date":"2026-12-13","loop":"governor-backfill","before":37,"after":36,"tokensM":0.98,"usd":null,"changed":"behavioral specs for src/companion/companion-help.ts (help desk copy checked against curriculum, ranks, starting line)"}
-{"date":"2026-12-14","loop":"governor-backfill","before":36,"after":35,"tokensM":null,"usd":null,"changed":"behavioral specs for the ETFs ticker-directory slice (src/domain/ticker-directory/etfs.ts)"}
+{"date":"2026-12-14","loop":"governor-backfill","before":36,"after":35,"tokensM":0.95,"usd":null,"changed":"behavioral specs for the ETFs ticker-directory slice (src/domain/ticker-directory/etfs.ts)"}
