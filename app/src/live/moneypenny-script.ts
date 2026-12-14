@@ -514,10 +514,7 @@ const OPENS_WITH_ASK = new RegExp(
   "i",
 );
 /** OPENS_WITH_ASK, or one of ASKS_RIGHT_AFTER's shapes, read straight after the filing. */
-const OPENS_RIGHT_AFTER = new RegExp(
-  `${OPENS_WITH_ASK.source}|^(?:${ASKS_RIGHT_AFTER})`,
-  "i",
-);
+const OPENS_RIGHT_AFTER = new RegExp(`${OPENS_WITH_ASK.source}|^(?:${ASKS_RIGHT_AFTER})`, "i");
 /** #9430: one of the shapes above as a whole clause. After it, only what happens to a filing
  *  ("…been fixed", "…get picked up", "…being looked at"), a word pointing back at it, and "yet",
  *  "already" or "now" may follow, so "has this been reported already" or "is this being counted

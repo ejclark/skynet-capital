@@ -408,7 +408,7 @@ describe("a filing asked after with 'did it get', 'is it live' or 'is it in' (#9
     expect(isStatusCheck(line)).toBe(true);
     expect(routeNote(line, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
   });
-  it.each([LINES[0], LINES[1], LINES[2]])(
+  it.each(LINES.slice(0, 3))(
     "%s, then a follow-up → nothing filed through the real store",
     async (line) => {
       const calls: { url: string; body: unknown }[] = [];
