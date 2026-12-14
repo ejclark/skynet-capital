@@ -198,11 +198,12 @@ export const UPCOMING_PRINTS: readonly EarningsPrint[] = [
     // running (EDGAR Item 2.02), which is 12-16 this year; its Q4 slipped a week (09-23 → 09-30),
     // so the window runs to the Wednesday after. No IR notice yet as of 2026-11-03 (#6773).
     symbol: "MU",
-    date: "2026-12-16",
+    date: "2026-12-17",
     status: "estimate",
     source:
-      "EST: EDGAR Item 2.02 Q1 cadence (2023-12-20, 2024-12-18, 2025-12-17); Nasdaq shows the same day as Zacks' algorithmic guess, not a company date (checked 2026-11-03)",
+      "EST: EDGAR Item 2.02 Q1 cadence (2023-12-20, 2024-12-18, 2025-12-17); Nasdaq shows the same day as Zacks' algorithmic guess, not a company date (checked 2026-11-03) · CAL: Nasdaq calls 2026-12-17 the company's date (checked 2026-12-14) — a move off 2026-12-16, so held as an estimate until an IR read",
     window: { start: "2026-12-14", end: "2026-12-23" },
+    ledgerId: "mu-2026-12-16-print",
   },
   {
     // Q3 2026. NBIS files results on a 6-K, not an 8-K (docs/research/intraday-dip-bounce-2026-10.md).
@@ -277,6 +278,14 @@ export const UPCOMING_PRINTS: readonly EarningsPrint[] = [
     source:
       "EST: auto cadence — 13 weeks after the 2026-12-01 print (confirm-print-dates, 2026-12-07); unconfirmed",
     window: { start: "2027-02-23", end: "2027-03-16" },
+  },
+  {
+    symbol: "AVGO",
+    date: "2027-03-10",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-12-09 print (confirm-print-dates, 2026-12-14); unconfirmed",
+    window: { start: "2027-03-03", end: "2027-03-24" },
   },
 ];
 
