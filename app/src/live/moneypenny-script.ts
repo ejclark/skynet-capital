@@ -510,10 +510,12 @@ const ASK_WHOLE = new RegExp(
 );
 /** The same test on the words after a label (#9396). The status phrase counts there only when it
  *  is the whole question and points at the filing, if at anything ("my bug: status update on it?",
- *  "my bug: status check on my bug report"); followed by anything else it opens the report. */
+ *  "my bug: status check on my bug report"); followed by anything else it opens the report. The
+ *  same question openers as OPENS_WITH_ASK may stand first (#9397): "my bug: is there any update?",
+ *  "my feature request: is anyone working on it?". */
 const OPENS_WITH_ASK_AFTER_LABEL = new RegExp(
   [
-    `^(?:(?:any|what(?:'s|\\s+is)(?:\\s+the)?)\\s+)?(?:${ASKS_ANYWHERE.source})`,
+    `^(?:${ASK_OPENER})?(?:(?:any|an|what(?:'s|\\s+is)(?:\\s+the)?)\\s+)?(?:${ASKS_ANYWHERE.source})`,
     `^${STATUS_PHRASE}(?:\\s+(?:on|of|about|for)\\s+(?:it|that|this|them|#\\d+|(?:my|our|the|this|that)\\s+(?:${WORD}\\s+){0,2}${FILING}(?:\\s+#?\\d+)?))?(?:\\s+(?:yet|now|please))?[\\s.?!]*$`,
   ].join("|"),
   "i",
