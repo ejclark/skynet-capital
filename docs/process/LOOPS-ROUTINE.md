@@ -147,6 +147,7 @@ would have missed a loop.
      n=$(( ${n:-0} + 1 ))
      c=$(git commit-tree -p origin/main -m "chore: claim governed cycle $n" \
        -m "claim $(date -u +%FT%TZ) $$-$RANDOM" 'origin/main^{tree}')
+     git checkout -q --detach
      git push -q origin "$c:refs/heads/refactor/governed-cycle-$n" &&
        echo "claimed refactor/governed-cycle-$n"
      ```
@@ -157,6 +158,10 @@ would have missed a loop.
      between this fetch and this push, git refuses it (the second `-m` is a nonce, so two claims made
      in the same second are never one identical commit that both pushes "succeed" with): the command exits non-zero, prints no
      `claimed` line, and this run keeps `governor skipped (claim refused)` and dispatches nothing.
+     The push runs the repo's pre-push hook, and nothing else in it can refuse a claim (#9432). The
+     claim has `origin/main`'s exact tree, so the hook's verify skips it (`scripts/verify-locked.sh`).
+     The detach leaves HEAD on the same commit and touches no file, so a HEAD left on an earlier
+     step's merged branch does not trip the hook's "origin/<branch> is gone" refusal.
      A cycle whose reps all fail leaves the claim behind with no PR. The guard stops counting it
      after three hours.
    - **Otherwise run one cycle** by `.claude/skills/governor/SKILL.md`, steps 3–5: the roster in

@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "@rstest/core";
@@ -201,5 +201,124 @@ describe("a cycle that has dispatched but pushed nothing yet (#9355)", () => {
     const r = claim(clone, cmd);
     expect(r.status, r.stdout).not.toBe(0);
     expect(r.stdout).not.toContain("claimed");
+  });
+});
+
+// #9432: the claim is a raw `git push`, and a cloud session has husky's pre-push hook installed
+// (session-start runs `npm install` with CI unset, so `prepare` runs husky). The hook used to run a
+// full verify on whatever tree the session had checked out, and refuse when HEAD sat on a branch
+// whose PR had merged. Either refusal printed no `claimed` line, so the step reported a lost race
+// and the day's cycle never ran. The claim's tree is origin/main's, so verify-locked.sh now skips the
+// verify for it, and the claim detaches HEAD in place first, so no merged upstream is in view. These
+// run the doc's claim block through the repo's real hook, with a verify that always fails.
+const HOOK = readFileSync(".husky/pre-push", "utf8");
+const VERIFY_LOCKED = readFileSync("scripts/verify-locked.sh", "utf8");
+
+/** An origin whose main carries the real hook, and a clone with it installed the way husky 9 does. */
+const hooked = () => {
+  const root = mkdtempSync(join(tmpdir(), "loops-claim-hook-"));
+  dirs.push(root);
+  const bare = join(root, "origin.git");
+  const seed = join(root, "seed");
+  git(root, ["init", "-q", "--bare", "-b", "main", bare]);
+  git(root, ["init", "-q", "-b", "main", seed]);
+  mkdirSync(join(seed, ".husky"));
+  mkdirSync(join(seed, "scripts"));
+  writeFileSync(join(seed, ".husky", "pre-push"), HOOK);
+  writeFileSync(join(seed, "scripts", "verify-locked.sh"), VERIFY_LOCKED);
+  git(seed, ["add", "-A"]);
+  git(seed, ["commit", "-q", "-m", "refactor: governed cycle 20 — bury x (#1)"]);
+  git(seed, ["remote", "add", "origin", bare]);
+  git(seed, ["push", "-q", "origin", "main"]);
+  const clone = join(root, "clone");
+  git(root, ["clone", "-q", bare, clone]);
+  // husky 9's .husky/_/pre-push runs `sh -e .husky/pre-push "$@"`; this shim does the same.
+  const hooks = join(root, "hooks");
+  mkdirSync(hooks);
+  writeFileSync(join(hooks, "pre-push"), '#!/bin/sh\nexec sh -e .husky/pre-push "$@"\n', {
+    mode: 0o755,
+  });
+  git(clone, ["config", "core.hooksPath", hooks]);
+  // `npm run verify` always fails here: a 5 s timeout, a missing app/node_modules, any red.
+  const bin = join(root, "bin");
+  mkdirSync(bin);
+  writeFileSync(join(bin, "npm"), "#!/bin/sh\necho 'verify: red' >&2\nexit 1\n", { mode: 0o755 });
+  return { clone, bare, path: `${bin}:${process.env.PATH}` };
+};
+
+const hookedEnv = (path: string) => ({
+  ...hermeticGitEnv(),
+  PATH: path,
+  GIT_AUTHOR_NAME: "t",
+  GIT_AUTHOR_EMAIL: "t@t",
+  GIT_COMMITTER_NAME: "t",
+  GIT_COMMITTER_EMAIL: "t@t",
+});
+
+const hookedClaim = (clone: string, path: string) =>
+  spawnSync("bash", ["-c", claimCommand()], { cwd: clone, encoding: "utf8", env: hookedEnv(path) });
+
+/** Pushes `branch` from the clone with an upstream, then deletes it on origin: its PR merged. */
+const mergedBranch = (clone: string, bare: string, branch: string, path: string) => {
+  git(clone, ["checkout", "-q", "-b", branch]);
+  writeFileSync(join(clone, "change.txt"), "x\n");
+  git(clone, ["add", "-A"]);
+  git(clone, ["commit", "-q", "-m", "feat: x"]);
+  const r = spawnSync("git", ["push", "-q", "--no-verify", "-u", "origin", branch], {
+    cwd: clone,
+    encoding: "utf8",
+    env: hookedEnv(path),
+  });
+  expect(r.status, r.stderr).toBe(0);
+  git(bare, ["branch", "-q", "-D", branch]);
+};
+
+describe("the claim under the repo's pre-push hook (#9432)", () => {
+  it("claims even when the session's own verify would fail", () => {
+    const { clone, bare, path } = hooked();
+    const r = hookedClaim(clone, path);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain("claimed refactor/governed-cycle-21");
+    expect(r.stderr).not.toContain("verify: red");
+    expect(git(bare, ["branch", "--list", "refactor/governed-cycle-21"])).toContain(
+      "governed-cycle-21",
+    );
+  });
+
+  it("claims while HEAD sits on an earlier branch whose PR already merged", () => {
+    const { clone, bare, path } = hooked();
+    mergedBranch(clone, bare, "docs/earlier-step", path);
+    const r = hookedClaim(clone, path);
+    expect(r.status, r.stderr).toBe(0);
+    expect(r.stdout).toContain("claimed refactor/governed-cycle-21");
+  });
+
+  // The two refusals the hook exists for still hold for every push that is not a claim.
+  it("still refuses a push that would re-create HEAD's own merged branch (#1765)", () => {
+    const { clone, bare, path } = hooked();
+    mergedBranch(clone, bare, "docs/earlier-step", path);
+    const r = spawnSync("git", ["push", "-q", "origin", "docs/earlier-step"], {
+      cwd: clone,
+      encoding: "utf8",
+      env: hookedEnv(path),
+    });
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain("origin/docs/earlier-step is gone");
+  });
+
+  it("still runs the full verify on a pushed commit whose tree is not main's", () => {
+    const { clone, path } = hooked();
+    git(clone, ["checkout", "-q", "-b", "feat/new"]);
+    writeFileSync(join(clone, "change.txt"), "x\n");
+    git(clone, ["add", "-A"]);
+    git(clone, ["commit", "-q", "-m", "feat: x"]);
+    const r = spawnSync("git", ["push", "-q", "origin", "feat/new"], {
+      cwd: clone,
+      encoding: "utf8",
+      env: hookedEnv(path),
+    });
+    expect(r.status).not.toBe(0);
+    expect(r.stderr).toContain("verify: red");
+    expect(r.stderr).toContain("pre-push: refused");
   });
 });
