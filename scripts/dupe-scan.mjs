@@ -74,6 +74,12 @@ const SCOPES = {
       // missing (chain replay), and a `T00:00:00Z` ISO string from a date (print-date refresh) —
       // four signatures, four return types, no shared body; a shared one would couple unrelated modules.
       "at",
+      // `iso` is each module's private (unexported) one-line formatter for its own input: a Date to a
+      // `YYYY-MM-DD` day (synthetic option expiries), epoch ms to a full ISO timestamp (paper-check
+      // run stamps), epoch ms or null to an ISO string or null (bots health file), and epoch ms to a
+      // `YYYY-MM-DD` day (edition sectors) — four signatures, four return types, no shared body; a
+      // shared one would couple unrelated modules.
+      "iso",
     ]),
   },
   app: {
