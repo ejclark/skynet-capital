@@ -144,6 +144,10 @@ robust, alpha fragile — is the finding.
   [russell-recon-lockdown-2026-11-30 close-out](events/russell-recon-lockdown-2026-11-30.md). Regular-session IWM volume was **at least 1.279×** the 24.6M median (31.46M from the 5-minute bars; the daily bar was not final), about 1.39× at the usual daily-to-5-minute ratio.
   Do not quote the slot's 0.92× median as a lock-down-day baseline; one draw, confounded by a post-half-day Monday and a VIX retrace from 35.89, so it does not show the step is Russell either.
 
+- **"The first December Russell lock-down-to-implementation window leans positive for small caps: IWM minus SPY total return from the 2026-11-30 close to the 2026-12-11 close prints positive (FT-russell-recon-lockdown-2026-11-30-2)"** — added 2026-12-14 from the
+  [russell-recon-lockdown-2026-11-30 forward-test score](events/russell-recon-lockdown-2026-11-30.md#outcome). IWM **−3.783%**, SPY **−3.770%**, spread **−0.013%** (273.60 → 263.25 against 732.92 → 705.29), so the geometry-matched 12-of-18 seasonal missed.
+  Do not quote the calendar baseline's +1.54% median as a lock-down-window lean, and do not read 1.3 basis points as evidence for a lock-down-window effect either; the window was a shared drawdown (VIX 18.46 → 26.23 on 12-03 → 12-10) and the sign has no size.
+
 - **"The day-after-Thanksgiving half session does not deliver the ordinary Friday implied-vol crush: VIX closes 2026-11-27 at or above its 11-25 close minus 0.27 (FT-thanksgiving-half-day-2026-11-27-1)"** — added 2026-11-30 from the
   [thanksgiving-half-day-2026-11-27 close-out](events/thanksgiving-half-day-2026-11-27.md). VIX closed **23.81** against **28.29** on 11-25 (−4.48), confirmed against Cboe's own VIX history file, with SPY +1.62% over the two sessions.
   Do not quote the 54.5% VIX-up rate as a half-day seasonal to lean on; it is one dated observation per year, now 18 of 34 (52.9%), with no mechanism found, and this instance followed a 35.89 spike (11-20) that was already unwinding.
