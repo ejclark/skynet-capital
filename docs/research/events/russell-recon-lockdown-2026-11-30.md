@@ -377,3 +377,13 @@ close below is the 16:00 ET print and the volume is a floor.
 
 **Last assessed:** 2026-12-01
 <!-- probe-ref: {"symbols":{},"vix":21.96,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0,"blocked":[]} -->
+
+### Forward-test score, 2026-12-14 (`forward-test-due`)
+
+`FT-…-2026-11-30-2` scored **kill** from re-fetched Yahoo daily bars: IWM 273.60 → 263.25 (−3.783%), SPY
+732.92 → 705.29 (−3.770%), **IWM−SPY −0.013%**, so the registered POSITIVE prediction failed and its kill switch
+fired. The margin is 1.3 basis points, a sign with no size, so the registered asymmetry (a negative print as stronger
+evidence for a lock-down-window effect) is not earned; the window was a shared drawdown (VIX 18.46 on 12-03 →
+26.23 on 12-10 → 23.25 on 12-11). No dividend dates inside the window. The assessment is not re-opened, `## Outcome`'s
+verdict above stands, and the stance (stand aside) is unchanged. The kill is on the
+[sweep doc's kill list](../multi-symbol-sweep.md). The sibling's `FT-…-2027-06-07-2` is not scored here.
