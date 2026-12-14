@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The lame-duck December cliff after a midterm that changes control is a lapse, not a repeat of September: federal funding lapses on 2026-12-12 (legacy FT-48)"** — added 2026-12-14 from the
+  [cr-expiry-2026-12-11 close-out](events/cr-expiry-2026-12-11.md). Democrats won both chambers on 11-03, the configuration that matched 2018-19, and the pattern still did not fire: the Senate cleared the House's clean 344-74 stopgap 82-14 on 12-11 and Trump signed it on 12-12, funding most agencies through 2027-03-19; OPM read Open for Mon 12-14.
+  Do not carry "a handover lame duck defers to the new Congress" forward as a base case on n=1; the Iran-war fight was deferred to the 03-19 expiry, not settled, so it retires the December call as registered and says nothing about March.
+
 - **"The pre-FOMC Tokyo bar opens quieter than the post-FOMC one: the 12-08 Nikkei |opening gap| lands below the 12-10 one (FT-japan-balance-of-payments-2026-12-08-2)"** — added 2026-12-11 from the
   [japan-balance-of-payments-2026-12-08 close-out](events/japan-balance-of-payments-2026-12-08.md). 12-08 opened **−0.910%** (59,080.78 vs 59,623.36) against **+0.619%** on 12-10 (59,722.32 vs 59,354.99), a miss on a 0.582 base rate, one observation, with Japan's Q3 GDP revision (−0.8% annualized) landing the same minute as the print. Do not carry "D−1 is the quiet Tokyo cell" forward as a pre-committed call on a day a same-minute Japan release is stacked on it; this retires the pair ordering as registered and says nothing about the 0.78× D−1 base rate.
 
