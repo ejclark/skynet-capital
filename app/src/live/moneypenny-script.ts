@@ -441,6 +441,19 @@ const WRITES_FILING = new RegExp(
   ].join("|"),
   "i",
 );
+/** #9399: the shapes of WRITES_FILING that write a new report out, as a label does: "my bug is
+ *  that …", "my feedback is the …", "my idea is to …", "my wish list: …", "my wish is to …". The
+ *  words after them are the report, so #9304's rule holds: a question counts only where it opens
+ *  them ("my wish list: any update on it?") or stands before the filing ("any update on #8673? my
+ *  bug is the same chart freeze"). "my <filing> was about …", "is a week old" and "is about …"
+ *  name a filing already sent and stay with the read below. */
+const WRITES_NEW = new RegExp(
+  [
+    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}${FILING}\\s+is\\s+(?:that|the|how|when|with|to|for)\\b`,
+    `\\b(?:my|our)\\s+(?:${WORD}\\s+){0,2}wish(?:es)?\\s+(?:list\\s*[:—–]|for\\s+[^:?]{1,40}:|(?:is|would\\s+be|will\\s+be)\\s+(?:to|that|the|a|an|for|how|when|with|about)\\b)`,
+  ].join("|"),
+  "i",
+);
 /** The same line asking how that filing is coming along (#9252): "my bug report: any update on
  *  it?", "my feature request — has it been built yet?", "my issue was about X, is it fixed?". A
  *  label or "my <filing> was about …" then names the filing being asked after, not a report being
@@ -543,7 +556,19 @@ export function isStatusCheck(text: string): boolean {
       PLAIN_STATUS_ASK.test(rest)
     );
   }
-  if (WRITES_FILING.test(start)) return ASKS_AFTER_IT.test(t) || asksBesideWritten(t);
+  if (WRITES_FILING.test(start)) {
+    // A report written out: only a question before it, or one opening its words, asks (#9399).
+    const writes = WRITES_NEW.exec(t);
+    if (!writes) return ASKS_AFTER_IT.test(t) || asksBesideWritten(t);
+    const before = t.slice(0, writes.index);
+    const rest = t.slice(writes.index + writes[0].length).trimStart();
+    return (
+      ASKS_AFTER_IT.test(before) ||
+      asksBesideWritten(before) ||
+      OPENS_WITH_ASK_AFTER_LABEL.test(rest) ||
+      PLAIN_STATUS_ASK.test(rest)
+    );
+  }
   // The status phrase and the member's filing in one clause (#9203), never anywhere in the line.
   const clauses = t.split(CLAUSE_END);
   if (clauses.some((c) => STATUS_WORDS.test(c) && OWN_FILING.test(c))) return true;
