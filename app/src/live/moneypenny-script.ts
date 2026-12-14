@@ -461,6 +461,34 @@ const WRITES_NEW = new RegExp(
  *  picked up?" holds none), and a bare "any update?" elsewhere stays #9065's. Each shape points at the filing ("it", "my
  *  issue", a status word as the label's own head), so a report that describes a screen with
  *  "update" or "is it" in it ("the update on the chart is slow", "is it just me?") stays a report. */
+/** What happens to a filing, in the app's own words too: "filed as issue #N" (filedLine) and
+ *  "Closed, not built" (feedback-recent.tsx). Never "filled": that is an order. */
+const DONE_TO_IT =
+  "(?:filed|logged|received|fixed|built|done|shipped|resolved|merged|closed|released|deployed|addressed|handled|reviewed|triaged|seen|read|picked|taken|looked|worked)";
+/** Where a filing goes on its way to members (#9398): "is it in the app yet?", "is it in the next
+ *  release?". Never any place: "is it in UTC?" asks about a screen. */
+const FILING_PLACE =
+  "(?:progress|the\\s+(?:works|queue|app|(?:(?:next|latest|new)\\s+)?(?:build|release|update|version)))";
+/** #9398: shapes ASKS_ANYWHERE leaves out because, read anywhere in a written-out report, they
+ *  match its own words. These two count where the question opens what follows the filing
+ *  (OPENS_WITH_ASK) or is a whole piece beside it (ASK_WHOLE): "I sent feedback last week, did it
+ *  get filed?", "I filed a bug, did you get it?", "My bug is a week old, did you get to it?". */
+const DID_GET = "\\bdid\\s+(?:it|they|you|anyone|someone)\\s+get\\s+";
+const GOT_DONE =
+  "(?:filed|logged|received|fixed|built|done|shipped|resolved|merged|released|deployed|addressed|handled|reviewed|triaged|seen|read|picked|looked|worked)";
+const ASKS_WHEN_OPENING = [
+  `${DID_GET}${GOT_DONE}\\b`,
+  "\\bdid\\s+(?:you|anyone|someone)\\s+get\\s+(?:to\\s+)?(?:it|that|this|them)\\b",
+].join("|");
+/** #9398: these also say something about a position, an order or a screen ("my position vanished,
+ *  did it get closed?", "my idea is a dark mode, is it in the app already?", "the price feed froze,
+ *  is it live now?"), so they ask after a filing only straight after the filing named ("issue 8673:
+ *  did it get closed?", "I requested a feature, is it in the app yet?"), read by asksAfterTheFiling
+ *  alone. */
+const ASKS_RIGHT_AFTER = [
+  `${DID_GET}(?:closed|taken)\\b`,
+  `\\b(?:is|are|was|were)\\s+(?:it|they|this|that)\\s+(?:in\\s+${FILING_PLACE}\\b|live\\s*(?:(?:yet|now)\\s*)?(?:[?.!]|$))`,
+].join("|");
 const ASKS_ANYWHERE = new RegExp(
   [
     `\\b(?:update|news|word|progress)\\s+(?:on|about|with)\\s+(?:it|that|this|them|(?:my|our|the|this|that)\\s+(?:${WORD}\\s+){0,2}${FILING})\\b`,
@@ -495,15 +523,15 @@ const ASKS_AFTER_IT = new RegExp(`${ASKS_ANYWHERE.source}|^${STATUS_PHRASE}\\b`,
 const ASK_OPENER =
   "(?:(?:is|are)\\s+there|(?:can|could|may)\\s+(?:i|we)\\s+(?:get|have)|do(?:es)?\\s+(?:you|anyone|someone)\\s+know|(?:is|are)(?=\\s+(?:anyone|someone|you)\\b))\\s+";
 const OPENS_WITH_ASK = new RegExp(
-  `^(?:${ASK_OPENER})?(?:(?:any|an|what(?:'s|\\s+is)(?:\\s+the)?)\\s+)?(?:${ASKS_AFTER_IT.source})`,
+  `^(?:${ASK_OPENER})?(?:(?:any|an|what(?:'s|\\s+is)(?:\\s+the)?)\\s+)?(?:${ASKS_AFTER_IT.source}|${ASKS_WHEN_OPENING})`,
   "i",
 );
+/** OPENS_WITH_ASK, or one of ASKS_RIGHT_AFTER's shapes, read straight after the filing. */
+const OPENS_RIGHT_AFTER = new RegExp(`${OPENS_WITH_ASK.source}|^(?:${ASKS_RIGHT_AFTER})`, "i");
 /** #9430: one of the shapes above as a whole clause. After it, only what happens to a filing
  *  ("…been fixed", "…get picked up", "…being looked at"), a word pointing back at it, and "yet",
  *  "already" or "now" may follow, so "has this been reported already" or "is this being counted
- *  twice" asks about something else and stays a report. */
-const DONE_TO_IT =
-  "(?:fixed|built|done|shipped|resolved|merged|closed|released|deployed|addressed|handled|reviewed|triaged|seen|read|picked|taken|looked|worked)";
+ *  twice" asks about something else and stays a report. DONE_TO_IT sits above ASKS_ANYWHERE. */
 const ASK_WHOLE = new RegExp(
   `(?:${OPENS_WITH_ASK.source})(?:\\s+${DONE_TO_IT})?(?:\\s+(?:up|on|at|into|to|with|about))?(?:\\s+(?:it|that|this|them))?(?:\\s+(?:yet|already|now|please|so\\s+far))*[\\s.?!]*$`,
   "i",
@@ -676,12 +704,15 @@ function asksAfterTheFiling(t: string, filing: RegExp = OWN_FILING): boolean {
   const own = filing.exec(t);
   if (!own || words(leadBefore(t.slice(0, own.index))) > NEAR_WORDS) return false;
   const rest = t.slice(own.index + own[0].length).replace(/^[\s,.:;—–-]+/, "");
-  if (OPENS_WITH_ASK.test(rest)) return true;
+  if (OPENS_RIGHT_AFTER.test(rest)) return true;
   const end = PIECE_END.exec(rest);
   if (!end) return false;
   const tail = rest.slice(0, end.index);
   const after = rest.slice(end.index + end[0].length).trimStart();
-  if (words(tail) <= NEAR_WORDS) return OPENS_WITH_ASK.test(after);
+  // ASKS_RIGHT_AFTER past a tail with a subject of its own ("…, my order vanished, did it get
+  // taken?") is that subject's (#9398); past "yesterday" or "last week" it is the filing's.
+  if (words(tail) <= NEAR_WORDS)
+    return (SHORT_TAIL_STOP.test(tail) ? OPENS_WITH_ASK : OPENS_RIGHT_AFTER).test(after);
   return words(tail) <= DESCRIBED_WORDS && DESCRIBES_IT.test(tail) && PLAIN_STATUS_ASK.test(after);
 }
 
