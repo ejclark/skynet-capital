@@ -166,6 +166,69 @@ describe("a filing named, then a question that opens with 'is there' or 'can I g
   );
 });
 
+// #9397: #9445 gave OPENS_WITH_ASK its question openers, but the read on the words after a label
+// ("my bug: …") is its own regex and kept only "any" / "what's the". "my feature request: is anyone
+// working on it?" got the filing question, and "never mind" filed an issue titled with it.
+describe("a filing label, then a question that opens with 'is', 'are' or 'can' (#9397)", () => {
+  let realFetch: typeof globalThis.fetch;
+  beforeEach(() => {
+    realFetch = globalThis.fetch;
+    timing.typingMs = 0;
+    timing.opsMs = 0;
+    localStorage.clear();
+    useMoneypenny.getState().reset();
+  });
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  const LINES = [
+    "my feature request: is anyone working on it?",
+    "my bug: are you looking into it?",
+    "my bug report: is there any update on it?",
+    "my bug: is there any update?",
+    "my bug report: can I get an update on it?",
+  ];
+  it.each(LINES)("%s → a check, not the filing question", (line) => {
+    expect(isStatusCheck(line)).toBe(true);
+    expect(routeNote(line, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+  });
+
+  const FOLLOW_UPS = ["no, I just wanted to know where it stands", "never mind"];
+  it.each(FOLLOW_UPS)(
+    "my feature request: is anyone working on it?, then %s → nothing filed",
+    async (next) => {
+      const calls: { url: string; body: unknown }[] = [];
+      stubFetch(
+        {
+          "/api/companion": () => ({ enabled: false }),
+          "/api/feedback": (body) =>
+            body
+              ? { ok: true, url: "https://github.com/x/y/issues/1", number: 1 }
+              : { enabled: true, coachEnabled: false, followupEnabled: false, recent: [] },
+        },
+        calls,
+      );
+      const { send } = useMoneypenny.getState();
+      await send("my feature request: is anyone working on it?");
+      await send(next);
+      const posts = calls.filter((c) => c.url === "/api/feedback" && c.body).map((c) => c.body);
+      expect(posts).toEqual([]);
+    },
+  );
+
+  // The openers stay a short list: a report after a label that merely starts with "is" or "can"
+  // is still the report.
+  it.each([
+    "my bug: is it just me or is the chart blank?",
+    "my feature request: can I get a dark mode toggle on the chart?",
+    "my bug: is there a way to undo a closed position?",
+    "my feedback: are the greeks updated live?",
+  ])("%s → still a filing", (line) => {
+    expect(isStatusCheck(line)).toBe(false);
+  });
+});
+
 // #9429: #9381 gave the clause beside a filing a short closed list of whole-clause questions, so
 // plain status questions the parent of #9265 answered there ("where's it at", "what happened",
 // "can you check on it", "what's the current status", a name in the clause) still opened the
