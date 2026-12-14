@@ -31,7 +31,7 @@ import { join } from "node:path";
 import { resultUsage, sealedArgs, userMessage } from "./sealed.mjs";
 
 /** The role name every Moneypenny call is recorded and stubbed under. */
-export const ROLE = "moneypenny";
+const ROLE = "moneypenny";
 
 /** The one section the world adds to production's system prompt: how a lookup travels. */
 export const TRANSPORT_NOTE = [
@@ -45,7 +45,7 @@ export const TRANSPORT_NOTE = [
 const sha256 = (text) => createHash("sha256").update(text).digest("hex");
 
 /** A Messages `system` (a string, or text blocks) as one prompt. */
-export function systemText(system) {
+function systemText(system) {
   if (typeof system === "string") return system;
   return (Array.isArray(system) ? system : [])
     .filter((b) => b?.type === "text" && typeof b.text === "string")
@@ -54,7 +54,7 @@ export function systemText(system) {
 }
 
 /** The tools as the prompt states them: name, what it does, its input schema. */
-export function toolSection(tools) {
+function toolSection(tools) {
   if (!Array.isArray(tools) || tools.length === 0) return "";
   const lines = tools.map(
     (t) =>
@@ -64,7 +64,7 @@ export function toolSection(tools) {
 }
 
 /** Whether this request may call a tool: tools offered, and `tool_choice` not "none". */
-export const mayCallTools = (request) =>
+const mayCallTools = (request) =>
   Array.isArray(request.tools) && request.tools.length > 0 && request.tool_choice?.type !== "none";
 
 /**

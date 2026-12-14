@@ -2,7 +2,6 @@
 
 import type { Call, UserMessage } from "./sealed.mjs";
 
-export const ROLE: string;
 export const TRANSPORT_NOTE: string;
 
 export interface MessagesRequest {
@@ -26,9 +25,6 @@ export interface ReplyBody {
   stop_reason: "tool_use" | "end_turn";
 }
 
-export function systemText(system: MessagesRequest["system"]): string;
-export function toolSection(tools: MessagesRequest["tools"]): string;
-export function mayCallTools(request: MessagesRequest): boolean;
 export function answerSchema(request: MessagesRequest): Record<string, unknown>;
 export function transcriptText(messages: unknown[] | undefined): string;
 export function sealedParts(request: MessagesRequest): {
