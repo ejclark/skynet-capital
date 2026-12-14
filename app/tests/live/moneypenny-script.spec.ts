@@ -853,6 +853,35 @@ describe("a status check is not a filing", () => {
     expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
   });
 
+  // #9399: #9304's rule covered a label only. "my <filing> is that/the …" and the wish shapes
+  // ("my wish list: …") write the report out just as a label does, so the shapes read anywhere
+  // matched its own words again, and with live chat off nothing was filed. The prefixed labels
+  // (her name, the row asks' own prefix) were closed by #9449 and stay here as regression rows.
+  it.each([
+    "my bug is that my AAPL position is gone, what happened to it?",
+    "my bug is the news tab doesn't show any news",
+    "my feedback is that the update on this chart is slow",
+    "my wish list: 1. news on this ticker 2. dark mode",
+    "About my AAPL position: my bug is that my AAPL position is gone, what happened to it?",
+    "Moneypenny, my bug: the news tab doesn't show any news",
+    'About "ADP National Employment Report" (Dec 2): my bug: the news tab doesn\'t show any news',
+    "About my AAPL position: my bug: my AAPL position is gone, what happened to it?",
+    "well, my bug: the news tab doesn't show any news",
+  ])("%s → a new report, into the filing question (#9399)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  // …while a written-out filing asked after first, or a wish list asked after at once, is a check.
+  it.each([
+    "my wish list: any update on it?",
+    "any update on #8673? my bug is the same chart freeze",
+    "my issue was about the order form, what happened to it?",
+    "My bug is a week old, any update on it?",
+  ])("%s → still a check (#9399)", (note) => {
+    expect(isStatusCheck(note)).toBe(true);
+  });
+
   // …while a label followed straight away by the question is still a check.
   it.each([
     "my bug report: is it live yet?",
