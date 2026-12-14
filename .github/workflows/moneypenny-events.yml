@@ -214,6 +214,11 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0   # scans read history (quiet-day math, ledger checks)
+          # The screen push below names the App token in its remote URL; a persisted GITHUB_TOKEN
+          # header would beat it (it pushed as github-actions[bot] only because this file grants
+          # contents: write). The one other git call, `git fetch origin main`, reads a public repo.
+          # The guard holding every pushing job to this: tests/arch/workflows.spec.ts (#4479).
+          persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:

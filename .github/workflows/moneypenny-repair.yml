@@ -59,10 +59,10 @@ on:
   workflow_run:
     workflows:
       ["Moneypenny Events (event-research automation)", "Pipeline", "Autonomy ops", "Fly logs",
-       "Companion eval",
+       "Companion eval", "Earnings calendar refresh",
        ".github/workflows/moneypenny-events.yml", ".github/workflows/pipeline.yml",
        ".github/workflows/autonomy-ops.yml", ".github/workflows/fly-logs.yml",
-       ".github/workflows/companion-eval.yml"]
+       ".github/workflows/companion-eval.yml", ".github/workflows/print-dates.yml"]
     types: [completed]
   # #909's conflict-repair entry point. `pr_number` alone, never a fixture-style event payload — a
   # `workflow_dispatch` call carries no `workflow_run` object at all, so the `triage` job below is
