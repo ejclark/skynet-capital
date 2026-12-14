@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The December 2026 stopgap is signed on or before its 12-11 expiry, and a lame-duck lapse is the live risk (FT-cr-expiry-2026-12-11-1, legacy FT-48)"** — added 2026-12-14 from the
+  [cr-expiry-2026-12-11 close-out](events/cr-expiry-2026-12-11.md). The Senate passed the House stopgap 82-14 late 12-11 and the President signed H.R. 1520 on **Saturday 12-12**, so the "on or before 12-11" test fails on its letter, while no agency lapse or shutdown order was reported and the lame-duck-deferral pattern did not fire.
+  Do not carry "Congress signs before the clock" forward as a date-keyed call: a cliff can be met by a weekend signing, and one lame-duck observation (n=1) neither confirms nor retires the 2018 pattern.
+
 - **"The pre-FOMC Tokyo bar opens quieter than the post-FOMC one: the 12-08 Nikkei |opening gap| lands below the 12-10 one (FT-japan-balance-of-payments-2026-12-08-2)"** — added 2026-12-11 from the
   [japan-balance-of-payments-2026-12-08 close-out](events/japan-balance-of-payments-2026-12-08.md). 12-08 opened **−0.910%** (59,080.78 vs 59,623.36) against **+0.619%** on 12-10 (59,722.32 vs 59,354.99), a miss on a 0.582 base rate, one observation, with Japan's Q3 GDP revision (−0.8% annualized) landing the same minute as the print. Do not carry "D−1 is the quiet Tokyo cell" forward as a pre-committed call on a day a same-minute Japan release is stacked on it; this retires the pair ordering as registered and says nothing about the 0.78× D−1 base rate.
 
