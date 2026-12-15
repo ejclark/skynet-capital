@@ -24,6 +24,7 @@ import { Route as ResearchRouteImport } from './routes/research'
 import { Route as SavedPositionsRouteImport } from './routes/saved-positions'
 import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as TradeRouteImport } from './routes/trade'
+import { Route as WeekRouteImport } from './routes/week'
 import { Route as LearnTradingRouteImport } from './routes/learn_.trading'
 import { Route as UIdRouteImport } from './routes/u.$id'
 import { Route as UIdIndexRouteImport } from './routes/u.$id.index'
@@ -109,6 +110,11 @@ const TradeRoute = TradeRouteImport.update({
   path: '/trade',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WeekRoute = WeekRouteImport.update({
+  id: '/week',
+  path: '/week',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const LearnTradingRoute = LearnTradingRouteImport.update({
   id: '/learn_/trading',
   path: '/learn/trading',
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/saved-positions': typeof SavedPositionsRoute
   '/settings': typeof SettingsRoute
   '/trade': typeof TradeRoute
+  '/week': typeof WeekRoute
   '/learn/trading': typeof LearnTradingRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/u/$id/activity': typeof UIdActivityRoute
@@ -197,6 +204,7 @@ export interface FileRoutesByTo {
   '/saved-positions': typeof SavedPositionsRoute
   '/settings': typeof SettingsRoute
   '/trade': typeof TradeRoute
+  '/week': typeof WeekRoute
   '/learn/trading': typeof LearnTradingRoute
   '/u/$id/activity': typeof UIdActivityRoute
   '/u/$id/decisions': typeof UIdDecisionsRoute
@@ -223,6 +231,7 @@ export interface FileRoutesById {
   '/saved-positions': typeof SavedPositionsRoute
   '/settings': typeof SettingsRoute
   '/trade': typeof TradeRoute
+  '/week': typeof WeekRoute
   '/learn_/trading': typeof LearnTradingRoute
   '/u/$id': typeof UIdRouteWithChildren
   '/u/$id/activity': typeof UIdActivityRoute
@@ -251,6 +260,7 @@ export interface FileRouteTypes {
     | '/saved-positions'
     | '/settings'
     | '/trade'
+    | '/week'
     | '/learn/trading'
     | '/u/$id'
     | '/u/$id/activity'
@@ -277,6 +287,7 @@ export interface FileRouteTypes {
     | '/saved-positions'
     | '/settings'
     | '/trade'
+    | '/week'
     | '/learn/trading'
     | '/u/$id/activity'
     | '/u/$id/decisions'
@@ -302,6 +313,7 @@ export interface FileRouteTypes {
     | '/saved-positions'
     | '/settings'
     | '/trade'
+    | '/week'
     | '/learn_/trading'
     | '/u/$id'
     | '/u/$id/activity'
@@ -329,6 +341,7 @@ export interface RootRouteChildren {
   SavedPositionsRoute: typeof SavedPositionsRoute
   SettingsRoute: typeof SettingsRoute
   TradeRoute: typeof TradeRoute
+  WeekRoute: typeof WeekRoute
   LearnTradingRoute: typeof LearnTradingRoute
   UIdRoute: typeof UIdRouteWithChildren
 }
@@ -440,6 +453,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof TradeRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/week': {
+      id: '/week'
+      path: '/week'
+      fullPath: '/week'
+      preLoaderRoute: typeof WeekRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/learn_/trading': {
       id: '/learn_/trading'
       path: '/learn/trading'
@@ -544,6 +564,7 @@ const rootRouteChildren: RootRouteChildren = {
   SavedPositionsRoute: SavedPositionsRoute,
   SettingsRoute: SettingsRoute,
   TradeRoute: TradeRoute,
+  WeekRoute: WeekRoute,
   LearnTradingRoute: LearnTradingRoute,
   UIdRoute: UIdRouteWithChildren,
 }

@@ -63,6 +63,7 @@ import { serveTargetSplitApi } from "./target-split-api-routes.js";
 import { serveTradeApi } from "./trade-api-routes.js";
 import { serveTradeOrdersApi } from "./trade-orders-routes.js";
 import { serveWatchlistApi } from "./watchlist-route.js";
+import { serveWeekPlanApi } from "./week-plan-api-routes.js";
 
 export type { DashboardServerConfig };
 
@@ -259,6 +260,7 @@ async function serveWriteApis(
   if (await serveJournalApi(req, res, path, config, session)) return true;
   if (await serveCompanionApi(req, res, path, config, session)) return true;
   if (await serveAdminApi(req, res, path, config, session)) return true;
+  if (await serveWeekPlanApi(req, res, path, config, session)) return true;
   if (await serveClientErrorApi(req, res, path, session, config.logLine)) return true;
   if (await serveAlpacaConnect(req, res, path, config, session)) return true;
   if (await servePracticePuzzle(res, path, config)) return true;

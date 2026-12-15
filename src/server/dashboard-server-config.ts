@@ -79,6 +79,7 @@ import type { SubscriptionStore } from "./subscription-store.js";
 import type { TakenQuestStore } from "./taken-quest-store.js";
 import type { TargetSplitStore } from "./target-split-store.js";
 import type { SubmitDeskTrade } from "./trade-service.js";
+import type { WeekPlanService } from "./week-plan.js";
 import type { WireRouteDeps } from "./wire-routes.js";
 
 /**
@@ -382,6 +383,9 @@ export interface DashboardServerConfig extends FeedbackRouteDeps, WireRouteDeps 
   /** What waits on the owner's decision or merge (`owner-queue.ts`); read into Moneypenny's turn
    *  only when `isOwnerEmail` passes for the session. Omit when the feedback token is unset. */
   readonly readOwnerQueue?: ReadOwnerQueue;
+  /** The owner's weekly planning page (`week-plan.ts`, /app/week): the committed proposal, and
+   *  with the feedback token its lock-in record and label writes. Owner-only at the route. */
+  readonly weekPlan?: WeekPlanService;
   /**
    * Every host-configured (env-roster) participant id, for the same picker. An owner's OWN
    * account is a roster row too — without this, an owner whose `SKYNET_HUMAN_<ID>_EMAIL` was

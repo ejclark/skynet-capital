@@ -74,6 +74,7 @@ import { PartySeats } from "../server/party-seats.js";
 import { recordPasses } from "../server/play-milestone-sync.js";
 import { publicOriginFrom } from "../server/public-url.js";
 import { resolvePort } from "../server/resolve-port.js";
+import { weekPlanWiring } from "../server/week-plan.js";
 import { exitAtEntrySetting } from "../trading/exit-at-entry-flag.js";
 import { setupAccess } from "./dashboard-access.js";
 import { buildAccountAdmin } from "./dashboard-account-admin.js";
@@ -535,6 +536,7 @@ async function main(): Promise<void> {
           // behind `isOwnerEmail` in companion-routes.ts, so it rides the same OAuth-only branch.
           // Two read-only GETs on the feedback lane's token; inert without it.
           ...ownerQueueWiring(process.env),
+          ...weekPlanWiring(process.env),
           rosterIds: () => new Set(envRoster.map((p) => p.id)),
         }
       : {}),
