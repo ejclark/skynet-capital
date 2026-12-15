@@ -237,11 +237,17 @@ select(.head.repo.full_name == "ejclark/skynet-capital" and .title == "docs(news
    details, raw logs or local paths. Before shipping, `grep -nE
    'claude\.ai/|/Users/|/home/|/root/|/private/|/tmp/' docs/newsletters/<closed>.md` must print
    nothing. On a hit, print that value as `unknown` or drop the line, then run the grep again.
-7. **Ship** via `/ship` (`docs(newsletter): <closed>`). It is docs-only, so it auto-merges on green.
-8. **Post** the edition's text as one comment on #7024 (`npm run issues -- update 7024
+7. **Propose the coming week** (#8677; Eric, 2026-12-15: a weekly page that "walks me though next
+   week's work plan"). After step 2, run `node scripts/week-plan.mjs`: it writes
+   `docs/week-plans/<next reset>.json` from `rank.mjs`'s own order, the card stack /app/week walks
+   him through. Write the edition first, so the page's "last week" reads this edition's headline.
+   Commit the JSON in the same PR as the edition. A failed read is reported in the run's last line,
+   never a hand-written plan.
+8. **Ship** via `/ship` (`docs(newsletter): <closed>`). It is docs-only, so it auto-merges on green.
+9. **Post** the edition's text as one comment on #7024 (`npm run issues -- update 7024
    --comment-file <f>`), linking the PR. The archive file is on main once the PR merges.
-9. **Notify.** End the run with one line: the edition's top line, how many asks it holds for
-   Eric, and the comment's link. The routine's push notification carries that line to his phone.
+10. **Notify.** End the run with one line: the edition's top line, how many asks it holds for
+   Eric, and the link to plan the week (the app's `/app/week`), which goes live once the PR deploys. The routine's push notification carries that line to his phone.
    A comment posted under his own account sends him no GitHub notification, so the push is what
    reaches him.
 
