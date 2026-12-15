@@ -73,7 +73,7 @@ export interface WeekLock {
   readonly quietUntil: string | null;
 }
 
-export interface WeekRecord extends WeekLock {
+interface WeekRecord extends WeekLock {
   readonly lockedAt: string;
   readonly url: string;
 }
@@ -89,7 +89,7 @@ export interface WeekMove {
   readonly held?: string;
 }
 
-export type LockResult =
+type LockResult =
   | { readonly ok: true; readonly record: WeekRecord; readonly moves: readonly WeekMove[] }
   | { readonly ok: false; readonly error: string };
 
@@ -245,7 +245,7 @@ export function recordBody(plan: WeekPlan, lock: WeekLock, moves: readonly WeekM
 }
 
 /** The newest proposal in `dir` (files named by their week's date sort by name). */
-export function readLatestPlan(dir: string): WeekPlan | undefined {
+function readLatestPlan(dir: string): WeekPlan | undefined {
   if (!existsSync(dir)) return undefined;
   const [name] = readdirSync(dir)
     .filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f))
@@ -380,7 +380,7 @@ export function createWeekPlanGithub(
 
 /** The record issue: #9512, unlabelled on purpose. Never a `plan` issue: an owner-login comment
  *  there that reads as "ready" starts the plan lane. */
-export const DEFAULT_RECORD_ISSUE = 9512;
+const DEFAULT_RECORD_ISSUE = 9512;
 
 /** Boot wiring: the plan reader always (files ship in the image), GitHub only with the token. */
 export function weekPlanWiring(
