@@ -99,12 +99,29 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
       messages: s.messages,
       introDone: s.introDone,
       flow: s.flow,
+      flowIn: s.flowIn,
       note: s.note,
       coach: s.coach,
       kind: s.kind,
       threads: s.threads,
     });
   };
+  /** A scripted beat (the setup offer, the filing question) waits in the conversation that started
+   *  it, and only that one answers or ends it (#9525: a row's filing question was saved store-wide,
+   *  so the main conversation's next line was filed as its answer, and the row's own was not). A
+   *  beat started here takes the one slot; "idle" from a conversation that does not own the beat
+   *  leaves it waiting, with the filing's note and coach rounds beside it. */
+  const saveBeat = (patch: Partial<Persisted>) => {
+    if (patch.flow === undefined) return save(patch);
+    const here = get().thread?.key;
+    if (patch.flow === "idle" && get().flowIn !== here) {
+      const { flow: _flow, note: _note, coach: _coach, ...rest } = patch;
+      return save(rest);
+    }
+    save({ ...patch, flowIn: here });
+  };
+  /** The beat the conversation on screen is waiting on: its own, else none. */
+  const beatHere = () => (get().flowIn === get().thread?.key ? get().flow : "idle");
   /** Lines land in the conversation on screen: the side thread the rail shows, else the main one.
    *  A thread is remembered by name the first time a line lands in it, whoever's thread it was
    *  bound under (a question asked before the member was known keeps its row). */
@@ -289,7 +306,8 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
       marketOpen: ob?.marketOpen ?? marketOpenNow(),
       returning: get().messages.length > 0,
     });
-    save({ introDone: true, flow: intro.flow });
+    // Her intro is the main conversation's, wherever the rail is: so is the setup offer it may end on.
+    save({ introDone: true, flow: intro.flow, flowIn: undefined });
     await say(intro.lines, "main");
   };
 
@@ -460,7 +478,7 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     kind: () => get().kind,
     coach: () => get().coach,
     note: () => get().note,
-    save,
+    save: saveBeat,
     say,
     system: (line) => append("sys", [line]),
     // The card on its way says "Filed as #N" the moment GitHub answers, before her line about it
@@ -593,7 +611,7 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
     if (draft && NEVER_MIND.test(note)) {
       stampCard(draftCardAt(parkedIn), { state: "dropped" });
       set({ draft: undefined });
-      save({ flow: "idle" });
+      saveBeat({ flow: "idle" });
       await say([DRAFT_DROPPED]);
       return true;
     }
@@ -712,18 +730,19 @@ export const useMoneypenny = create<MoneypennyState>((set, get, api) => {
         append("sys", [MESSAGE_OPS_LINE], "main");
       }
       if (await answeredParked(note)) return true;
-      // A side thread is a question about its row: never the answer to a scripted beat (the setup
-      // offer, the feedback prompt) waiting in the main conversation.
-      let flow = get().thread ? "idle" : get().flow;
+      // A line answers only the beat waiting in its own conversation (#9525): a row's question is
+      // never the answer to the main conversation's setup offer or feedback prompt, and a line in
+      // the main conversation never answers the filing question a row's ask opened.
+      let flow = beatHere();
       // The setup offer waits on a yes or a no — a real question typed instead is just a question.
       if (flow === "setup" && !isSetupAnswer(note)) {
-        save({ flow: "idle" });
+        saveBeat({ flow: "idle" });
         flow = "idle";
       }
       // With the live chat on, everything that isn't a scripted beat goes to Moneypenny herself.
       if (flow !== "setup" && flow !== "fb2" && (await companionOn())) {
-        // The main conversation's beat is the main conversation's: a thread leaves it waiting.
-        if (!get().thread) save({ flow: "idle" });
+        // This conversation's beat ends here; another conversation's is left waiting.
+        saveBeat({ flow: "idle" });
         await chat();
         return true;
       }

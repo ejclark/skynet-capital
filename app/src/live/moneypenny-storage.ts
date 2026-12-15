@@ -18,6 +18,9 @@ export interface Persisted {
   readonly messages: readonly MpMessage[];
   readonly introDone: boolean;
   readonly flow: Flow;
+  /** The conversation `flow`'s beat waits in: a side thread's key, or undefined for the main one
+   *  (#9525). Only that conversation answers it; a blob saved before this existed is the main's. */
+  readonly flowIn?: string | undefined;
   readonly note: string;
   readonly coach: readonly CoachMessage[];
   readonly kind: FeedbackKind;
@@ -31,6 +34,7 @@ export const EMPTY: Persisted = {
   threads: [],
   introDone: false,
   flow: "idle",
+  flowIn: undefined,
   note: "",
   coach: [],
   kind: "idea",

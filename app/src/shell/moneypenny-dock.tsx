@@ -358,7 +358,9 @@ export function MoneypennyDock(): ReactElement {
   const typing = useMoneypenny((s) => s.typing);
   const streaming = useMoneypenny((s) => s.streaming);
   const pending = useMoneypenny((s) => s.pending);
-  const flow = useMoneypenny((s) => s.flow);
+  // The scripted beat the conversation on screen waits on: one another conversation started is
+  // not this one's to answer (#9525).
+  const flow = useMoneypenny((s) => (s.flowIn === s.thread?.key ? s.flow : "idle"));
   const expanded = useMoneypenny((s) => s.expanded);
   const parkedHere = useMoneypenny((s) => s.parkedIn === s.thread?.key);
   const draft = useMoneypenny((s) => parkedHere && s.draft !== undefined);
@@ -488,7 +490,7 @@ export function MoneypennyDock(): ReactElement {
   const sendTagged = async (text: string, screenshots?: readonly string[]): Promise<boolean> => {
     // A parked card or a scripted question waits on an exact answer ("submit", "never mind", "yes"),
     // so while one does, the line goes as typed and the tags wait for the next message.
-    const exact = draft || view || followup || research || (!thread && flow !== "idle");
+    const exact = draft || view || followup || research || flow !== "idle";
     if (tags.length === 0 || exact) return send(text, screenshots);
     stampTagged(taggedKeys(tags));
     // `send` resolves once her answer is in, so whatever the request did not read is spent here:
