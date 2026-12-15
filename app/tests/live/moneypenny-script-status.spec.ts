@@ -513,3 +513,68 @@ describe("a filing asked after with 'did it get', 'is it live' or 'is it in' (#9
     expect(isStatusCheck(note)).toBe(false);
   });
 });
+
+// #9436: after the filing, #9310 read only the first piece and capped it at four words (eight for
+// a description, #9403), so a question with no comma before it, a "that I filed…" tail, a tail with
+// a comma of its own or a two-word filing noun ("a bug report") opened the filing question where
+// the parent of #9383 answered a check, and the member's next line filed a new issue.
+describe("a filing asked after past a longer tail or with no comma before the question (#9436)", () => {
+  let realFetch: typeof globalThis.fetch;
+  beforeEach(() => {
+    realFetch = globalThis.fetch;
+    timing.typingMs = 0;
+    timing.opsMs = 0;
+    localStorage.clear();
+    useMoneypenny.getState().reset();
+  });
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  const LINES = [
+    "I filed a bug yesterday any update?",
+    "issue 8673 I filed last week any update?",
+    "Issue 8673 that I filed last week, any update?",
+    "I reported a bug with the chart on Monday, did it get picked up?",
+    "Issue 8673, the one about the chart, any update?",
+    "my bug report from Monday, Dec 7, any update?",
+    "I filed a bug report about the chart on Monday, any update?",
+    "I filed a feature request about dark mode last week, any update?",
+  ];
+  it.each(LINES)("%s → a check", (line) => {
+    expect(isStatusCheck(line)).toBe(true);
+    expect(routeNote(line, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+  });
+  it.each(LINES)("%s, then a follow-up → nothing filed through the real store", async (line) => {
+    const calls: { url: string; body: unknown }[] = [];
+    stubFetch(
+      {
+        "/api/companion": () => ({ enabled: false }),
+        "/api/feedback": (body) =>
+          body
+            ? { ok: true, url: "https://github.com/x/y/issues/1", number: 1 }
+            : { enabled: true, coachEnabled: false, followupEnabled: false, recent: [] },
+      },
+      calls,
+    );
+    const { send } = useMoneypenny.getState();
+    await send(line);
+    await send("no, I just wanted to know where it stands");
+    const said = useMoneypenny.getState().messages.map((m) => m.text);
+    const posts = calls.filter((c) => c.url === "/api/feedback" && c.body).map((c) => c.body);
+    expect({ sawCheck: said.includes(STATUS_CHECK), posts }).toEqual({ sawCheck: true, posts: [] });
+  });
+
+  // #9310's reports stay reports: a tail with a subject of its own is a new report on its way.
+  it.each([
+    "issue 8673 the fills page is blank, any update?",
+    "same as bug 8673 but on the ladder page, any update?",
+    "I filed a bug yesterday and now the chart is blank, any update?",
+    "I filed a bug yesterday, the P/L is wrong again, what's happening?",
+    "issue 8673 is still broken any update?",
+    "I filed a bug report because the chart is blank any update?",
+    "issue 8673, my order vanished, did it get filled?",
+  ])("%s → still a new report", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+});
