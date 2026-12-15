@@ -882,6 +882,19 @@ describe("a status check is not a filing", () => {
     expect(isStatusCheck(note)).toBe(true);
   });
 
+  // #9524: #9480 read the clause test on the words before the written filing only, so a clause
+  // naming an old filing beside a status word ("issue 8673 has been fixed") counted once "my new
+  // bug is that …" was cut off it. The clause is the line's own: one that runs on into the written
+  // filing is the new report's, as on #9480's parent.
+  it.each([
+    "Thanks, issue 8673 has been fixed. My new bug is that the ladder page is blank.",
+    "issue 8673 has been fixed but my bug is that the chart still freezes",
+    "I filed a bug yesterday about the status bar and my idea is to move it to the top",
+  ])("%s → a new report, into the filing question (#9524)", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
   // …while a label followed straight away by the question is still a check.
   it.each([
     "my bug report: is it live yet?",
