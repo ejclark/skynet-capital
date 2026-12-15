@@ -684,9 +684,15 @@ function aboutTheFiling(clause: string | undefined): boolean {
     .slice(own.index + own[0].length)
     .replace(/^[\s,.]+/, "")
     .replace(/[\s.,]+$/, "");
+  return onlyDescribes(tail);
+}
+
+/** A tail that only says when, by whom or what the filing was about: a short tail of its own, or a
+ *  description (#9403's shape), which may follow a word or two of when ("I filed a bug yesterday
+ *  about the chart"). */
+function onlyDescribes(tail: string): boolean {
   if (words(tail) <= NEAR_WORDS && !SHORT_TAIL_STOP.test(tail)) return true;
   if (words(tail) > DESCRIBED_WORDS) return false;
-  // The description may follow a word or two of when ("I filed a bug yesterday about the chart").
   const ws = tail.split(/\s+/);
   for (let k = 0; k <= 2 && k < ws.length; k++) {
     if (SHORT_TAIL_STOP.test(ws.slice(0, k).join(" "))) return false;
@@ -712,6 +718,12 @@ function asksAfterTheFiling(t: string, filing: RegExp = OWN_FILING): boolean {
   if (!own || words(leadBefore(t.slice(0, own.index))) > NEAR_WORDS) return false;
   const rest = t.slice(own.index + own[0].length).replace(/^[\s,.:;—–-]+/, "");
   if (OPENS_RIGHT_AFTER.test(rest)) return true;
+  if (asksAfterFirstPiece(rest)) return true;
+  // "the bug" could be anyone's, so only the member's own filing reads past its first piece.
+  return filing === OWN_FILING && asksPastTheTail(rest);
+}
+
+function asksAfterFirstPiece(rest: string): boolean {
   const end = PIECE_END.exec(rest);
   if (!end) return false;
   const tail = rest.slice(0, end.index);
@@ -721,6 +733,36 @@ function asksAfterTheFiling(t: string, filing: RegExp = OWN_FILING): boolean {
   if (words(tail) <= NEAR_WORDS)
     return (SHORT_TAIL_STOP.test(tail) ? OPENS_WITH_ASK : OPENS_RIGHT_AFTER).test(after);
   return words(tail) <= DESCRIBED_WORDS && DESCRIBES_IT.test(tail) && PLAIN_STATUS_ASK.test(after);
+}
+
+/** #9436: the second word of a two-word filing noun the filing patterns stop short of ("I filed a
+ *  bug report", "a feature request"), so the tail does not open on it. */
+const NOUN_TAIL = /^(?:reports?|requests?)\b\s*/i;
+/** #9436: a piece that points back at the filing before saying more of it: "that I filed last
+ *  week", "the one about the chart". */
+const POINTS_BACK =
+  /^(?:(?:that|which)\s+(?:i|we)(?:'ve|\s+have|\s+had)?\s+(?:just\s+|already\s+)?(?:filed|sent|submitted|reported|raised|requested|logged|opened|made)|the\s+one)\b\s*/i;
+/** How many words all of the tail's pieces may hold together. */
+const TAIL_WORDS = 12;
+
+/** #9436: the first piece alone was read, so a question with no comma before it ("I filed a bug
+ *  yesterday any update?"), a "that I filed…" tail, a tail with a comma of its own ("issue 8673, the
+ *  one about the chart, any update?") or a two-word filing noun opened a new filing where the parent
+ *  of #9383 answered a check. Here the question is a whole status question ending the line
+ *  (asksBeside), and every piece before it only describes the filing (onlyDescribes, after a
+ *  POINTS_BACK opener), so a new report naming an old issue on its way ("issue 8673 the fills page
+ *  is blank, any update?") still has a subject of its own and keeps #9310's cap. */
+function asksPastTheTail(rest: string): boolean {
+  const r = rest.replace(NOUN_TAIL, "");
+  for (const m of r.matchAll(/(?:^|\s)(?=\S)/g)) {
+    const at = m.index + m[0].length;
+    if (!asksBeside(r.slice(at))) continue;
+    const tail = r.slice(0, at).replace(/[\s,.;:—–-]+$/, "");
+    if (words(tail) > TAIL_WORDS) continue;
+    const pieces = tail.split(PIECE_END).map((p) => p.trim().replace(POINTS_BACK, ""));
+    if (pieces.every(onlyDescribes)) return true;
+  }
+  return false;
 }
 
 export type Routed =
