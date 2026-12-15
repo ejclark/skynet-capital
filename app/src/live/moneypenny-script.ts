@@ -532,20 +532,35 @@ const OPENS_RIGHT_AFTER = new RegExp(`${OPENS_WITH_ASK.source}|^(?:${ASKS_RIGHT_
  *  ("…been fixed", "…get picked up", "…being looked at"), a word pointing back at it, and "yet",
  *  "already" or "now" may follow, so "has this been reported already" or "is this being counted
  *  twice" asks about something else and stays a report. DONE_TO_IT sits above ASKS_ANYWHERE. */
-const ASK_WHOLE = new RegExp(
-  `(?:${OPENS_WITH_ASK.source})(?:\\s+${DONE_TO_IT})?(?:\\s+(?:up|on|at|into|to|with|about))?(?:\\s+(?:it|that|this|them))?(?:\\s+(?:yet|already|now|please|so\\s+far))*[\\s.?!]*$`,
-  "i",
-);
+const WHOLE_TAIL = `(?:\\s+${DONE_TO_IT})?(?:\\s+(?:up|on|at|into|to|with|about))?(?:\\s+(?:it|that|this|them))?(?:\\s+(?:yet|already|now|please|so\\s+far))*[\\s.?!]*$`;
+const ASK_WHOLE = new RegExp(`(?:${OPENS_WITH_ASK.source})${WHOLE_TAIL}`, "i");
 /** The same test on the words after a label (#9396). The status phrase counts there only when it
  *  is the whole question and points at the filing, if at anything ("my bug: status update on it?",
- *  "my bug: status check on my bug report"); followed by anything else it opens the report. The
- *  same question openers as OPENS_WITH_ASK may stand first (#9397): "my bug: is there any update?",
- *  "my feature request: is anyone working on it?". */
+ *  "my bug: status check on my bug report"); followed by anything else it opens the report. */
 const OPENS_WITH_ASK_AFTER_LABEL = new RegExp(
   [
-    `^(?:${ASK_OPENER})?(?:(?:any|an|what(?:'s|\\s+is)(?:\\s+the)?)\\s+)?(?:${ASKS_ANYWHERE.source})`,
+    `^(?:(?:any|what(?:'s|\\s+is)(?:\\s+the)?)\\s+)?(?:${ASKS_ANYWHERE.source})`,
     `^${STATUS_PHRASE}(?:\\s+(?:on|of|about|for)\\s+(?:it|that|this|them|#\\d+|(?:my|our|the|this|that)\\s+(?:${WORD}\\s+){0,2}${FILING}(?:\\s+#?\\d+)?))?(?:\\s+(?:yet|now|please))?[\\s.?!]*$`,
   ].join("|"),
+  "i",
+);
+/** The question openers OPENS_WITH_ASK takes, and a bare "an", after a label (#9397): "my bug: is
+ *  there any update?", "my feature request: is anyone working on it?", "my bug report: can I get an
+ *  update on it?". #9527: a report's own words open the same way ("an update on this ticker every
+ *  morning", "can we get news on this ticker?", "is there any news? the news tab is empty"), so
+ *  here the question must be the whole of what follows (ASK_WHOLE's tail), and "can we get … on
+ *  this" asks for something for the thing on screen (a ✎-tagged ticker), not after the filing,
+ *  unless "this" names the filing ("on this bug"). */
+const ASKS_FOR_ON_SCREEN = `(?:can|could|may)\\s+(?:i|we)\\s+(?:get|have)\\b[^?.!]*\\b(?:this|that)\\b(?!\\s+(?:${WORD}\\s+){0,2}${FILING}\\b)`;
+const ASKS_WHOLE_AFTER_LABEL = new RegExp(
+  `^(?!${ASKS_FOR_ON_SCREEN})(?:${ASK_OPENER}(?:(?:any|an|what(?:'s|\\s+is)(?:\\s+the)?)\\s+)?|an\\s+)(?:${ASKS_ANYWHERE.source})${WHOLE_TAIL}`,
+  "i",
+);
+/** A label that names a filing as one, not "Friday's jobs report:" (#9527): "my"/"our" before it,
+ *  or a filing noun that is never a market one (FILED has no "report"). The openers above read
+ *  only after it; the parent of #9481 answered the jobs-report question as a chat question. */
+const NAMES_A_FILING = new RegExp(
+  `^(?:here(?:'s|\\s+is)\\s+)?(?:(?:my|our)\\s|(?:(?:a|an)\\s+)?(?:${WORD}\\s+){0,2}${FILED}\\b)`,
   "i",
 );
 
@@ -583,6 +598,7 @@ export function isStatusCheck(text: string): boolean {
     return (
       OPENS_WITH_ASK.test(start) ||
       OPENS_WITH_ASK_AFTER_LABEL.test(rest) ||
+      (NAMES_A_FILING.test(label[0]) && ASKS_WHOLE_AFTER_LABEL.test(rest)) ||
       PLAIN_STATUS_ASK.test(rest)
     );
   }
@@ -596,6 +612,7 @@ export function isStatusCheck(text: string): boolean {
       ASKS_AFTER_IT.test(before) ||
       asksBesideWritten(t, writes.index) ||
       OPENS_WITH_ASK_AFTER_LABEL.test(rest) ||
+      ASKS_WHOLE_AFTER_LABEL.test(rest) ||
       PLAIN_STATUS_ASK.test(rest)
     );
   }

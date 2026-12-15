@@ -1,7 +1,7 @@
 import type { EditionDate, EditionStory } from "../../src/live/edition";
 import { chatQuestion, eventQuestion } from "../../src/live/landing-ask";
 import { timing, useMoneypenny } from "../../src/live/moneypenny";
-import { isStatusCheck, routeNote, STATUS_CHECK } from "../../src/live/moneypenny-script";
+import { isStatusCheck, NUDGE, routeNote, STATUS_CHECK } from "../../src/live/moneypenny-script";
 import { stubFetch } from "../shell/moneypenny-dock-harness";
 
 // #9309: #9265 tied "the <filing>" to its status phrase with three adjacent shapes, a lookahead
@@ -511,5 +511,82 @@ describe("a filing asked after with 'did it get', 'is it live' or 'is it in' (#9
     "my bug is that the price feed froze, is it live now?",
   ])("%s → still a new report", (note) => {
     expect(isStatusCheck(note)).toBe(false);
+  });
+});
+
+// #9527: #9481 let the words after a label open on "is there", "can we get" or a bare "an", but kept
+// no end anchor, so a new report whose own words start that way ("an update on this ticker every
+// morning", "can we get news on this ticker?", "is there any news? the news tab is empty") was
+// answered "nothing new was filed" and never reached the filing question.
+describe("a new report after a label that opens like a question (#9527)", () => {
+  let realFetch: typeof globalThis.fetch;
+  beforeEach(() => {
+    realFetch = globalThis.fetch;
+    timing.typingMs = 0;
+    timing.opsMs = 0;
+    localStorage.clear();
+    useMoneypenny.getState().reset();
+  });
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  const REPORTS = [
+    "my wish is for an update on this position every morning",
+    "my feature request is for an update on this ticker every morning",
+    "feature request: an update on this ticker every morning",
+    "my feature request: can we get news on this ticker?",
+    "my bug: is there any news? the news tab is empty",
+    "✎ AAPL: my feature request: can we get news on this?",
+  ];
+  it.each(REPORTS)("%s → the filing question, not a check", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+
+  it.each(REPORTS.slice(0, 2))(
+    "%s, then an answer → filed once through the real store",
+    async (note) => {
+      const calls: { url: string; body: unknown }[] = [];
+      stubFetch(
+        {
+          "/api/companion": () => ({ enabled: false }),
+          "/api/feedback": (body) =>
+            body
+              ? { ok: true, url: "https://github.com/x/y/issues/1", number: 1 }
+              : { enabled: true, coachEnabled: false, followupEnabled: false, recent: [] },
+        },
+        calls,
+      );
+      const { send } = useMoneypenny.getState();
+      await send(note);
+      await send("before the open, so I can plan the day");
+      const said = useMoneypenny.getState().messages.map((m) => m.text);
+      const posts = calls.filter((c) => c.url === "/api/feedback" && c.body);
+      expect({ sawCheck: said.includes(STATUS_CHECK), posts: posts.length }).toEqual({
+        sawCheck: false,
+        posts: 1,
+      });
+    },
+  );
+
+  // A market report is not a filing label, so its question is a chat question, as on #9481's parent.
+  it("Friday's jobs report: is there any news on it? → a chat question", () => {
+    const note = "Friday's jobs report: is there any news on it?";
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "chat", fallback: [NUDGE] });
+  });
+
+  // The twin #9304 pins stays a report, and #9481's own checks stay checks.
+  it("feature request: a daily update on this ticker → still a report", () => {
+    expect(isStatusCheck("feature request: a daily update on this ticker")).toBe(false);
+  });
+  it.each([
+    "my feature request: is anyone working on it?",
+    "my bug: is there any update?",
+    "my bug report: can I get an update on it?",
+    "my bug: an update on it?",
+  ])("%s → still a check", (line) => {
+    expect(isStatusCheck(line)).toBe(true);
   });
 });
