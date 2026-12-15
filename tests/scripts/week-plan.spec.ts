@@ -2,6 +2,7 @@ import { describe, expect, it } from "@rstest/core";
 import {
   buildWeekPlan,
   newsletterHeadline,
+  type RankRow,
   suggestionOf,
   weekStart,
 } from "../../scripts/week-plan.mjs";
@@ -12,19 +13,20 @@ import {
 // nothing unless Eric taps it.
 
 const ANCHOR = "2026-11-03T05:00:00Z";
-const row = (number, over = {}) => ({
-  number,
-  title: `Build ${number}`,
-  cls: "P2",
-  why: "standard",
-  hand: false,
-  kind: "Improvement",
-  ready: true,
-  readyHours: 50,
-  splitFirst: false,
-  remainder: false,
-  ...over,
-});
+const row = (number: number, over: Record<string, unknown> = {}) =>
+  ({
+    number,
+    title: `Build ${number}`,
+    cls: "P2",
+    why: "standard",
+    hand: false,
+    kind: "Improvement",
+    ready: true,
+    readyHours: 50,
+    splitFirst: false,
+    remainder: false,
+    ...over,
+  }) as RankRow;
 
 describe("week-plan: the week", () => {
   it("is the next reset on or after now, Tuesday 05:00Z", () => {
