@@ -411,3 +411,68 @@ data (cache busted first), never from memory — after which this doc goes quiet
 
 **Last assessed:** 2026-12-13
 <!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"medium:0+","adjacentIds":["avgo-2026-12-09-print","boe-decision-2026-12-17","boj-decision-2026-12-18","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-decision-2026-12-17","ecb-quiet-period-start-2026-12-09","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cgpi-2026-12-10","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-rebalance-reference-close-2026-12-11","tic-monthly-2026-12-15","treasury-30y-bond-2026-12-10","treasury-coupon-announcement-2026-12-17","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18","vix-expiration-2026-12-16","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09","opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":1} -->
+
+## Outcome
+
+**Close-out, 2026-12-15 (D+1, inside `closeOutWithinDays`).** Instrument cache busted first
+(`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`), though nothing here
+reads it: `symbols: []`, and the two instruments have no macro mode. Every figure below is a fresh
+pull today: the Bank's own release pages (`boj.or.jp/en/statistics/tk/`, HTTP 200) and Yahoo's chart
+endpoint for `^N225`, `^VIX`, `^GSPC` and `JPY=X`. `conviction-proposals.mjs` and `intents.mjs` both
+printed `[]`. Date stays `estimate`; this scores a study, it licenses no action.
+
+**The verdict: the schedule held, the registered gap threshold broke on the cell this ledger said it
+would, and the persistence kill fired. The stand-aside cost nothing and the pre-commitment held:
+none of this is evidence of a Tankan channel.**
+
+**What printed (primary: boj.or.jp/en/statistics/tk/outline/ … tk2612.htm, dated December 14, 2026).**
+Large-manufacturer business-conditions DI **+27** (September: +24) against the **+21** the September
+survey forecast for this one (the anchor the sibling banked), a **+6** surprise, one point under
+September's +7. Large non-manufacturers **+36** against a +30 forecast (+6). March 2027 forecasts
+**+23** and **+31**, both lower. All-enterprise DI +22. Average predicted FY2026 yen/dollar 155.36
+(September survey 154.23). The Bank's archive lists the Comprehensive Data Set at **Dec. 15, 2026**.
+No Reuters or Econoday consensus for this survey was found on any pulse, and two searches today
+returned no 2026 press coverage of the Tokyo session, so the tape's own attribution is **unread**.
+
+| Test | Registered | Measured today | Verdict |
+|---|---|---|---|
+| FT-1 date and minute | 12-14 08:50 JST; data set 12-15 | Bank's archive: Dec. 14 and Dec. 15, 2026 | **PASSED** (minute not restated on the pages read) |
+| FT-2 MPM spacing | decision 12-16 … 12-20 | decision not yet published (due 12-18) | **open**, scores 12-21 |
+| FT-3 gap above 0.641% | breach (0.60 matched-cell base rate) | \|58,118.90 ÷ 57,564.61 − 1\| = **0.963%** | **PASSED**, as predicted |
+| FT-4 range at or below 0.492% | stays under | \|58,678.83 ÷ 58,118.90 − 1\| = **0.963%** | **KILL** |
+
+**Reading FT-3 against its own caveat.** The breach is the outcome the matched cell (December Monday
+at MPM−4, now 7 of 11 on this ledger's own counts, one observation added) predicted, so the
+recalibration of the sibling's 0.396 null survives. The sibling's FT-boj-tankan-2026-10-01-3 ("a December
+gap at or below 0.641%") breaks on the same number; that row is the sibling's to score, not this one's.
+The registered regime caveat applies in full: VIX closed **24.61** on 12-14 and **23.25** on 12-11
+(14.53 when the line was set; under the 30 the caveat names, still about +10 points), Friday 12-11
+fell **−3.76%** (59,814.04 → 57,564.61) after the CPI-day rout, and the funding deadline resolved
+over the weekend. The gap was **up**, a bounce, not a gap down on a hot print.
+
+**Reading FT-4: the first move this study has seen survive the auction, and the one thing it cannot
+say is why.** Open 58,118.90 → 10:00 high 59,053.59 (+1.6% off the open) → 58,591 by 10:45 → close
+proxy 58,678.83. The ledger named this shape in advance as "the first honest sign of repricing rather
+than accumulation", and it also fits a bounce continuing after a −3.76% Friday on a weekend that
+removed a shutdown. One observation cannot separate the two, the Tankan's own surprise was +6, and
+no tape attribution was found, so the **Attribution kill did not fire** (no credit to the Tankan was
+found anywhere) and **is not cleared** either. The kill list gets the persistence hypothesis as
+registered.
+
+**FT-2 stays open, not unscoreable.** Its score-by (12-21) sits past the close-out window, and the
+decision statement it reads exists 12-18; the `forward-test-due` door re-opens it then with real
+data, as the sibling's FT-3 was left. On the schedule the spacing is 4 days (23/23).
+
+**Data limits, stated.** Yahoo's `^N225` **daily bar for 12-14 is null** (the feed's gap, seen on
+earlier rows too), so open, high, low and close come from its 15-minute bars: their opens, highs and
+lows match the daily bars to the cent on 12-09, 12-10, 12-11 and 12-15, but the 12-14 close is the
+last bar's (15:15 JST) and the same proxy sat 0.01-0.05% off the daily close on 12-10 and 12-11, so
+the range carries about ±0.06 points against a 0.47-point margin. Yahoo is a secondary. The 08:50 JST
+minute was not found on the release pages. No adjacent event proposed; none seen beyond the horizon.
+
+*Own weaknesses:* two scored rows are single observations; the matched-cell count (7 of 11) adds one
+to a ledger-derived 6 of 10 and is not re-derived from fresh bars; the Friday −3.76% and the weekend
+resolution are named confounds, not removed ones.
+
+**Last assessed:** 2026-12-15
+<!-- probe-ref: {"symbols":{},"vix":24.61,"daysBand":"medium:0+","adjacentIds":["avgo-2026-12-09-print","boe-decision-2026-12-17","boj-decision-2026-12-18","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-decision-2026-12-17","ecb-quiet-period-start-2026-12-09","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cgpi-2026-12-10","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-rebalance-reference-close-2026-12-11","tic-monthly-2026-12-15","treasury-30y-bond-2026-12-10","treasury-coupon-announcement-2026-12-17","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18","vix-expiration-2026-12-16","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09","opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0} -->

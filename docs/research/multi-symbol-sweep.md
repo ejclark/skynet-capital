@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"A Tankan day's Tokyo move does not survive the opening auction: the 12-14 Nikkei |close ÷ open − 1| stays at or below the 0.492% pool median (FT-boj-tankan-2026-12-14-4)"** — added 2026-12-15 from the
+  [boj-tankan-2026-12-14 close-out](events/boj-tankan-2026-12-14.md). It printed **0.963%** (58,118.90 open, 58,678.83 last 15-minute close; the feed's 12-14 daily bar is null), 1.96x the line, on a Monday after a −3.76% Friday and a funding-deadline weekend.
+  Do not carry "the Tankan reprices only in the auction" forward as a pre-committed call; one observation, and it cannot separate the survey from the bounce, so it retires the 15-of-22 intraday base rate as registered and says nothing about a Tankan channel.
+
 - **"At least 2 of XLE, XLC, XLK, XLY trip an S&P Select Sector cap test at the 2026-12-11 Quarterly Qualification Date close (FT-sp-rebalance-reference-close-2026-12-11-3)"** — added 2026-12-15 from the
   [sp-rebalance-reference-close-2026-12-11 close-out](events/sp-rebalance-reference-close-2026-12-11.md). Only XLC tripped (cohort **61.93%**); XLE's cohort printed **49.55%**, XLY's **49.47%**, XLK's **45.34%**, and no single name reached 24%.
   Do not register a "≥2 funds trip" call from a tape a month out on a coin-flip base rate (18 of 37 sessions); one strike, with XLE and XLY within 0.55pp of the 50% line, so it retires the count as registered and says nothing about March.
