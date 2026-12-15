@@ -1,0 +1,221 @@
+{
+  "week": "2026-12-15",
+  "startsAt": "2026-12-15T05:00:00.000Z",
+  "endsAt": "2026-12-22T05:00:00.000Z",
+  "generatedAt": "2026-12-15T02:01:18.966Z",
+  "sha": null,
+  "lastWeek": {
+    "edition": "2026-W50",
+    "headline": "A surge week: 337 PRs merged, 171 of them code, but rework read 0.29, nearly twice #8037's 0.15 line, and 12 decisions wait on you against a target of 5."
+  },
+  "calls": [
+    {
+      "number": 5452,
+      "title": "season 1: co-game-master bots, up to 6, in teams",
+      "days": 59
+    },
+    {
+      "number": 5730,
+      "title": "Close the loop stages the census found still manual",
+      "days": 57
+    },
+    {
+      "number": 6886,
+      "title": "Show the digital team as seats on the board that hire, train and retire",
+      "days": 39
+    },
+    {
+      "number": 6959,
+      "title": "Let playbooks chain: one playbook hands its position to the next",
+      "days": 38
+    },
+    {
+      "number": 8150,
+      "title": "Estimate how long each study task would take a person, from the trace",
+      "days": 21
+    }
+  ],
+  "callsTotal": 11,
+  "queue": {
+    "total": 173,
+    "ready": 19
+  },
+  "items": [
+    {
+      "number": 9254,
+      "title": "fix(live): the PR's wider WORD class in WRITES_FILING's start-of-line label branch lets a leading contraction",
+      "kind": "Fix first",
+      "cls": "P0",
+      "ready": true,
+      "readyDays": 5,
+      "why": "fix first — pulled before all other work",
+      "suggestion": "first",
+      "reason": "Fix first: the rank pulls it before everything else."
+    },
+    {
+      "number": 9299,
+      "title": "fix(live): the verb-first branch accepts only \"I\"/\"we\" and omits \"made\"",
+      "kind": "Fix first",
+      "cls": "P0",
+      "ready": true,
+      "readyDays": 4,
+      "why": "fix first — pulled before all other work",
+      "suggestion": "first",
+      "reason": "Fix first: the rank pulls it before everything else."
+    },
+    {
+      "number": 9357,
+      "title": "fix(live): the describing word this PR lets the \"wish I sent\" branch accept is still refused by the sibling…",
+      "kind": "Fix first",
+      "cls": "P0",
+      "ready": true,
+      "readyDays": 3,
+      "why": "fix first — pulled before all other work",
+      "suggestion": "first",
+      "reason": "Fix first: the rank pulls it before everything else."
+    },
+    {
+      "number": 9358,
+      "title": "fix(live): the verb-first branch of OWN_FILING now accepts only SENT_OBJECT",
+      "kind": "Fix first",
+      "cls": "P0",
+      "ready": true,
+      "readyDays": 3,
+      "why": "fix first — pulled before all other work",
+      "suggestion": "first",
+      "reason": "Fix first: the rank pulls it before everything else."
+    },
+    {
+      "number": 9065,
+      "title": "fix(live): isStatusCheck's status-word list misses the nearest wordings of a status question",
+      "kind": "Bug",
+      "cls": "P1",
+      "ready": true,
+      "readyDays": 7,
+      "why": "something is broken",
+      "suggestion": "week",
+      "reason": "Ready now, so a lane can build it this week."
+    },
+    {
+      "number": 9300,
+      "title": "fix(moneypenny): FINAL_SLICE counts any 'final/last slice' wording anywhere in the claim's sentence as proof…",
+      "kind": "Bug",
+      "cls": "P1",
+      "ready": true,
+      "readyDays": 3,
+      "why": "something is broken",
+      "suggestion": "week",
+      "reason": "Ready now, so a lane can build it this week."
+    },
+    {
+      "number": 9305,
+      "title": "fix(live): the label branch returns ASKS_AFTER_IT's verdict and never reads further",
+      "kind": "Bug",
+      "cls": "P1",
+      "ready": true,
+      "readyDays": 3,
+      "why": "something is broken",
+      "suggestion": "week",
+      "reason": "Ready now, so a lane can build it this week."
+    },
+    {
+      "number": 9311,
+      "title": "fix(live): the #9203 fix is keyed on a colon or dash and on the exact words \"is to\"",
+      "kind": "Bug",
+      "cls": "P1",
+      "ready": true,
+      "readyDays": 2,
+      "why": "something is broken",
+      "suggestion": "week",
+      "reason": "Ready now, so a lane can build it this week."
+    },
+    {
+      "number": 9384,
+      "title": "fix(skill): a hand-run /governor cycle does not claim its branch before dispatch",
+      "kind": "Bug",
+      "cls": "P1",
+      "ready": true,
+      "readyDays": 1,
+      "why": "something is broken",
+      "suggestion": "week",
+      "reason": "Ready now, so a lane can build it this week."
+    },
+    {
+      "number": 4322,
+      "title": "Have the Banker suggest covered calls and puts, placing nothing",
+      "kind": "Blocks other work",
+      "cls": "P1",
+      "ready": true,
+      "readyDays": 4,
+      "why": "unblocks #4323",
+      "suggestion": "week",
+      "reason": "Ready now, so a lane can build it this week."
+    },
+    {
+      "number": 4479,
+      "title": "Keep the earnings calendar current so armed S1 and G1 can open a window",
+      "kind": "Fix first",
+      "cls": "P0",
+      "ready": false,
+      "readyDays": null,
+      "why": "fix first — pulled before all other work",
+      "suggestion": "later",
+      "reason": "Not ready yet. Tap First or This week to ready it."
+    },
+    {
+      "number": 4563,
+      "title": "Record a paper-balance top-up as a capital flow, so standings never read it as a gain",
+      "kind": "Fix first",
+      "cls": "P0",
+      "ready": false,
+      "readyDays": null,
+      "why": "fix first — pulled before all other work",
+      "suggestion": "later",
+      "reason": "Not ready yet. Tap First or This week to ready it."
+    },
+    {
+      "number": 5204,
+      "title": "Write money, percents and points one way app-wide, with honest signs and labels",
+      "kind": "Fix first",
+      "cls": "P0",
+      "ready": false,
+      "readyDays": null,
+      "why": "fix first — pulled before all other work",
+      "suggestion": "later",
+      "reason": "Not ready yet. Tap First or This week to ready it."
+    },
+    {
+      "number": 5093,
+      "title": "Give the date glyphs their own shapes: ◆ and ◇ mean two things on the Overview",
+      "kind": "Bug",
+      "cls": "P1",
+      "ready": false,
+      "readyDays": null,
+      "why": "something is broken",
+      "suggestion": "later",
+      "reason": "Not ready yet. Tap First or This week to ready it."
+    },
+    {
+      "number": 6501,
+      "title": "[fitness] alerts-reach-owner",
+      "kind": "Bug",
+      "cls": "P1",
+      "ready": false,
+      "readyDays": null,
+      "why": "something is broken",
+      "suggestion": "later",
+      "reason": "Not ready yet. Tap First or This week to ready it."
+    },
+    {
+      "number": 6613,
+      "title": "Make the arm job read everything from the base commit",
+      "kind": "Bug",
+      "cls": "P1",
+      "ready": false,
+      "readyDays": null,
+      "why": "something is broken",
+      "suggestion": "later",
+      "reason": "Not ready yet. Tap First or This week to ready it."
+    }
+  ]
+}
