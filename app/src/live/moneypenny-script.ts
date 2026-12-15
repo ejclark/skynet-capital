@@ -594,7 +594,7 @@ export function isStatusCheck(text: string): boolean {
     const rest = t.slice(writes.index + writes[0].length).trimStart();
     return (
       ASKS_AFTER_IT.test(before) ||
-      asksBesideWritten(before) ||
+      asksBesideWritten(t, writes.index) ||
       OPENS_WITH_ASK_AFTER_LABEL.test(rest) ||
       PLAIN_STATUS_ASK.test(rest)
     );
@@ -620,11 +620,18 @@ export function isStatusCheck(text: string): boolean {
  *  freezing, what's the status?", "What's the status? My bug was …") asks after that filing, and a
  *  clause naming a filing beside a status word ("any update on #8673? yesterday's bug was …") asks
  *  after that one. The written-out clause itself never counts, so "this morning's issue is the
- *  status bar hiding my total" stays a report. */
-function asksBesideWritten(t: string): boolean {
-  if (t.split(PIECE_END).some(asksBeside)) return true;
+ *  status bar hiding my total" stays a report.
+ *  #9524: with a new report written out at `writtenAt` (#9399), only what stands before it may ask,
+ *  but a clause is still the line's own. Cut at `writtenAt`, "Thanks, issue 8673 has been fixed. My
+ *  new bug is that …" left a clause holding the old filing and "been fixed" without the written
+ *  filing that makes it a report, so it read as a check. The clauses read are the line's, those
+ *  starting before `writtenAt`. */
+function asksBesideWritten(t: string, writtenAt: number = t.length): boolean {
+  const before = t.slice(0, writtenAt);
+  if (before.split(PIECE_END).some(asksBeside)) return true;
   return t
     .split(CLAUSE_END)
+    .slice(0, before.split(CLAUSE_END).length)
     .some((c) => STATUS_WORDS.test(c) && OWN_FILING.test(c) && !WRITES_FILING.test(c.trim()));
 }
 
