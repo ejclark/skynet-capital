@@ -453,11 +453,9 @@ function LockIn({
 function Locked({
   plan,
   record,
-  onReplan,
 }: {
   readonly plan: WeekPlan;
   readonly record: WeekRecord;
-  readonly onReplan: () => void;
 }): ReactElement {
   const t = tally(plan, { ...suggestedPicks(plan), ...record.picks });
   return (
@@ -483,7 +481,7 @@ function Locked({
           <dd>{t.later}</dd>
         </div>
       </dl>
-      {record.note.trim() && (
+      {typeof record.note === "string" && record.note.trim() && (
         <blockquote className="wk-quote wk-quote--note">{record.note.trim()}</blockquote>
       )}
       <div className="wk-row">
@@ -492,10 +490,11 @@ function Locked({
             The record on GitHub ↗
           </a>
         )}
-        <button type="button" className="wk-link" onClick={onReplan}>
-          Change the plan
-        </button>
       </div>
+      <p className="wk-muted">
+        One lock-in a week. To change a card now, move its label on the issue; the record lists each
+        move.
+      </p>
     </section>
   );
 }
@@ -505,7 +504,6 @@ function Walk({ data }: { readonly data: WeekPlanResponse }): ReactElement {
   const client = useQueryClient();
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Draft>(() => loadDraft(plan));
-  const [replanning, setReplanning] = useState(false);
   useEffect(() => saveDraft(plan.week, draft), [plan.week, draft]);
   const top = useRef<HTMLDivElement>(null);
   // Each step and each card opens at its own top, so the next answer is never below the fold.
@@ -515,8 +513,7 @@ function Walk({ data }: { readonly data: WeekPlanResponse }): ReactElement {
   }, [step, card]);
   const change = (d: Partial<Draft>) => setDraft((prev) => ({ ...prev, ...d }));
   const record = data.record;
-  if (record && !replanning)
-    return <Locked plan={plan} record={record} onReplan={() => setReplanning(true)} />;
+  if (record) return <Locked plan={plan} record={record} />;
   const next = () => setStep((s) => Math.min(STEPS.length - 1, s + 1));
   return (
     <>
@@ -543,7 +540,6 @@ function Walk({ data }: { readonly data: WeekPlanResponse }): ReactElement {
           onLocked={(r) => {
             if (!r.ok) return;
             client.setQueryData(weekPlanKey, { ...data, record: r.record });
-            setReplanning(false);
           }}
         />
       )}

@@ -14,7 +14,7 @@ import { WEEK_PICKS, type WeekLock, type WeekPick, type WeekPlan } from "./week-
  *
  * WHO: the server's owner check (`config.isOwnerEmail`, the env allowlist) on the signed-in
  * session, never anything in the request. A member gets 403, a visitor 401. With no auth configured
- * (offline/dev) the page reads but cannot lock: `lock` needs the token, and dev never has one.
+ * (offline/dev) the page reads but never locks: a write fails closed without an owner to check.
  * Same JSON posture as every settings write: application/json only, size-capped, a strict shape
  * gate, and only the plan's own issue numbers survive it.
  */
@@ -104,6 +104,11 @@ export async function serveWeekPlanApi(
     return true;
   }
 
+  // A write fails closed: with no auth configured there is no owner to check, so nothing locks.
+  if (!config.auth) {
+    sendJson(res, 403, { error: "Locking in needs sign-in, which this server doesn't have." });
+    return true;
+  }
   const raw = await readJsonPost(req, res, WEEK_BODY_CAP_BYTES);
   if (raw === undefined) return true;
   if (!service.lock) {

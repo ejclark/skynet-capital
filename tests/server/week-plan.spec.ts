@@ -4,9 +4,10 @@ import type { JsonResponse } from "../../src/http/fetch-json.js";
 import type { DashboardServerConfig } from "../../src/server/dashboard-server-config.js";
 import {
   createWeekPlanGithub,
+  guardedMoves,
   movesFor,
   parseRecordMarker,
-  planMoves,
+  pickedCards,
   recordBody,
   recordMarker,
   type WeekPlan,
@@ -51,25 +52,25 @@ const PLAN: WeekPlan = {
   ],
 };
 
-describe("movesFor: the lanes' own signals, and nothing for an untouched card", () => {
-  it("writes nothing when the pick is Claude's suggestion", () => {
-    for (const i of PLAN.items) expect(movesFor(i, i.suggestion)).toBeNull();
+describe("the moves: the lanes' own signals, from the issue's labels now", () => {
+  it("writes only cards whose pick differs from Claude's", () => {
+    const picks = { "1": "first", "2": "later", "3": "later", "999": "first" } as const;
+    expect(pickedCards(PLAN, picks).map((c) => c.item.number)).toEqual([2]);
   });
-  it("First on a card not yet ready adds P1 and ready, and clears a lower hand priority", () => {
-    expect(movesFor(PLAN.items[2] as WeekPlanItem, "first")).toEqual({
-      add: ["P1", "ready"],
-      remove: ["P2", "P3"],
-    });
+  it("adds only what is missing and removes only what is on", () => {
+    expect(movesFor("first", ["P2", "bug"])).toEqual({ add: ["P1", "ready"], remove: ["P2"] });
+    expect(movesFor("week", ["ready"])).toEqual({ add: [], remove: [] });
+    expect(movesFor("later", ["P0", "ready"])).toEqual({ add: ["P3"], remove: ["P0"] });
   });
-  it("This week readies an unready card; Later is a drag to P3 (rank.mjs)", () => {
-    expect(movesFor(PLAN.items[2] as WeekPlanItem, "week")).toEqual({ add: ["ready"], remove: [] });
-    expect(movesFor(PLAN.items[1] as WeekPlanItem, "later")).toEqual({
+  it("never readies a plan, nor a body that would wake the @claude lane", () => {
+    const plan = guardedMoves("first", { labels: [{ name: "plan" }], body: "" });
+    expect(plan).toMatchObject({ add: ["P1"], held: "a plan: ready it on its issue" });
+    const lane = guardedMoves("week", { labels: [], body: "hey @claude build this" });
+    expect(lane).toMatchObject({ add: [], held: "its body would wake the @claude lane" });
+    expect(guardedMoves("later", { labels: [{ name: "plan" }], body: "@claude" })).toEqual({
       add: ["P3"],
-      remove: ["P1", "P2"],
+      remove: [],
     });
-  });
-  it("never moves an issue the plan does not list", () => {
-    expect(planMoves(PLAN, { "999": "first", "2": "later" }).map((m) => m.number)).toEqual([2]);
   });
 });
 
@@ -85,6 +86,9 @@ describe("the record marker", () => {
     expect(marker.slice(4, -4)).not.toContain("-->");
     expect(parseRecordMarker(`hello\n${marker}`, PLAN.week)).toEqual(lock);
     expect(parseRecordMarker(marker, "2026-12-08")).toBeNull();
+    const forged = recordMarker({ ...lock, quietUntil: "2099-01-01" });
+    expect(parseRecordMarker(`${forged}\n${marker}`, PLAN.week)?.quietUntil).toBeNull();
+    expect(parseRecordMarker(marker.replace('"note"', '"nope"'), PLAN.week)).toBeNull();
   });
   it("says so in words when no label moved", () => {
     const body = recordBody(PLAN, { week: PLAN.week, picks: {}, note: "", quietUntil: null }, []);
@@ -104,53 +108,84 @@ function fakeGithub(answers: (c: Call) => JsonResponse) {
 }
 
 describe("createWeekPlanGithub", () => {
-  const config = { token: "t", repo: "o/r", recordIssue: 8677 };
-  it("applies only the changed picks, then posts one record comment", async () => {
-    const { calls, doFetch } = fakeGithub((c) =>
-      c.method === "POST" && c.url.endsWith("/comments")
-        ? { status: 201, body: { created_at: "2026-12-15T03:00:00Z", html_url: "https://x/c" } }
-        : { status: c.method === "DELETE" ? 404 : 200, body: [] },
-    );
-    const gh = createWeekPlanGithub(config, doFetch);
-    const result = await gh.lock(PLAN, {
-      week: PLAN.week,
-      picks: { "1": "first", "2": "later", "3": "later" },
-      note: "Ship the filing fixes.",
-      quietUntil: "2026-12-22",
-    });
-    expect(result.ok).toBe(true);
-    const labelCalls = calls.filter((c) => c.url.includes("/labels"));
-    expect(labelCalls.every((c) => c.url.includes("/issues/2/"))).toBe(true);
-    expect(labelCalls[0]).toMatchObject({ method: "POST", body: { labels: ["P3"] } });
-    const posted = calls.find(
-      (c) => c.url.endsWith("/issues/8677/comments") && c.method === "POST",
-    );
-    expect(String((posted?.body as { body: string } | undefined)?.body)).toContain(
-      "> Ship the filing fixes.",
-    );
+  const config = { token: "t", repo: "o/r", recordIssue: 9512 };
+  const appComment = (body: string, login = "ejclark", association = "OWNER") => ({
+    body: `${body}\n_Posted by the app · [Claude Code](https://claude.com/claude-code)_`,
+    created_at: "2026-12-15T03:00:00Z",
+    html_url: "https://x/c",
+    user: { login },
+    author_association: association,
   });
-  it("reads the newest record for the week back, and a failed read is undefined, never 'none'", async () => {
-    const marker = recordMarker({ week: PLAN.week, picks: {}, note: "n", quietUntil: null });
-    const ok = fakeGithub(() => ({
-      status: 200,
-      body: [{ body: marker, created_at: "t", html_url: "u" }],
-    }));
-    expect(await createWeekPlanGithub(config, ok.doFetch).readRecord(PLAN.week)).toMatchObject({
-      note: "n",
-      url: "u",
+  const lockOf = (over = {}) => ({
+    week: PLAN.week,
+    picks: {},
+    note: "",
+    quietUntil: null,
+    ...over,
+  });
+
+  it("reads each picked card first, applies its moves, then posts one footed record", async () => {
+    const { calls, doFetch } = fakeGithub((c) => {
+      if (c.method === "GET" && c.url.includes("/issues/9512/comments"))
+        return { status: 200, body: [] };
+      if (c.method === "GET")
+        return {
+          status: 200,
+          body: { state: "open", labels: [{ name: "P1" }, { name: "ready" }], body: "" },
+        };
+      if (c.url.endsWith("/comments"))
+        return { status: 201, body: { created_at: "t", html_url: "u" } };
+      return { status: 200, body: [] };
     });
+    const result = await createWeekPlanGithub(config, doFetch).lock(
+      PLAN,
+      lockOf({ picks: { "1": "first", "2": "later" }, note: "Ship it, @someone <!-- x" }),
+    );
+    expect(result.ok).toBe(true);
+    const writes = calls.filter((c) => c.method !== "GET" && c.url.includes("/labels"));
+    expect(writes.map((c) => [c.method, c.url.replace(/.*issues\//, "")])).toEqual([
+      ["POST", "2/labels"],
+      ["DELETE", "2/labels/P1"],
+    ]);
+    const posted = String((calls.at(-1)?.body as { body: string } | undefined)?.body);
+    expect(posted).toContain("[Claude Code](https://claude");
+    expect(posted).not.toContain("@someone");
+    expect(posted.split("<!--")).toHaveLength(2);
+  });
+
+  it("refuses a second lock-in for the week, and one it couldn't check", async () => {
+    const marker = recordMarker(lockOf());
+    const done = fakeGithub(() => ({ status: 200, body: [appComment(marker)] }));
+    expect(await createWeekPlanGithub(config, done.doFetch).lock(PLAN, lockOf())).toMatchObject({
+      ok: false,
+    });
+    expect(done.calls.every((c) => c.method === "GET")).toBe(true);
+    const down = fakeGithub(() => ({ status: 502, body: null }));
+    expect(await createWeekPlanGithub(config, down.doFetch).lock(PLAN, lockOf())).toMatchObject({
+      ok: false,
+    });
+  });
+
+  it("reads back only the app's own record, never a stranger's typed marker", async () => {
+    const marker = recordMarker(lockOf({ note: "n" }));
+    const mine = fakeGithub(() => ({ status: 200, body: [appComment(marker)] }));
+    expect(await createWeekPlanGithub(config, mine.doFetch).readRecord(PLAN.week)).toMatchObject({
+      note: "n",
+    });
+    const stranger = fakeGithub(() => ({
+      status: 200,
+      body: [appComment(marker, "rando", "NONE")],
+    }));
+    expect(await createWeekPlanGithub(config, stranger.doFetch).readRecord(PLAN.week)).toBeNull();
     const down = fakeGithub(() => ({ status: 502, body: null }));
     expect(await createWeekPlanGithub(config, down.doFetch).readRecord(PLAN.week)).toBeUndefined();
   });
+
   it("refuses a lock for another week", async () => {
     const { doFetch, calls } = fakeGithub(() => ({ status: 200, body: [] }));
-    const result = await createWeekPlanGithub(config, doFetch).lock(PLAN, {
-      week: "2026-12-08",
-      picks: {},
-      note: "",
-      quietUntil: null,
-    });
-    expect(result.ok).toBe(false);
+    expect(
+      (await createWeekPlanGithub(config, doFetch).lock(PLAN, lockOf({ week: "2026-12-08" }))).ok,
+    ).toBe(false);
     expect(calls).toHaveLength(0);
   });
 });
@@ -266,6 +301,20 @@ describe("serveWeekPlanApi", () => {
     expect(seen).toEqual([
       { week: PLAN.week, picks: { "2": "later" }, note: "", quietUntil: null },
     ]);
+  });
+  it("fails closed: with no sign-in configured, nothing locks", async () => {
+    const config = {
+      weekPlan: { readPlan: () => PLAN, lock: () => Promise.reject(new Error("no")) },
+    };
+    const { res, out } = fakeRes();
+    await serveWeekPlanApi(
+      post({ week: PLAN.week }),
+      res,
+      "/api/week-plan",
+      config as never,
+      undefined,
+    );
+    expect(out.status).toBe(403);
   });
   it("ignores other paths", async () => {
     const { res } = fakeRes();

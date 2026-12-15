@@ -26,8 +26,12 @@
 
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
+import { hasPlanLabel } from "../../scripts/moneypenny/plan-claim.mjs";
 import { fetchJson, type JsonResponse } from "../http/fetch-json.js";
+import { CLAUDE_CODE_LINK } from "./feedback-attribution.js";
+import { opensClaudeLane } from "./feedback-followup.js";
 import { githubErrorMessage, githubHeaders } from "./github-api.js";
+import { trustedAuthor } from "./work-status.js";
 
 type DoFetch = typeof fetchJson;
 
@@ -81,6 +85,8 @@ export interface WeekMove {
   readonly remove: readonly string[];
   readonly ok: boolean;
   readonly error?: string;
+  /** Why `ready` was left off this card, when it was. */
+  readonly held?: string;
 }
 
 export type LockResult =
@@ -96,54 +102,104 @@ export interface WeekPlanService {
   readonly lock?: (plan: WeekPlan, lock: WeekLock) => Promise<LockResult>;
 }
 
-/** The label moves one pick makes on one card, or null when it writes nothing. */
-export function movesFor(
-  item: WeekPlanItem,
-  pick: WeekPick,
-): { add: string[]; remove: string[] } | null {
-  if (pick === item.suggestion) return null;
-  const readyIfNeeded = item.ready ? [] : ["ready"];
-  if (pick === "first") return { add: ["P1", ...readyIfNeeded], remove: ["P2", "P3"] };
-  if (pick === "week") return { add: readyIfNeeded, remove: item.cls === "P3" ? ["P3"] : [] };
-  return { add: ["P3"], remove: ["P1", "P2"] };
-}
-
-/** Every move the lock-in would make, in the plan's order; only cards the plan lists. */
-export function planMoves(
+/** The cards whose pick differs from Claude's: the only ones a lock-in writes. Plan order. */
+export function pickedCards(
   plan: WeekPlan,
   picks: Readonly<Record<string, WeekPick>>,
-): { number: number; pick: WeekPick; add: string[]; remove: string[] }[] {
-  const out: { number: number; pick: WeekPick; add: string[]; remove: string[] }[] = [];
+): { item: WeekPlanItem; pick: WeekPick }[] {
+  const out: { item: WeekPlanItem; pick: WeekPick }[] = [];
   for (const item of plan.items) {
     const pick = picks[String(item.number)];
-    if (!pick) continue;
-    const moves = movesFor(item, pick);
-    if (moves && (moves.add.length || moves.remove.length))
-      out.push({ number: item.number, pick, ...moves });
+    if (pick && pick !== item.suggestion) out.push({ item, pick });
   }
   return out;
+}
+
+/** The label moves one pick makes, from the issue's labels as they are now (never the plan's
+ *  snapshot, which can be days old): only what is missing is added, only what is on is removed. */
+export function movesFor(
+  pick: WeekPick,
+  labels: readonly string[],
+): { add: string[]; remove: string[] } {
+  const on = new Set(labels);
+  const want =
+    pick === "first"
+      ? { add: ["P1", "ready"], remove: ["P2", "P3"] }
+      : pick === "week"
+        ? { add: ["ready"], remove: ["P3"] }
+        : { add: ["P3"], remove: ["P0", "P1", "P2"] };
+  return { add: want.add.filter((l) => !on.has(l)), remove: want.remove.filter((l) => on.has(l)) };
+}
+
+/** Moves for the issue as it reads now. `ready` is never written on a plan (an owner-login
+ *  `ready` there starts a slice: plan-claim.mjs, #7286), nor added to a body that would open the
+ *  `@claude` lane on the `labeled` event; either way the card says so instead. */
+export function guardedMoves(
+  pick: WeekPick,
+  issue: { labels?: unknown; body?: unknown },
+): { add: string[]; remove: string[]; held?: string } {
+  const labels = labelNames(issue.labels);
+  const moves = movesFor(pick, labels);
+  if (!moves.add.includes("ready")) return moves;
+  const held = hasPlanLabel({ labels: labels.map((name) => ({ name })) })
+    ? "a plan: ready it on its issue"
+    : opensClaudeLane(issue.body)
+      ? "its body would wake the @claude lane"
+      : undefined;
+  if (!held) return moves;
+  return { add: moves.add.filter((l) => l !== "ready"), remove: moves.remove, held };
+}
+
+function labelNames(raw: unknown): string[] {
+  if (!Array.isArray(raw)) return [];
+  return raw
+    .map((l) => (typeof l === "string" ? l : (l as { name?: unknown })?.name))
+    .filter((n): n is string => typeof n === "string");
 }
 
 const MARKER = "week-plan";
 /** The hidden marker, its JSON kept inside the HTML comment: `--` is escaped so a note can't close it. */
 export function recordMarker(lock: WeekLock): string {
-  const json = JSON.stringify(lock).replace(/--/g, "-\\u002d").replace(/>/g, "\\u003e");
+  const json = JSON.stringify(lock)
+    .replace(/-/g, "\\u002d")
+    .replace(/</g, "\\u003c")
+    .replace(/>/g, "\\u003e")
+    .replace(/@/g, "\\u0040");
   return `<!-- ${MARKER}:${lock.week} ${json} -->`;
 }
 
 export function parseRecordMarker(body: string, week: string): WeekLock | null {
-  const at = body.indexOf(`<!-- ${MARKER}:${week} `);
+  const at = body.lastIndexOf(`<!-- ${MARKER}:${week} `);
   if (at < 0) return null;
   const start = at + `<!-- ${MARKER}:${week} `.length;
   const end = body.indexOf(" -->", start);
   if (end < 0) return null;
   try {
-    const parsed = JSON.parse(body.slice(start, end)) as WeekLock;
-    return parsed.week === week ? parsed : null;
+    const parsed = JSON.parse(body.slice(start, end)) as unknown;
+    return isWeekLock(parsed, week) ? parsed : null;
   } catch {
     return null;
   }
 }
+
+/** A marker read back is data someone could have typed: it must have the lock's exact shape. */
+function isWeekLock(v: unknown, week: string): v is WeekLock {
+  if (typeof v !== "object" || v === null) return false;
+  const o = v as Record<string, unknown>;
+  if (o.week !== week || typeof o.note !== "string") return false;
+  if (
+    !(
+      o.quietUntil === null ||
+      (typeof o.quietUntil === "string" && /^\d{4}-\d{2}-\d{2}$/.test(o.quietUntil))
+    )
+  )
+    return false;
+  if (typeof o.picks !== "object" || o.picks === null || Array.isArray(o.picks)) return false;
+  return Object.values(o.picks).every((p) => WEEK_PICKS.includes(p as WeekPick));
+}
+
+/** His note as shown in the comment: no HTML comment can open, and no @mention pings anyone. */
+const quoteSafe = (line: string) => line.replace(/<!--/g, "&lt;!--").replace(/@/g, "@\u200b");
 
 const PICK_WORDS: Record<WeekPick, string> = {
   first: "First",
@@ -162,7 +218,7 @@ export function recordBody(plan: WeekPlan, lock: WeekLock, moves: readonly WeekM
       ...lock.note
         .trim()
         .split("\n")
-        .map((l) => `> ${l}`),
+        .map((l) => `> ${quoteSafe(l)}`),
       "",
     );
   if (lock.quietUntil)
@@ -171,8 +227,9 @@ export function recordBody(plan: WeekPlan, lock: WeekLock, moves: readonly WeekM
     lines.push("| Issue | Pick | Labels |", "|---|---|---|");
     for (const m of moves) {
       const labels = [...m.add.map((l) => `+${l}`), ...m.remove.map((l) => `−${l}`)].join(" ");
+      const held = m.held ? ` (no ready: ${m.held})` : "";
       lines.push(
-        `| #${m.number} | ${PICK_WORDS[m.pick]} | ${m.ok ? labels : `not applied: ${m.error}`} |`,
+        `| #${m.number} | ${PICK_WORDS[m.pick]} | ${m.ok ? `${labels || "already set"}${held}` : `not applied: ${m.error}`} |`,
       );
     }
   } else
@@ -180,7 +237,7 @@ export function recordBody(plan: WeekPlan, lock: WeekLock, moves: readonly WeekM
   lines.push(
     "",
     "---",
-    "_Posted by the app when Eric locked in the week._",
+    `_Posted by the app when Eric locked in the week · ${CLAUDE_CODE_LINK}_`,
     "",
     recordMarker(lock),
   );
@@ -214,33 +271,43 @@ const okStatus = (res: JsonResponse) => res.status >= 200 && res.status < 300;
 async function applyMove(
   config: GithubConfig,
   doFetch: DoFetch,
-  move: { number: number; pick: WeekPick; add: string[]; remove: string[] },
+  card: { number: number; pick: WeekPick },
 ): Promise<WeekMove> {
-  const url = `https://api.github.com/repos/${config.repo}/issues/${move.number}/labels`;
+  const issueUrl = `https://api.github.com/repos/${config.repo}/issues/${card.number}`;
   const headers = githubHeaders(config.token);
+  const failed = (error: string): WeekMove => ({ ...card, add: [], remove: [], ok: false, error });
   try {
-    if (move.add.length) {
-      const res = await doFetch("POST", url, headers, { labels: move.add });
+    const read = await doFetch("GET", issueUrl, headers);
+    if (!okStatus(read) || typeof read.body !== "object" || read.body === null)
+      return failed("couldn't read the issue");
+    const issue = read.body as { labels?: unknown; body?: unknown; state?: unknown };
+    if (issue.state !== "open") return failed("the issue is closed");
+    const moves = guardedMoves(card.pick, issue);
+    const move = { ...card, ...moves };
+    if (moves.add.length) {
+      const res = await doFetch("POST", `${issueUrl}/labels`, headers, { labels: moves.add });
       if (!okStatus(res)) return { ...move, ok: false, error: githubErrorMessage(res) };
     }
-    for (const label of move.remove) {
-      const res = await doFetch("DELETE", `${url}/${encodeURIComponent(label)}`, headers);
-      // 404: the label was not on it, which is the state we wanted.
+    for (const label of moves.remove) {
+      const res = await doFetch(
+        "DELETE",
+        `${issueUrl}/labels/${encodeURIComponent(label)}`,
+        headers,
+      );
+      // 404: the label was already off, which is the state we wanted.
       if (!okStatus(res) && res.status !== 404)
         return { ...move, ok: false, error: githubErrorMessage(res) };
     }
     return { ...move, ok: true };
   } catch (error) {
-    return {
-      ...move,
-      ok: false,
-      error: error instanceof Error ? error.message : "Couldn't reach GitHub.",
-    };
+    return failed(error instanceof Error ? error.message : "Couldn't reach GitHub.");
   }
 }
 
 interface CommentJson {
   readonly body?: string;
+  readonly user?: { readonly login?: string };
+  readonly author_association?: string;
   readonly created_at?: string;
   readonly html_url?: string;
 }
@@ -253,14 +320,19 @@ export function createWeekPlanGithub(
 ): Required<Pick<WeekPlanService, "readRecord" | "lock">> {
   const issueUrl = `https://api.github.com/repos/${config.repo}/issues/${config.recordIssue}`;
   const readRecord = async (week: string): Promise<WeekRecord | null | undefined> => {
+    // Comments touched since a week before this week's reset: one page holds a week's records.
+    const since = new Date(Date.parse(`${week}T00:00:00Z`) - 7 * 86_400_000).toISOString();
     try {
       const res = await doFetch(
         "GET",
-        `${issueUrl}/comments?per_page=100`,
+        `${issueUrl}/comments?per_page=100&since=${since}`,
         githubHeaders(config.token),
       );
       if (!(okStatus(res) && Array.isArray(res.body))) return undefined;
       for (const c of [...(res.body as CommentJson[])].reverse()) {
+        // Only the app's own record: a trusted login and the lane footer. Anyone can comment on a
+        // public issue, and a typed marker must never read as his lock-in.
+        if (!(trustedAuthor(c) && (c.body ?? "").includes(CLAUDE_CODE_LINK))) continue;
         const lock = parseRecordMarker(c.body ?? "", week);
         if (lock) return { ...lock, lockedAt: c.created_at ?? "", url: c.html_url ?? "" };
       }
@@ -272,9 +344,18 @@ export function createWeekPlanGithub(
   const lock = async (plan: WeekPlan, input: WeekLock): Promise<LockResult> => {
     if (input.week !== plan.week)
       return { ok: false, error: "This page is for an older week. Reload it." };
+    // One lock-in per week: a second would post a second record and re-apply moves. Changing the
+    // week after it is locked happens on the issues themselves.
+    const existing = await readRecord(plan.week);
+    if (existing === undefined)
+      return {
+        ok: false,
+        error: "Couldn't check whether this week is already locked in. Try again.",
+      };
+    if (existing) return { ok: false, error: "This week is already locked in." };
     const moves: WeekMove[] = [];
-    for (const move of planMoves(plan, input.picks))
-      moves.push(await applyMove(config, doFetch, move));
+    for (const { item, pick } of pickedCards(plan, input.picks))
+      moves.push(await applyMove(config, doFetch, { number: item.number, pick }));
     let res: JsonResponse;
     try {
       res = await doFetch("POST", `${issueUrl}/comments`, githubHeaders(config.token), {
@@ -297,8 +378,9 @@ export function createWeekPlanGithub(
   return { readRecord, lock };
 }
 
-/** The record issue: #8677, the plan this page belongs to, until a setting names another. */
-export const DEFAULT_RECORD_ISSUE = 8677;
+/** The record issue: #9512, unlabelled on purpose. Never a `plan` issue: an owner-login comment
+ *  there that reads as "ready" starts the plan lane. */
+export const DEFAULT_RECORD_ISSUE = 9512;
 
 /** Boot wiring: the plan reader always (files ship in the image), GitHub only with the token. */
 export function weekPlanWiring(
