@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
+import { DAY_MS } from "../domain/time.js";
 import type { Session } from "./auth/session.js";
 import type { DashboardServerConfig } from "./dashboard-server-config.js";
 import { parseJsonRecord, readJsonPost, sendJson } from "./page-shell.js";
@@ -21,7 +22,6 @@ import { WEEK_PICKS, type WeekLock, type WeekPick, type WeekPlan } from "./week-
 
 const WEEK_BODY_CAP_BYTES = 16_384;
 const NOTE_MAX = 2_000;
-const DAY_MS = 86_400_000;
 
 type Gate = { ok: true } | { ok: false; status: number; error: string };
 

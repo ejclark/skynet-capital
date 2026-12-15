@@ -1,6 +1,7 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { AlpacaApiError } from "../alpaca/alpaca-trading-client.js";
 import { HELD_NEWS_DAYS, type HeldNewsItem, heldNews } from "../domain/held-news.js";
+import { DAY_MS } from "../domain/time.js";
 import type { AlpacaNewsClient } from "../news/alpaca-news-client.js";
 import type { PositionView } from "../observatory/broker-positions.js";
 import { parseOccSymbol } from "../trading/option-symbols.js";
@@ -37,7 +38,6 @@ export const HELD_NEWS_NAMES_MAX = 30;
 /** Alpaca's news API allows at most 50 a page; dedupe and the 10-story cap work from these. */
 const FEED_LIMIT = 50;
 const RATE_LIMIT_PAUSE_MS = 1_100;
-const DAY_MS = 86_400_000;
 
 export const HELD_NEWS_NOTES = {
   unlinked:

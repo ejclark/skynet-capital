@@ -17,13 +17,12 @@
  * Paper only; educational. News informs; it never places or sizes an order.
  */
 import type { NewsArticle } from "../news/alpaca-news-client.js";
+import { DAY_MS } from "./time.js";
 
 /** How far back a story counts as recent. */
 export const HELD_NEWS_DAYS = 7;
 /** The most stories one answer carries. */
 export const HELD_NEWS_MAX = 10;
-
-const DAY_MS = 86_400_000;
 
 /** One story on a held name. The key set is the contract: nothing else rides along (criterion 12). */
 export interface HeldNewsItem {
