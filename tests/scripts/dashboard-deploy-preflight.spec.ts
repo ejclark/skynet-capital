@@ -51,6 +51,13 @@ describe("dashboard deploy preflight", () => {
     expect(classify(["docs/research/nvda-aug-2026-print.md"]).deploy).toBe(true);
   });
 
+  it("deploys a new week's proposal — /api/week-plan reads docs/week-plans from the image (#9532)", () => {
+    expect(
+      classify(["docs/week-plans/2026-12-22.json", "docs/newsletters/2026-12-22.md"]).deploy,
+    ).toBe(true);
+    expect(classify(["docs/newsletters/2026-12-22.md"]).deploy).toBe(false);
+  });
+
   it("deploys on any runtime path, alone or mixed with skippable ones", () => {
     for (const path of [
       "src/domain/market-day.ts",
