@@ -9,10 +9,14 @@ data
 coverage
 tests
 .github
-# docs/ is not needed at runtime EXCEPT the research shelf, which the /research
-# route reads as markdown at request time (src/server/research-service.ts). Ship only
-# that subtree — a bare `docs` exclusion silently empties every /research page in prod.
+# docs/ is not needed at runtime EXCEPT two subtrees the server reads at request time:
+# the research shelf (/research reads it as markdown, src/server/research-service.ts) and
+# the week's proposal (/api/week-plan reads docs/week-plans/<week>.json, src/server/week-plan.ts).
+# Ship only those — a bare `docs` exclusion silently empties those pages in prod (#9532).
+# A new subtree here also needs its line in scripts/dashboard-deploy-preflight.mjs.
 docs/*
 !docs/research
 !docs/research/**
+!docs/week-plans
+!docs/week-plans/**
 *.md

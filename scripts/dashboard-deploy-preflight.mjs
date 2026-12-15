@@ -12,8 +12,9 @@
 //
 // WHAT SHIPS. The image is `COPY . .` minus `.dockerignore`: `tests/`, `.github/`, `data/`,
 // `coverage/`, root-level `*.md` (a `.dockerignore` `*.md` matches the context root only — a nested
-// README ships), and `docs/` except `docs/research/**` (the /research shelf is read from the image at
-// request time, so a research merge IS a runtime change — a restart is the only way it goes live).
+// README ships), and `docs/` except `docs/research/**` and `docs/week-plans/**` (the /research shelf
+// and the week's proposal are read from the image at request time, so a merge to either IS a runtime
+// change — a restart is the only way it goes live; #9532).
 // Everything else — src/, app/, scripts/, package*.json, Dockerfile, fly*.toml, `.claude/`, config
 // JSON — ships, and `.claude/` stays on the deploy side until someone proves nothing reads it.
 //
@@ -36,6 +37,7 @@ import { readFileSync } from "node:fs";
 /** True when this path is excluded from the image or is never read by the running dashboard. */
 export function imageIrrelevant(path) {
   if (path.startsWith("docs/research/")) return false; // read from the image at request time
+  if (path.startsWith("docs/week-plans/")) return false; // /api/week-plan reads it at request time
   return (
     path.startsWith("docs/") ||
     path.startsWith("tests/") ||
