@@ -73,6 +73,7 @@ export const APP_SCREENS: readonly string[] = [
   "settings",
   "trade",
   "u",
+  "week",
 ];
 
 /** One member's visits on one day. */

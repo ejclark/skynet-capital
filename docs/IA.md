@@ -1457,6 +1457,7 @@ with no file is another part of the file above it.
 | `/u/$id/pulse` | `u.$id.pulse.tsx` | Scoreboard: the account's stat line | step 9 |
 | `/bots` the Bots screen: every house bot, why it last skipped, the ones you follow (#8254) | `bots.tsx` | Bots | built, #8254 |
 | `/u/$id/playbooks`, `/u/$id/thesis`, `/u/$id/decisions` | `u.$id.playbooks.tsx` · `u.$id.thesis.tsx` · `u.$id.decisions.tsx` | Bots | step 10 |
+| `/week` the owner's weekly planning page: last week, his calls, the queue as cards, the lock-in (#8677) | `week.tsx` | Who's who's "This week" section (owner lens only until slice 6) | step 8 |
 | `/settings` (`app/src/shell/settings-toc.tsx:16-21`) | `settings.tsx` | not an app: the member menu | — |
 | the chat dock under every page | `shell dock` | Game Master | #8191 |
 | the tower, on the home screen only (the frame's column before #8189) | `shell home tower` | Home | built, #8189 |
