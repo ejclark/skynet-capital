@@ -192,7 +192,7 @@
     "@rstest/core": "0.12.6",
     "@semantic-release/changelog": "7.0.0",
     "@semantic-release/git": "11.0.1",
-    "@types/node": "26.6.11",
+    "@types/node": "26.6.12",
     "@types/three": "0.187.0",
     "acorn": "8.19.2",
     "dependency-cruiser": "18.9.1",
