@@ -75,6 +75,10 @@ robust, alpha fragile — is the finding.
   [sp-rebalance-reference-close-2026-12-11 close-out](events/sp-rebalance-reference-close-2026-12-11.md). Only XLC tripped (cohort **61.93%**); XLE's cohort printed **49.55%**, XLY's **49.47%**, XLK's **45.34%**, and no single name reached 24%.
   Do not register a "≥2 funds trip" call from a tape a month out on a coin-flip base rate (18 of 37 sessions); one strike, with XLE and XLY within 0.55pp of the 50% line, so it retires the count as registered and says nothing about March.
 
+- **"The December Tankan, the one cut with no quarter-start collinearity, opens the Nikkei quietly: the 12-14 |opening gap| lands at or below 0.641% (FT-boj-tankan-2026-10-01-3)"** — added 2026-12-15 from the
+  [boj-tankan-2026-10-01 forward-test close](events/boj-tankan-2026-10-01.md). It printed **0.963%** (58,118.90 open vs 57,564.61 prior close; the feed's 12-14 daily bar is null, so the open is the first 5-minute bar), 1.50x the floor, on a Monday after a −3.76% Friday, with the large-manufacturer DI at +27 against a +21 forecast.
+  Do not carry "the December survey is the clean quiet control" forward as a pre-committed call; one observation that cannot separate the survey from the Monday bounce, so it retires the 0.80x December baseline as registered and says nothing about a Tankan channel.
+
 - **"The lame-duck December cliff after a midterm that changes control is a lapse, not a repeat of September: federal funding lapses on 2026-12-12 (legacy FT-48)"** — added 2026-12-14 from the
   [cr-expiry-2026-12-11 close-out](events/cr-expiry-2026-12-11.md). Democrats won both chambers on 11-03, the configuration that matched 2018-19, and the pattern still did not fire: the Senate cleared the House's clean 344-74 stopgap 82-14 on 12-11 and Trump signed it on 12-12, funding most agencies through 2027-03-19; OPM read Open for Mon 12-14.
   Do not carry "a handover lame duck defers to the new Congress" forward as a base case on n=1; the Iran-war fight was deferred to the 03-19 expiry, not settled, so it retires the December call as registered and says nothing about March.
