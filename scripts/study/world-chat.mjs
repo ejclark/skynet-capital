@@ -41,14 +41,14 @@ import { worldInstant } from "./worlds/instant.mjs";
 
 /** The header the child reads the member's viewer from (a world viewer id, never an email). */
 export const VIEWER_HEADER = "x-study-viewer";
-export const CHAT_PATH = "/api/companion/chat";
-export const FILE_PATH = "/api/feedback";
-export const FOLLOWUP_PATH = "/api/feedback/followup";
+const CHAT_PATH = "/api/companion/chat";
+const FILE_PATH = "/api/feedback";
+const FOLLOWUP_PATH = "/api/feedback/followup";
 /** A session's chat record, beside its turns and trace. */
 export const CHAT_LOG = "chat.jsonl";
 /** The first number a world tells the page a sent draft was "filed" as — never a real issue. */
 export const WORLD_FILING_BASE = 90_001;
-export const MODES = ["live", "stub", "off"];
+const MODES = ["live", "stub", "off"];
 /** How long one chat turn may take before the harness gives up on it: the child's own worst case,
  *  `MAX_TOOL_ROUNDS + 1` sealed legs (src/companion/companion-limits.ts — 3 lookup rounds, then the
  *  streamed reply) of 240 s each (chat-transport.mjs's `timeoutMs`), plus a minute for the route.
