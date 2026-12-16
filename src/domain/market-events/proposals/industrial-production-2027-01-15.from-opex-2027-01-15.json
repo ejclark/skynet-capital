@@ -1,0 +1,11 @@
+{
+  "id": "industrial-production-2027-01-15",
+  "kind": "macro-print",
+  "title": "Industrial Production and Capacity Utilization (G.17, December 2026 data) — 9:15 a.m. ET",
+  "date": "2027-01-15",
+  "status": "estimate",
+  "source": "EST: federalreserve.gov/releases/g17/release_dates.htm fetched direct 2026-12-16 (HTTP 200, 119,379 bytes) carries the row 'January 2027 | 15-January-2027' in the Board's maintained release-date table. A Fed primary, filed estimate only because an in-sweep discovery may not self-confirm.",
+  "impact": "low",
+  "symbols": [],
+  "notes": "Same-day twin of the 08:30 retail-sales print; sibling of industrial-production-2026-12-16 (confirmed). PROPOSED by the opex-2027-01-15 pulse of 2026-12-16 (adjacency sweep), on the SAME DATE as that expiration; --on-date=2027-01-15 showed only opex-2027-01-15 and uk-gdp-monthly-2027-01-15 before this filing. Filed estimate: the lane may not self-confirm an in-sweep discovery; the primary named in the source is what the canonical owner's initial research should re-read to promote it."
+}

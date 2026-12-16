@@ -1,0 +1,11 @@
+{
+  "id": "retail-sales-2027-01-15",
+  "kind": "macro-print",
+  "title": "Retail Sales — advance monthly (Dec 2026)",
+  "date": "2027-01-15",
+  "status": "estimate",
+  "source": "EST: census.gov/economic-indicators/calendar-listview.html (2027 Economic Indicator Calendar, HTTP 200, fetched direct 2026-12-16) lists 'Advance Monthly Sales for Retail and Food Services | January 15, 2027 | 8:30 AM | December 2026'. Estimate only because this in-sweep discovery may not self-confirm; the Census release schedule page has not been re-read by an owner.",
+  "impact": "high",
+  "symbols": [],
+  "notes": "The December holiday-season print lands at 08:30 ET on the third Friday itself, ahead of the opex-2027-01-15 open-settlement of index options (AM SET) — a high-impact macro print on an expiration day, which the opex ledger's 'clean Fed-silent' framing did not carry. PROPOSED by the opex-2027-01-15 pulse of 2026-12-16 (adjacency sweep), on the SAME DATE as that expiration; --on-date=2027-01-15 showed only opex-2027-01-15 and uk-gdp-monthly-2027-01-15 before this filing. Filed estimate: the lane may not self-confirm an in-sweep discovery; the primary named in the source is what the canonical owner's initial research should re-read to promote it."
+}
