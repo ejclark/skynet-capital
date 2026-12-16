@@ -380,5 +380,23 @@ forward-test dates. The step still manual is **deciding** whether to write `unsc
 `_open_` for a row that scores six days after the window closes. The doc gives both readings; the
 `forward-test-due` door makes leaving it open the cheaper, loss-free one.
 
+
+### 4. Forward-test scoring, 2026-12-16 (`forward-test-due`)
+- **FT-ecb-quiet-period-start-2026-12-09-1: scored pass (thin).** Mean abs `^STOXX50E` return over the
+  five window sessions **0.776%** against the 0.75% baseline, **1.03x**; per-day 0.590 / 1.439 / 0.744 /
+  0.005 / 1.100%. The 12-15 daily bar was still null at run time, so that leg uses the last print
+  (6008.30, 16:30 UTC); it fails only if the official close is above ~6016. Full detail is in the
+  fragment's Outcome cell.
+- **What the pass does and does not say.** The window ran below its own regime (trailing-20 1.04%), as the
+  registered caveat warned. Content did land inside it (12-10 CPI: 1.44%, VIX 20.73 to 26.23), but one
+  window is one observation. Stance unchanged: stand aside. The event's own verdict is not rewritten.
+- **Loop census.** Sense, decide and verify were automatic. A person still had to judge a null daily
+  bar: the doc offers `unscoreable` or the last print; the 12-09 exact match of print to close made the
+  print safe. A scorer that reads `regularMarketPrice` when the daily close is null, and flags it, would
+  remove that judgment.
+
 **Last assessed:** 2026-12-10
 <!-- probe-ref: {"symbols":{},"vix":20.73,"daysBand":"low:0+","adjacentIds":["avgo-2026-12-09-print","boe-dmp-2026-12-04","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09","jobs-2026-12-04","spcx-lockup-expiry-2026-12-08"],"screenStreak":0} -->
+
+**Last assessed:** 2026-12-16
+<!-- probe-ref: {"symbols":{},"vix":25.4,"daysBand":"low:0+","adjacentIds":["avgo-2026-12-09-print","boe-dmp-2026-12-04","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","eia-steo-2026-12-08","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jobs-2026-12-04","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-proforma-2026-12-04","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","umich-sentiment-prelim-2026-12-04","wholesale-trade-2026-12-09"],"screenStreak":0} -->
