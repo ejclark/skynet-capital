@@ -251,6 +251,39 @@ every row; a dated adjacent event found gets proposed to `market-events.ts` as a
 the same PR. Close-out fills `## Outcome` below from re-run instrument data (cache busted first),
 never from memory — after which this doc goes quiet.
 
+## Outcome
+
+**Close-out (2026-12-16, D+6).** Scored from sourced reporting dated 12-10 to 12-15 and a live Yahoo chart pull of
+^GSPC/^VIX (2026-12-16). Geopolitical kind, no symbols keyed, so the earnings-cycle and intraday-edges instruments do
+not apply; their caches were cleared anyway. `g20.org` answered 403, so the **primary-source class the forward test
+named (g20.org / state.gov / treasury.gov) was not reached**. The declaration text was read as reproduced on the
+Canadian PM's site (a member government, 12-15); everything about who did not sign is secondary (Al Jazeera, SCMP).
+
+**Verdict: the call held, with its evidence class named.** Sherpa IV ran on its dates and the summit closed with a
+declaration, not a chair's statement. But it was not a clean all-member consensus: **Brazil declined to sign.**
+
+| Claim in the stance | Result | Source (read 2026-12-16) |
+|---|---|---|
+| Sherpa IV runs 12-10 to 12-12, Miami | **Held.** SCMP: the sherpa meeting "began in Miami on Thursday" 12-10 and ends Saturday 12-12; a Brazilian government note puts negotiating 12-10 to 12-13. Date stays `estimate`: no primary read this run. | SCMP; itatiaia.com.br (12-12) |
+| The sherpas' product is the leaders' text, the last tell | **Held.** The text issued is titled "G20 Doral declaration", dated 12-15, opening "We, Leaders of the G20 who assembled in Miami". Sherpa IV was the drafting session for it. | pm.gc.ca, 2026-12-15 |
+| Fallback to a chair's statement as at Asheville | **Did not recur at leaders' level.** A declaration was issued, not a chair's statement or summary. The text carries no footnote or reservation, only a note on its "Super Intelligence (SI)" term. | pm.gc.ca, 2026-12-15 |
+| China is the dissenter | **No.** China endorsed. SCMP: "China signs on after US trade fight", with the passage loosening most-favoured-nation treatment dropped. | SCMP 12-15 |
+| Not an all-member consensus | **Held, on Brazil.** The endorser list names 19 members (including China, Russia, the EU, the African Union) and 17 guests; Brazil is on neither list. Al Jazeera: "Brazil was a notable exception, declining to sign onto the document." A Brazilian source told SCMP it was "a G36 text" and not a G20 leaders' declaration. South Africa was excluded by the host, so is not an attending member. | pm.gc.ca; Al Jazeera 12-15; SCMP 12-15 |
+| Sherpa-week sessions are ordinary | **Not fired.** SPX 7,258.07 (12-09) to 7,046.57 (12-10) is **-2.91%**, above 2026's p90 (1.479%), but 12-10 was the November CPI print (renewed rate-hike fears, worst breadth of the year per AP via ITV). That is a larger dated catalyst, so the switch's second prong holds. 12-11 was +0.28%. VIX 20.73 to 26.23 to 23.25. | Yahoo ^GSPC/^VIX; ITV (AP) 12-10 |
+| No tracked symbol carries exposure | **Held.** The AVGO print landed 12-09 after the close, so its reaction (+4.3%) fell on 12-10, but it is a chip story, nothing to do with the sherpas. | ITV (AP) 12-10 |
+
+**What this scored.** `FT-g20-sherpa-iv-miami-2026-12-10-1` is **a hit on its first clause** (an attending member did not
+adopt the text) and **a miss on its second** (no recorded dissent or footnote *in the document itself*; the Brazilian
+reservation on the energy chapter is single-sourced to an anonymous Brazilian official via SCMP). The kill switch, a
+clean consensus with China's assent and no recorded dissent, did **not** fire because Brazil is outside the text. The
+re-derivation the stance promised is smaller than feared: the Asheville fracture (China objecting) was a
+finance-track fact, and the leaders' track resolved with China in and Brazil out, the reverse of the expected dissenter.
+Brazil's attendance is inferred from SCMP's "Lula floats China visit after Xi talks in Miami", not from an attendee list.
+No outcome here licenses a position; the window's prices belong to CPI.
+
+**Loop stage a person still had to do:** *sense*. Nothing reads the host's own endorser list against the member roster,
+and `g20.org` blocks automated fetches, so a document tell like this one cannot be scored from the primary it names.
+
 **Last assessed:** 2026-11-10
 <!-- probe-ref: {"symbols":{},"vix":19.92,"daysBand":"low:15+","adjacentIds":["boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-labour-market-2026-12-15","wholesale-trade-2026-12-09"],"screenStreak":0} -->
 
@@ -262,3 +295,6 @@ never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-10
 <!-- probe-ref: {"symbols":{},"vix":20.73,"daysBand":"low:0+","adjacentIds":["boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","spcx-lockup-expiry-2026-12-08"],"screenStreak":0} -->
+
+**Last assessed:** 2026-12-16
+<!-- probe-ref: {"symbols":{},"vix":25.4,"daysBand":"low:0+","adjacentIds":["avgo-2026-12-09-print","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mts-november-2026-12-10","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09"],"screenStreak":0} -->
