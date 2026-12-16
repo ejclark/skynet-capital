@@ -30,8 +30,20 @@ const RETRY_MS = 2_000;
 const ATTEMPTS = 4;
 /** The pause between symbols when many are read in a row, so a run never reads as a burst. */
 const GAP_MS = 250;
+/**
+ * Yahoo throttles the runner, not the symbol (#9588). On 2026-12-16 every one of 15 symbols
+ * answered 429 for all four tries, 3m07s of steady asking, and the same read was green from another
+ * runner three minutes later. One symbol's 12s of retries cannot outlast that, and moving on to the
+ * next symbol just keeps asking into the throttle. So a 429 that outlasts its retries stops the
+ * sweep, waits each of these in turn, then resumes from the symbol it stopped on.
+ * Worst case per sweep is ~4.6 min, inside the edition job's 20.
+ */
+const COOL_DOWNS_MS = [60_000, 180_000] as const;
 
 const sleep = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+
+/** A 429 still standing after every retry: the source is throttling this run. */
+class Throttled extends Error {}
 
 /** One GET, retried with a growing wait while Yahoo answers 429. */
 async function get(url: string, fetchImpl: FetchLike, wait: (ms: number) => Promise<void>) {
@@ -56,6 +68,7 @@ export async function dailyCloses(
   const to = Math.floor(Date.parse(`${last}T23:59:59Z`) / 1000) + 86_400;
   const url = `https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(symbol)}?period1=${from}&period2=${to}&interval=1d`;
   const res = await get(url, fetchImpl, wait);
+  if (res.status === 429) throw new Throttled(`${symbol}: ${url} -> 429`);
   if (!res.ok) throw new Error(`${symbol}: ${url} -> ${res.status}`);
   const body = (await res.json()) as {
     chart?: {
@@ -77,9 +90,10 @@ export async function dailyCloses(
 }
 
 /**
- * Many symbols' closes, one symbol at a time with a short pause between (never a burst). Every
- * symbol is tried; the failures come back by name beside the closes that were read, so a caller
- * can name every gap at once rather than the first.
+ * Many symbols' closes, one symbol at a time with a short pause between (never a burst). The
+ * failures come back by name beside the closes that were read, so a caller can name every gap at
+ * once rather than the first. A throttle waits out its cool-downs and resumes (COOL_DOWNS_MS); one
+ * that outlasts them all stops the asking, and every symbol not read is named as such.
  */
 export async function closesFor(
   symbols: readonly string[],
@@ -89,12 +103,29 @@ export async function closesFor(
 ): Promise<{ closes: Record<string, Record<string, number>>; failed: string[] }> {
   const closes: Record<string, Record<string, number>> = {};
   const failed: string[] = [];
-  for (const [i, symbol] of symbols.entries()) {
+  let coolDowns = 0;
+  for (let i = 0; i < symbols.length; i++) {
+    const symbol = symbols[i] as string;
     if (i > 0) await wait(GAP_MS);
     try {
       closes[symbol] = await dailyCloses(symbol, dates, fetchImpl, wait);
     } catch (err) {
-      failed.push((err as Error).message);
+      const message = (err as Error).message;
+      if (!(err instanceof Throttled)) {
+        failed.push(message);
+        continue;
+      }
+      const coolDown = COOL_DOWNS_MS[coolDowns];
+      if (coolDown !== undefined) {
+        coolDowns++;
+        await wait(coolDown);
+        i--; // the same symbol again, once the throttle has had time to lift
+        continue;
+      }
+      failed.push(`${message} (still throttled after ${coolDowns} cool-downs)`);
+      for (const rest of symbols.slice(i + 1))
+        failed.push(`${rest}: not asked, Yahoo was still answering 429`);
+      break;
     }
   }
   return { closes, failed };

@@ -49,4 +49,45 @@ describe("closesFor", () => {
     expect(Object.keys(got.closes)).toEqual(["NVDA", "MU"]);
     expect(got.failed).toEqual([expect.stringMatching(/^AMD: .* -> 404$/)]);
   });
+
+  // #9588: on 2026-12-16 Yahoo throttled the runner for over three minutes; every symbol spent its
+  // 12s of retries inside the throttle and the edition was lost. The throttle is the runner's.
+  it("cools down when a 429 outlasts one symbol's retries, then resumes from that symbol", async () => {
+    let calls = 0;
+    const waits: number[] = [];
+    const fetchImpl: FetchLike = async () =>
+      ++calls <= 6 ? new Response("", { status: 429 }) : chart([1, 2]);
+    const got = await closesFor(["NVDA", "AMD", "MU"], ["2026-11-24"], fetchImpl, (ms) => {
+      waits.push(ms);
+      return Promise.resolve();
+    });
+    expect(got.failed).toEqual([]);
+    expect(Object.keys(got.closes)).toEqual(["NVDA", "AMD", "MU"]);
+    expect(waits).toContain(60_000);
+  });
+
+  it("stops asking once the throttle outlasts every cool-down, and names every symbol", async () => {
+    let calls = 0;
+    const waits: number[] = [];
+    const fetchImpl: FetchLike = () => {
+      calls++;
+      return Promise.resolve(new Response("", { status: 429 }));
+    };
+    const symbols = ["NVDA", "AMD", "MU", "SMH", "QQQ"];
+    const got = await closesFor(symbols, ["2026-11-24"], fetchImpl, (ms) => {
+      waits.push(ms);
+      return Promise.resolve();
+    });
+    // One symbol's four tries, three times over (first sweep + two cool-downs), never 5 × 4.
+    expect(calls).toBe(12);
+    expect(waits.filter((ms) => ms >= 60_000)).toEqual([60_000, 180_000]);
+    expect(got.closes).toEqual({});
+    expect(got.failed).toEqual([
+      expect.stringMatching(/^NVDA: .* -> 429 \(still throttled after 2 cool-downs\)$/),
+      "AMD: not asked, Yahoo was still answering 429",
+      "MU: not asked, Yahoo was still answering 429",
+      "SMH: not asked, Yahoo was still answering 429",
+      "QQQ: not asked, Yahoo was still answering 429",
+    ]);
+  });
 });
