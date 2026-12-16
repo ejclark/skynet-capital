@@ -1,3 +1,5 @@
+import type { EditionDate } from "../../src/live/edition";
+import { eventQuestion } from "../../src/live/landing-ask";
 import { SUBMIT } from "../../src/live/moneypenny-filing";
 import { linkPieces } from "../../src/live/moneypenny-links";
 import { readMarkdown } from "../../src/live/moneypenny-markdown";
@@ -159,6 +161,43 @@ describe("routeNote", () => {
     expect(
       routeNote(taggedLine([{ label: ISSUE_ROW }], "where do I find my alpaca key?"), "idle"),
     ).toEqual({ kind: "chat", fallback: SETUP_PATH });
+  });
+
+  // #9438: the row's own ask box sends `About "<event name>" (when): <question>`, no ✎ tag. The
+  // word tests read past that prefix too, so the event's name never routes a plain question.
+  const row = (what: string, when?: string): EditionDate => ({
+    date: "2026-11-24",
+    what,
+    status: "confirmed",
+    ...(when ? { when } : {}),
+  });
+  const ROW_ASKS = [
+    row("2-Year Floating Rate Note auction (first reopening of the October new issue)"),
+    row("5-Year Treasury Note auction (November new issue)"),
+    row("7-Year Treasury Note auction (November new issue)", "Wed, Nov 25"),
+    row("Monthly Treasury Statement (federal budget balance)", "Fri, Dec 11"),
+    row("Current account balance (Q3)"),
+  ];
+  it.each(ROW_ASKS)(
+    "a plain question in the row ask box for '$what' gets the nudge (#9438)",
+    (event) => {
+      expect(routeNote(eventQuestion(event, "what does this mean for bonds?"), "idle")).toEqual({
+        kind: "chat",
+        fallback: [NUDGE],
+      });
+    },
+  );
+
+  it("a report in the row ask box still asks, the whole line kept as the note (#9438)", () => {
+    const line = eventQuestion(ROW_ASKS[0] as EditionDate, "the time on this row is wrong");
+    expect(routeNote(line, "idle")).toEqual({ kind: "ask", note: line });
+    expect(inferKind(line)).toBe("bug");
+    expect(scriptedDraft(line, "x").title).toBe("the time on this row is wrong");
+  });
+
+  it("a setup question in the row ask box is still the setup path (#9438)", () => {
+    const line = eventQuestion(ROW_ASKS[0] as EditionDate, "where do I find my alpaca key?");
+    expect(routeNote(line, "idle")).toEqual({ kind: "chat", fallback: SETUP_PATH });
   });
 
   it("the scripted question reads exactly as designed", () => {
