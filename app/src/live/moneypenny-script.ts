@@ -564,10 +564,16 @@ const LEAD_IN = /^(?:(?:hi|hey|hello|ok|okay|so|also|btw)\b[\s,.!—–-]*|this\
 const plainLine = (text: string): string =>
   text.trim().replace(/[‘’]/g, "'").replace(TAG_PREFIX, "");
 
-/** The member's own words, the ✎ tags dropped and nothing else touched (#9390). Every word test
- *  reads these, never the tag's label: a calendar row named "…the October new issue" or "…budget
- *  balance" sent "what does this mean for bonds?" to the filing question or the setup path. */
-const ownWords = (text: string): string => text.trim().replace(TAG_PREFIX, "");
+/** The row ask box's own prefix (`landing-ask.ts` → `eventQuestion` / `chatQuestion`:
+ *  'About "…" (Dec 2): '). The box sends it in place of a ✎ tag, so it names the row the same way. */
+const ROW_PREFIX = /^about\s+".*?"(?:\s+\([^)]*\))?:\s+/i;
+
+/** The member's own words: the ✎ tags (#9390) and the row ask box's prefix (#9438) dropped, nothing
+ *  else touched. Every word test reads these, never the row's name: a calendar row named "…the
+ *  October new issue" or "…budget balance" sent "what does this mean for bonds?" to the filing
+ *  question or the setup path, from the ✎ mark and from the row's own ask box alike. */
+const ownWords = (text: string): string =>
+  text.trim().replace(TAG_PREFIX, "").replace(ROW_PREFIX, "");
 
 /** A status check, not a filing: never routed into the feedback questions. */
 export function isStatusCheck(text: string): boolean {
@@ -654,8 +660,8 @@ const words = (s: string): number => s.split(/\s+/).filter((w) => /\w/.test(w)).
  *  Moneypenny,", "Good morning,"), and a follow-up phrase ("I wanted to follow up on", "just
  *  checking in on"). Each says nothing about the filing, so counted, it pushed a plain status
  *  question past the cap into a new filing. A filing deep in its own sentence ("the fills page
- *  broke after issue 8673") is still a new report on its way, as #9310 meant. */
-const ROW_PREFIX = /^about\s+".*?"(?:\s+\([^)]*\))?:\s+/i;
+ *  broke after issue 8673") is still a new report on its way, as #9310 meant. `ROW_PREFIX` itself
+ *  sits beside `TAG_PREFIX` above: `ownWords` drops it too (#9438). */
 const SENTENCE_END = /[.!?]+\s+/;
 const GREETING =
   /^(?:(?:hi|hey|hello|ok|okay|so|also|btw|good\s+(?:morning|afternoon|evening|day)|morning|moneypenny)\b[\s,.!—–-]*)+/i;
