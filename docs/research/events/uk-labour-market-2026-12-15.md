@@ -403,6 +403,53 @@ every row; a dated adjacent event found gets proposed as a new
 Close-out fills `## Outcome` below from re-run instrument data (cache busted first), never from
 memory — after which this doc goes quiet.
 
+## Outcome
+
+**Close-out (2026-12-16, D+1; all four forward tests had a score-by of 2026-12-15 or earlier, inside the
+`closeOutWithinDays` ceiling).** Macro-print mode with `symbols: []` runs no `earnings-cycle` /
+`intraday-edges` instrument, so the mandated cache bust
+(`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`) was performed and had
+no target. Every figure below was fetched **today** from the ONS bulletin
+(`uklabourmarket/december2026`, HTTP 200, text-extracted locally, "Release date: 15 December 2026",
+"Next release: 19 January 2027"), the Bank of England's September 2026 minutes (HTTP 200) and Yahoo
+5-minute bars for `NVDA`, `AVGO`, `MRVL`, `CRWV`, `GBPUSD=X` and daily `^VIX` — never recalled.
+
+**The release, from the primary (Aug–Oct 2026 unless stated).** *"Annual average regular earnings growth
+was 4.7% for the public sector and 3.0% for the private sector."* Whole-economy regular pay **3.4%**
+(3.5% the period before, per the 11-17 close-out). Unemployment
+**4.7%** (−0.3pp on the quarter, −0.4pp on the year), employment rate **75.3%**, inactivity **20.9%**.
+Vacancies **704,000** Sep–Nov (*"a decrease of 3,000 (0.4%)"*). Payrolled employees: Aug–Oct **−13,000** on
+the quarter and **−79,000** y/y; October **+1,000** m/m; the November flash is in the bulletin too.
+**Quality caveat the bulletin itself carries:** an HMRC/IDBR data-feed issue *"may have reduced annual AWE
+pay growth by around 0.2 percentage points during 2026"*, full impact and any revision still being assessed
+— so every wage pass below is a pass on the print as published, not on a corrected series.
+
+| Registered test | Verdict | The number |
+|---|---|---|
+| FT-1 (headline window is "August to October 2026") | **pass** | AWE/LFS headline *"August to October 2026"*, vacancies *"September to November 2026"*, *November* payroll flash — the rolled-forward rule, 6th confirmation |
+| FT-2 (private regular pay ≤3.3%; kill ≥3.4%) | **pass** | **3.0%**, 0.4pp clear of the kill |
+| FT-3 (09-17 minutes cite the 09-15 release's windows) | **pass** | minutes para 10: private AWE *"three months to July … 2.9%"*; para 17: unemployment *"4.9% in the three months to July"* (the 09-15 bulletin's May–Jul cells) |
+| FT-4 (private regular pay ≤3.2%; kill ≥3.3%) | **pass** | **3.0%**, 0.3pp under the kill; the Q4 months did not lift the private path, as the 11-05 Report read |
+
+**The stance's own falsifiers.** *Today, "stand aside" (>1% move in NVDA/AVGO/MRVL/CRWV, 02:00–09:30 ET,
+attributable to the print)*: **not fired.** The four names moved −0.7% / −0.7% / −0.6% / +0.0% between
+the first 04:00 ET pre-market bar and the 09:25 bar on 2026-12-15 (thin pre-market prints; from the
+previous session's 18:55 ET bar to 09:25 they moved −0.5% / +0.1% / +0.1% / +0.4%), all inside 1%. `GBPUSD=X`
+**1.2842** (00:00 ET) → **1.2816** (02:00) → **1.2828** (09:25): −0.2% on the 07:00 London release
+and flat by the US open — a faint cable channel, no tracked-equity one. *Date kill*: **not fired**, it
+printed on its announced date. *FT-1 window kill* and *FT-2/FT-4 wage kills*: **not fired.** **Read:** the Bank's ~3.0% private-pay path held through Q4's first month, and
+headline unemployment fell to 4.7% while vacancies stabilised — a softer-wage, steadier-labour read into
+the 12-17 vote. That is context for `boe-decision-2026-12-17`, not a call: `symbols: []`, no rates- or
+sterling-keyed playbook, and `estimate` dates only widen caution.
+
+**Conviction claims and proposals.** `conviction-proposals --event` and `intents --event` both printed
+`[]`: nothing to answer or cite. `npm run research:claims -- --event uk-labour-market-2026-12-15` printed
+*nothing written* (no conviction reads this event's rows).
+
+**Loop stage a person still did (LEARNING-LOOP):** *sense* — the ONS page is not machine-readable by the
+lane, so the four cells were hand-extracted from page text; a typed fetch of the bulletin's headline
+table would close it.
+
 **Last assessed:** 2026-11-15
 <!-- probe-ref: {"symbols":{},"vix":19.3,"daysBand":"low:15+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cgpi-2026-12-10","japan-cpi-2026-12-18","livingston-survey-2026-12-11","mtis-2026-12-16","mts-november-2026-12-10","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","tic-monthly-2026-12-15","treasury-30y-bond-2026-12-10","treasury-coupon-announcement-2026-12-17","uk-cpi-2026-12-16","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["cpi-2026-12-10","opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[]} -->
 
@@ -414,3 +461,6 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-15
 <!-- probe-ref: {"symbols":{},"vix":24.61,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cgpi-2026-12-10","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-rebalance-reference-close-2026-12-11","tic-monthly-2026-12-15","treasury-30y-bond-2026-12-10","treasury-coupon-announcement-2026-12-17","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["cpi-2026-12-10","opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":2} -->
+
+**Last assessed:** 2026-12-16
+<!-- probe-ref: {"symbols":{},"vix":25.4,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","ecb-decision-2026-12-17","opex-2026-12-18","retail-sales-2026-12-16","uk-cpi-2026-12-16","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0} -->
