@@ -355,6 +355,7 @@ purpose — October 2026 has not begun.
 | 2026-12-01 | D-14 | **Pulse; band moves `low:15+` → `low:0+` (7d), no stance change.** **Date holds (TSY:, release-dates page re-fetched direct, HTTP 200, 111,183 bytes):** December still reads **15 + 15 + 31**, the closure-revision notice and January's "16 (delayed)" are unchanged. No TIC release since the 11-18 print (scored on its own ledger), so FT-1…-4 stay untouched and no kill switch fired. **Funding branch (owned by `cr-expiry-2026-12-11`; nothing here moves its number):** search summaries dated 11-30 (US News, Hill, Newsweek; not fetched, a fetch of the US News page timed out) say no deal yet, a stopgap is the most likely path, and the Iran-war dispute and the 12-01 Senate Democratic leadership vote are the live forks. An aggregator says the White House floated a stopgap to **03-31**; unverified, and it would retire the lapse leg (kill switch 3) if enacted by 12-11. 12-15 stays **2 business days** past the expiry, runway **22 bd** to 2027-01-19. **Tape:** par curve 11-30: 2Y **4.74%**, 10Y **4.93%**, 30Y **5.31%** (10Y was 5.15% on 11-13, 4.94% on 10-30). **VIX 21.96** (Yahoo close 11-30) vs 19.30 = **+2.66pt**, under the 3pt screen; it peaked at 35.89 on 11-20. **Adjacency:** 41 → **43** ids within ±5d; new `jgb-20y-auction-2026-12-17`, `uk-consumer-confidence-2026-12-18`, `vix-expiration-2026-12-16`; gone `sp-global-investment-manager-index-2026-12-15`. Strong adjacents unchanged (CPI 12-10, retail sales 12-16, opex 12-18); PPI shares this date, so FT-3's contamination note stands. FT-5 (+1.0% to +2.0%, scored 12-18) is untouched. **Proposals: none** (`--on-date` 12-10 to 12-20 shows every dated neighbour already tracked; nothing found beyond the horizon). Conviction proposals and declared intents: both `[]`. **Blocked:** usnews.com page (timeout), recorded in probe-ref. | — (stand aside holds on every horizon; no kill switch fired) | 2026-12-08 (`low:0+`, every 7d) |
 | 2026-12-08 | D-7 | **Deterministic screen (no Claude session).** Readings — VIX 23.3 (+1.3pt since last), band unchanged (low:0+), 44 adjacent event(s) tracked, new in corridor since last pulse: `lennar-q4-fy2026-2026-12-16` (recorded, not assessed). Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-15 |
 | 2026-12-15 | D-0 | **Deterministic screen (no Claude session).** Readings — VIX 24.6 (+1.3pt since last), band unchanged (low:0+), 44 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-22 |
+| 2026-12-16 | D+1 | **Close-out (full session); no stance change, the stance was stand aside and it held.** Scored from files re-fetched direct 2026-12-16, see `## Outcome`. FT-1 pass, FT-2 n/a (no-test), FT-4 pass, FT-5 pass; **FT-3 left open on purpose** because its scored session (12-16) has not closed and Treasury's par curve ends at 12-15. VIX 25.40 at the 12-15 close (Yahoo, +0.8pt vs the 12-15 screen). Conviction proposals and declared intents for this event: none printed (`conviction-proposals.mjs`, `intents.mjs`). Beyond the horizon, noted not proposed: next TIC release is 2027-01-19 (already tracked as `tic-monthly-2027-01-19`). | — (close-out; stand aside held) | 2026-12-18 (FT-3) |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -364,6 +365,56 @@ every row; a dated adjacent event found gets proposed as a new
 `src/domain/market-events/proposals/<id>.from-<this-event-id>.json` (`status: "estimate"`) in the
 same PR — your own file, never another event's canonical one (#1717). Close-out fills `## Outcome` below from re-run instrument
 data (cache busted first), never from memory — after which this doc goes quiet.
+
+## Outcome
+
+**Close-out (2026-12-16, D+1).** Macro-print mode: `symbols: []`, so `earnings-cycle` / `intraday-edges` do not
+apply; their caches were cleared first and nothing read them. "Re-run data" here is every primary re-fetched
+today (HTTP 200): Treasury's `slt_table3.txt` and `slt_table5.txt` (Last-Modified 2026-12-15 21:01 GMT, 16:01 ET),
+`cq_globl.txt` (21:00 GMT), the press release `sb0712` and its PDF notice ("Embargoed for 4 p.m. EST, December 15,
+2026"), the release-dates page (December still reads 15 / 15 / 31) and the daily par yield curve. Stand-aside cost
+nothing and was never tradeable (`low` tier, no macro-keyed playbook).
+
+**Verdict: the date held, the shutdown risk did not materialize, and the model's call on October landed inside its
+band.** Three of five tests pass, one is `n/a (no-test)`, and **FT-3 stays open** (its session has not closed).
+
+### What printed for October 2026 (Table 3, Grand Total)
+
+| Line | Sep-2026 | Oct-2026 | Change |
+|---|---|---|---|
+| Total foreign UST holdings (LT+ST) | $9,241.2bn | $9,326.0bn | +$84.8bn |
+| LT UST holdings | $7,820.4bn | $7,895.7bn | +$75.3bn |
+| LT UST net purchases | +$80.8bn | **−$22.8bn** | the largest net sale since Oct-2025 (−$58.1bn) |
+| LT UST valuation change | −$180.2bn | **+$125.4bn** | the −35bp month |
+| Foreign official UST holdings | $3,674.7bn | $3,700.7bn | +$26.0bn |
+| Official bills / bonds & notes | $288.5bn / $3,386.1bn | $277.7bn / $3,423.0bn | −$10.8bn / +$36.9bn |
+
+Holdings identity: +$75.3bn change = −$22.8bn net sales + $125.4bn valuation − **$27.3bn** residual, about 1σ of the
+logged $26bn sd. September's base was not restated ($7,820.4bn both times). The press release's own headline: net TIC
+inflow $19.1bn, foreign net sales of long-term securities $29.1bn, foreigners added $9.4bn of Treasury bills.
+
+### Scoring
+
+Δ10Y for October is **−35.0bp** (par curve 5.29% on 2026-09-30 to 4.94% on 2026-10-30), inside the support.
+
+| FT | Verdict | Actual vs registered |
+|---|---|---|
+| FT-…-12-15-1 | **PASS** | released **2026-12-15 at 16:00 ET** with the Q3 nonfinancial claims/liabilities file alongside. The derivatives half of the quarterly cut was not located as a file, so "with the cut" is verified on one of its two legs |
+| FT-…-12-15-2 | **n/a (no-test)** | no lapse: the stopgap through 2027-03-19 was signed 12-12 (`cr-expiry-2026-12-11` close-out, secondary-sourced). The runway model stays untested |
+| FT-…-12-15-3 | **open** | scored session is 2026-12-16; the par curve ends at 12-15 (10Y 4.86% to 4.84% = −2bp on the release day itself, PPI day, **not** the registered test). Due again on 12-18 |
+| FT-…-12-15-4 | **PASS** | bills **−28.1%** y/y vs coupons **−1.7%**; both fell, so the setup occurred |
+| FT-…-12-15-5 | **PASS** | valchg **+1.603%** of the $7,820.4bn base, band +1.0%…+2.0%; residual **+0.06pp** to the full-sample line, **+0.12pp** to the last-18 line |
+
+**What this says about the model.** The print sits within 0.12pp of both lines (full-sample +1.54%, last-18 ~+1.48%),
+so a −35bp input inside the support does not separate the two intercepts, as FT-5 itself warned; no intercept test was
+registered here, so nothing is scored on the drift. The standing advice holds: do not register a directional
+intercept test from a trailing residual (`FT-tic-monthly-2026-10-16-2` is on the kill list).
+
+**What the stance missed.** The registered flow story was bills; October's dollars went the other way for coupons
+(+$36.9bn) because the rally marked them up while net purchases of long-term Treasuries turned to **net sales**
+(−$22.8bn) one month after +$80.8bn. A flow-only reader of the 10Y rally would have expected foreign buying.
+Shutdown exposure, this event's reason for existing, resolved without a lapse; the 22-business-day runway argument
+was never exercised.
 
 **Last assessed:** 2026-11-15
 <!-- probe-ref: {"symbols":{},"vix":19.30,"daysBand":"low:15+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cgpi-2026-12-10","japan-cpi-2026-12-18","livingston-survey-2026-12-11","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","treasury-30y-bond-2026-12-10","treasury-coupon-announcement-2026-12-17","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["cpi-2026-12-10","opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[]} -->
@@ -376,3 +427,6 @@ data (cache busted first), never from memory — after which this doc goes quiet
 
 **Last assessed:** 2026-12-15
 <!-- probe-ref: {"symbols":{},"vix":24.61,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cgpi-2026-12-10","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-rebalance-reference-close-2026-12-11","treasury-30y-bond-2026-12-10","treasury-coupon-announcement-2026-12-17","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["cpi-2026-12-10","opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":2} -->
+
+**Last assessed:** 2026-12-16
+<!-- probe-ref: {"symbols":{},"vix":25.40,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cgpi-2026-12-10","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-rebalance-reference-close-2026-12-11","treasury-30y-bond-2026-12-10","treasury-coupon-announcement-2026-12-17","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["cpi-2026-12-10","opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[]} -->
