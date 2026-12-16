@@ -201,6 +201,44 @@ every row; a dated adjacent event found gets proposed to `market-events.ts` as a
 the same PR. Close-out fills `## Outcome` below from re-run instrument data (cache busted first),
 never from memory — after which this doc goes quiet.
 
+## Outcome
+
+**Close-out (2026-12-16, D+1; inside `closeOutWithinDays`, ceiling 12-21).** Scope limit first: this event is
+the **bidding window closing** (2026-12-15, 5:00 PM EPT). The clearing price is not part of it. PJM posts results
+**2026-12-22**, so on D+1 no 2029/30 price, shortfall or LDA adder exists to score against, and none is
+guessed here. The calendar entry is untouched (`confirmed`, PJM schedule).
+
+**What happened vs the stance.** The stance was watch-only, no action, the window dated by PJM's own schedule.
+- **Date leg held.** `rpm-auction-schedule.xlsx` re-fetched direct 2026-12-16 (HTTP 200, 28,146 bytes) is
+  **byte-identical** (sha256 `4769218c…b6f45`) to every read since 11-15: window 12-09 to 12-15, results 12-22. A
+  WebSearch found no postponement, extension or schedule notice, and no 2029/30 results anywhere (absence, not a
+  denial). The RPM page (pjm.com/markets-and-operations/rpm, fetched direct) lists no 2029/30 results link yet.
+- **Collar leg held to the close.** No FERC or PJM action on the $337.83 / $181.91 collar found since the 10-09
+  ER26-3515 order. Search-relayed coverage (Modo Energy, paywalled snippet) still expects a short clear at the cap.
+- **No position was ever licensed**, so there is no trade to score; the call "stand aside" cost nothing.
+- **Peers on the window days (not a capacity read).** Closes 12-11 to 12-15 (`market-data.mjs`, caches busted):
+  VST 125.45 to 129.42 (+3.2%), CEG 225.93 to 242.28 (+7.2%), TLN 360.81 to 372.35 (+3.2%), NRG 96.77 to 100.94
+  (+4.3%), CRWV 40.75 to 41.24 (+1.2%). VIX 23.25 to 25.40 (12-15). A rebound across a window whose price is
+  collared and unpublished cannot be about this auction; the 12-09 FOMC hike (search-relayed) and the 12-10 CPI day
+  are the macro tape.
+
+**Forward tests scored.** Fragment [`forward-tests/pjm-capacity-auction-2026-12.md`](../forward-tests/pjm-capacity-auction-2026-12.md):
+- **`-1` VOID** — named a $325 cap and a score-by before PJM's results day; superseded by `-3`.
+- **`-2` kill** — no backstop results by 12-14: FERC suspended the procurement 2026-09-29 and PJM refiled for
+  2027-05-10. The "two-print December sequence" is dead, as the At a glance header already says.
+- **`-3` left open on purpose** — score-by **2026-12-23**, after the 12-21 close-out ceiling (`forwardTestsBeyondWindow`)
+  and after the 12-22 results posting. Writing "unscoreable" would discard the one print this event exists to
+  measure; the scanner re-opens it as `forward-test-due` on 12-23. Read it from PJM's 2029/30 BRA results report, not
+  from memory.
+
+**Kill list.** `-2` is a kill about the *sequencing* claim; it is recorded in
+[`multi-symbol-sweep.md`](../multi-symbol-sweep.md).
+
+**Loop census (what a person still did).** Sense and decide ran on the scanner; the verify (re-fetching PJM's
+schedule and reading the order trail) was a session. Nothing here needed a human. The missing automation: no check
+flags a forward test registered with a score-by earlier than the event's own results date (`-1`); a lint on the
+fragment against the ledger's results date would have caught the defect at registration.
+
 **Last assessed:** 2026-11-15
 <!-- probe-ref: {"symbols":{},"vix":19.3,"daysBand":"medium:8+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cgpi-2026-12-10","japan-cpi-2026-12-18","livingston-survey-2026-12-11","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","tic-monthly-2026-12-15","treasury-30y-bond-2026-12-10","treasury-coupon-announcement-2026-12-17","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["cpi-2026-12-10","opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[{"url":"https://www.pjm.com/-/media/DotCom/about-pjm/who-we-are/public-disclosures/2026/20260901-pjm-president-ceo-response-to-md-office-of-peoples-counsel-letter-regarding-base-residual-auction-2029-2030.pdf","status":"PDF_UNPARSED","at":"2026-11-15"}]} -->
 
@@ -224,3 +262,6 @@ never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-14
 <!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"medium:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cgpi-2026-12-10","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-rebalance-reference-close-2026-12-11","tic-monthly-2026-12-15","treasury-30y-bond-2026-12-10","treasury-coupon-announcement-2026-12-17","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["cpi-2026-12-10","opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0} -->
+
+**Last assessed:** 2026-12-16
+<!-- probe-ref: {"symbols":{},"vix":25.4,"daysBand":"medium:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cgpi-2026-12-10","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-rebalance-reference-close-2026-12-11","tic-monthly-2026-12-15","treasury-30y-bond-2026-12-10","treasury-coupon-announcement-2026-12-17","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["cpi-2026-12-10","opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[]} -->
