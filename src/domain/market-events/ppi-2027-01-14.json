@@ -1,0 +1,11 @@
+{
+  "id": "ppi-2027-01-14",
+  "kind": "macro-print",
+  "title": "PPI release (Dec 2026 data)",
+  "date": "2027-01-14",
+  "status": "confirmed",
+  "source": "BLS: two independent bls.gov schedule views read by WebFetch 2026-12-16 — bls.gov/schedule/news_release/ppi.htm (\"December 2026 | Jan. 14, 2027 | 08:30 AM\") and bls.gov/schedule/2027/01_sched.htm (\"Producer Price Index / December 2026 / 08:30 AM\" on Thursday 2027-01-14); plain curl to ppi.htm returned HTTP 403 the same day (tooling, not evidence). Promoted from estimate by its own initial research with both primaries in hand; the opex-2027-01-15 proposal had filed it estimate because an in-sweep discovery may not self-confirm",
+  "impact": "medium",
+  "symbols": [],
+  "notes": "Wholesale-inflation print the morning after cpi-2027-01-13 (confirmed) and the same morning as the Treasury coupon announcement; the day before import/export prices, retail sales and opex-2027-01-15, and two days before the FOMC blackout opens (fomc-blackout-start-2027-01-16, estimate). The first PPI after the 2026-12-09 hike and the last major inflation read before the 2027-01-26/27 FOMC (estimate). Its 12-month rate is arithmetic against a light December-2025 base (+0.13% NSA). Proposed by opex-2027-01-15's pulse of 2026-12-16; researched and confirmed by its own initial research."
+}
