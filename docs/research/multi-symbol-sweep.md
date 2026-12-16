@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"Microsoft's annual meeting is a non-event: the meeting-day |MSFT − QQQ| stays at or below 1.0pp, the band it has never left in sixteen years (FT-msft-annual-meeting-2026-12-08-1)"** — added 2026-12-16 from the
+  [msft-annual-meeting-2026-12-08 forward-test close](events/msft-annual-meeting-2026-12-08.md). 2026-12-08 printed **+3.13pp** (MSFT +3.99%, QQQ +0.86%), 3.1x the line, with no 8-K between 11-05 and the 12-09 voting-results filing, on a tape where 14 of the prior 20 sessions already breached 1.0pp.
+  Do not carry "a shareholders meeting is inside a ±1pp band" forward as a pre-committed call in a high-dispersion regime; one observation that cannot separate the meeting from the pre-FOMC and pre-CPI bid, so it retires the band as registered and says nothing about a governance channel.
+
 - **"PJM's backstop procurement results land before the 2029/30 capacity auction and are December's real price-discovery print (FT-pjm-capacity-auction-2026-12-2)"** — added 2026-12-16 from the
   [pjm-capacity-auction-2026-12 close-out](events/pjm-capacity-auction-2026-12.md). No backstop results were published by 12-14: FERC suspended the procurement on 2026-09-29 and PJM refiled for results on 2027-05-10 (estimate).
   Do not carry "a second December print beyond the collared auction" forward; one regulatory sequence, and it says nothing about the 2029/30 clearing price, which `-3` scores on PJM's 12-22 posting.
