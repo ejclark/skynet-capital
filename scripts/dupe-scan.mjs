@@ -80,6 +80,12 @@ const SCOPES = {
       // `YYYY-MM-DD` day (edition sectors) — four signatures, four return types, no shared body; a
       // shared one would couple unrelated modules.
       "iso",
+      // `serveList` is each route module's private (unexported) GET handler for its own resource: desk
+      // alerts (ownership check, then derived alerts or an unavailable answer), journal notes (401 sign-in
+      // gate, store check, newest-first notes), quests (account resolve, optional refresh, quest list) and
+      // the watchlist (store check, member link, watched tickers) — four signatures, four answer shapes,
+      // no shared body; a shared one would couple unrelated routes behind a generic that only forwards.
+      "serveList",
     ]),
   },
   app: {
