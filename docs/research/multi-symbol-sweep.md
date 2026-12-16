@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"A smaller lock-up stage trades smaller than a larger one: SPCX's Dec 8–9 (797.6M-share) |excess vs SPY| stays below the Oct 22–23 (~1.3B-share) stage's 5.72pp (FT-spcx-lockup-expiry-2026-12-08-2)"** — added 2026-12-16 from the
+  [spcx-lockup-expiry-2026-12-08 forward-test scoring](events/spcx-lockup-expiry-2026-12-08.md). Dec 8–9 printed **+7.13pp** (SPCX +7.63%, SPY +0.50%, Dec 7 close → Dec 9 close), 1.25x the bar, with a rise rather than a pullback.
+  Do not carry "stage size sets the move size" forward as a pre-committed call; one observation on a tape where an unattributed bid and a macro turn sat on the same two sessions, so it retires the size ordering as registered and says nothing about supply — FT-1's pass is the supply read, and it passed.
+
 - **"Microsoft's annual meeting is a non-event: the meeting-day |MSFT − QQQ| stays at or below 1.0pp, the band it has never left in sixteen years (FT-msft-annual-meeting-2026-12-08-1)"** — added 2026-12-16 from the
   [msft-annual-meeting-2026-12-08 forward-test close](events/msft-annual-meeting-2026-12-08.md). 2026-12-08 printed **+3.13pp** (MSFT +3.99%, QQQ +0.86%), 3.1x the line, with no 8-K between 11-05 and the 12-09 voting-results filing, on a tape where 14 of the prior 20 sessions already breached 1.0pp.
   Do not carry "a shareholders meeting is inside a ±1pp band" forward as a pre-committed call in a high-dispersion regime; one observation that cannot separate the meeting from the pre-FOMC and pre-CPI bid, so it retires the band as registered and says nothing about a governance channel.
