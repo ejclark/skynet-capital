@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"PJM's backstop procurement results land before the 2029/30 capacity auction and are December's real price-discovery print (FT-pjm-capacity-auction-2026-12-2)"** — added 2026-12-16 from the
+  [pjm-capacity-auction-2026-12 close-out](events/pjm-capacity-auction-2026-12.md). No backstop results were published by 12-14: FERC suspended the procurement on 2026-09-29 and PJM refiled for results on 2027-05-10 (estimate).
+  Do not carry "a second December print beyond the collared auction" forward; one regulatory sequence, and it says nothing about the 2029/30 clearing price, which `-3` scores on PJM's 12-22 posting.
+
 - **"A Tankan day's Tokyo move does not survive the opening auction: the 12-14 Nikkei |close ÷ open − 1| stays at or below the 0.492% pool median (FT-boj-tankan-2026-12-14-4)"** — added 2026-12-15 from the
   [boj-tankan-2026-12-14 close-out](events/boj-tankan-2026-12-14.md). It printed **0.963%** (58,118.90 open, 58,678.83 last 15-minute close; the feed's 12-14 daily bar is null), 1.96x the line, on a Monday after a −3.76% Friday and a funding-deadline weekend.
   Do not carry "the Tankan reprices only in the auction" forward as a pre-committed call; one observation, and it cannot separate the survey from the bounce, so it retires the 15-of-22 intraday base rate as registered and says nothing about a Tankan channel.
