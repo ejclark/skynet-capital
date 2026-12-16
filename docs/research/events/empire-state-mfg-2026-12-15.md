@@ -467,6 +467,83 @@ gets proposed as a new `src/domain/market-events/proposals/<id>.from-empire-stat
 Close-out fills `## Outcome` below from re-run instrument data (cache busted first), never from
 memory — after which this doc goes quiet.
 
+## Outcome
+
+**Close-out (2026-12-16, D+1 — inside the `closeOutWithinDays` window).** Macro-print mode runs no
+`earnings-cycle` / `intraday-edges` instrument (`symbols: []` by design), so the cache-bust has no target.
+"Re-run instrument data" here is the New York Fed's own release and series, fetched direct this session:
+the overview page (`newyorkfed.org/survey/empire/empiresurvey_overview`, HTTP 200, 135,398 bytes), the
+December report PDF (HTTP 200, 188,055 bytes; PDF metadata created 2026-12-14 16:05 ET), the
+seasonally-adjusted diffusion CSV (`esms_seasonallyadjusted_diffusion.csv`, HTTP 200, 306 rows, last row
+2026-12-31 = December), and BLS API `WPSFD4` plus FRED `PPIFIS` for November PPI. Date label: `FRB:`
+primary, `confirmed`.
+
+**The verdict: the stand-aside stance was right and cost nothing; two of three registered forward tests
+pass, and the third reads as a miss that stays open until its own score-by.** The pre-cliff framing was
+confirmed by the report's own collection note; the prices-paid-to-PPI mapping missed its band by 0.17pp.
+
+### What printed
+
+| Line | Dec (printed) | Nov | Initial-research central (90% band, 2026-09-09) |
+|---|---|---|---|
+| Headline (general business conditions) | **15.9** | 7.8 (+8.1) | 10.5 (−14.0 … 34.9) — inside |
+| Prices paid | **58.0** | 45.9 (+12.1) | 52.3 (29.8 … 74.8) — inside |
+| Prices received | **35.5** | 27.2 | — (highest since June 2022, per the report) |
+| New orders / shipments | **9.0** / **12.1** | 3.0 / 8.8 | — |
+| Employment | **25.0** | 18.1 | — (report: an all-time high) |
+
+The overview page's own words: *"Survey responses were collected between December 2 and December 9"*;
+*"The headline general business conditions index rose eight points to 15.9"*; *"the prices paid index
+rose twelve points to 58.0, and the prices received index increased eight points to 35.5."* Both levels
+landed inside the D-97 AR(1) bands, which were wide enough (4% and 34% uncertainty cuts) that this says
+nothing about the model; no level was forecast, as registered.
+
+### Forward tests, scored
+
+| Test | Prediction | Result | Verdict |
+|---|---|---|---|
+| FT-…-1 (publishes through a lapse, 96%) | December survey published 2026-12-15 | The report page and PDF were live when fetched at 2026-12-16 00:37 GMT (= 19:37 ET on 12-15); the grid reads `DEC 15`. The 8:30 timestamp itself was not observable | **PASSED** |
+| FT-…-2 (pre-cliff collection window, 85%) | Collection note closes on or before 2026-12-11 | Note: *"collected between December 2 and December 9"* — closes two days before the cliff | **PASSED** |
+| FT-…-3 (prices-paid mapping within ±0.47pp, 80%) | `−0.1800 + 0.01203 × 58.0` = **+0.518%** vs November PPI final demand m/m | Index 159.731 vs 159.931 (BLS API `WPSFD4` and FRED `PPIFIS` agree) = **−0.125%**; residual **−0.64pp**, 1.4× the band | **OPEN — reads as a miss, scored 2027-01-31** |
+
+**FT-1 and FT-2 are one observation each, not promotions** (pre-stated count 3). FT-2's pass is the cleaner
+of the two: the bank states its realized window every month, the window closed at Dec 9, and the 12-15
+print was therefore pre-cliff content exactly as the stance said. FT-1 is weaker than it looks, because no
+lapse is confirmed in this session's sources: the searches returned the House's 344–74 stopgap vote and
+12-10/12-11 reporting that Congress appeared on track to avert one, and nothing on the 12-12 outcome. A
+pass on "publishes whatever the appropriations state" is therefore a publication check, not a lapse test.
+
+**FT-3 is deliberately not scored today.** The registered claim is against the *eventually published*
+November PPI, with a score-by of 2027-01-31, and BLS marks every one of these indexes preliminary for four
+months. The prints do move: the October index that this ledger's 12-01 row read as +0.348% m/m now reads
+159.931 vs 159.792 = +0.09%, a 0.26pp revision. A November revision of more than 0.17pp upward would pull
+the residual back inside the band, so the row stays `_open_` and is read again on its own date rather than
+shortened (EVENT-RESEARCH.md: "never shorten a score-by"). **The provisional reading is a break:** a −0.64pp
+residual after a −0.02pp one on the 12-01 row, so the live tally of the relation's mappings is now three
+inside the band, two outside (Oct +0.87, Dec −0.64). That is consistent with the post-2021 degradation
+this ledger warned of (10% uncertainty cut), and it is a second reason to read any "stand-in" use of the
+relation as a direction hint only. The mapping would have said "hot" (+0.52%) on a month that printed
+slightly negative. Note the sign: it missed by overestimating, the opposite of the October break.
+
+### What the tape and calendar did
+
+- **PPI printed.** The November index is in BLS's API as of 2026-12-16, so the substitution branch (leg 5)
+  went unexercised: there was no missing number for Empire to stand in for. The BLS release page and the DOL
+  PDF both returned 403 to this session, so the publication *date* (scheduled 2026-12-15, 8:30 ET) is
+  schedule-read, not observed.
+- **Lapse status unverified.** No source in this session confirmed whether the 12-12 deadline was met.
+  Kill switch 3 (a bill or second CR before 12-11) is neither fired nor cleared on this evidence; the CR
+  ledger owns that call.
+- **VIX** closed 25.40 on 12-15 (Yahoo daily close; 24.61 on 12-14, 23.25 on 12-11, 26.23 on 12-10 after
+  the CPI print), up from 15.72 at initial research. `symbols: []`, so none of it was a trade.
+
+### Loop census (LEARNING-LOOP.md)
+
+Sense, decide and act were automated; the manual stage was **verify**: the release-time check (was it up at
+8:30?) cannot be read from the page, the PDF headers or the BLS pages this lane can reach, so FT-1's pass
+rests on a server-date inference. A scoring helper that polls the report URL and logs its first-seen time
+on the day would close it; filed here as a note, not built.
+
 **Last assessed:** 2026-11-15
 <!-- probe-ref: {"symbols":{},"vix":19.3,"daysBand":"low:15+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-decision-2026-12-17","ercot-data-center-audit-filing-2026-12-10","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cgpi-2026-12-10","japan-cpi-2026-12-18","livingston-survey-2026-12-11","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","tic-monthly-2026-12-15","treasury-30y-bond-2026-12-10","treasury-coupon-announcement-2026-12-17","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["cpi-2026-12-10","opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0} -->
 
@@ -478,3 +555,6 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-15
 <!-- probe-ref: {"symbols":{},"vix":24.61,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-decision-2026-12-17","ercot-data-center-audit-filing-2026-12-10","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cgpi-2026-12-10","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-rebalance-reference-close-2026-12-11","tic-monthly-2026-12-15","treasury-30y-bond-2026-12-10","treasury-coupon-announcement-2026-12-17","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["cpi-2026-12-10","opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":2} -->
+
+**Last assessed:** 2026-12-16
+<!-- probe-ref: {"symbols":{},"vix":25.4,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-decision-2026-12-17","ercot-data-center-audit-filing-2026-12-10","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cgpi-2026-12-10","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-rebalance-reference-close-2026-12-11","tic-monthly-2026-12-15","treasury-30y-bond-2026-12-10","treasury-coupon-announcement-2026-12-17","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["cpi-2026-12-10","opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[{"url":"https://www.bls.gov/news.release/ppi.nr0.htm","status":403,"at":"2026-12-16"},{"url":"https://www.dol.gov/newsroom/economicdata/ppi_12152026.pdf","status":403,"at":"2026-12-16"}]} -->
