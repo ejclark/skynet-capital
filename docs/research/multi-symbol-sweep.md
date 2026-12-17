@@ -71,6 +71,13 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"QNT's lock-up day 0..+2 volume stays under 1.5x its pre-window 30-session mean (FT-qnt-lockup-expiry-2026-11-30-3)"** — added 2026-12-17 from the
+  [qnt-lockup-expiry-2026-11-30 forward-test scoring](events/qnt-lockup-expiry-2026-11-30.md). 12-01..12-03 averaged **6.20M** against 2.38M (**2.60x**), 12.2M of it on 12-03, a +27.6% day.
+  Do not carry "a sponsor-gated Up-C unlock trades quietly because Rule 144 caps unregistered sales" forward as a volume call; one name, and the run-up and the 12-04 S-1 share the same days, so it says the window was traded, not that supply drove it.
+- **"No Continuing Common Unitholder launches a registered secondary by 2026-12-08 (FT-qnt-lockup-expiry-2026-11-30-2)"** — added 2026-12-17 from the
+  [qnt-lockup-expiry-2026-11-30 forward-test scoring](events/qnt-lockup-expiry-2026-11-30.md) (scored 2026-12-10). The 12-04 S-1 registered up to **124,628,729** Class A shares for the Honeywell Entities, three sessions after the unlock and after a +52% run from the 11-30 close; it went effective 12-11.
+  Do not carry "a stock under its IPO price makes a sponsor resale shelf unlikely" forward as a pre-committed call: QNT was 6% under $60 when it filed, so the price premise moved before the filing did; one name.
+
 - **"The 2026-12-16 MTIS session is an ordinary Wednesday in quad-witching week: SPY's range lands under 1.424% (FT-mtis-2026-12-16-2)"** — added 2026-12-17 from the
   [mtis-2026-12-16 close-out](events/mtis-2026-12-16.md). SPY ranged **1.558%** (698.618 / 687.77, close 696.15) with prior-close VIX **25.40**, a 13:30 ET half-hour carrying the high; the 12-16 pulse had already cut the base rate to 43.2% for that VIX band.
   Do not register a fixed-threshold SPY range test on a macro-print day without conditioning on prior-close VIX (second miss after 11-17); cause of the afternoon move not established.
