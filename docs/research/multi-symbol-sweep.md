@@ -78,6 +78,14 @@ robust, alpha fragile — is the finding.
   [qnt-lockup-expiry-2026-11-30 forward-test scoring](events/qnt-lockup-expiry-2026-11-30.md) (scored 2026-12-10). The 12-04 S-1 registered up to **124,628,729** Class A shares for the Honeywell Entities, three sessions after the unlock and after a +52% run from the 11-30 close; it went effective 12-11.
   Do not carry "a stock under its IPO price makes a sponsor resale shelf unlikely" forward as a pre-committed call: QNT was 6% under $60 when it filed, so the price premise moved before the filing did; one name.
 
+- **"The 2026-12-16 MTIS session is an ordinary Wednesday in quad-witching week: SPY's range lands under 1.424% (FT-mtis-2026-12-16-2)"** — added 2026-12-17 from the
+  [mtis-2026-12-16 close-out](events/mtis-2026-12-16.md). SPY ranged **1.558%** (698.618 / 687.77, close 696.15) with prior-close VIX **25.40**, a 13:30 ET half-hour carrying the high; the 12-16 pulse had already cut the base rate to 43.2% for that VIX band.
+  Do not register a fixed-threshold SPY range test on a macro-print day without conditioning on prior-close VIX (second miss after 11-17); cause of the afternoon move not established.
+
+- **"The industrial-production-co-release MTIS vintage is loud: the Q4 inventory contribution moves 0.10pp or more (FT-mtis-2026-12-16-1)"** — added 2026-12-17 from the
+  [mtis-2026-12-16 close-out](events/mtis-2026-12-16.md). It moved **−0.0208pp** (0.4912 to 0.4704) with PCE +0.0101pp, a miss by 0.079pp on a registered ~45.5% subclass base rate, despite the "Retail sales, Industrial production" posting.
+  Do not use IP co-release as a predictor of a loud inventories vintage; n=1 on the registered shape, third consecutive MTIS-week vintage under the 0.10pp line (10-15, 11-17, 12-16).
+
 - **"A smaller lock-up stage trades smaller than a larger one: SPCX's Dec 8–9 (797.6M-share) |excess vs SPY| stays below the Oct 22–23 (~1.3B-share) stage's 5.72pp (FT-spcx-lockup-expiry-2026-12-08-2)"** — added 2026-12-16 from the
   [spcx-lockup-expiry-2026-12-08 forward-test scoring](events/spcx-lockup-expiry-2026-12-08.md). Dec 8–9 printed **+7.13pp** (SPCX +7.63%, SPY +0.50%, Dec 7 close → Dec 9 close), 1.25x the bar, with a rise rather than a pullback.
   Do not carry "stage size sets the move size" forward as a pre-committed call; one observation on a tape where an unattributed bid and a macro turn sat on the same two sessions, so it retires the size ordering as registered and says nothing about supply — FT-1's pass is the supply read, and it passed.
