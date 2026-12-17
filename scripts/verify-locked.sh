@@ -19,8 +19,9 @@
 # untracked files that is unchanged once it ends, `HEAD^{tree}` is written to this worktree's own
 # `verify-ok` (`git rev-parse --git-dir`, so sibling worktrees never overwrite each other's).
 # `--skip-if-stamped` (the pre-push hook) skips the run when every SHA given (the commits being
-# pushed; HEAD if none) has exactly that tree. The tree hash changes on any edit, so a skip never
-# covers unverified content, and CI's own `verify` still runs on every push.
+# pushed; HEAD if none) has exactly that tree, or when every one has `origin/main`'s tree (#9432).
+# The tree hash changes on any edit, so a skip never covers unverified content, and CI's own `verify`
+# still runs on every push.
 #
 # CMD defaults to `npm run verify`. --log sends CMD's output to FILE; this script's own lines go to
 # stderr either way, so a caller that logs the run still shows "queued behind another verify".
@@ -71,6 +72,24 @@ if [ "$skip_if_stamped" = 1 ] && [ -s "$stamp" ]; then
   for sha in "${shas[@]}"; do [ "$(tree_of "$sha")" = "$want" ] || { match=0; break; }; done
   if [ "$match" = 1 ]; then
     echo "verify: skipped — this exact tree (${want:0:12}) already passed npm run verify here; CI re-runs it." >&2
+    exit 0
+  fi
+fi
+
+# A pushed commit whose tree is exactly origin/main's carries nothing main's CI has not already
+# verified. The loops Routine's cycle claim is one such commit, and without this skip the claim ran a
+# full verify on whatever tree the session had checked out: any red there (a 5 s timeout, a missing
+# app/node_modules) refused the push, which the Routine reads as a lost race and skips the day (#9432).
+if [ "$skip_if_stamped" = 1 ]; then
+  [ ${#shas[@]} -eq 0 ] && shas=(HEAD)
+  main="$(tree_of origin/main)"
+  match=0
+  if [ -n "$main" ]; then
+    match=1
+    for sha in "${shas[@]}"; do [ "$(tree_of "$sha")" = "$main" ] || { match=0; break; }; done
+  fi
+  if [ "$match" = 1 ]; then
+    echo "verify: skipped — this is origin/main's exact tree (${main:0:12}), which main's CI already verified." >&2
     exit 0
   fi
 fi

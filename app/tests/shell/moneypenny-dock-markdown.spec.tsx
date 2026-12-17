@@ -1,5 +1,6 @@
 import { act, within } from "@testing-library/react";
-import { type MpMessage, useMoneypenny } from "../../src/live/moneypenny";
+import { useMoneypenny } from "../../src/live/moneypenny";
+import type { MpMessage } from "../../src/live/moneypenny-types";
 import { historySheet, mount } from "./moneypenny-dock-harness";
 
 // #7166 — her reply showed "**CRWV earnings**", asterisks and all. The rail draws bold and

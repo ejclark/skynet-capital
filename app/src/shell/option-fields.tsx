@@ -1,6 +1,6 @@
 import type { ReactElement } from "react";
 import { useEffect, useRef, useState } from "react";
-import { nextPrint } from "../../../src/domain/earnings-calendar";
+import { printBeforeExpiry } from "../../../src/domain/earnings-calendar";
 import type { ChainData } from "../live/options";
 import { daysToExpiry, formatExpiration } from "../live/straddle";
 
@@ -14,8 +14,9 @@ import { daysToExpiry, formatExpiration } from "../live/straddle";
  * `<datalist>` of suggested strikes (plus the chain table's own row-click-to-fill); it never
  * becomes the only way to name a strike. `ExpirationField`'s tabs also carry the per-expiration
  * print mark (#2017 Phase 1 slice 11): a ⚡ on any tab whose contract lives through the symbol's
- * next earnings print, reusing `nextPrint` (`src/domain/earnings-calendar.ts`) — the same
- * comparison `expirationPrintMark` in `earnings-chain-badge.ts` makes, ported here as additive
+ * next earnings print, reusing `printBeforeExpiry` (`src/domain/earnings-calendar.ts`; an estimate
+ * counts from its window's first day, #9083) — the same call `expirationPrintMark` in
+ * `earnings-chain-badge.ts` makes, ported here as additive
  * decoration rather than the legacy function's HTML-string form. Tab labels print through
  * `formatExpiration` (month/day leading, year trailing, `live/straddle.ts`) — a member scans a
  * pick list by month/day first, not ISO's year-first sort order (Eric, 2026-09-22).
@@ -99,7 +100,7 @@ export function ExpirationField({
       />
     );
   }
-  const next = chainData.symbol ? nextPrint(chainData.symbol, new Date().toISOString()) : undefined;
+  const nowIso = new Date().toISOString();
   return (
     <div className="exp-tabs-wrap">
       {/* biome-ignore lint/a11y/useSemanticElements: a <fieldset>'s UA border/padding/legend chrome fights this scrolling pill strip — the ARIA group pattern is the standard alternative for a custom toggle-button group. */}
@@ -113,12 +114,17 @@ export function ExpirationField({
         {chainData.expirations.map((exp) => {
           const disabled = zeroDteLocked && daysToExpiry(exp, new Date()) === 0;
           const active = exp === chainData.expiration;
-          // ISO dates compare lexicographically; the print lands after the close, so same-day
-          // counts as held — mirrors `expirationPrintMark`'s exact comparison.
-          const printMark = next !== undefined && next.date <= exp;
-          const printReason = printMark
-            ? `${chainData.symbol} reports on or before this expiration — this contract lives through the print`
+          // Same-day counts as held (the print lands after the close); an estimate counts from its
+          // window's first day — mirrors `expirationPrintMark`.
+          const print = chainData.symbol
+            ? printBeforeExpiry(chainData.symbol, exp, nowIso)
             : undefined;
+          const printMark = print !== undefined;
+          const printReason = !print
+            ? undefined
+            : print.status === "estimate"
+              ? `${chainData.symbol} may report on or before this expiration (the date is estimated) — this contract may live through the print`
+              : `${chainData.symbol} reports on or before this expiration — this contract lives through the print`;
           const title = [disabled ? zeroDteReason : undefined, printReason]
             .filter((part): part is string => part !== undefined)
             .join(" · ");

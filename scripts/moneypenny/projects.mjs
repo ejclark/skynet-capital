@@ -1053,9 +1053,8 @@ export function explainMaskedOwnerFailure({ ok = false, text = "" } = {}) {
 
 // THE VIEWS (three on 2026-09-29). projects-setup.mjs used to end with "views are one-time UI
 // setup" printed to a workflow log nobody read, so the board shipped with only GitHub's default
-// table. GitHub's REST API creates views (POST /users/{id}/projectsV2/{n}/views — layout, filter,
-// visible_fields, group_by, vertical_group_by, sort_by; numeric user id, per GitHub's OpenAPI
-// description as of 2026-11) and has NO update or delete for them
+// table. GitHub's REST API creates views (POST /users/{username}/projectsV2/{n}/views — layout,
+// filter, visible_fields, group_by, vertical_group_by, sort_by) and has NO update or delete for them
 // (docs.github.com/en/rest/projects/views), so the rule is create-if-missing by name. Columns,
 // lanes, sort, hidden columns and a column's limit on an EXISTING view are a UI save, always; the
 // default "View 1" table is left alone.
@@ -1069,12 +1068,26 @@ export function explainMaskedOwnerFailure({ ok = false, text = "" } = {}) {
 //              informs priority, and nobody will maintain dates. GitHub's roadmap layout only
 //              draws bars from date fields, so it was the wrong tool; a board over Horizon is the
 //              classic Now/Next/Later roadmap. Target date stays on the project, unused.
-// "Flow by priority" (#6871 slice B2) left this list in slice 2: REST refused to create it (404
-// under both API versions, 2026-11-05), and a later setup dispatch creating it beside the renamed
-// Flow would leave two flows.
+//   Flow by priority — the 2026-11-05 design's Flow, made by the API instead of a click: Status
+//              columns, Priority swimlanes, Backlog and Done filtered out, sorted by Kind, the
+//              design's card fields (§5). It left this list in slice 2, when every create 404'd;
+//              it is back because the cause was the path, not the token (#6883, below). Made new
+//              it carries no column limit, so the only cap shown is the dial's own text (B3). The
+//              old Flow and "Kanban Board" stay until Eric says to delete them (§12d).
+// #6883, setup run 47843785317 (2026-12-07): the numeric-id path GitHub's OpenAPI documents
+// (`/users/{user_id}/…`, @octokit/openapi-types 30.0.0) answers 404 under both API versions; the
+// username path, like every other user-project REST route, created Roadmap on its first try with
+// the same classic `project`-scope PAT. projects-views.mjs posts there first.
 // `visibleFields` names the card fields a board view shows. Listing them is how "Synced priority"
 // stays hidden on the views made here; a name the project does not report is skipped.
 const CARD_FIELDS = ["Assignees", "Labels"];
+const FLOW_CARD_FIELDS = [
+  "Assignees",
+  "Kind",
+  "Waiting on",
+  "In this column since",
+  "Sub-issues progress",
+];
 
 export const VIEWS = [
   { name: "Flow", layout: "board", columnsBy: "Status" },
@@ -1083,6 +1096,15 @@ export const VIEWS = [
     layout: "table",
     filter: "-status:Done",
     sortBy: "Priority",
+  },
+  {
+    name: "Flow by priority",
+    layout: "board",
+    columnsBy: "Status",
+    groupBy: "Priority",
+    filter: "-status:Backlog,Done",
+    sortBy: "Kind",
+    visibleFields: FLOW_CARD_FIELDS,
   },
   {
     name: "Roadmap",

@@ -1,6 +1,7 @@
 import { type FollowupDraft, redrawnOnCard } from "../../../src/companion/companion-followup";
 import { followupRequest, followupSentLine } from "./feedback";
 import type { Chip } from "./moneypenny-script";
+import type { CardOutcome } from "./moneypenny-types";
 
 export type { FollowupDraft };
 
@@ -47,12 +48,13 @@ export function followupAnswerFor(note: string): FollowupAnswer | undefined {
   return ANSWERS.find((a) => plain(a.chip.msg) === said)?.answer;
 }
 
-/** The card as the thread shows it: which filing, the words to add, and the two exits. */
+/** The card as the thread shows it: which filing, the words to add, and its consent. */
 export function followupCardText(draft: FollowupDraft): string {
   return [
     `Follow-up on #${draft.issueNumber} · “${draft.title}”`,
     `“${draft.details}”`,
-    "— tap “Post the follow-up” to add it to your filing, or “Not now”. nothing is posted until you tap.",
+    // its exits are the card's own buttons (#7614); the text keeps only the consent (#7541)
+    "— nothing is posted until you tap.",
   ].join("\n\n");
 }
 
@@ -61,6 +63,8 @@ const nothingPosted = (error: string): string =>
 
 export interface FollowupLaneDeps {
   readonly say: (lines: readonly string[]) => Promise<void>;
+  /** What the tap did, for the card's foot (#9059); never called when the card parks again. */
+  readonly settled?: (outcome: CardOutcome) => void;
 }
 
 /** The lane: the only thing in the rail that posts a follow-up, and only on an answer. `act`
@@ -70,10 +74,12 @@ export function createFollowupLane(deps: FollowupLaneDeps) {
   return {
     act: async (answer: FollowupAnswer, draft: FollowupDraft): Promise<boolean> => {
       if (answer === "not-now") {
+        deps.settled?.({ state: "dropped", words: "Set aside — nothing was posted" });
         await deps.say(["Moneypenny · set aside — nothing was posted."]);
         return true;
       }
       if (redrawnOnCard(draft.details)) {
+        deps.settled?.({ state: "dropped", words: "Not posted" });
         await deps.say([
           "Moneypenny · that draft has formatting the card can't show exactly as it would post, so nothing was posted. ask me to write it again as plain sentences.",
         ]);
@@ -97,6 +103,7 @@ export function createFollowupLane(deps: FollowupLaneDeps) {
         await deps.say([`Moneypenny · ${nothingPosted(reply.error ?? "it was refused.")}`]);
         return false;
       }
+      deps.settled?.({ state: "done", words: `Posted on #${String(draft.issueNumber)}` });
       await deps.say([`Moneypenny · ${followupSentLine(reply.outcome)}`]);
       return true;
     },

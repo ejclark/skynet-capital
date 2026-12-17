@@ -66,14 +66,56 @@ describe("parseLifecycleActivity — never assume a field the wire format doesn'
     expect(parsed).toMatchObject({ type: "OPTRD", price: 420, side: "buy" });
   });
 
+  // #9200: Alpaca's published non-trade-activity samples sign `qty` as a position change: OPEXP and
+  // OPEXC "-2" for a held contract, OPASN "2", OPTRD "200" / "-200". The sign is direction, not
+  // size, and the synthetic close is directionless (`round-trips.ts`), so the parser keeps the size.
+  it("reads a signed qty as its size — a held contract's expiry arrives as a negative qty", () => {
+    const parsed = parseLifecycleActivity({
+      id: "act-3",
+      activity_type: "OPEXP",
+      date: "2023-07-21",
+      symbol: "AAPL230721C00150000",
+      qty: "-2",
+    });
+    expect(parsed).toMatchObject({ type: "OPEXP", symbol: "AAPL230721C00150000", quantity: 2 });
+  });
+
+  it("closes a long option that expired worthless when the broker reports qty -1", () => {
+    // One SPY put bought for $1,200 expires worthless: the whole premium is the loss. (Priced per
+    // contract, as the 0DTE case above prices its $420 write.)
+    const bought = {
+      symbol: "SPY260918P00500000",
+      side: "buy" as const,
+      quantity: 1,
+      price: 1200,
+      at: "2026-09-10T14:00:00.000Z",
+    };
+    const parsed = parseLifecycleActivity({
+      id: "act-4",
+      activity_type: "OPEXP",
+      date: "2026-09-18",
+      symbol: "SPY260918P00500000",
+      qty: "-1",
+    });
+    expect(parsed).not.toBeNull();
+    const close = lifecycleClosingFill(parsed as NonNullable<typeof parsed>) as NonNullable<
+      ReturnType<typeof lifecycleClosingFill>
+    >;
+    const ledger = matchRoundTrips([bought, close]);
+    expect(ledger.trips).toHaveLength(1);
+    expect(ledger.trips[0]?.realized).toBe(-1200);
+    expect(ledger.open).toHaveLength(0);
+  });
+
   it("rejects an activity type outside the four lifecycle codes", () => {
     expect(parseLifecycleActivity({ ...expired, activity_type: "FILL" })).toBeNull();
   });
 
-  it("rejects a row missing id, symbol, a positive quantity, or a parseable date", () => {
+  it("rejects a row missing id, symbol, a non-zero quantity, or a parseable date", () => {
     expect(parseLifecycleActivity({ ...expired, id: undefined })).toBeNull();
     expect(parseLifecycleActivity({ ...expired, symbol: "" })).toBeNull();
     expect(parseLifecycleActivity({ ...expired, qty: "0" })).toBeNull();
+    expect(parseLifecycleActivity({ ...expired, qty: "-0" })).toBeNull();
     expect(parseLifecycleActivity({ ...expired, qty: "not a number" })).toBeNull();
     expect(parseLifecycleActivity({ ...expired, date: "not a date" })).toBeNull();
   });

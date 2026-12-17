@@ -139,6 +139,7 @@ verifying the blackout exemption.
 | 2026-11-26 | 5 | Initial research. Date re-verified at the Fed (one Testimony row, no December speeches) and on the committee calendar (witnesses unlisted); kept `estimate`. Dec 2025 precedent was inside the same blackout; Jun 2026 text has no monetary content. Adjacency: PCE/GDP 11-25 already in sibling ledgers; VIX 26.36 (11-24, FRED), 10Y 4.91%, hike ~99.8% (sibling, not re-fetched); 35 tracked events within 5 days, strong ones ISM 12-01, ISM Services 12-03, jobs 12-04. Beyond-horizon or unproposed: House committee's 12-02 hearing (low, named only). Intents and conviction proposals: none. | — (initial) | 2026-11-28 |
 | 2026-11-28 | D-3 | **Deterministic screen (no Claude session).** Readings — VIX 23.8 (-2.6pt since last), band unchanged (medium:0+), 35 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-11-30 |
 | 2026-11-30 | D-1 | **Deterministic screen (no Claude session).** Readings — VIX 23.8 (+0.0pt since last), band unchanged (medium:0+), 35 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-02 |
+| 2026-12-04 | D+3 | **Close-out.** Hearing held 12-01 10:00 ET; Board text posted (`bowman20261201a.htm`) with zero monetary-policy content; Q&A wraps (Reuters via Latin Times, FedScoop, ABA) carry no rate remark. FT-1 scored **pass**. 10:00 ET move (10Y +13bp, SPY/QQQ dip) credited by wraps to ISM 55.4 and JOLTS 7.74M, not her. VIX 19.26 (12-01), 18.38 (12-02). Intents, conviction proposals: none. | — (closed) | — |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -159,3 +160,44 @@ registered forward test whose `Score by` has arrived (`forward-test-due`).
 
 **Last assessed:** 2026-11-30
 <!-- probe-ref: {"symbols":{},"vix":23.81,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04"],"screenStreak":2} -->
+
+## Outcome
+
+**Close-out (2026-12-04, D+3 — inside `closeOutWithinDays`).** `macro-print` with `symbols: []`: no price or
+options instrument has a target here, so the instrument cache was busted per the standing rule and nothing
+reads it. "Re-run data" means re-fetching the cited sources direct today: the Board's testimony page
+`bowman20261201a.htm` and December calendar page, FRED VIXCLS and DGS10, and search-corroborated wraps.
+
+**Stance vs outcome: held.** The stance (read it, never price it, base case no rate-path remark) survived.
+- **Hearing happened as listed.** The Fed's December page still lists the Dec 1 10:00 a.m. row. The Board
+  posted prepared testimony the same day. FedScoop and ABA Banking Journal place Bowman beside the FDIC,
+  OCC and NCUA heads at the same session. The entry stays `estimate`: this close-out did not re-source the
+  date with a `FED:` primary and does not flip it.
+- **Content was supervisory, as billed.** The Board text (fetched direct, summarizing fetch) covers
+  community-bank exam thresholds, the stress-test final rule, the SVB independent review, CAMELS, Regulation
+  O, GENIUS Act stablecoin proposals, Basel III and the GSIB surcharge, FSB work, and cyber. It has no
+  monetary-policy, rate, labor or December-decision sentence; "inflation" appears once, as a threshold
+  adjuster ("are not eroded by inflation and economic growth over time").
+- **Q&A, as far as reachable.** Reuters via Latin Times reports Q&A on capital timing ("by year-end", later
+  "this month") and nothing on rates; FedScoop led with AI cyber risk; ABA Banking Journal with stablecoin
+  resolution. **Unverified:** no full Q&A transcript was reachable, so "no one asked her about rates" rests on
+  three wraps that omit it, not on a transcript.
+- **The 10:00 ET minute stayed untradeable (leg 4 held).** ISM Manufacturing printed 55.4 and JOLTS 7.74M;
+  a single-source recap (MetaTradingClub) has the 10Y up about 13bp to about 5.05% and SPY/QQQ dipping by
+  10:15, crediting the data. FRED DGS10: 4.93% (11-30) to 5.06% (12-01). S&P 500 closed +0.81% (7,404.20 per
+  that recap; Zacks gives 7,344.73 / +0.7%, so the level is **disputed** and only the sign is used). VIX
+  FRED: 21.96 (11-30), 19.26 (12-01), 18.38 (12-02).
+- **Kill switch 3 not fired, now live.** She said the Board *expects* to finalize Basel III and the GSIB
+  surcharge "shortly" and, in Q&A, by year-end or this month. That is a pre-announcement, not a Board
+  finalization. The dated falsifier (a finalization before **2026-12-31**) stays open on the stance's own
+  terms, with no forward test behind it.
+
+**Forward test scored:** `FT-bowman-oversight-testimony-2026-12-01-1` = **pass** (zero rate-path content in the
+Board text; zero of the 2-wrap kill threshold). Scored on its 2026-12-04 date, not before. No conviction reads
+it (`npm run research:claims` run for this event).
+
+**Loop census.** Still a person's job: reading a Q&A transcript for a rate question. No free source exists, so
+the containment test is scored on wraps plus the Board text, and says so.
+
+**Last assessed:** 2026-12-04
+<!-- probe-ref: {"symbols":{},"vix":18.38,"daysBand":"closed","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","boe-dmp-2026-12-04","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04"],"screenStreak":0} -->

@@ -1,9 +1,16 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRoute,
+  createRouter,
+  RouterProvider,
+} from "@tanstack/react-router";
 import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import type { ReactElement } from "react";
 import type { JoinIndex } from "../../src/live/join";
-import { readPick, sharesFor } from "../../src/live/practice";
-import { CONNECT_REASON, NewcomerPath } from "../../src/shell/newcomer-path";
+import { readPick, sharesFor, writePick } from "../../src/live/practice";
+import { CONNECT_REASON, NewcomerPath, PlacePracticePick } from "../../src/shell/newcomer-path";
 
 /**
  * The newcomer's three cards (#8250). BDD, as everywhere: tap what a newcomer taps, read what
@@ -169,6 +176,61 @@ describe("NewcomerPath", () => {
     });
     render(wrap(<NewcomerPath join={join(true)} onJoined={() => undefined} />));
     expect(await screen.findByRole("alert")).toHaveTextContent("$100,000.00");
+  });
+});
+
+/** The card sits under a done step 1, so it renders inside the app's router (its button is a
+ *  link to /trade). */
+function mountPlace(): void {
+  const rootRoute = createRootRoute({ component: () => <PlacePracticePick /> });
+  const trade = createRoute({ getParentRoute: () => rootRoute, path: "/trade" });
+  const router = createRouter({
+    routeTree: rootRoute.addChildren([trade]),
+    history: createMemoryHistory({ initialEntries: ["/"] }),
+  });
+  render(wrap(<RouterProvider router={router as never} />));
+}
+
+const GATE_NOTE =
+  "The ladder opens the moment you say hello to Moneypenny — trading starts with a conversation.";
+
+describe("PlacePracticePick (#9001)", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    writePick({
+      symbol: "AMZN",
+      shares: 22,
+      price: 220.5,
+      priceDate: "2026-11-06",
+      source: "Offline fixture bars, not market data",
+    });
+  });
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  it("with the ladder open: places the pick on a trade form filled in", async () => {
+    serve({ "/api/trade/plays": { plays: [] } });
+    mountPlace();
+    const place = await screen.findByRole("link", { name: /Place this on your paper account/ });
+    expect(place.getAttribute("href")).toContain("symbol=AMZN");
+    expect(place.getAttribute("href")).toContain("shares=22");
+    expect(screen.getByText(/Opens the trade form filled in/)).toBeInTheDocument();
+  });
+
+  it("while the ladder waits on a hello: leads with Moneypenny and promises no form until then", async () => {
+    serve({ "/api/trade/plays": { plays: [], gate: { reason: "feedback", note: GATE_NOTE } } });
+    mountPlace();
+    const hello = await screen.findByRole("button", { name: /Say hello to Moneypenny/ });
+    expect(hello).toHaveClass("btn-primary");
+    expect(screen.getByText(GATE_NOTE)).toBeInTheDocument();
+    expect(screen.queryByText(/^Opens the trade form filled in/)).not.toBeInTheDocument();
+    expect(
+      screen.getByText(/After your hello, this opens the trade form filled in/),
+    ).toBeInTheDocument();
+    // The order stays one tap away for after the hello, but it is no longer the primary action.
+    const place = screen.getByRole("link", { name: /Then place this on your paper account/ });
+    expect(place).not.toHaveClass("btn-primary");
   });
 });
 

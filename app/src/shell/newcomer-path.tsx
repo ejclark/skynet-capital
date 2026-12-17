@@ -3,6 +3,8 @@ import { Link } from "@tanstack/react-router";
 import type { ReactElement } from "react";
 import { useEffect, useId, useState } from "react";
 import type { JoinIndex } from "../live/join";
+import { meetMoneypenny } from "../live/moneypenny";
+import { fetchPlays } from "../live/options";
 import {
   type ConnectResult,
   fetchConnectResult,
@@ -369,10 +371,25 @@ export function NewcomerPath({
   );
 }
 
-/** After connecting: the practice pick offered as a real paper order, for the member's own review. */
+/**
+ * After connecting: the practice pick offered as a real paper order, for the member's own review.
+ *
+ * It reads the same ladder gate the trade form reads (`["plays"]`, shared cache, #1119) before it
+ * promises anything (#9001). A brand-new paper account has training wheels on, and the gate holds
+ * until the member's first hello to Moneypenny — the chapter orders that hello as step 2, after
+ * this card appears. While it holds, `/trade` shows the gate card in place of the ticket, so this
+ * card leads with the hello and says the form comes after it; the order stays one tap away for
+ * then (the trade route re-reads the plays on mount, so a tap after the hello gets the filled
+ * form). Rendering only: the server refuses a gated buy regardless.
+ */
 export function PlacePracticePick(): ReactElement | null {
   const [pick] = useState<PracticePick | undefined>(readPick);
+  const plays = useQuery({ queryKey: ["plays"], queryFn: fetchPlays, enabled: pick !== undefined });
   if (!pick) return null;
+  // Until the gate is read, no action shows: the open card's promise would flash before the gated
+  // one replaced it. An unreadable gate falls back to today's card; the trade page says the rest.
+  const gate = plays.data?.gate;
+  const order = { play: "101", symbol: pick.symbol, shares: pick.shares } as const;
   return (
     <div className="np-card np-place">
       <div className="np-pick-head">
@@ -381,16 +398,29 @@ export function PlacePracticePick(): ReactElement | null {
           buy {pick.shares} {pick.symbol} · {usd(pick.price)} close on {pick.priceDate}
         </span>
       </div>
-      <Link
-        className="btn btn-primary"
-        to="/trade"
-        search={{ play: "101", symbol: pick.symbol, shares: pick.shares }}
-      >
-        Place this on your paper account ›
-      </Link>
-      <small className="np-pick-sub">
-        Opens the trade form filled in. You review it and submit it.
-      </small>
+      {plays.isPending ? null : gate ? (
+        <>
+          <p className="np-pick-sub">{gate.note}</p>
+          <button type="button" className="btn btn-primary" onClick={() => void meetMoneypenny()}>
+            Say hello to Moneypenny ›
+          </button>
+          <Link className="btn" to="/trade" search={order}>
+            Then place this on your paper account ›
+          </Link>
+          <small className="np-pick-sub">
+            After your hello, this opens the trade form filled in. You review it and submit it.
+          </small>
+        </>
+      ) : (
+        <>
+          <Link className="btn btn-primary" to="/trade" search={order}>
+            Place this on your paper account ›
+          </Link>
+          <small className="np-pick-sub">
+            Opens the trade form filled in. You review it and submit it.
+          </small>
+        </>
+      )}
     </div>
   );
 }

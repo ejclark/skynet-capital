@@ -1,0 +1,11 @@
+{
+  "id": "richmond-fed-business-surveys-2026-12-22",
+  "kind": "macro-print",
+  "title": "Richmond Fed Surveys of Business Activity (Fifth District manufacturing and services, December 2026) — 10:00 a.m. ET",
+  "date": "2026-12-22",
+  "status": "confirmed",
+  "source": "FRB: richmondfed.org's own 'About the Surveys' page (richmondfed.org/region_communities/regional_data_analysis/business_surveys/about), fetched direct 2026-12-07 with a desktop user-agent (HTTP 200, 121,325 bytes). Its 'Manufacturing and Non-Manufacturing Release Schedule' reads: 'The Federal Reserve Bank of Richmond will release the results of its monthly Regional Surveys of Business Activities between 10:00 a.m. – 10:10 a.m. on the following dates', and the row 'December 2026 | Tuesday, December 22, 2026' sits between 'November 2026 | Tuesday, November 24, 2026' and 'January 2027 | Tuesday, January 26, 2027'. PROMOTED TO `confirmed` 2026-12-07 by this event's own never-assessed initial research on the publisher's own release table (the `FRB:` slot, #3117). Originally filed `EST:` 2026-11-29 by the dallas-fed-tssos-2026-12-29 pulse, which discovered it in-sweep and could not self-confirm; the manufacturing-survey page itself serves the same Nov-24 report this table schedules, so the page and the table agree",
+  "impact": "low",
+  "symbols": [],
+  "notes": "CANONICALIZED 2026-12-07 from proposals/richmond-fed-business-surveys-2026-12-22.from-dallas-fed-tssos-2026-12-29.json, which is now shadowed. Regional Fed survey, never a trade: `symbols: []`, `low` impact, no macro-keyed house playbook. WHY IT EARNS A ROW: it shares the 10:00 ET minute with consumer-confidence-2026-12-22 (CB:, confirmed), so any release-hour move that day is unassignable between the two, and it retires the Richmond Fed as the 'most plausible untracked 10:00 ET release' on 2026-12-29 that dallas-fed-tssos-2026-12-29 had left open. Ledger: docs/research/events/richmond-fed-business-surveys-2026-12-22.md"
+}

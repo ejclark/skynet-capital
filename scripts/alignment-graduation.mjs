@@ -85,7 +85,7 @@ export const RULE_FOUR_ACTS = [
   ],
   [
     "member onboarding",
-    /access|invite|onboard|\b(give|grant|create|make|send|issue|set up)\b.{0,40}\b(login|account|seat|sign-?in)\b|\badd\b.{0,40}\bto the (app|league|repo|org)\b/i,
+    /access|invite|onboard|\b(give|grant|create|make|send|issue|set up)\b.{0,40}\b(login|account|seat|sign-?in)\b|\badd\b.{0,40}\b(to|on|in|into) the (app|league|repo|org)\b/i,
   ],
   ["bot safety rules", /breaker|\bbots?\b|wheel|playbook|paper order|safeguard|kill switch/i],
 ];
@@ -280,6 +280,12 @@ export function check(md) {
     eligible: classes.filter((c) => c.eligible).map((c) => c.cls),
     sendBack: classes.filter((c) => c.sendBack).map((c) => c.cls),
     tighten: classes.filter((c) => c.tightenBack).map((c) => c.cls),
+    // #8894: rule 3 met but CLASS_MAP names no verdict, so nothing graduates it and, before this
+    // list, nothing said so outside the human summary. The loops Routine's step 5 names these in
+    // its line; adding one to CLASS_MAP stays its own reviewed PR.
+    unmapped: classes
+      .filter((c) => c.rule3 && c.rule4 === "unmapped" && !c.graduated)
+      .map((c) => c.cls),
     graduated: graduated.map((g) => g.cls),
     classes,
   };

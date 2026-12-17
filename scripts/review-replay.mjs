@@ -13,6 +13,10 @@
 //   node scripts/review-replay.mjs check  [--set <file>]    # every sha resolves and fits its PR
 //   node scripts/review-replay.mjs tokens --run-dir <dir>[,<dir>] --results <file>[,<file>]
 //
+// `cases` and `prompt` exit 2 (UNKNOWN) when a base or head they would hand a reviewer is not a commit
+// in this clone, as in a cloud session's shallow one: the workflow then refuses before any reviewer
+// starts, and a reviewer never scores a diff it could not read as clean (#6723).
+//
 // What a score can and cannot say is in the set's own howThisCouldFlatterALens: this measures a lens
 // on the cases it was grown from. The post-merge lenses run reviewers only; the pre-merge lens
 // (scripts/review-replay/pre-merge.mjs) adds one trace refuter per PR, and a refuted finding counts
@@ -111,6 +115,8 @@ export function promptFor(set, lens, head, lensText) {
 
 The change is \`git diff ${base} ${head}\`. Read anything else in the tree as it stood then with \`git show ${head}:<path>\` and \`git grep <pattern> ${head}\`. The working tree is shared and on some other commit: never read its files for this, and never run git checkout, switch, reset, commit or clean in it.
 
+If that diff cannot be read (git answers bad object or unknown revision), stop: return "ran": false and no findings. A change you could not read is unknown, never clean.
+
 Judge it with nothing newer. Never read GitHub, any issue or PR text, \`git log\` at or after ${head}, docs/LESSONS.md, docs/IDEAS.md or docs/review/replay-set.json: each can name the answer, and a read of one voids this review.
 
 Report a finding only when you can name a concrete failure or cost: the input or state, and the wrong result or the measurable cost it produces. Zero findings is a normal answer; a reviewer told to find gaps manufactures them. Severity: high = wrong money or state, data loss, a crash on a common path, a broken gate or lane; medium = wrong on a real but narrower path; low = an edge you are unsure anyone hits.
@@ -127,6 +133,41 @@ export function scoreRun(set, { lens, results, changed }) {
   const report = scoreRows(rows, { lens, facet, results, changed });
   if (lens === PRE_MERGE) report.bar = { ...PASS_BAR, verdict: verdictOf(report) };
   return report;
+}
+
+/**
+ * The PRs whose base or head is not a commit in this clone, so `git diff base head` cannot be read.
+ * A cloud session starts in a shallow clone, where the set's older shas are missing; a reviewer handed
+ * one of those reads nothing, and its empty answer would score a control clean and a defect missed
+ * (#6723). One `cat-file --batch-check` reads every sha at once. Narrower than `check` on purpose: a
+ * shallow clone that holds this run's shas can still run it.
+ */
+function unreadableInputs(inputs) {
+  const shas = inputs.flatMap(({ base, head }) => [base, head]);
+  const run = spawnSync("git", ["cat-file", "--batch-check=%(objecttype)"], {
+    input: `${shas.join("\n")}\n`,
+    encoding: "utf8",
+  });
+  if (run.status !== 0) return inputs; // not a git repo at all: nothing here can be read
+  const types = run.stdout.split("\n");
+  return inputs.filter((_, i) => types[2 * i] !== "commit" || types[2 * i + 1] !== "commit");
+}
+
+/** Throws, so the CLI exits 2 with UNKNOWN and prints nothing a workflow could read as a list. */
+function refuseUnreadable(inputs) {
+  const unread = unreadableInputs(inputs);
+  if (!unread.length) return;
+  const shallow =
+    spawnSync("git", ["rev-parse", "--is-shallow-repository"], {
+      encoding: "utf8",
+    }).stdout?.trim() === "true";
+  throw new Error(
+    `${unread.length} of ${inputs.length} PRs cannot be read here, so no reviewer may start: ` +
+      `git diff base head fails for ${unread.map((i) => `#${i.pr}`).join(" ")}. ` +
+      (shallow
+        ? "This clone is shallow: run git fetch --unshallow origin, then re-run"
+        : "Fetch the commits that hold them (git fetch --unshallow origin in a shallow clone), then re-run"),
+  );
 }
 
 function checkSet(set) {
@@ -191,6 +232,8 @@ function scoreCommand(argv, set) {
 function casesCommand(argv, set, lens) {
   const ids = flag(argv, "ids")?.split(",").filter(Boolean);
   const run = casesFor(set, lens, { ids });
+  // The workflow reads this before it dispatches, and refuses on any exit but 0 (#6723).
+  refuseUnreadable(run.inputs);
   if (lens === PRE_MERGE) {
     // The tier is a rule over git and the envelope, never the workflow's or a model's judgment.
     const rules = readProtectedRules();
@@ -202,9 +245,12 @@ function casesCommand(argv, set, lens) {
 
 function promptCommand(argv, set, lens) {
   const head = flag(argv, "head");
+  const input = inputsFor(set, lens).find((row) => row.head === head);
+  if (!input) throw new Error(`${lens} does not run on ${head}`);
+  // A prompt for a diff this clone cannot read is a review of nothing: exit 2, and the worker
+  // returns "ran": false, which the score reads as unknown.
+  refuseUnreadable([input]);
   if (lens === PRE_MERGE) {
-    const input = inputsFor(set, lens).find((row) => row.head === head);
-    if (!input) throw new Error(`${lens} does not run on ${head}`);
     console.log(
       preMergePromptFor(input, readFileSync(flag(argv, "lens-file") ?? RULES_FILE, "utf8")),
     );

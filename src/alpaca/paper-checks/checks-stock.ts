@@ -5,11 +5,11 @@
  * position to sit on. Check 1 and check 4 cancel their own resting orders before the next order
  * goes out (#8373); cleanup (`cleanup.ts`) cancels whatever is still open at the end.
  */
+import { cents } from "../../domain/cents.js";
 import { type CheckAnswer, sayAll, verdict } from "./answer.js";
 import {
   type Attempt,
   bracketLegs,
-  cents,
   classify,
   type Desk,
   lastTrade,

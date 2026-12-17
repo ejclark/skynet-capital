@@ -9,3 +9,14 @@
 {"date":"2026-11-24","loop":"governor-backfill","before":39,"after":38,"tokensM":1.67,"usd":null,"changed":"behavioral specs for src/domain/ticker-directory/technology.ts (one untested file covered)"}
 {"date":"2026-11-24","loop":"governor-backfill","before":39,"after":38,"tokensM":1.67,"usd":null,"changed":"specs for src/evals/companion/stage-trade-fixture.ts (11 behaviors)"}
 {"date":"2026-11-24","loop":"governor-backfill","before":37,"after":36,"tokensM":1.69,"usd":null,"changed":"behavioral specs for src/server/outlook-route.ts (14 behaviors, one untested file covered)"}
+{"date":"2026-12-07","loop":"governor-backfill","before":42,"after":41,"tokensM":2.96,"usd":null,"changed":"behavioral specs for src/observatory/bots-roster-view.ts, spec-gap debt 42 to 41"}
+{"date":"2026-12-07","loop":"governor-backfill","before":41,"after":40,"tokensM":2.96,"usd":null,"changed":"src/adapters/fixture-market-hours.ts gained a direct spec (18 tests: calendar rows, half day, holiday, clock phases)"}
+{"date":"2026-12-07","loop":"governor-backfill","before":40,"after":39,"tokensM":1.74,"usd":null,"changed":"src/domain/ticker-directory/financials.ts gained a direct spec (18 tests: sector label, symbol shape, names, uniqueness, anchors, directory merge, search)"}
+{"date":"2026-12-07","loop":"governor-backfill","before":39,"after":38,"tokensM":1.74,"usd":null,"changed":"behavioral specs for the consumer discretionary ticker-directory slice (consumer-discretionary.ts), 19 tests"}
+{"date":"2026-12-09","loop":"governor-backfill","before":39,"after":38,"tokensM":0.93,"usd":null,"changed":"behavioral specs for src/domain/ticker-directory/healthcare.ts, one fewer untested src file"}
+{"date":"2026-12-11","loop":"governor-backfill","before":38,"after":37,"tokensM":0.88,"usd":null,"changed":"behavioral specs for ticker-directory small-cap slice (src/domain/ticker-directory/small-cap.ts)"}
+{"date":"2026-12-12","loop":"governor-backfill","before":37,"after":36,"tokensM":1.44,"usd":null,"changed":"behavioral specs for src/server/subscribe-live-reads.ts (one untested file covered)"}
+{"date":"2026-12-13","loop":"governor-backfill","before":37,"after":36,"tokensM":0.98,"usd":null,"changed":"behavioral specs for src/companion/companion-help.ts (help desk copy checked against curriculum, ranks, starting line)"}
+{"date":"2026-12-14","loop":"governor-backfill","before":36,"after":35,"tokensM":0.95,"usd":null,"changed":"behavioral specs for the ETFs ticker-directory slice (src/domain/ticker-directory/etfs.ts)"}
+{"date":"2026-12-15","loop":"governor-backfill","before":35,"after":34,"tokensM":0.92,"usd":null,"changed":"behavioral specs for the industrials ticker-directory slice"}
+{"date":"2026-12-16","loop":"governor-backfill","before":34,"after":33,"tokensM":0.95,"usd":null,"changed":"behavioral specs for the crypto ticker-directory slice (src/domain/ticker-directory/crypto.ts)"}

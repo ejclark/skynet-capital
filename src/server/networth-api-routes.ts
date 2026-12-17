@@ -1,7 +1,10 @@
 import type { ServerResponse } from "node:http";
 import type { AlpacaPortfolioHistory } from "../alpaca/alpaca-trading-client.js";
 import { DAY_MS } from "../domain/time.js";
+import type { TradeActivityRecord } from "../observatory/activity-record.js";
 import { BENCHMARK_LOOKBACK_DAYS, benchmarkReturns } from "../observatory/benchmark-returns.js";
+import { bookedRecords } from "../observatory/booked-records.js";
+import { deskLedger } from "../observatory/desk-data.js";
 import { lastFinite } from "../observatory/month-return-sync.js";
 import {
   type AccountNetWorthInput,
@@ -11,6 +14,7 @@ import {
   type NetWorthWindowKey,
 } from "../observatory/networth-json-view.js";
 import { participantUnrealized } from "../observatory/participant-card.js";
+import type { ParticipantSnapshot } from "../observatory/participant-snapshot.js";
 import type { Session } from "./auth/session.js";
 import { resolveOwnedIds } from "./dashboard-identity.js";
 import type { DashboardServerConfig } from "./dashboard-server-config.js";
@@ -85,6 +89,30 @@ async function spyBenchmark(
   return bars ? benchmarkReturns(bars) : {};
 }
 
+/** The account's booked-P/L records (#8285) over its durable fill ledger. Only called with lines in
+ *  it: an empty one would fall back to the broker's bounded window, which is no record. Each leg of
+ *  a multi-leg order is grouped under its parent, so a spread close counts once.
+ *
+ *  A leg's parent comes from the line itself (the stream's, which the per-order fold keeps whichever
+ *  line wins) or, failing that, from the decision store's leg table — the one lineage a spread
+ *  journaled whole by the backfill has (#9057). A leg row joins only on the contract and side the
+ *  line traded, the rule Activity's spread fold holds (`spread-activity.ts`). A member's own spread
+ *  that only ever reached the ledger through the backfill has neither, and still scores per leg. */
+function recordsOf(
+  found: Pick<ParticipantSnapshot, "id" | "activity">,
+  records: readonly TradeActivityRecord[],
+  findSpreadLeg: DashboardServerConfig["findSpreadLeg"],
+): AccountNetWorthInput["bookedRecords"] {
+  const parentOf = new Map<string, string>();
+  for (const r of records) {
+    const leg = r.parentOrderId ? undefined : findSpreadLeg?.(r.orderId);
+    const placed = leg?.occSymbol === r.symbol && leg.side === r.side;
+    const parent = r.parentOrderId ?? (placed ? leg.parentOrderId : undefined);
+    if (parent) parentOf.set(r.orderId, parent);
+  }
+  return bookedRecords(deskLedger(found, records), { parentOf });
+}
+
 async function accountNetWorth(
   config: DashboardServerConfig,
   found: {
@@ -95,6 +123,7 @@ async function accountNetWorth(
     readonly cash: number;
     readonly optionsBuyingPower?: number;
     readonly positions: readonly unknown[];
+    readonly activity?: ParticipantSnapshot["activity"];
     readonly realizedPl?: number;
     readonly error?: string;
   },
@@ -124,7 +153,10 @@ async function accountNetWorth(
   // window history calls each give one window's flow-adjusted base→end arc; a sixth reads the whole
   // history for the all-time high the hero draws (#3689). All six run in parallel and fail
   // independently — a history timeout turns one window (or the high line) to "—", not the whole row.
-  const [account, fullHistory, ...histories] = await Promise.all([
+  const [records, account, fullHistory, ...histories] = await Promise.all([
+    // The durable fill ledger, for the booked-P/L records (#8285). With none wired (offline) the
+    // records are omitted, never computed from the broker's bounded recent-order window.
+    config.readTradeActivity?.(id).catch(() => undefined),
     client.getAccount().catch(() => undefined),
     client.getPortfolioHistoryByRange("2000-01-01").catch(() => undefined),
     ...WINDOW_KEYS.map((key) => client.getPortfolioHistory(PERIOD[key]).catch(() => undefined)),
@@ -166,6 +198,9 @@ async function accountNetWorth(
     ...(typeof unrealizedPl === "number" && Number.isFinite(unrealizedPl) ? { unrealizedPl } : {}),
     ...(allTimeHigh ? { allTimeHigh } : {}),
     ...(historyStart ? { historyStart } : {}),
+    ...(records && records.length > 0
+      ? { bookedRecords: recordsOf(found, records, config.findSpreadLeg) }
+      : {}),
     windows,
   };
 }

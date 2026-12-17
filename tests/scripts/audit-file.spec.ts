@@ -248,6 +248,42 @@ describe("titles read as a defect, not a slice of one (#8063)", () => {
     );
   });
 
+  // #8571: the last clause break that fit could sit inside a quote, a bracket or a code span, or
+  // just after another joining word, and the cut carried no `…`, so it read as a whole title.
+  const filedMidClause = [
+    "The all-clear \"Every line's witnesses agree: keep today's rule\" passes the detector's own named false-positive source, because an assignment's unjournaled share leg always \"covers\" a tolerance-sized equity move and so only the sign test can catch it",
+    'fixFor reads "the row is fixed now" (or "its plan is built now") as "fixed since the member asked" without ever comparing against the filing\'s filedAt, so a filing matched to a problem that was already fixed when it was filed reads "Fixed — try it" from its first second',
+    'The route reads an error-tagged hub row (a failed or timed-out broker read, which carries `positions: []`) as an account that holds nothing, so a failed positions read returns the "You don\'t hold anything yet" note instead of a failure',
+    "The existing route spec never sets `campaignShelfAnswered`, so since this PR its `queued` and `joined` assertions are decided by whatever write-ups sit in the live `docs/research/discovery/`",
+    "The relaxed stale-ackFor rule also applies when a page is opened (opened() calls acks(d, doneAt, false), page-client.js:546). Issue #6729's criterion covers only a landed ack",
+  ];
+  const count = (s: string, re: RegExp) => s.match(re)?.length ?? 0;
+  const readsWhole = (h: string) =>
+    h.endsWith("…") ||
+    (count(h, /"/g) % 2 === 0 &&
+      count(h, /`/g) % 2 === 0 &&
+      count(h, /\(/g) === count(h, /\)/g) &&
+      !/\s(?:so|since|because|but|which|while|unless|and|or|of|the)$/i.test(h));
+
+  it("never cuts inside a quote, a bracket or a code span, or after a joining word (#8571)", () => {
+    for (const s of filedMidClause) {
+      const h = headline(s.replace(/^T/, "t"), 110 - "fix(x): ".length);
+      expect({ h, whole: readsWhole(h) }).toEqual({ h, whole: true });
+    }
+    // a break outside any quote still cuts clean, with no `…`
+    expect(
+      headline('the "foo: bar" check passes every input it reads, so nothing ever fails', 60),
+    ).toBe('the "foo: bar" check passes every input it reads');
+  });
+
+  it("keeps the `…` on a body lead that was cut on a word, never a period (#8571)", () => {
+    const s = `${"the meter reads every word ".repeat(10)}and stops`;
+    const bug = bugCapsule(finding({ summary: s }), { fastTrack: false });
+    const lead = bug.body.split("\n")[0] ?? "";
+    expect(lead.endsWith("….**")).toBe(false);
+    expect(lead.endsWith("…**")).toBe(true);
+  });
+
   it("still finds the issue an older, mid-clause title filed, so nothing is refiled", () => {
     const [t] = tonight;
     if (!t) throw new Error("tonight's strings are missing");

@@ -1,9 +1,15 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { AlpacaApiError } from "../alpaca/alpaca-api-error.js";
+import type { AlpacaOrder } from "../alpaca/alpaca-trading-client.js";
+import { closeClientOrderId, closesEntryOrderIdOf } from "../trading/close-order-id.js";
 import { resolveOwnedIds } from "./dashboard-identity.js";
 import type { DashboardServerConfig } from "./dashboard-server-config.js";
 import { deskOrdersView } from "./desk-orders-view.js";
-import { orderActionRefusal, replaceRefusal, reviewOrderChange } from "./order-change-review.js";
+import {
+  orderActionRefusal,
+  replaceRefusal,
+  reviewReadOrderChange,
+} from "./order-change-review.js";
 import { parseJsonRecord, readJsonPost, requireGet, sendJson } from "./page-shell.js";
 
 /**
@@ -203,6 +209,20 @@ async function serveCancel(
   sendJson(res, 200, { ok: true, orderId: body.orderId });
 }
 
+/**
+ * The new order's `client_order_id` when the old one is a close that names its buy (#9197).
+ * Alpaca generates a fresh id for a replacement unless one is sent, and a fresh id names no buy,
+ * so the sale would book against the oldest lot instead of the one the member chose. The stamp
+ * is re-cut with this moment's suffix (the broker refuses an id the account has used); a clock
+ * that has not moved past the old suffix steps one millisecond on. Undefined for any other order.
+ */
+function restampedClose(order: AlpacaOrder, atMs: number): string | undefined {
+  const entry = closesEntryOrderIdOf(order.client_order_id);
+  if (!entry) return undefined;
+  const fresh = closeClientOrderId(entry, atMs);
+  return fresh === order.client_order_id ? closeClientOrderId(entry, atMs + 1) : fresh;
+}
+
 async function serveReplace(
   req: IncomingMessage,
   res: ServerResponse,
@@ -229,12 +249,20 @@ async function serveReplace(
     });
     return;
   }
+  let order: AlpacaOrder;
+  try {
+    order = await client.getOrder(body.orderId);
+  } catch (error) {
+    sendJson(res, 200, { ok: false, refusals: [replaceRefusal(error)] });
+    return;
+  }
   // The order as changed must pass what a fresh submit of it would — before the PATCH, not after.
-  const refusals = await reviewOrderChange(client, body, config, session);
+  const refusals = await reviewReadOrderChange(client, order, body, config, session);
   if (refusals.length > 0) {
     sendJson(res, 200, { ok: false, refusals });
     return;
   }
+  const clientOrderId = restampedClose(order, (config.now?.() ?? new Date()).getTime());
   let replaced: Awaited<ReturnType<typeof client.replaceOrder>>;
   try {
     replaced = await client.replaceOrder(body.orderId, {
@@ -242,6 +270,7 @@ async function serveReplace(
       ...(body.limitPrice !== undefined ? { limit_price: body.limitPrice } : {}),
       ...(body.stopPrice !== undefined ? { stop_price: body.stopPrice } : {}),
       ...(body.timeInForce !== undefined ? { time_in_force: body.timeInForce } : {}),
+      ...(clientOrderId ? { client_order_id: clientOrderId } : {}),
     });
   } catch (error) {
     sendJson(res, 200, { ok: false, refusals: [replaceRefusal(error)] });

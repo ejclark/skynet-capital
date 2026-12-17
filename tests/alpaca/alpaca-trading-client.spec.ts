@@ -181,6 +181,15 @@ describe("AlpacaTradingClient", () => {
     });
   });
 
+  describe("getRecentOrders", () => {
+    it("reads the recent window nested, so a spread's legs arrive under it (#8991)", async () => {
+      const transport = new FakeTradingTransport({ "/v2/orders": { status: 200, body: [] } });
+      await new AlpacaTradingClient(transport).getRecentOrders();
+      expect(transport.gets[0]).toContain("limit=15");
+      expect(transport.gets[0]).toContain("nested=true");
+    });
+  });
+
   describe("getOrder", () => {
     it("returns the order by id, fill fields included", async () => {
       const transport = new FakeTradingTransport({
@@ -270,6 +279,12 @@ describe("AlpacaTradingClient", () => {
       expect(transport.patches).toEqual([
         { path: "/v2/orders/o1", body: { qty: 8, limit_price: 172 } },
       ]);
+      // A close's stamp rides on the PATCH when given, so the new order still names its buy (#9197).
+      await client.replaceOrder("o1", { limit_price: 105, client_order_id: "skc1-b1-x" });
+      expect(transport.patches.at(-1)).toEqual({
+        path: "/v2/orders/o1",
+        body: { limit_price: 105, client_order_id: "skc1-b1-x" },
+      });
     });
 
     it("throws AlpacaApiError when the broker will not replace, and before the network without PATCH", async () => {

@@ -1,6 +1,12 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { DeskAllocation, DeskPosition } from "../../src/live/desk";
-import { LensSwitch, MapLens, parseLens, RunwayLens } from "../../src/shell/positions-lens";
+import {
+  LensSwitch,
+  MapLens,
+  parseLens,
+  RunwayLens,
+  returnOf,
+} from "../../src/shell/positions-lens";
 
 const pos = (over: Partial<DeskPosition>): DeskPosition => ({
   symbol: "AAPL",
@@ -54,6 +60,19 @@ const allocation: DeskAllocation = {
 };
 
 // The positions lenses (#3689 slices 9–10).
+// #8925: the server writes a falling return with a real minus (U+2212); dropping it as a stray
+// character would tint a loss as a gain on the map.
+describe("returnOf", () => {
+  it("reads a real minus as negative, a hyphen too, and a dash as no move", () => {
+    expect(returnOf(pos({ returnPct: "−12.00%" }))).toBe(-12);
+    expect(returnOf(pos({ returnPct: "−116%" }))).toBe(-116);
+    expect(returnOf(pos({ returnPct: "-3.40%" }))).toBe(-3.4);
+    expect(returnOf(pos({ returnPct: "+5.26%" }))).toBe(5.26);
+    expect(returnOf(pos({ returnPct: "0.00%" }))).toBe(0);
+    expect(returnOf(pos({ returnPct: "—" }))).toBe(0);
+  });
+});
+
 describe("parseLens", () => {
   it("accepts the three lenses and nothing else", () => {
     expect(parseLens("map")).toBe("map");

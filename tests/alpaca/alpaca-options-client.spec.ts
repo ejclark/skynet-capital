@@ -828,6 +828,40 @@ describe("AlpacaOptionsClient", () => {
   });
 });
 
+describe("getAssets — the live symbol universe, read honestly", () => {
+  it("keeps Alpaca's tradable flag on every row, so a listed-but-not-tradable symbol is told apart", async () => {
+    const client = new AlpacaOptionsClient(
+      fakeTransport({
+        "/v2/assets?": [
+          { symbol: "ANT", name: "Fixture IPO Inc.", tradable: true, status: "active" },
+          { symbol: "PREIPO", name: "Fixture Pending Co.", tradable: false, status: "active" },
+          { symbol: "ODD", name: "No Flag Sent" },
+        ],
+      }),
+    );
+    expect(await client.getAssets()).toEqual({
+      ok: true,
+      rows: [
+        { symbol: "ANT", name: "Fixture IPO Inc.", tradable: true },
+        { symbol: "PREIPO", name: "Fixture Pending Co.", tradable: false },
+        // Absent flag: not known tradable — never assumed open.
+        { symbol: "ODD", name: "No Flag Sent", tradable: false },
+      ],
+    });
+  });
+
+  it("reports a refused read with its status instead of an indistinguishable undefined", async () => {
+    const unauthorized: AlpacaTradingTransport = {
+      get: () => Promise.resolve({ status: 401, body: { message: "unauthorized." } }),
+      post: () => Promise.reject(new Error("never posts")),
+      delete: () => Promise.reject(new Error("never deletes")),
+    };
+    const read = await new AlpacaOptionsClient(unauthorized).getAssets();
+    expect(read).toMatchObject({ ok: false });
+    expect(read.ok ? "" : read.reason).toContain("401");
+  });
+});
+
 describe("rowPremium — rounds to the cent at the source (round-half-up)", () => {
   it("rounds the bid/ask mid to the cent", () => {
     const rounded = rowPremium({ bid: 2.94, ask: 2.95 } as never);

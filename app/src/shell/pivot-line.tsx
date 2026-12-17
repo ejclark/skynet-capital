@@ -7,6 +7,7 @@ import {
   spreadLabels,
   ZONE_NAME,
 } from "../live/order-pivots";
+import { priceDollars } from "../ui";
 
 /**
  * THE OPENED ORDER'S PICTURE (#5262; #5160 round 16, "divider"). Read top to bottom:
@@ -25,9 +26,6 @@ const pct = (value: number): string => `${Math.min(100, Math.max(0, value)).toFi
 const at = (x: number): CSSProperties => ({ left: pct(x) });
 const money = (value: number): string =>
   `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-/** "$80" for a whole level, "$77.45" otherwise — the strike's own style. */
-const level = (value: number): string =>
-  Number.isInteger(value) ? `$${value.toLocaleString("en-US")}` : money(value);
 
 /** Labels this far apart (percent of the line) never touch at 390px; nearer ones are spread. */
 const LABEL_GAP = 24;
@@ -43,7 +41,7 @@ export function PivotLine({
 }): ReactElement {
   const x = pivotScale(line, now);
   const marks = [
-    ...line.pivots.map((p) => ({ name: p.name, price: level(p.at), x: x(p.at) })),
+    ...line.pivots.map((p) => ({ name: p.name, price: priceDollars(p.at), x: x(p.at) })),
     ...(now === undefined ? [] : [{ name: "now", price: money(now), x: x(now) }]),
   ];
   const labelled = spreadLabels(

@@ -1,6 +1,7 @@
 import type { AlpacaOptionsClient } from "../alpaca/alpaca-options-client.js";
 import type { AlpacaTradingClient } from "../alpaca/alpaca-trading-client.js";
 import { positionsFrom } from "../observatory/broker-positions.js";
+import { closeClientOrderId } from "../trading/close-order-id.js";
 import {
   normalizeSymbol,
   previewOrder,
@@ -44,6 +45,10 @@ interface DeskTradeRequest {
   /** A take-profit and stop sent with the entry as one bracket (#8249) — the route admits it only
    *  for a session the setting allows; this seam re-reviews it like every other field. */
   readonly exit?: TicketExit;
+  /** On a sell: the opening order id of the buy the member chose to close (#5967). Stamped into
+   *  the order's `client_order_id` so the ledger books the sale against that buy; the broker sells
+   *  the same shares either way. Ignored on a buy. */
+  readonly closesEntryOrderId?: string;
 }
 
 export type DeskTradeResult =
@@ -127,6 +132,10 @@ export function createTradeService(deps: TradeServiceDeps): SubmitDeskTrade {
     if (!preview.ok) {
       return { ok: false, refusals: preview.refusals };
     }
+    const clientOrderId =
+      request.action === "sell" && request.closesEntryOrderId
+        ? closeClientOrderId(request.closesEntryOrderId, (deps.now?.() ?? new Date()).getTime())
+        : undefined;
 
     return submitAndAudit(
       () =>
@@ -143,6 +152,7 @@ export function createTradeService(deps: TradeServiceDeps): SubmitDeskTrade {
           ...(preview.exit
             ? { bracket: { takeProfit: preview.exit.takeProfit, stop: preview.exit.stop } }
             : {}),
+          ...(clientOrderId ? { client_order_id: clientOrderId } : {}),
         }),
       access.participant,
       deps,

@@ -1,5 +1,6 @@
 import type { ServerResponse } from "node:http";
 import type { AlpacaTradingClient } from "../../src/alpaca/alpaca-trading-client.js";
+import { PARTIAL_HISTORY_NOTE } from "../../src/observatory/booked-records.js";
 import type { DashboardServerConfig } from "../../src/server/dashboard-server-config.js";
 import { serveNetWorthJson } from "../../src/server/networth-api-routes.js";
 
@@ -326,6 +327,155 @@ describe("serveNetWorthJson", () => {
     // Sauron's snapshot (fixture above) carries no realizedPl — the total can't honestly sum.
     expect((body.total as { bookedKnown: boolean }).bookedKnown).toBe(false);
     expect((body.total as { bookedPl: string }).bookedPl).toBe("—");
+  });
+
+  describe("booked-P/L records (#8285)", () => {
+    const fill = (orderId: string, side: "buy" | "sell", price: number, at: string) => ({
+      orderId,
+      participantId: "human-eric",
+      symbol: "AAPL",
+      side,
+      quantity: 10,
+      filledQuantity: 10,
+      price,
+      status: "filled",
+      at,
+      source: "stream",
+    });
+    type RecordRow = { id: string; records?: { kind: string; amount: string }[] };
+    const ericRow = (out: Answer): RecordRow =>
+      must(
+        (answered(out).accounts as RecordRow[]).find((a) => a.id === "human-eric"),
+        "eric row",
+      );
+
+    it("derives the records from the durable fill ledger's closed trips", async () => {
+      const { res, out } = fakeRes();
+      const readTradeActivity = async () => [
+        fill("b1", "buy", 100, "2026-11-03T15:00:00.000Z"),
+        fill("s1", "sell", 130, "2026-11-04T15:00:00.000Z"),
+      ];
+      await serveNetWorthJson(
+        res,
+        configWith({ resolveOwnerIds: () => ["human-eric"], readTradeActivity } as never),
+        session,
+      );
+      expect(ericRow(out).records).toEqual([
+        expect.objectContaining({ kind: "biggest-win", amount: "+$300" }),
+        expect.objectContaining({ kind: "best-day", amount: "+$300" }),
+      ]);
+    });
+
+    it("omits them with no durable ledger, rather than reading the broker's bounded window", async () => {
+      const { res, out } = fakeRes();
+      await serveNetWorthJson(res, configWith({ resolveOwnerIds: () => ["human-eric"] }), session);
+      expect(ericRow(out).records).toBeUndefined();
+    });
+
+    it("omits them when the durable ledger holds nothing for the account, rather than falling back to the broker's window", async () => {
+      const { res, out } = fakeRes();
+      const board = [
+        {
+          ...eric,
+          activity: [
+            fill("b1", "buy", 100, "2026-11-03T15:00:00.000Z"),
+            fill("s1", "sell", 130, "2026-11-04T15:00:00.000Z"),
+          ],
+        },
+        sauron,
+      ];
+      await serveNetWorthJson(
+        res,
+        configWith({
+          resolveOwnerIds: () => ["human-eric"],
+          readTradeActivity: async () => [],
+          hub: { getState: () => ({ generatedAt: "t", participants: board, collisions: [] }) },
+        } as never),
+        session,
+      );
+      expect(ericRow(out).records).toBeUndefined();
+    });
+
+    // #9186: an assigned put delivers shares through OPTRD, which round-tripping does not score,
+    // so selling them is a sale with no buy on record. Its loss cannot reach the records, and the
+    // records say so instead of reading as all-time.
+    it("says the records are not the whole history when assigned shares were sold", async () => {
+      const { res, out } = fakeRes();
+      const put = "SPY261120P00500000";
+      const line = (
+        orderId: string,
+        symbol: string,
+        side: "buy" | "sell",
+        quantity: number,
+        price: number,
+        status: string,
+        at: string,
+        source: string,
+      ) => ({
+        orderId,
+        participantId: "human-eric",
+        symbol,
+        side,
+        quantity,
+        filledQuantity: quantity,
+        price,
+        status,
+        at,
+        source,
+      });
+      const readTradeActivity = async () => [
+        line("sto", put, "sell", 1, 5, "filled", "2026-11-10T15:00:00.000Z", "stream"),
+        line(
+          "lifecycle:asn",
+          put,
+          "sell",
+          1,
+          0,
+          "assigned",
+          "2026-11-20T21:00:00.000Z",
+          "lifecycle",
+        ),
+        line(
+          "lifecycle:trd",
+          "SPY",
+          "buy",
+          100,
+          500,
+          "option settlement",
+          "2026-11-20T21:00:00.000Z",
+          "lifecycle",
+        ),
+        line(
+          "sell-shares",
+          "SPY",
+          "sell",
+          100,
+          480,
+          "filled",
+          "2026-11-23T15:00:00.000Z",
+          "stream",
+        ),
+      ];
+      await serveNetWorthJson(
+        res,
+        configWith({ resolveOwnerIds: () => ["human-eric"], readTradeActivity } as never),
+        session,
+      );
+      const row = ericRow(out) as RecordRow & { recordsNote?: string };
+      expect(row.recordsNote).toBe(PARTIAL_HISTORY_NOTE);
+      expect(row.records?.map((r) => r.kind)).not.toContain("biggest-loss");
+    });
+
+    it("omits them for an account with no closed trade — no zero row", async () => {
+      const { res, out } = fakeRes();
+      const readTradeActivity = async () => [fill("b1", "buy", 100, "2026-11-03T15:00:00.000Z")];
+      await serveNetWorthJson(
+        res,
+        configWith({ resolveOwnerIds: () => ["human-eric"], readTradeActivity } as never),
+        session,
+      );
+      expect(ericRow(out).records).toBeUndefined();
+    });
   });
 
   describe("the hero's extras (#3689 slice 3)", () => {

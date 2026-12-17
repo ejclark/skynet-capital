@@ -56,6 +56,14 @@ const ACTIVITY_QUIET_AFTER_MS = 24 * 60 * 60 * 1000;
 const secondsAgo = (iso: string, now: Date): number =>
   Math.round((now.getTime() - Date.parse(iso)) / 1000);
 
+/** Whether the bots process's last poll is recent enough to stand for what it says now: the one
+ *  age the bridge row calls healthy, shared so the standing words age out at the same moment the
+ *  panel calls the bridge "attention" (#9166). No poll this app run is never fresh. */
+export function bridgePollFresh(lastPollAt: string | undefined, now: Date): boolean {
+  if (!lastPollAt) return false;
+  return secondsAgo(lastPollAt, now) * 1000 <= BRIDGE_STALE_AFTER_MS;
+}
+
 /** `bridgeLastPollAt` is `undefined` when this app process has recorded no poll yet — either the
  *  bots process hasn't started, or it started before (or long after) this app did; that reads as
  *  `unknown`, not `attention`, since it says nothing about whether the bots app is actually down. */
@@ -75,7 +83,7 @@ export function bridgeSignal(
     };
   }
   const ageS = secondsAgo(bridgeLastPollAt, now);
-  if (ageS * 1000 <= BRIDGE_STALE_AFTER_MS) {
+  if (bridgePollFresh(bridgeLastPollAt, now)) {
     return {
       id: "bridge",
       label: "Controls bridge",
@@ -159,6 +167,10 @@ export function personaGateSignal(verdicts: readonly PersonaGateVerdict[] | unde
   };
 }
 
+/** Why a bot watches when the house switch holds every bot, and when its readiness gate holds it. */
+const HOUSE_HOLD = "the house mode places no orders";
+const READINESS_HOLD = "not cleared by its readiness gate";
+
 /** One bot's standing, in the words the card prints: never a bare "live", which would read as money.
  *  Judged under a house that places orders; `botStandingUnder` adds the house mode. */
 export function botStanding(
@@ -170,9 +182,7 @@ export function botStanding(
   if (gate === "owner") {
     return { placing: false, words: "watching: its owner set it to watch only" };
   }
-  if (gate === "readiness") {
-    return { placing: false, words: "watching: not cleared by its readiness gate" };
-  }
+  if (gate === "readiness") return { placing: false, words: `watching: ${READINESS_HOLD}` };
   // A suspend blocks every cycle (`suspendedReason` in bot-controls.ts), so a live bot under one
   // places nothing either, and saying "placing" over it would be the false claim this row exists
   // to stop.
@@ -189,14 +199,60 @@ export type BotStanding = ReturnType<typeof botStanding>;
 
 /** The Bots screen's read (#8254): what the bots process last reported on its `/controls` poll, plus this app's own holds. */
 export interface BotsStandingRead {
+  /** When that poll landed (`lastControlsPollAt`), undefined before the first one this app run.
+   *  The mode and verdicts below are only as current as it: `freshStanding` ages them out. */
+  readonly polledAt: string | undefined;
   readonly processMode: BotMode | undefined;
   readonly verdicts: readonly PersonaGateVerdict[] | undefined;
   readonly suspendedReason: (botId: string) => string | null;
   readonly opensHeldReason: (botId: string) => string | null;
 }
 
+/**
+ * The standing with the bots process's own words dropped once its poll is older than the bridge's
+ * stale age (#9166). The bridge keeps the last report forever, so a bots process that died went on
+ * reading "Trading" on the member menu for a bot placing nothing, and a redeploy to live whose poll
+ * never landed kept reading "Watching". Stale is said the way no poll is: not reported. This app's
+ * own holds (a suspend, stop opening) are its own store's, current whatever the poll's age.
+ */
+export function freshStanding(
+  read: BotsStandingRead | undefined,
+  now: Date,
+): BotsStandingRead | undefined {
+  if (!read || bridgePollFresh(read.polledAt, now)) return read;
+  return { ...read, processMode: undefined, verdicts: undefined };
+}
+
 /** The house mode's words for every bot while it is `observe`: the house switch holds them all. */
-export const HOUSE_WATCHING_WORDS = "watching: the house mode places no orders";
+export const HOUSE_WATCHING_WORDS = `watching: ${HOUSE_HOLD}`;
+
+/**
+ * The hold on one bot that only the bots process knows (#9018): the house mode in `observe`, or a
+ * readiness gate that pinned it to watching. The member menu reads this from `/api/settings`; the
+ * app's own store already tells it a suspend, its owner's settings and a breaker. Same words as the
+ * Bots screen's standing, without its "watching: " lead, so the two surfaces never disagree.
+ *
+ * "Nothing holds it" and "nothing reported yet" are different answers (#9084): for 30 s or more
+ * after either process restarts there is no house mode or verdict, and reading that as clear made
+ * the menu say "Trading" while the Bots screen said "standing not reported yet". Not reported
+ * follows `botStandingUnder`'s rule (no house mode, or no verdict with a `mode` for this bot),
+ * except that a house in `observe` holds every bot whatever its verdict says.
+ */
+export type ProcessHold =
+  | { readonly kind: "held"; readonly words: string }
+  | { readonly kind: "clear" }
+  | { readonly kind: "unreported" };
+
+export function processHold(
+  processMode: BotMode | undefined,
+  verdict: PersonaGateVerdict | undefined,
+): ProcessHold {
+  if (processMode === "observe") return { kind: "held", words: HOUSE_HOLD };
+  if (!(processMode && verdict?.mode)) return { kind: "unreported" };
+  if (modeGate(processMode, verdict) === "readiness")
+    return { kind: "held", words: READINESS_HOLD };
+  return { kind: "clear" };
+}
 
 /**
  * One bot's standing under the house mode the bots process reported (the Bots screen, #8254), or

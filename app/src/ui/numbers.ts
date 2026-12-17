@@ -68,6 +68,77 @@ const WHOLE_DOLLARS = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 
  * @whenNot the figure is a price or a P/L read on its own (a quote, a fill) — those keep their cents.
  */
 export function axisDollars(value: number): string {
+  return wholeDollars(value);
+}
+
+/**
+ * An amount in whole dollars, `$` and thousands commas, unsigned above zero: 30000 → "$30,000".
+ * Below zero the real minus leads the `$` ("−$1,200"), never "$-1,200".
+ *
+ * @whenNot the figure is a gain or a loss read as a change — sign it with `signedWholeDollars`.
+ */
+export function wholeDollars(value: number): string {
   const rounded = Math.round(value);
   return `${rounded < 0 ? MINUS : ""}$${WHOLE_DOLLARS.format(Math.abs(rounded))}`;
+}
+
+/**
+ * A gain or a loss in whole dollars with its sign written out: "+$1,200", "−$1,200". An amount
+ * that rounds to zero prints "$0", unsigned — `signOf`'s rule, so "+$0" never claims a gain.
+ *
+ * @whenNot the figure is an amount with no direction (a budget, a balance) — use `wholeDollars`.
+ */
+export function signedWholeDollars(value: number): string {
+  const rounded = Math.round(value);
+  return `${signOf(rounded)}$${WHOLE_DOLLARS.format(Math.abs(rounded))}`;
+}
+
+const CENTS = new Intl.NumberFormat("en-US", {
+  minimumFractionDigits: 2,
+  maximumFractionDigits: 2,
+});
+
+/**
+ * A price — a strike, a breakeven, a quote — with cents only when it has them: "$150", "$12.50",
+ * "$1,500". A price whole to the cent drops its ".00", so a strike reads the way a chain lists it.
+ *
+ * @whenNot the figure is a P/L or an amount — those take `signedWholeDollars` / `wholeDollars`.
+ */
+export function priceDollars(value: number): string {
+  const cents = Math.round(value * 100);
+  const written = CENTS.format(Math.abs(cents) / 100).replace(/\.00$/, "");
+  return `${cents < 0 ? MINUS : ""}$${written}`;
+}
+
+/**
+ * A gain or a loss to the cent with its sign written out: "+$18.40", "−$5.00". Signed from the cent
+ * it prints, like `signedPercent`: float drift (-1e-17) or a sub-cent move reads "$0.00", never
+ * "−$0.00" claiming a loss the figure does not show.
+ *
+ * @whenNot the figure reads in whole dollars (a scorecard, a budget) — use `signedWholeDollars`.
+ */
+export function signedMoney(value: number): string {
+  const cents = Math.round(value * 100);
+  return `${signOf(cents)}$${CENTS.format(Math.abs(cents) / 100)}`;
+}
+
+/**
+ * A gain or a loss written like a price, cents only when it has them: "−$295", "+$5,512.40", "$0".
+ * Signed from the cent it prints, so a sub-cent move never reads "−$0".
+ *
+ * @whenNot every figure in the column needs the same two places — use `signedMoney`.
+ */
+export function signedPriceDollars(value: number): string {
+  const cents = Math.round(value * 100);
+  return `${signOf(cents)}${priceDollars(Math.abs(cents) / 100)}`;
+}
+
+/**
+ * A share of a whole, given as a fraction, unsigned: `fractionPercent(0.125, 1)` → "12.5%".
+ *
+ * @whenNot the figure is a change (a return, a move) — sign it with `signedPercent`, which takes
+ *   percent units, not a fraction.
+ */
+export function fractionPercent(fraction: number, digits: number): string {
+  return `${(fraction * 100).toFixed(digits)}%`;
 }

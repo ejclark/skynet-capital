@@ -108,7 +108,11 @@ export function capsuleIntents(deps?: {
 }): CapsuleIntent[];
 export function gatherCapsules(
   nowMs: number,
-  io?: { rest?: (path: string) => unknown; restAll?: (path: string) => unknown[] },
+  io?: {
+    rest?: (path: string) => unknown;
+    restAll?: (path: string) => unknown[];
+    sleep?: (ms: number) => unknown;
+  },
 ): Capsule[];
 export function capsuleAudit(
   fixture: { capsules?: readonly Capsule[] } | undefined,

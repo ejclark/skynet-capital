@@ -418,5 +418,11 @@
     "verdict": "keep",
     "home": "shell",
     "mustBeSeenBy": "anyone who follows a dead link: /app/* gets the router's Not Found, other paths a plain-text 404 (docs/IA.md §5.8, §8.3)"
+  },
+  {
+    "screen": "/week",
+    "verdict": "keep",
+    "home": "rd",
+    "mustBeSeenBy": "the league owner only (server owner check); weekly planning, #8677 — its settled home is Who's who's \"This week\" section, interim at /week until §8.4 step 8 moves it"
   }
 ]

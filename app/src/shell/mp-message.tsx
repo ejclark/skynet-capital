@@ -1,11 +1,14 @@
 import { useRouter } from "@tanstack/react-router";
 import type { MouseEvent, ReactElement, ReactNode } from "react";
 import { Fragment } from "react";
-import { type MpMessage, useMoneypenny } from "../live/moneypenny";
+import { useMoneypenny } from "../live/moneypenny";
 import { linkPieces, pivotOf } from "../live/moneypenny-links";
 import { type Run, readMarkdown } from "../live/moneypenny-markdown";
+import { settledCard } from "../live/moneypenny-script";
+import type { MpMessage } from "../live/moneypenny-types";
 import { forwardCampaignPath } from "./campaign-forward";
 import { requestLight } from "./eye-light";
+import { FilingStamp, OutcomeStamp } from "./mp-filing-stamp";
 import { MessageShots } from "./mp-screenshot";
 
 /**
@@ -155,12 +158,34 @@ function PivotLine({ text }: { readonly text: string }): ReactElement | null {
 }
 
 /** The member's own words stay exactly as typed; hers (and system notes) get her formatting. */
-export function Message({ m }: { readonly m: MpMessage }): ReactElement {
+export function Message({
+  m,
+  parked = false,
+}: {
+  readonly m: MpMessage;
+  /** The card is still parked on the member's answer (`mp-card.tsx`), its buttons showing or
+   *  waiting on her next line: a waiting draft then keeps its consent line (#8992). */
+  readonly parked?: boolean;
+}): ReactElement {
+  // On its way, filed, dropped, or a draft no longer parked: the card's foot says where it stands. A
+  // view, follow-up or research card is stamped once its tap has landed (#9059).
+  const filed =
+    m.role === "draft" && m.filing !== undefined && !(m.filing.state === "draft" && parked);
+  const outcome = m.role === "draft" && !parked ? m.outcome : undefined;
+  const stamped = filed || outcome !== undefined;
   return (
     <div className={`mp-msg mp-${m.role}`}>
       {m.role === "user" ? <MessageShots ids={m.screenshots} /> : null}
-      {m.role === "user" ? linkify(m.text) : <Reply text={m.text} />}
+      {m.role === "user" ? (
+        linkify(m.text)
+      ) : (
+        // A stamp at a card's foot (#8673) replaces its consent line, never both: a live draft keeps
+        // the consent line above its buttons (#7541) and carries no stamp.
+        <Reply text={stamped ? settledCard(m.text) : m.text} />
+      )}
       {m.role === "mp" ? <PivotLine text={m.text} /> : null}
+      {filed && m.filing ? <FilingStamp filing={m.filing} /> : null}
+      {outcome ? <OutcomeStamp outcome={outcome} /> : null}
     </div>
   );
 }

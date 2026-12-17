@@ -1,6 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { communityMilestone } from "../domain/community.js";
-import { parseProblemMatch } from "../domain/known-problems.js";
+import { type ProblemFix, parseProblemMatch } from "../domain/known-problems.js";
 import { APP_VERSION } from "./auth/app-version.js";
 import type { Session } from "./auth/session.js";
 import type { DashboardServerConfig } from "./dashboard-server-config.js";
@@ -49,6 +49,14 @@ const SUBMIT_CAP_BYTES = 8_000_000;
 const FOLLOWUP_MAX_CHARS = 8_000;
 /** UTF-8 bytes (#6075): an 8,000-character follow-up can be up to 24,000 bytes plus its JSON. */
 const FOLLOWUP_CAP_BYTES = 40_000;
+
+/** The fix as the Feedback section shows it: the problem and the screen to try it on. Which fix
+ *  event it was (#9041) is the announcement record's key, not something the page reads. */
+function fixedForPage(fix: ProblemFix | undefined): Omit<ProblemFix, "event"> | undefined {
+  if (!fix) return undefined;
+  const { event: _event, ...shown } = fix;
+  return shown;
+}
 
 async function serveIndex(
   res: ServerResponse,
@@ -99,7 +107,7 @@ async function serveIndex(
       // A wish from the journal (#8190), for the Journal section (its next slice) to mark "Wish".
       ...(e.source ? { source: e.source } : {}),
       ...(statuses?.get(e.issueNumber) ? { status: statuses.get(e.issueNumber) } : {}),
-      ...(fixes.get(e.issueNumber) ? { fixed: fixes.get(e.issueNumber) } : {}),
+      ...(fixes.get(e.issueNumber) ? { fixed: fixedForPage(fixes.get(e.issueNumber)) } : {}),
     })),
   });
 }

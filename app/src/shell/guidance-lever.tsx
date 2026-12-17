@@ -7,9 +7,9 @@ import {
   DOTS,
   dayText,
   LEVER_NAME,
-  usd,
 } from "../../../src/options/position-guidance-rules";
 import type { LadderRow, LeverCall } from "../../../src/options/position-guidance-types";
+import { usdCents } from "../../../src/ui/usd-cents";
 import { GlossaryTerm } from "./glossary-term";
 
 /**
@@ -71,9 +71,9 @@ export function GlanceLine({
       <Confidence call={call} />
       {top ? (
         <span>
-          {usd(top.strike)} {top.lever === "covered-calls" ? "call" : "put"},{" "}
+          {usdCents(top.strike)} {top.lever === "covered-calls" ? "call" : "put"},{" "}
           {shortDate(top.expiration)} · <GlossaryTerm term="premium">premium</GlossaryTerm>{" "}
-          {usd(top.bid * 100)}
+          {usdCents(top.bid * 100)}
         </span>
       ) : null}
       {call.until ? (
@@ -85,19 +85,20 @@ export function GlanceLine({
 
 function agreeing(row: LadderRow, symbol: string): string {
   if (row.lever === "covered-calls") {
-    return `You agree to sell 100 shares at ${usd(row.strike)} if ${symbol} is above it on ${shortDate(row.expiration)} — and give up any rise past it. Those 100 shares stay locked while the call is open.`;
+    return `You agree to sell 100 shares at ${usdCents(row.strike)} if ${symbol} is above it on ${shortDate(row.expiration)} — and give up any rise past it. Those 100 shares stay locked while the call is open.`;
   }
-  return `You agree to buy 100 shares at ${usd(row.strike)} (${usd(row.strike * 100)}) if ${symbol} is below it on ${shortDate(row.expiration)} — even if it has fallen much further. That cash stays set aside while the put is open.`;
+  return `You agree to buy 100 shares at ${usdCents(row.strike)} (${usdCents(row.strike * 100)}) if ${symbol} is below it on ${shortDate(row.expiration)} — even if it has fallen much further. That cash stays set aside while the put is open.`;
 }
 
 function outcome(row: LadderRow): string {
   if (row.lever === "cash-secured-puts") {
-    return `If exercised, you pay ${usd(row.effectiveEntry ?? row.strike)} a share after the premium.`;
+    return `If exercised, you pay ${usdCents(row.effectiveEntry ?? row.strike)} a share after the premium.`;
   }
-  if (row.returnIfCalled === undefined) return `If exercised, 100 shares go at ${usd(row.strike)}.`;
+  if (row.returnIfCalled === undefined)
+    return `If exercised, 100 shares go at ${usdCents(row.strike)}.`;
   // `returnIfCalled` includes the premium kept, so it is a total return — not the sale price's gap.
   const word = row.returnIfCalled >= 0 ? "gain" : "loss";
-  return `If exercised, 100 shares go at ${usd(row.strike)} — a ${fixedPct(Math.abs(row.returnIfCalled), 1)} total ${word} on what you paid, premium included.`;
+  return `If exercised, 100 shares go at ${usdCents(row.strike)} — a ${fixedPct(Math.abs(row.returnIfCalled), 1)} total ${word} on what you paid, premium included.`;
 }
 
 function StrikeCard({
@@ -117,20 +118,21 @@ function StrikeCard({
     <li className="guidance-strike">
       <p className="guidance-strike-head">
         <strong>
-          <GlossaryTerm term="strike">{usd(row.strike)}</GlossaryTerm> {kind}
+          <GlossaryTerm term="strike">{usdCents(row.strike)}</GlossaryTerm> {kind}
         </strong>{" "}
         <span title={row.expiration}>
           {shortDate(row.expiration)} · {row.dte} days
         </span>
       </p>
       <p className="guidance-quote">
-        bid {usd(row.bid)} · mid {usd(row.mid)} · <GlossaryTerm term="delta">delta</GlossaryTerm>{" "}
-        {Math.abs(row.delta).toFixed(2)} · 1 contract (you could cover up to {row.maxContracts})
+        bid {usdCents(row.bid)} · mid {usdCents(row.mid)} ·{" "}
+        <GlossaryTerm term="delta">delta</GlossaryTerm> {Math.abs(row.delta).toFixed(2)} · 1
+        contract (you could cover up to {row.maxContracts})
       </p>
       {brief ? null : (
         <>
           <p>
-            You receive <strong>{usd(row.bid * 100)}</strong> now, yours whatever happens (≈
+            You receive <strong>{usdCents(row.bid * 100)}</strong> now, yours whatever happens (≈
             {fixedPct(row.annualizedYield)} a year only if repeated).
           </p>
           <p>

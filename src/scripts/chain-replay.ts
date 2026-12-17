@@ -106,7 +106,7 @@ const pathOf = (run: ChainRun): string => {
   if (run.path.some((p) => p.event === "expired")) return "expired → the long call";
   return "the put still open";
 };
-const usd = (x: number | null): string =>
+const signedUsd = (x: number | null): string =>
   x === null || Number.isNaN(x)
     ? "—"
     : `${x < 0 ? "−" : "+"}$${Math.abs(Math.round(x)).toLocaleString("en-US")}`;
@@ -165,11 +165,11 @@ const lines = [
   "|---|---:|---:|---:|---:|---:|",
   ...rows.map(
     (r) =>
-      `| ${r.path}${r.open ? ` (${r.open} still open, marked)` : ""} | ${r.runs} | ${usd(r.wheel)} | ` +
-      `${r.longCall === null ? "—" : usd(r.longCall)} | ${usd(r.total)} | ${hitRatePct(r.won, r.runs)} |`,
+      `| ${r.path}${r.open ? ` (${r.open} still open, marked)` : ""} | ${r.runs} | ${signedUsd(r.wheel)} | ` +
+      `${r.longCall === null ? "—" : signedUsd(r.longCall)} | ${signedUsd(r.total)} | ${hitRatePct(r.won, r.runs)} |`,
   ),
-  `| **Every run** | ${runs.length} | ${usd(mean(runs.map((r) => resultOf(r, WHEEL) ?? 0)))} | ` +
-    `${usd(
+  `| **Every run** | ${runs.length} | ${signedUsd(mean(runs.map((r) => resultOf(r, WHEEL) ?? 0)))} | ` +
+    `${signedUsd(
       mean(
         runs.flatMap((r) => {
           const x = resultOf(r, CALL);
@@ -177,7 +177,7 @@ const lines = [
         }),
       ),
     )} | ` +
-    `${usd(mean(runs.map((r) => r.total)))} | ${hitRatePct(runs.filter((r) => r.total > 0).length, runs.length)} |`,
+    `${signedUsd(mean(runs.map((r) => r.total)))} | ${hitRatePct(runs.filter((r) => r.total > 0).length, runs.length)} |`,
   "",
   `_Each link's mean is over the runs it owned a position in; the chain total sits beside them._`,
   "",
@@ -198,7 +198,7 @@ const lines = [
     .map(
       (r) =>
         `| ${dateOf(r.start)} | ${pathOf(r)} | ${r.path.map((p) => `${p.event} ${dateOf(p.t)}`).join(" · ")} | ` +
-        `${usd(resultOf(r, WHEEL))} | ${usd(resultOf(r, CALL))} | ${usd(r.total)} | ${r.status} |`,
+        `${signedUsd(resultOf(r, WHEEL))} | ${signedUsd(resultOf(r, CALL))} | ${signedUsd(r.total)} | ${r.status} |`,
     ),
 ];
 console.log(lines.join("\n"));

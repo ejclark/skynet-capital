@@ -198,11 +198,12 @@ export const UPCOMING_PRINTS: readonly EarningsPrint[] = [
     // running (EDGAR Item 2.02), which is 12-16 this year; its Q4 slipped a week (09-23 → 09-30),
     // so the window runs to the Wednesday after. No IR notice yet as of 2026-11-03 (#6773).
     symbol: "MU",
-    date: "2026-12-16",
+    date: "2026-12-17",
     status: "estimate",
     source:
-      "EST: EDGAR Item 2.02 Q1 cadence (2023-12-20, 2024-12-18, 2025-12-17); Nasdaq shows the same day as Zacks' algorithmic guess, not a company date (checked 2026-11-03)",
+      "EST: EDGAR Item 2.02 Q1 cadence (2023-12-20, 2024-12-18, 2025-12-17); Nasdaq shows the same day as Zacks' algorithmic guess, not a company date (checked 2026-11-03) · CAL: Nasdaq calls 2026-12-17 the company's date (checked 2026-12-14) — a move off 2026-12-16, so held as an estimate until an IR read",
     window: { start: "2026-12-14", end: "2026-12-23" },
+    ledgerId: "mu-2026-12-16-print",
   },
   {
     // Q3 2026. NBIS files results on a 6-K, not an 8-K (docs/research/intraday-dip-bounce-2026-10.md).
@@ -211,6 +212,80 @@ export const UPCOMING_PRINTS: readonly EarningsPrint[] = [
     status: "confirmed",
     source:
       'IR: nebius.com/newsroom "Nebius Group announces date of third quarter 2026 results and conference call" (2026-10-30) — results Thu Nov 12 BEFORE market open, call 8:00am ET; read first-hand 2026-11-03',
+  },
+  {
+    symbol: "GOOG",
+    date: "2027-01-27",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-10-28 print (confirm-print-dates, 2026-12-07); unconfirmed",
+    window: { start: "2027-01-20", end: "2027-02-10" },
+  },
+  {
+    // Written 2026-12-07 dated 12-02, already past, by the fill rule #8987 fixed; the research lane
+    // closed that id out as VOID (avgo-2026-12-02-print), so this row takes a fresh id on purpose.
+    // Broadcom's own release listing names Wed Dec 9 too (read 2026-12-07; its IR page 403s).
+    symbol: "AVGO",
+    date: "2026-12-09",
+    status: "confirmed",
+    source:
+      'CAL: Nasdaq earnings date (api.nasdaq.com/api/analyst/AVGO/earnings-date) says "expected", Zacks\' confirmed-date wording, checked 2026-12-07 — after market close',
+  },
+  {
+    // Written 2026-12-07 as an 11-27 estimate by the fill rule #8987 fixed; MRVL had reported 12-01.
+    symbol: "MRVL",
+    date: "2026-12-01",
+    status: "confirmed",
+    source:
+      "CAL: Nasdaq earnings-surprise table — fiscal quarter ending Oct 2026 reported 12/1/2026 (read 2026-12-07)",
+  },
+  {
+    symbol: "NBIS",
+    date: "2027-02-11",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-11-12 print (confirm-print-dates, 2026-12-07); unconfirmed",
+    window: { start: "2027-02-04", end: "2027-02-25" },
+  },
+  {
+    symbol: "MSFT",
+    date: "2027-01-27",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-10-28 print (confirm-print-dates, 2026-12-07); unconfirmed",
+    window: { start: "2027-01-20", end: "2027-02-10" },
+  },
+  {
+    symbol: "AMZN",
+    date: "2027-01-28",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-10-29 print (confirm-print-dates, 2026-12-07); unconfirmed",
+    window: { start: "2027-01-21", end: "2027-02-11" },
+  },
+  {
+    symbol: "META",
+    date: "2027-01-20",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-10-21 print (confirm-print-dates, 2026-12-07); unconfirmed",
+    window: { start: "2027-01-13", end: "2027-02-03" },
+  },
+  {
+    symbol: "MRVL",
+    date: "2027-03-02",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-12-01 print (confirm-print-dates, 2026-12-07); unconfirmed",
+    window: { start: "2027-02-23", end: "2027-03-16" },
+  },
+  {
+    symbol: "AVGO",
+    date: "2027-03-10",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-12-09 print (confirm-print-dates, 2026-12-14); unconfirmed",
+    window: { start: "2027-03-03", end: "2027-03-24" },
   },
 ];
 
@@ -297,6 +372,24 @@ export function nextPrintRisk(
   return prints
     .filter((p) => p.symbol === symbol && daysUntil(asOfIso, printSpan(p).end) >= 0)
     .sort((a, b) => printSpan(a).start.localeCompare(printSpan(b).start))[0];
+}
+
+/**
+ * The print an option on `symbol` expiring `expiration` may live through, or undefined: the next
+ * print still possibly ahead whose FIRST plausible day falls on or before the expiration (same-day
+ * counts, the release comes after the close). The chain's per-expiry ⚡ reads this, not
+ * `nextPrint`, because a cadence fill whose date passed is dated on its window's LAST day (#8987):
+ * keyed on that date, an expiry inside the window (AVGO's 12-11 against 11-25..12-16) lost its
+ * mark while the print could still land before it (#9083). An estimate only ever widens.
+ */
+export function printBeforeExpiry(
+  symbol: string,
+  expiration: string,
+  asOfIso: string,
+  prints: readonly EarningsPrint[] = UPCOMING_PRINTS,
+): EarningsPrint | undefined {
+  const risk = nextPrintRisk(symbol, asOfIso, prints);
+  return risk && printSpan(risk).start <= expiration ? risk : undefined;
 }
 
 /** The days an option on `print.symbol` must not be open across — see `optionPrintBlackout`. */

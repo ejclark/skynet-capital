@@ -377,6 +377,10 @@ exposed edition is 2027-01-13 (leg 9).
 
 | 2026-11-24 | D-16 | **Pulse; stance holds (stand aside; ~$205B base, $180–230B band). Trigger: VIX 22.9 → 26.62 (+3.7pt; 11-20 close 35.89); `adjacentStrongIds` unchanged.** **(1) DTS through 11-20 (Treasury API, HTTP 200):** FT-3 tracks — five benefit lines **$6.86B** MTD (band $4–14B; Nov-25 full month $6.8B), zero-batch intact. FT-5 tracks — cash interest **$120.96B** (11-02 **$33.46B** + 11-16 **$87.36B**, +12.6% y/y), plus Nov 30 ~$26–31B = ~$147–152B in the $140–170B band; FT-4 still fails on calendar. **Watch:** DTS CBP withdrawals **$6.32B** MTD (Nov-25 baseline $1.07B), ~$8B by 11-30 on pace — on the >~$8B kill line; series-to-MTS mapping not verified here. **(2) Oct MTS (11-12, press):** **$404.06B**, **$285B** calendar-adjusted — ~$119B shift is consistent with leg 2. **(3) Tape:** SPY 757→689.8 (11-12→11-20 low), 722.29 on 11-23; TLT 81.69; ^TNX 5.15→4.92. Cause of 11-19/20 leg unfound (press: AI-trade fears 11-05/11-17). Oct CPI press-only (hot, unverified); Waller leans +25bp 12-09. **(4) Shutdown** odds 38–44% (Kalshi, press) for 12-12: CR runs to 12-11, so this release is unaffected. Proposals: none (7 on 12-10 already tracked; corridor 36). | — | 2026-12-01 |
 | 2026-12-01 | D-9 | **Pulse; stance holds (stand aside; ~$205B base, $180–230B band). Trigger: VIX 26.62 → 21.96 (−4.7pt, 11-30 close); band `medium:8+` and `adjacentStrongIds` (CPI, FOMC, SPCX lockup) unchanged; corridor still 36, none new.** **(1) DTS through 11-27 (Treasury API, HTTP 200; 11-30 not yet posted):** FT-3 tracks — five benefit lines **$7.23B** MTD (band $4–14B), zero-batch intact. FT-5 tracks — cash interest **$120.89B** (11-02 $33.46B + 11-16 $87.36B) plus Nov 30 ~$26–31B ≈ **$147–152B**, inside $140–170B; FT-4 still fails on calendar, as logged 11-10. CBP withdrawals **$7.03B** MTD (6.32 on 11-20), under the ~$8B kill line, pace ~$7.3B at 11-30 (DTS→MTS mapping unverified). DTS customs deposits $26.6B gross (not the net MTS line). **(2) Tape (11-30):** SPY 732.92 (689.81 low 11-20), TLT 81.51, ^TNX 4.92%. **(3) Macro/geo:** press search returned no verifiable Oct PCE, jobs or shutdown-odds update; left unread, not inferred. ADP 12-02 and jobs 12-04 precede FOMC 12-09 and CPI 12-10. CR expiry 12-11 still cannot touch this release (leg 9). **(4) Proposals:** none (7 entries on 12-10 already tracked); conviction proposals and declared intents: none printed. Final read: DTS 11-30/12-02 closes November. | — | 2026-12-08 |
+| 2026-12-03 | D-7 | **Pulse; stance holds (stand aside; ~$205B base, $182–227B band). Trigger: band `medium:8+` -> `medium:0+`, VIX 21.96 -> 18.38 (−3.6pt, 12-02 close); `adjacentStrongIds` unchanged.** **(1) November's DTS closed (Treasury API, HTTP 200, through 11-30; 12-02 not posted):** FT-3 five benefit lines **$7.32B** (active pay 4.54, VA benefits 1.93, retirement 0.48, SSI 0.35, Rx 0.02), inside $4–14B, zero-batch held. FT-5 cash interest **$147.68B** (11-30 added $26.79B), inside $140–170B. FT-4's $85–101B misses on the calendar, as logged 11-10. CBP withdrawals **$7.77B**, under the ~$8B line (DTS-to-MTS mapping unverified); gross customs deposits $27.06B. Readings only; Outcome cells wait for the close-out. Headline build unchanged (accrual interest ~$95B). **(2) Tape:** ^TNX 4.92% (11-30) -> **5.08%** (12-02), TLT 79.88 and SPY 739.05 (12-01), VIX 18.38. **(3) Macro:** ADP 12-02 scored in its sibling ledger (not re-fetched); jobs 12-04, then FOMC 12-09 (press: 25bp hike expected, Waller floated 50bp, undated) and CPI 12-10 (no consensus found). **(4) Funding:** search found no deal (latest report 11-20); CR runs to 12-11, so this release is unaffected (leg 9). Jan-13 MTS is past the horizon. **(5) Corridor:** 37 within ±5d, new `jgb-30y-auction-2026-12-08` (low). **No proposals:** `--on-date` shows 7 entries on 12-10, all tracked; conviction proposals and declared intents: none. | — (stance unchanged) | 2026-12-05 (medium, 0+ band: every 2d) |
+| 2026-12-05 | D-5 | **Pulse; stance holds (stand aside; ~$205B base, $182–227B band). Trigger: VIX 18.38 → 21.67 (+3.3pt, 12-04 close); band `medium:0+` and `adjacentStrongIds` (CPI, FOMC, SPCX lockup) unchanged.** **(1) New cross-check, DTS total lines (Treasury API, HTTP 200, through 11-30):** total withdrawals less total deposits, both ex public-debt issues/redemptions, = **$226.6B** cash in Nov-26 vs **$139.6B** in Nov-25 (11-28), +$87.0B y/y. Cash interest alone is +$70.2B ($147.7B vs $77.5B), a coupon-calendar shift (FT-5) the MTS accrual basis smooths (~+$7B). Net of timing the y/y is ~+$24B, i.e. **~$197B** if Nov-25's $33.7B cash-to-MTS gap repeats: inside $182–227B, ~$8B under the $205B base. Crude, and the DTS→MTS mapping missed in August, so it moves no number. FT-3/-5 read earlier, unchanged. **(2) Macro:** jobs 12-04 payrolls −6k vs ~86k, UR 4.0%, AHE +0.2% (scored in its ledger). FOMC 12-09 25bp hike ~98% (press). **(3) Tape (Yahoo, 12-04):** VIX 21.67, ^TNX 5.02% (5.08 on 12-03), TLT 80.51, SPY 728.08 (−1.5%). **(4) Funding:** CR runs to 12-11; no new stopgap found (press, 12-05); lapse is after this release (leg 9). **(5)** CBO's November review lands ~12-08, unread. Jan-13 MTS is past the horizon. **No proposals:** `--on-date` shows 7 entries on 12-10, all tracked; conviction proposals and declared intents: none. | — (stance unchanged) | 2026-12-07 (medium, 0+ band: every 2d) |
+| 2026-12-07 | D-3 | **Deterministic screen (no Claude session).** Readings — VIX 21.7 (+0.0pt since last), band unchanged (medium:0+), 38 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-09 |
+| 2026-12-09 | D-1 | **Pulse; stance holds (stand aside; ~$205B base, $182–227B band). Trigger: new strong adjacent `avgo-2026-12-09-print` (equity print, no channel into a Treasury accounting release); band `medium:0+` and VIX unchanged in kind (21.67 → 21.83, 12-08 close).** **(1) Date still `confirmed`, and the 01-13 edition now has a row:** Treasury `services/calendar/release` (HTTP 200, 2,858 rows) lists dataset `015-BFS-2014Q1-13` on **2026-12-10 19:00 UTC (14:00 ET), `released: false`** and, new since 11-10, on **2027-01-13 19:00 UTC** — the December-data date the table read in leg 1 gave. **(2) DTS:** API is posted only through **12-03** (HTTP 200); November closed in the 12-03 row, nothing new on FT-3/-5, and FT-4 still fails on calendar (11-10). Nothing to score before the print; Outcome cells wait for the close-out. **(3) Tape (Yahoo closes, 12-07 → 12-08):** VIX 23.26 → **21.83**; ^TNX 5.00 → 5.00%; TLT 80.63 → 80.38; SPY 721.14 → 724.36, −2.0% from 12-03 (739.18). Yields flat while equities slid, so not a duration shock. **(4) Macro:** FOMC decision today 14:00 ET (a 25bp hike priced ~96%, size tail only; sibling ledger, secondary, not re-read); CPI 12-10 08:30 same morning, no consensus found. CBO's November budget review: search found none published; unread, so no cross-check beyond 12-05's ~$197B. **(5) Funding:** CR through 12-11, no stopgap found; Iran-war language the sticking point (press, secondary); lapse falls after this release (leg 9). **(6) Proposals:** `--on-date=2026-12-10` shows 7 entries, all tracked; the Jan-13 MTS is already filed as `proposals/mts-december-2026-2027-01-13.from-mts-august-2026-09-11.json`. Conviction proposals and declared intents: none printed. | — (stance unchanged) | 2026-12-11 (close-out; print lands 12-10) |
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
 *change* earns its sentence in the Stance section with the row as its receipt. The adjacency sweep (peer
@@ -401,3 +405,110 @@ this doc goes quiet.
 
 **Last assessed:** 2026-12-01
 <!-- probe-ref: {"symbols":{},"vix":21.96,"daysBand":"medium:8+","adjacentIds":["boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->
+
+**Last assessed:** 2026-12-03
+<!-- probe-ref: {"symbols":{},"vix":18.38,"daysBand":"medium:0+","adjacentIds":["boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->
+
+**Last assessed:** 2026-12-05
+<!-- probe-ref: {"symbols":{},"vix":21.67,"daysBand":"medium:0+","adjacentIds":["boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->
+
+**Last assessed:** 2026-12-07
+<!-- probe-ref: {"symbols":{},"vix":21.67,"daysBand":"medium:0+","adjacentIds":["boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","wholesale-trade-2026-12-09"],"adjacentStrongIds":["cpi-2026-12-10","fomc-2026-12-09","spcx-lockup-expiry-2026-12-08"],"screenStreak":1} -->
+
+**Last assessed:** 2026-12-09
+<!-- probe-ref: {"symbols":{},"vix":21.83,"daysBand":"medium:0+","adjacentIds":["avgo-2026-12-09-print","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+**Close-out (2026-12-11, D+1).** A macro print runs no `earnings-cycle` / `intraday-edges` instrument
+(`symbols: []` by design; the caches were busted anyway), so "re-run instrument data" is the statement
+re-fetched from Treasury's primaries: `mts_table_1`, `mts_table_4` and `mts_table_9` for 2026-11-30 and
+2025-11-30, and DTS `deposits_withdrawals_operating_cash` for 2026-11-01 to 11-30 (all HTTP 200), plus
+1-hour TLT/SPY bars (Yahoo). The release is **confirmed** (`TSY:`), on the 12-10 date this ledger held.
+
+**Verdict: stand-aside right; the band held, the build did not.** The deficit printed **$182.58B**, inside
+FT-1's $180–230B by $2.6B and **$22B under the ~$205B central**. Four of five tests pass and one kills
+(FT-4, on the coupon calendar, as logged on 11-10).
+
+| Test | Registered | Printed | Result |
+|---|---|---|---|
+| FT-1 deficit $180–230B | central ~$204B | **$182.58B** | **pass**, near the floor |
+| FT-2 deficit > $173.3B | Nov-25 $173.28B | **$182.58B** (+$9.30B, +5.4%) | **pass** |
+| FT-3 five benefit lines $4–14B | zero-batch | **$7.33B** (DTS, scored from 11-30 close) | **pass** |
+| FT-4 DTS cash interest $85–101B | calendar-blind | **$147.68B** | **kill**, calendar not economics |
+| FT-5 DTS cash interest $140–170B | $145–165B | **$147.68B** | **pass** |
+
+### What printed
+
+| Line ($B) | Nov 2026 | Nov 2025 | Δ |
+|---|---|---|---|
+| Receipts | **357.10** | 336.00 | +21.10 (+6.3%) |
+| of which individual income taxes (net) | 179.60 | 146.96 | +32.64 (+22.2%) |
+| of which customs duties (net; gross 25.57, refunds 5.67) | **19.90** | 30.76 | −10.86 |
+| of which corporation income taxes | −1.39 | 7.17 | −8.56 |
+| Outlays | **539.68** | 509.28 | +30.40 (+6.0%) |
+| Net interest | **107.12** | 87.85 | +19.27 (+21.9%) |
+| National Defense | 76.77 | 65.48 | +11.29 |
+| Medicare | 31.10 | 25.10 | +6.00 |
+| Social Security | 142.12 | 133.97 | +8.15 |
+| **Deficit** | **182.58** | **173.28** | **+9.30 (+5.4%)** |
+
+The two errors in the build pointed opposite ways. **Receipts missed high**: ex-customs receipts were
+**$337.2B vs $305.2B (+10.5%)** against a +0% to +4% build, and total receipts landed $14.1B over the top
+of the $325–343B range. This session did not establish why individual income taxes rose $32.6B after
+October's −14%; that is a question for the next statement. **Outlays held in range** ($524–553B), but
+inside it **net interest ran about $12B over the ~$95B the headline build carried** ($107.12B, +21.9%,
+where FY2026's trend had been +8.4%). Ex-interest outlays rose **+2.6%** ($432.6B vs $421.4B). So a pass
+on the band came from a receipts surprise offsetting an interest surprise, which makes FT-1's pass
+one observation about the range and no validation of the component model.
+
+### The structural reading did not stand
+
+The October close-out set a dated falsifier: a 12-10 print **more than 15% above its prior-year month**
+would make the structural (not calendar) reading stand. It printed **+5.4%**. The y/y deterioration is
+still positive on a clean zero-vs-zero month, but it was a third of the ~$32B this ledger's TL;DR
+expected, and October's +42.1% is better read as mostly the shutdown-depressed Oct-25 base the October
+close-out flagged. One month on each side; neither settles FY2027's trend.
+
+### FT-4 kill, and why it is a calendar kill
+
+DTS cash interest was **$147.68B**: $33.46B on 11-02 (October's Saturday month-end coupon), $87.36B on
+11-16, $26.79B on 11-30. FT-4's $85–101B counted only the mid-month payment. The 11-10 and 12-03 rows
+logged this before the print and FT-5 was registered as the corrected twin, which **passes**. A kill is a
+kill, so FT-4 moves to the kill list (`multi-symbol-sweep.md`). The lesson is not that interest was
+mis-forecast: the accrual-basis MTS net interest was the better-specified line, and it also missed
+(+$12B over).
+
+### The market side
+
+No market-impact test was registered, by design (leg 8), and nothing here scores one. For the record:
+TLT **81.540 → 81.550 (+0.012%)** and SPY **705.780 → 703.500 (−0.323%)** from the 13:30 ET bar's open to
+the last regular-hours close; TLT's unconditional 13:30→close σ is 0.264% (leg 8), so the bond window
+was quiet. The day itself was not: SPY closed **−2.9%** (724.63 → 703.50), **−2.6% of it before 13:30**,
+and VIX closed **26.23 vs 20.73** the day before (+5.5pt). CPI printed at 08:30 on the same reference
+month and is scored in its own ledger; this session did not read it. That is leg 8's attribution
+problem in one observation: the window was quiet and the day was loud, and the MTS can claim neither.
+
+### Kill-switch audit
+
+- **Deficit outside $180–230B**: did not fire ($182.58B). **At or below $173.3B**: did not fire.
+- **Five benefit lines outside $4–14B**: did not fire ($7.33B).
+- **DTS interest outside $85–101B**: fired ($147.68B), on the calendar, see above.
+- **Customs outside ~$22–28B**: the MTS **net** line printed **$19.90B**, under $22B, so the tariff prop
+  is unwinding at least as fast as assumed; the DTS gross deposits ($27.06B) sit inside the band, and
+  MTS refunds ($5.67B) are the gap. The switch was framed on gross DTS deposits, so it reads as fired on
+  the net line only.
+- **CBP refunds above ~$8B**: DTS CBP withdrawals **$7.77B**, did not fire (DTS-to-MTS mapping unverified).
+- **The 09-11 August print outside $195–270B**: fired in September's close-out (logged 11-10).
+- **A funding lapse on 12-12**: after this release and not read here; the 2027-01-13 December-data
+  edition is the exposed one, and its proposal file already exists (`proposals/mts-december-2026-2027-01-13.from-mts-august-2026-09-11.json`).
+- Conviction proposals and declared intents: none printed for this event.
+
+### Loop census
+
+Stage still done by hand: **decide**, registering a band. FT-4 priced a DTS cash line without first
+computing the weekend-rolled coupon dates (15th and month-end), which the 11-10 pulse had to do by hand.
+A coupon-date calendar helper in the research scripts would set the cash band correctly at registration.
+
+**Last assessed:** 2026-12-11
+<!-- probe-ref: {"symbols":{},"vix":26.23,"daysBand":"medium:0+","adjacentIds":["avgo-2026-12-09-print","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","japan-cgpi-2026-12-10","livingston-survey-2026-12-11","ndx-annual-reconstitution-announcement-2026-12-11","pjm-capacity-auction-2026-12","ppi-2026-12-15","qss-q3-2026-12-10","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","tic-monthly-2026-12-15","treasury-30y-bond-2026-12-10","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09"],"screenStreak":0,"blocked":[]} -->

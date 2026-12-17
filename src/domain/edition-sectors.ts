@@ -27,6 +27,7 @@
  * Which fund stands for which sector is `GICS_SECTORS` in `sector-coverage.ts`, one table for the
  * whole app. SPY stands for the S&P 500. Paper only; nothing here places or sizes an order.
  */
+import { cents } from "./cents.js";
 import { isSession, sessionsBefore } from "./market-calendar.js";
 import { GICS_SECTORS } from "./sector-coverage.js";
 import { DAY_MS } from "./time.js";
@@ -147,8 +148,6 @@ export interface SectorRange {
   readonly high: number;
   readonly close: number;
 }
-
-const cents = (v: number): number => Math.round(v * 100) / 100;
 
 /** The band over `closes` (the window, oldest first) and the last of them. */
 export function bollinger(closes: readonly number[]): SectorRange {

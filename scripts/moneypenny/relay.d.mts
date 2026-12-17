@@ -16,6 +16,9 @@ export interface TimelineRow {
   readonly event?: string;
   readonly created_at?: string;
   readonly body?: string;
+  /** A comment's author, kept so `shippedCloseCites` reads only a trusted one (#9020). */
+  readonly author_association?: string;
+  readonly user?: { readonly type?: string };
   readonly source?: {
     readonly issue?: {
       readonly number: number;
@@ -36,11 +39,14 @@ export interface RelayIntent {
   readonly sourceComment: string;
 }
 
-/** #6888: the closing PR built the remainder, so the label comes off instead of being relayed. */
+/** #6888: the closing PR built the remainder, so the label comes off instead of being relayed.
+ *  #9020: or the closing comment said it already shipped — then `builtBy` is null. */
 export interface ClearBuiltIntent {
   readonly kind: "relay-clear-built";
   readonly source: number;
-  readonly builtBy: number;
+  readonly builtBy: number | null;
+  /** What shipped it, as written: `#6012`, or the closing comment's `#8129` / commit sha. */
+  readonly cited: string;
   readonly clearLabels: string[];
   readonly sourceComment: string;
 }
@@ -59,6 +65,7 @@ export function notRelayableReason(
   opts?: { relayFrom?: string; backfill?: boolean },
 ): string | null;
 export function finalSliceBy(issue: ClosedWithRemainder | null | undefined): number | null;
+export function shippedCloseCites(issue: ClosedWithRemainder | null | undefined): string | null;
 export function routeRelay(deps?: {
   closedWithRemainder?: readonly ClosedWithRemainder[];
   openIssueTitles?: readonly string[];
@@ -69,6 +76,7 @@ export function routeRelay(deps?: {
 export function relayBody(issue: ClosedWithRemainder): string;
 export function sourceCommentBody(issue: ClosedWithRemainder): string;
 export function builtCommentBody(issue: ClosedWithRemainder, builtBy: number): string;
+export function shippedCloseCommentBody(issue: ClosedWithRemainder, cited: string): string;
 export function gatherRelayDeps(opts?: {
   read?: (path: string) => readonly Record<string, unknown>[];
   labels?: readonly string[];
@@ -82,5 +90,12 @@ export function executeRelay(
   opts?: {
     run?: (cmd: string, args: readonly string[]) => string;
     ensure?: (label: { name: string }) => void;
+    /** Re-reads the source issue under the lease — a spec passes a fake. */
+    read?: (path: string) => { labels?: readonly (string | { name?: string })[] } | null;
+    /** `withAskLease`'s lease; the router passes it, the by-hand CLI does not. */
+    lease?: {
+      claim: (slug: string) => { claimed: boolean; reason?: string };
+      release: (slug: string) => void;
+    } | null;
   },
 ): string;

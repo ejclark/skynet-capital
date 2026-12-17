@@ -10,17 +10,48 @@ export interface PlanIssue {
   readonly labels?: readonly LabelLike[];
   readonly sub_issues_summary?: { total?: number; completed?: number };
   readonly heldNoted?: boolean;
+  /** How many sub-issues closed `completed` — set by `gatherPlanCloseDeps` on a closable plan. */
+  readonly builtSlices?: number;
+  /** Merged PRs that say they are a slice of this plan — read only when `builtSlices` is 0 (#9082). */
+  readonly slicePrs?: readonly number[];
+  /** The state block's done-slice labels — read only when `builtSlices` is 0 and no slice PR shows. */
+  readonly doneSlices?: readonly string[];
+}
+
+export interface TimelineRowLike {
+  readonly event?: string;
+  readonly source?: {
+    issue?: {
+      number?: number;
+      body?: string | null;
+      pull_request?: { merged_at?: string | null };
+    };
+  };
+}
+
+export interface CommentLike {
+  readonly user?: { login?: string };
+  readonly author_association?: string;
+  readonly body?: string;
+}
+
+export type PlanCloseReason = "completed" | "not_planned";
+
+export interface SubIssueLike {
+  readonly state?: string;
+  readonly state_reason?: string | null;
 }
 
 export type PlanCloseVerdict =
   | { action: "skip"; why: string }
-  | { action: "close"; why: string[] }
+  | { action: "close"; why: string[]; reason: PlanCloseReason }
   | { action: "hold"; why: string[]; unchecked: string[] };
 
 export interface PlanCloseIntent {
   readonly kind: "close-plan" | "hold-plan-close";
   readonly issueNumber: number;
   readonly title?: string;
+  readonly reason?: PlanCloseReason;
   readonly body: string;
 }
 
@@ -37,10 +68,17 @@ export function routePlanClose(deps?: {
 export function heldAlreadyNoted(
   comments?: readonly { user?: { login?: string }; body?: string }[],
 ): boolean;
+export function countBuiltSlices(subIssues?: readonly SubIssueLike[]): number;
+export function mergedSlicePrs(
+  timeline: readonly TimelineRowLike[] | undefined,
+  n: number,
+): number[];
 export function gatherPlanCloseDeps(
   open?: readonly PlanIssue[],
   opts?: {
-    readComments?: (number: number) => readonly { user?: { login?: string }; body?: string }[];
+    readComments?: (number: number) => readonly CommentLike[];
+    readSubIssues?: (number: number) => readonly SubIssueLike[];
+    readTimeline?: (number: number) => readonly TimelineRowLike[];
   },
 ): PlanIssue[];
 export function executePlanClose(

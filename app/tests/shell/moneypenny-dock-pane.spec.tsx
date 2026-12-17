@@ -8,7 +8,8 @@ import {
   RouterProvider,
 } from "@tanstack/react-router";
 import { act, fireEvent, render, screen, within } from "@testing-library/react";
-import { EXPANDED_KEY, meetMoneypenny, timing, useMoneypenny } from "../../src/live/moneypenny";
+import { meetMoneypenny, timing, useMoneypenny } from "../../src/live/moneypenny";
+import { EXPANDED_KEY } from "../../src/live/moneypenny-pane";
 import { MoneypennyDock } from "../../src/shell/moneypenny-dock";
 import { flush, json, mount, onboarding } from "./moneypenny-dock-harness";
 

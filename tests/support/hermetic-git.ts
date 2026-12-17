@@ -28,6 +28,13 @@
  * re-run" and skips the catch-up the spec is testing (#7551: #7548 was un-boarded from #7424 for
  * this alone). It is scrubbed from the INHERITED environment only, so a spec that means to set it
  * can still pass it in `extra`.
+ *
+ * The host's global git config leaks in the other direction. A hardened `~/.gitconfig` with
+ * `safe.bareRepository = explicit` (the plan lane's runner had it on 2026-12-06) makes git refuse
+ * to run inside the throwaway bare `origin.git` a fixture builds, so `wt-start.spec.ts` went red on
+ * plain main there and a platter verify un-boarded a green bump for it (#7939). The fixture's bare
+ * repo is the spec's own, so it is allowed back here, after the scrub, through git's
+ * `GIT_CONFIG_COUNT` pairs (which outrank every config file).
  */
 const INHERITED_SHIP_MARKERS = ["SHIP_PLATTER_RERUN"];
 
@@ -38,5 +45,8 @@ export function hermeticGitEnv(extra: Record<string, string> = {}): NodeJS.Proce
   for (const key of Object.keys(env)) {
     if (key.startsWith("GIT_")) delete env[key];
   }
+  env.GIT_CONFIG_COUNT = "1";
+  env.GIT_CONFIG_KEY_0 = "safe.bareRepository";
+  env.GIT_CONFIG_VALUE_0 = "all";
   return env;
 }

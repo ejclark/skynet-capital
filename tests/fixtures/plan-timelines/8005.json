@@ -1,0 +1,542 @@
+[
+  {
+    "event": "commented",
+    "author_association": "OWNER",
+    "user": { "login": "ejclark" },
+    "created_at": "2026-11-23T16:56:42Z",
+    "body": "## State block — read this first, then pick up\n\n```mermaid\nstateDiagram-v2\n  state \"Done: 1 census + IA cleanup · 2 placement check · 3 cross-feature journeys · 7 chat contribution loop\" as Done\n  state \"In flight: 4 cross-feature full round\" as S4\n  state \"5 · Area sweep: worlds for 6 of 7 areas, bot's loop round read out (#8157)\" as S5\n  state \"Handed to #8161: 6 IA decision · 6b invent and iterate · 8 final re-run\" as H\n  [*] --> Done\n  Done --> S4\n  Done --> S5\n  S4 --> H: readout as stage 0–1 evidence\n  S5 --> H: readouts as stage 0–1 evidence\n  H --> [*]: #8161 decides\n  classDef current stroke-width:3px\n  class S4 current\n```"
+  },
+  {
+    "event": "commented",
+    "author_association": "OWNER",
+    "user": { "login": "ejclark" },
+    "created_at": "2026-11-23T17:09:44Z"
+  },
+  {
+    "event": "commented",
+    "author_association": "CONTRIBUTOR",
+    "user": { "login": "skynet-envoy[bot]" },
+    "created_at": "2026-11-23T17:10:16Z"
+  },
+  {
+    "event": "commented",
+    "author_association": "OWNER",
+    "user": { "login": "ejclark" },
+    "created_at": "2026-11-23T17:51:19Z"
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8007,
+        "body": "- Places campaigns, convictions, quests, the dock and the landing windows in docs/IA.md §2/§3/§5 (#8005 slice 1).\n- Adds the #8005 scale prediction to the alignment ledger: predicted B, answered C, a miss.\nPlan #8005 measures whether 353 features shipped since the last study read as one product. Its census\n- Next PR: `npm run cohesion:census` (#8005 slice 1's census).",
+        "pull_request": { "merged_at": "2026-11-23T18:22:47Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  { "event": "sub_issue_added", "created_at": "2026-11-23T18:29:09Z", "state_reason": null },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8009,
+        "body": "- Adds `npm run cohesion:census`: the five model-free scorecard rows of plan #8005, written to docs/members/cohesion.md.\nPlan #8005 tests whether the features read as one product. Its falsifier is this census: fewer than 3",
+        "pull_request": { "merged_at": "2026-11-23T18:40:00Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8010,
+        "body": "- The corpus carries the app's dated content (campaigns, lessons, news, editions, symbols). Part of #8005 slice 4.\nEvery study world stood on 2026-10-08. The cross-feature round (#8005 slice 4) walks campaigns, quests, the landing edition and convictions, none of which existed then: at that instant the landing page has no edition, and the pinned build's campaign code fails on a corpus with no campaigns folder (`ENOENT … src/domain/campaigns`). Sibling sessions building the Trade and bot-page worlds at the same pin need the same thing.\n- The cross-feature world, its area config and parity (next PR of #8005 slice 4).",
+        "pull_request": { "merged_at": "2026-11-23T18:46:08Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8011,
+        "body": "- Writes each IA cleanup call into docs/IA.md §8.3 first, then the triage data that follows it (#8005 slice 1).\n- Holds 3 forks (Trade's Chart, Orders, `/saved-positions`) for #8005 slice 6, each with its shapes written down.\n  means no phone work), and #8005's blind round (slice 4) measures each; asking before that evidence",
+        "pull_request": { "merged_at": "2026-11-23T18:53:43Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8012,
+        "body": "- Moneypenny now names the landing page \"Campaign\" and R&D \"R&D\", the words on their tabs (#8005 slice 1).",
+        "pull_request": { "merged_at": "2026-11-23T19:03:18Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8013,
+        "body": "- Part of #8005 slice 4: the cross-feature readout is read as roots, never rows.\nThe profile round returned 66 structural findings and its readout had to be cut by hand. #8005's own risk is the findings wall: nine readouts. Grouping by the root a screen can't fix (the §10 ledger) turns each readout into a short list of IA decisions, which slice 6 merges.",
+        "pull_request": { "merged_at": "2026-11-23T18:57:17Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8015,
+        "body": "Slice 3 of #8005. Every existing journey stays inside one screen or area, so nothing caught a feature\n- Slice 4 (#8005): a feedback sink and one quest per source in the study world (pins rt j5 s4, po j2 s2).",
+        "pull_request": { "merged_at": "2026-11-23T19:22:11Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8016,
+        "body": "  participant I as Issue #8005\n- Proved on the stub's stand-in key: published privately, read back, unpacked byte-identical. Part of #8005.\n- The cross-feature key is written and sealed by a session that did not build the page list, after Eric's chance to add up to five clashes (#8005, open question 2).",
+        "pull_request": { "merged_at": "2026-11-23T19:11:20Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8019,
+        "body": "- Each row's evidence counts members beside screens: `docs/members/ia-ledger-evidence.md`. Part of #8005 slice 7.\nPlan #8005 found the chat's build path is the fastest route to a new clash: nothing on it asked where a member's ask lives in the IA. Eric (2026-11-23) put the chat in the plan as \"a feedback mechanism from users that we can harvest\". Now a member's ask that is a recorded problem files carrying that problem, and the count of members who asked sits beside the count of screens that §10's overhaul rule reads. What the build lane then does with a matched filing is the clear-path check's call, which is protected: that one change is written up for the merge platter on #8005.\n- **\"Fixed\" reads only `**fixed in #N**` opening a status cell.** §10 names no spelling yet; proposed on #8005 for slice 1.\n- **Not done here (protected):** the clear-path check should route a matched filing as evidence rather than self-ready it as a standalone build. Written up for the merge platter on #8005.\n- Platter item: the clear-path check reads `ia-<row>` (see #8005's state block).",
+        "pull_request": { "merged_at": "2026-11-23T19:24:36Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8020,
+        "body": "- Parity at the pin: the hops render on both widths; quest → ticket is struck, no quest qualifies. Part of #8005.\n#8005 slice 4 studies goals that cross features. Its world must render every one-tap hop between the landing page and its windows, Trade, R&D's playbooks and convictions, the bot pages, the league and Moneypenny's dock, or links out of an area meet placeholders and come back as findings (the 2026-10-09 lesson).\n- The cross-feature key, the thin slice and the full round (#8005 slice 4).\nAt pin 5dadb49 with today's harness (`pin.mjs prepare --worlds cross-today`). One desktop Sign-out tap missed on this run (the menu was open, the frame shows the link); it rendered on both widths in the two runs before it and for the first-timer here. The pin is re-prepared from the final harness before the thin slice, and that run's table is posted on #8005.",
+        "pull_request": { "merged_at": "2026-11-23T19:20:04Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8021,
+        "body": "- Adds the bot's-loop study worlds for #8005: every bot state the area needs, composed from the pin's builders.\nPlan #8005 runs a blind member study per IA area after the cross-feature round. The bot's loop (`docs/IA.md` §5.2) needs worlds where its real states render — a bot that placed paper orders on its own (#6954), one a safety stage holds, one subscribed to a conviction — so its round can start the moment slice 4 clears. No sealed key, framer, tasks or model calls here.\n- The sealed key, framer and tasks wait for the cross-feature round (#8005 slice 4).",
+        "pull_request": { "merged_at": "2026-11-23T20:29:25Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8022,
+        "body": "- Three study worlds for Trade's blind round (#8005 shape C): today, an expiry eve, a first day with no account.\nPlan #8005 runs the blind member study once per IA area after the cross-feature round clears; the profile readout named Trade next. A round can only start on worlds that render every page a member can reach, built from the real builders at the pin (`docs/members/study/README.md` → *Starting a new area*, step 2). This is that step for the workbench (`docs/IA.md` §5.3); the area config follows in its own PR.",
+        "pull_request": { "merged_at": "2026-11-23T20:00:36Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8026,
+        "body": "- Review live after deploy: /app/accounts?section=feedback. Part of #8005 slice 7.\n- **A row marked fixed** is read from a status cell that says fixed, done or closed (e.g. `**fixed in #N**`); `docs/IA.md` is slice 1's to edit, so that wording is proposed on #8005, not written here.\n- The member's own filing stays open after the fix: closing evidence issues when their plan ships is the clear-path platter item's sibling, noted on #8005.",
+        "pull_request": { "merged_at": "2026-11-23T19:46:17Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8027,
+        "body": "- Shared module for the Trade and bot-page worlds: `scripts/study/world-chat.mjs`. Part of #8005 slice 4.\n#8005 puts the chat in members' hands: it is where members get lost and how they ask for fixes. A replayed Moneypenny could answer only questions someone scripted, so the study runs her live, with only the transport swapped. Two sibling sessions build per-area worlds and import the same module.\n- The thin slice runs a member with the chat in hand (#8005 slice 4).",
+        "pull_request": { "merged_at": "2026-11-23T19:46:58Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8028,
+        "body": "- Trade's area config for its blind round (#8005 slice 5), on the worlds #8022 merged.\n- The sealed key and the rounds: after the cross-feature round clears (#8005).",
+        "pull_request": { "merged_at": "2026-11-23T20:20:39Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8030,
+        "body": "- Adds the bot's-loop area config for #8005's area sweep: matrix, roles, page list, census and thin cut.",
+        "pull_request": { "merged_at": "2026-11-23T20:51:10Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8031,
+        "body": "- Parity on `cross-today`: 34 rows ok on both widths, one struck (no quest qualifies). Part of #8005 slice 4.",
+        "pull_request": { "merged_at": "2026-11-23T20:50:52Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8033,
+        "body": "- Experts stop seeing a broken dock the world caused; members still talk to her live. Part of #8005 slice 4.",
+        "pull_request": { "merged_at": "2026-11-23T21:01:04Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8035,
+        "body": "| Commitments | 3–7, advisory | at most 3, each the next slice of a `ready` plan; #8005 first while it runs |\n| Lead picture | PR-kind pie | the cohesion census scorecard from #8005 |\nW47 scored plan accuracy at 0 of 6 with 22% of the weekly quota used, and #7024 drew no replies in three editions. The plan never reached the lanes, and the steering questions never came back. Eric, 2026-11-23: point the planning cleanup at the ongoing usability study (#8005) \"to reduce the wip that delivers the intended outcomes.\"",
+        "pull_request": { "merged_at": "2026-11-23T21:59:58Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8045,
+        "body": "- Part of #8005 (slice 2). The protected half (the filing check and the build prompt) boards the platter.\nPlan #8005 found the features read as several products because builds landed with no IA home: the census counted 11 homeless features after slice 1's cleanup, each placed by hand after the fact. This check asks at build time, while placing it is one `home` in `docs/members/triage.json` or one cite in `docs/IA.md`.",
+        "pull_request": { "merged_at": "2026-11-23T23:07:51Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8053,
+        "body": "- Three study worlds for R&D's blind round (#8005 shape C): today, the owner's own views, a first day.\nPlan #8005 runs one blind member study per IA area once the cross-feature round clears. A round can only start on worlds that render every page a member can reach, built from the real builders at the pin (`docs/members/study/README.md` → *Starting a new area*, step 2). This is that step for R&D (`docs/IA.md` §5.4); the area config follows in its own PR. No sealed key, framer, tasks or model calls here.",
+        "pull_request": { "merged_at": "2026-11-23T23:18:08Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8055,
+        "body": "- Part of #8005 — boarded as item 1.",
+        "pull_request": { "merged_at": "2026-11-24T00:58:13Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8076,
+        "body": "- R&D's area config for #8005's sweep: 8 rows, 10 frames, 7 on a phone, `chat: true` in every world.\nStep 2's worlds landed in #8053; this is the config `scripts/study/round.mjs` reads to run R&D's blind round once Eric has read the cross-feature readout (#8005 slice 5). No sealed key, framer, tasks or model calls here.",
+        "pull_request": { "merged_at": "2026-11-23T23:57:30Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  { "event": "sub_issue_added", "created_at": "2026-11-24T00:13:30Z", "state_reason": null },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8118,
+        "body": "Her offer to \"try it\" is the payoff for a member whose report got fixed (#8005 slice 7). An offer that can't be tapped wastes that moment.",
+        "pull_request": { "merged_at": "2026-11-24T01:17:13Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8121,
+        "body": "- Three study worlds for the league's blind round (#8005 shape C): today, one account unreadable, a first day.\nPlan #8005 runs one blind member study per IA area once the cross-feature round clears. This is step 2 of *Starting a new area* for the league (`docs/IA.md` §5.7: everyone's standing, everyone's fills — the leaderboard, the Activity feed and each account's public page); the area config follows in its own PR. No sealed key, framer, tasks or model calls here.",
+        "pull_request": { "merged_at": "2026-11-24T00:28:15Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8123,
+        "body": "- The bot's-loop censuses (#8005 slice 5) found three reads its world never answered.",
+        "pull_request": { "merged_at": "2026-11-24T00:29:24Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8129,
+        "body": "| The readout's scorecard | no row for #8005's own baselines | phone/desktop task success, right answers beside it, lostness, backtracks, chat sensor recall |\n- The readout prints #8005's scorecard rows, what silence does, and 3 frames a problem; frames shrink in the cloud.\nSlice 4 of #8005 runs the cross-feature blind round. Its thin slice and full round met three harness gaps and one missing readout row. Each fix is the smallest that closes it; the round's data already recorded stays valid (role prompts are not in the pinned harness hash, and the world fix only adds payloads).",
+        "pull_request": { "merged_at": "2026-11-24T03:58:44Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8131,
+        "body": "- **Wave 1** (cut from `main`, 23:08Z): dedupe, backfill, decompose. **Bury sat out the whole cycle:** its eye names `scripts/study/world-chat-server.mjs`, inside the paths plan #8005's sessions are writing tonight (`scripts/study/**`, `scripts/crawl/cohesion*`, `docs/IA.md`), and the gate's target is never swapped for another.",
+        "pull_request": { "merged_at": "2026-11-24T00:49:52Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8132,
+        "body": "- The league's area config for #8005's sweep: 8 rows, 10 frames, 7 on a phone, `chat: true` in every world.\nThe league's worlds landed in the PR before this one; this is the config `scripts/study/round.mjs` reads to run the league's blind round once Eric has read the cross-feature readout (#8005 slice 5). No sealed key, framer, tasks or model calls here.",
+        "pull_request": { "merged_at": "2026-11-24T00:48:51Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8133,
+        "body": "- Three study worlds for the ladder's blind round (#8005 shape C): today, a rung earned today, a first day.\nPlan #8005 runs one blind member study per IA area once the cross-feature round clears. This is step 2 of *Starting a new area* for the ladder (`docs/IA.md` §5.5: the rungs a member earns by trading, the courses and checks, onboarding and the human playbook chapter — the Profile's Milestones section, with the rung's strip and link on Trade); the area config follows in its own PR. No sealed key, framer, tasks or model calls here.",
+        "pull_request": { "merged_at": "2026-11-24T01:06:43Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8145,
+        "body": "- The ladder's area config for #8005's sweep: 8 rows, 10 frames, 7 on a phone, `chat: true` in every world.\nThe ladder's worlds landed in #8133; this is the config `scripts/study/round.mjs` reads to run the ladder's blind round once Eric has read the cross-feature readout (#8005 slice 5). No sealed key, framer, tasks or model calls here.",
+        "pull_request": { "merged_at": "2026-11-24T01:32:46Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8151,
+        "body": "Three phone sessions in #8005 slice 4 tapped the \"File feedback\" chip just above Moneypenny's ask box, then typed. A phone has no keyboard then, but the recorder played the keys into the page: \"?\" opened the shortcuts panel and two members gave up there. That measured the harness, not the app.",
+        "pull_request": { "merged_at": "2026-11-24T01:34:10Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8156,
+        "body": "- Three study worlds for the landing page with Me and the chat (#8005 shape C): today, three filings, a first day.\nPlan #8005 runs one blind member study per IA area once the cross-feature round clears. This is step 2 of *Starting a new area* for the last area in this session's batch: the landing page (`docs/IA.md` §5.9) with Me and the chat (§5.6: the dock, the Profile's Feedback section, Settings). The area config follows in its own PR. No sealed key, framer, tasks or model calls here.",
+        "pull_request": { "merged_at": "2026-11-24T02:05:09Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8157,
+        "body": "- The bot's-loop blind round (#8005 slice 5): 6 of 17 found, 53 new structural problems, both controls pass.\n- Key sealed from IA §5.2/§10, the census, journey gaps, the redesign notes and the phone asks (#7673, #7670 scored; #7669, #7671 known gaps). Bundle `46fe5810…eb5d`, posted on #8005 before any session.",
+        "pull_request": { "merged_at": "2026-11-24T02:06:08Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8160,
+        "body": "- Landing + Me area config for #8005's sweep: 8 rows, 10 frames, 7 on a phone, `chat: true` in each world.\nThe worlds landed in #8156; this is the config `scripts/study/round.mjs` reads to run this area's blind round once Eric has read the cross-feature readout (#8005 slice 5). No sealed key, framer, tasks or model calls here.",
+        "pull_request": { "merged_at": "2026-11-24T02:23:02Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  { "event": "parent_issue_added", "created_at": "2026-11-24T02:17:41Z", "state_reason": null },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8165,
+        "body": "- **Wave 1** (cut from `main`, 00:51Z): dedupe, backfill, decompose. **Bury sat out again:** its eye still names `scripts/study/world-chat-server.mjs`, inside the paths plan #8005's sessions are writing tonight, and a gate's target is never swapped.",
+        "pull_request": { "merged_at": "2026-11-24T02:37:13Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8168,
+        "body": "- `app/src/live/companion.ts` / `moneypenny-script.ts` — `CompanionDraft.similar`; `draftCard` adds a \"Might already be filed:\" list in its own paragraph after any \"Adds to\" line (#8005), so a card with both stays readable.",
+        "pull_request": { "merged_at": null },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8210,
+        "body": "- **Wave 1** (cut from `main`, 02:39Z): dedupe, backfill, decompose. **Bury sat out again:** its eye still names `scripts/study/world-chat-server.mjs`, inside the paths plan #8005's sessions are writing tonight.",
+        "pull_request": { "merged_at": "2026-11-24T04:26:59Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8235,
+        "body": "- **Wave 1** (cut from `main`, 04:28Z): dedupe, backfill, decompose. **Bury sat out again:** its eye still names `scripts/study/world-chat-server.mjs`, inside the paths plan #8005's sessions are writing tonight.",
+        "pull_request": { "merged_at": "2026-11-24T05:22:39Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8239,
+        "body": "_Caption — the cross-feature blind round's baselines for #8005's scorecard, read from `docs/members/study/cross-feature-2026-11/readout.md`._\n- The cross-feature readout for #8005 slice 4, grouped by IA root; the plan now stops for Eric.\n#8005 slice 4 runs one blind round across features, with Moneypenny's chat in the simulated members' hands, then stops for Eric before the area sweep. This PR is that stop's readout; the harness changes it needed shipped in #8129.\n- WHEN the cross-feature readout lands, the plan SHALL stop for Eric before the area sweep — this PR starts no area round; the stop is logged on #8005's state block.",
+        "pull_request": { "merged_at": "2026-11-24T05:27:43Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8292,
+        "body": "- Adds the family newcomer, so #8005's blind rounds can test her first hour on a phone. Closes #8255",
+        "pull_request": { "merged_at": "2026-11-24T07:29:50Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8464,
+        "body": "- `app/src/live/companion.ts` / `moneypenny-script.ts` — `CompanionDraft.similar`; `draftCard` adds a \"Might already be filed:\" list in its own paragraph after any \"Adds to\" line (#8005), so a card with both stays readable.",
+        "pull_request": { "merged_at": "2026-11-25T03:29:52Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "commented",
+    "author_association": "CONTRIBUTOR",
+    "user": { "login": "skynet-envoy[bot]" },
+    "created_at": "2026-11-25T18:16:23Z"
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8606,
+        "body": "part a `/decompose` or rename moved fell out of row 4, which feeds #8005's falsifier (fewer than 3\nplacement (#8005 slice 2): no member-facing additions against 70f748a5f",
+        "pull_request": { "merged_at": "2026-11-28T16:35:49Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 8969,
+        "body": "- Part of #8005: found when it was flagged and a session re-dispatched to rebuild its already-merged slice 1.\n`notPullableReason` keeps every lane off `needs-session` (#5236), so no `claim/plan-N` lease can appear and the flag's advice, re-add `ready` to retry, retries nothing. The false flag made #8005 look abandoned (`stall-flagged`, \"Plan never claimed\", 2026-11-25), and a surge session was dispatched to build slices 1–2, which had merged on 2026-11-23/24. Each false flag can cost a session.",
+        "pull_request": { "merged_at": "2026-12-07T14:33:27Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 9087,
+        "body": "#8005 has 14 slice PRs and two sub-issues being handed to #8161. A declined sub-issue sent either to\n  `slice k of #n` or a closing keyword on it, the sweep SHALL close it `completed` — verified: the #8005 handed-on spec\n- Specs run the close route on #5482's, #8005's and #3624's real rows (state block lines and PR body",
+        "pull_request": { "merged_at": "2026-12-07T21:46:48Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  },
+  {
+    "event": "cross-referenced",
+    "source": {
+      "issue": {
+        "number": 9103,
+        "body": "The cross-feature study's fixed-build control (#8005 slice 4) still found R&D going by two names after #8012 fixed the assistant's word. This was the last place left.\n  placement (#8005 slice 2): no member-facing additions against 7ecca9d01",
+        "pull_request": { "merged_at": "2026-12-07T23:42:25Z" },
+        "repository": { "full_name": "ejclark/skynet-capital" }
+      }
+    }
+  }
+]

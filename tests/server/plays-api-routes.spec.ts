@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Readable } from "node:stream";
+import { TRADE_TYPES } from "../../src/domain/trade-types.js";
 import type { DashboardServerConfig } from "../../src/server/dashboard-server-config.js";
 import { servePlaysApi } from "../../src/server/plays-api-routes.js";
 
@@ -141,7 +142,13 @@ describe("servePlaysApi wheels", () => {
     const calls: unknown[][] = [];
     const cfg = config({
       progression: {
-        view: () => Promise.resolve({ wheels: true, unlocked: new Set() }),
+        // A fully earned ladder: every rung filled, so nothing is left for the wheels to guard.
+        view: () =>
+          Promise.resolve({
+            wheels: true,
+            unlocked: new Set(TRADE_TYPES.map((t) => t.code)),
+            earnedByCode: new Map(TRADE_TYPES.map((t) => [t.code, { code: t.code }])),
+          }),
         setWheels: (id: string, wheels: boolean) => {
           calls.push([id, wheels]);
           return Promise.resolve();
@@ -175,7 +182,13 @@ describe("servePlaysApi wheels", () => {
     const calls: unknown[] = [];
     const cfg = config({
       progression: {
-        view: () => Promise.resolve({ wheels: true, unlocked: new Set(["101"]), nextUp: "102" }),
+        view: () =>
+          Promise.resolve({
+            wheels: true,
+            unlocked: new Set(["101", "102"]),
+            earnedByCode: new Map([["101", { code: "101" }]]),
+            nextUp: "102",
+          }),
         setWheels: (id: string) => {
           calls.push(id);
           return Promise.resolve();
@@ -187,6 +200,34 @@ describe("servePlaysApi wheels", () => {
     const body = JSON.parse(out.body ?? "{}");
     expect(body.ok).toBe(false);
     expect(body.error).toContain("102");
+    expect(calls).toEqual([]);
+  });
+
+  // The 2026-12 ladder bypass: the early-exit check read `nextUp`, which is ABSENT while the
+  // onboarding gate holds (nothing is next until the member says hello) — so the one member the
+  // gate exists for could switch the whole ladder off with a direct POST.
+  it("refuses a flip to off while the onboarding gate holds, even with no next rung named", async () => {
+    const calls: unknown[] = [];
+    const cfg = config({
+      progression: {
+        view: () =>
+          Promise.resolve({
+            wheels: true,
+            unlocked: new Set(),
+            earnedByCode: new Map(),
+            ladderGate: "first-message",
+          }),
+        setWheels: (id: string) => {
+          calls.push(id);
+          return Promise.resolve();
+        },
+      },
+    });
+    const { res, out } = fakeRes();
+    await servePlaysApi(post({ wheels: false }), res, "/api/trade/wheels", cfg, ann);
+    const body = JSON.parse(out.body ?? "{}");
+    expect(body.ok).toBe(false);
+    expect(body.error).toContain("Moneypenny");
     expect(calls).toEqual([]);
   });
 

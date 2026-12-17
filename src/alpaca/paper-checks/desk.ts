@@ -8,6 +8,7 @@
  * ledger, which is what cleanup cancels from. A broker refusal is an answer, recorded with the
  * HTTP status and message as returned; it never throws.
  */
+import { cents } from "../../domain/cents.js";
 import type { JsonResponse } from "../../http/fetch-json.js";
 import type { AlpacaTradingTransport } from "../trading-transport.js";
 import { type CheckId, ORDER_PREFIX } from "./catalog.js";
@@ -167,8 +168,6 @@ export async function lastTrade(desk: Desk, symbol: string): Promise<number> {
   }
   return price;
 }
-
-export const cents = (n: number): number => Math.round(n * 100) / 100;
 
 /** A buy limit that can't fill: 30% of the last trade, rounded DOWN to the cent. */
 export const unfillableBuy = (last: number): number => Math.floor(last * 0.3 * 100) / 100;

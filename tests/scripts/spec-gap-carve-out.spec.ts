@@ -1,5 +1,5 @@
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { describe, expect, it } from "@rstest/core";
@@ -55,6 +55,29 @@ describe("the spec-gap eye's candidate", () => {
     expect(r.candidate?.file).toBe("src/small.ts");
     expect(r.runnerUp?.file).toBe("src/smaller.ts");
     expect(r.needsHuman.files.sort()).toEqual(carveOut.map(pathFor).sort());
+  });
+
+  // The other half of the drift check: a list widened past the skill's (a file entry grown into its
+  // folder, `src/trading` with no slash catching `src/trading-desk/`) hides specable files from the
+  // drill for good, and the case above, seeded with carve-out paths only, stays green. So seed a
+  // file in every real src folder plus a near miss beside each entry: only the skill's may be held.
+  it("holds back only the carve-out paths, not their neighbours or any other folder", () => {
+    const held = (f: string) =>
+      carveOut.some((g) => (g.endsWith("/**") ? f.startsWith(g.slice(0, -2)) : f === g));
+    const near = carveOut.flatMap((g) =>
+      g.endsWith("/**")
+        ? [`${g.slice(0, -3)}-desk/big.ts`, `src/near${g.slice(3, -3)}/big.ts`]
+        : [g.replace(/\.ts$/, "-view.ts"), `${dirname(g)}/near.ts`],
+    );
+    const dirs = readdirSync("src", { withFileTypes: true })
+      .filter((d) => d.isDirectory() && !["scripts", "evals"].includes(d.name))
+      .map((d) => `src/${d.name}/big.ts`);
+    const files: Record<string, number> = {};
+    for (const f of [...dirs, ...near, ...carveOut.map(pathFor)]) files[f] = 5;
+    const r = scan(files);
+    expect(near.filter(held)).toEqual([]);
+    expect(r.needsHuman.count).toBe(Object.keys(files).filter(held).length);
+    expect(r.needsHuman.files.sort()).toEqual(Object.keys(files).filter(held).sort());
   });
 
   it("still counts carve-out files as debt, since untested is untested", () => {

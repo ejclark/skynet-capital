@@ -110,6 +110,17 @@ export function moveAround(print: EarningsPrint, bars: readonly Bar[]): PuzzleNa
   };
 }
 
+/**
+ * Only sessions that have closed (#9000). In session the feed answers today's still-forming bar,
+ * which would read as "last close" (and, the session after an after-close report, as the "after"
+ * close) and then be cached until 00:00 UTC. A bar is dated by its ET session, and the UTC date is
+ * never behind the ET one, so any bar dated before today's UTC date has already closed — the same
+ * rule the repo's other daily-bar readers keep (`daily-high-feed.ts` ends its read yesterday).
+ */
+function completedSessions(bars: readonly Bar[], today: string): readonly Bar[] {
+  return bars.filter((bar) => bar.t.slice(0, 10) < today);
+}
+
 /** Build today's puzzle, or undefined when fewer than three names have both sessions. */
 export async function buildPuzzle(data: PracticeData, now: Date): Promise<Puzzle | undefined> {
   const today = now.toISOString().slice(0, 10);
@@ -118,7 +129,7 @@ export async function buildPuzzle(data: PracticeData, now: Date): Promise<Puzzle
     if (names.length >= NAMES) break;
     const start = new Date(Date.parse(`${print.date}T00:00:00Z`) - LEAD_DAYS * DAY_MS);
     const bars = await data.bars(print.symbol, start.toISOString().slice(0, 10), today);
-    const name = bars ? moveAround(print, bars) : undefined;
+    const name = bars ? moveAround(print, completedSessions(bars, today)) : undefined;
     if (name) names.push(name);
   }
   if (names.length < MIN_NAMES) return undefined;

@@ -16,6 +16,7 @@ function lane() {
     say: async () => undefined,
     system: () => undefined,
     filed: () => undefined,
+    posting: () => undefined,
     beat: async () => undefined,
   });
 }

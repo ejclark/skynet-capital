@@ -1,0 +1,11 @@
+{
+  "id": "jgb-30y-auction-2026-12-08",
+  "kind": "rates",
+  "title": "Japan 30-Year JGB auction (issue 92 second reopening, ¥600bn announced by MOF 2026-12-01) — the control leg of the bucket-taper difference-in-differences, nine days before its 20-year pair",
+  "date": "2026-12-08",
+  "status": "estimate",
+  "source": "EST: mof.go.jp English December 2026 auction calendar (policy/jgbs/auction/calendar/2612e.htm), fetched direct 2026-12-02 (HTTP 200, 23,549 bytes); its table row reads 'Dec. 8, 2026 | 30-year' and links the announcement. MOF's own notice (calendar/announcement/auct20261201e.htm, HTTP 200, fetched direct 2026-12-02), dated December 1, 2026, reads: auction date December 8, 2026; issue date December 9; maturity September 20, 2056; offering amount about 600 billion yen; '30-year JGBs to be issued in December will be a reopening issue of the October 2026 issue.' Filed `estimate` only because market-events-data.ts's confirmed-prefix taxonomy has no slot for a non-US sovereign debt office, so this lane may not self-confirm; the date and size are MOF's own. Checked 2026-12-02",
+  "impact": "low",
+  "symbols": [],
+  "notes": "Discovered during the jgb-20y-auction-2026-12-17 initial-research adjacency sweep (2026-12-02). It earns a slot on one term: it is the CONTROL LEG of the month-matched difference-in-differences the 20-year family turns on (jgb-20y-auction-2026-10-20 measured -0.41bp, t -0.77), and December's pair needs its 30-year partner in the same calendar month. On MOF's own notice 12-08 is the 30-year's SECOND reopening of issue 92, matching the 20-year's expected second reopening of issue 198 on 2026-12-17, which would make a 160th consecutive position-matched pair. The 30-year's two preceding prints sit in the sibling ledgers (2026-10-08 new issue; 2026-11-10 first reopening, cover 3.36x, tail 2.4bp). NO PRICE CHANNEL IS CLAIMED and impact is `low`: no tracked symbol carries yen-rates exposure and no house playbook is rates-keyed. Estimate widens caution only; it licenses no date-keyed action. Other December MOF sales seen on the same page and named only in the 12-17 ledger (not proposed, to keep the calendar from growing): 10-year 12-03 (about 2,600bn, announced 11-26), 5-year 12-10, Liquidity Enhancement 5-11y 12-15 and 11-39y 12-22, 2-year 12-24."
+}

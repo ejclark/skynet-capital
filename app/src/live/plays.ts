@@ -59,8 +59,14 @@ export function rungForChainTap(
   optionType: "call" | "put",
   price?: "bid" | "ask",
 ): PlayCode {
+  return playForNav({ instrument: "option", side: chainTapSide(currentPlay, price), optionType });
+}
+
+/** Which way a chain tap trades (#9060) — the side half of `rungForChainTap`, read on its own by
+ *  the held-contract check (`closingTap`), so a bare strike tap on a sell rung counts as the sale
+ *  it stages, exactly like a bid. */
+export function chainTapSide(currentPlay: string, price?: "bid" | "ask"): "buy" | "sell" {
+  if (price !== undefined) return price === "bid" ? "sell" : "buy";
   const nav = navForPlay(currentPlay);
-  const kept = nav.instrument === "option" ? nav.side : "buy";
-  const side = price === undefined ? kept : price === "bid" ? "sell" : "buy";
-  return playForNav({ instrument: "option", side, optionType });
+  return nav.instrument === "option" ? nav.side : "buy";
 }

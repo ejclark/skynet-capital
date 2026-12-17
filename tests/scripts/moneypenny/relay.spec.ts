@@ -12,6 +12,7 @@ import {
   relayLabels,
   relayTitle,
   routeRelay,
+  shippedCloseCites,
   type TimelineRow,
 } from "../../../scripts/moneypenny/relay.mjs";
 
@@ -19,6 +20,11 @@ import {
 const noUpsert = () => {
   /* nothing to provision in a spec */
 };
+
+/** The source issue as the executor re-reads it under the lease: still carrying `labels`. */
+const carrying =
+  (labels: readonly string[] = ["next-slice"]) =>
+  () => ({ labels: labels.map((name) => ({ name })) });
 
 /** The one intent a single-issue case must produce — an assertion, so `noUncheckedIndexedAccess`
  *  does not make every field read below a `?.` that would pass on an empty result. */
@@ -188,7 +194,7 @@ describe("relay — the three writes, in the order that makes a retry safe", () 
     };
     const intent = only(routeRelay({ closedWithRemainder: [closed()] }));
 
-    const line = executeRelay(intent, { run, ensure: noUpsert });
+    const line = executeRelay(intent, { run, ensure: noUpsert, read: carrying() });
 
     expect(calls.map((a) => a.slice(0, 2))).toEqual([
       ["issue", "create"],
@@ -211,7 +217,7 @@ describe("relay — the three writes, in the order that makes a retry safe", () 
     };
     const intent = only(routeRelay({ closedWithRemainder: [closed()] }));
 
-    executeRelay(intent, { run, ensure: noUpsert });
+    executeRelay(intent, { run, ensure: noUpsert, read: carrying() });
 
     expect(bodies[1]).toContain(url);
   });
@@ -522,7 +528,9 @@ describe("relay — an exempted final slice is read once, not every push", () =>
     };
     const tick = () => {
       const intents = routeRelay({ closedWithRemainder: gatherRelayDeps({ read }) });
-      for (const intent of intents) executeRelay(intent, { run, ensure: noUpsert });
+      const readIssue = () => ({ labels: state.labels.map((name) => ({ name })) });
+      for (const intent of intents)
+        executeRelay(intent, { run, ensure: noUpsert, read: readIssue });
       return intents;
     };
     return { state, tick };
@@ -566,4 +574,418 @@ describe("relay — an exempted final slice is read once, not every push", () =>
 
     expect(only(gh.tick()).kind).toBe("relay-remainder");
   });
+});
+
+// #9020 (2026-12-07). #8192, a `needs-session` hand-off, was closed as completed at 16:34:32Z with
+// "**Already shipped:** #8129 merged 2026-11-24 as 0be1f7682". Two sweeps planned its relay from
+// reads taken before either wrote, and filed it twice: #9013 at 16:36:39 and #9014 at 16:36:43, the
+// second two seconds after the first had already taken the label off. Both were empty.
+describe("relay — the #8192 close, replayed (#9020)", () => {
+  const closedAt = "2026-12-07T16:34:32Z";
+  const shippedNote = {
+    event: "commented",
+    created_at: "2026-12-07T16:34:33Z",
+    author_association: "OWNER",
+    body: "**Already shipped:** #8129 merged 2026-11-24 as 0be1f7682. It includes `plan-scorecard.mjs` and its spec. A clear-path judge found nothing left to build.",
+  } satisfies TimelineRow;
+  const closeRow = { event: "closed", created_at: closedAt } satisfies TimelineRow;
+  const issue8192 = (timeline: readonly TimelineRow[]) =>
+    closed({
+      number: 8192,
+      title: "[conflict] #8129: fix(study): the cross-feature round",
+      labels: ["feedback", "needs-session"],
+      closedAt,
+      timeline: [...timeline],
+    });
+
+  /** #8192 on a fake GitHub that two sweeps share. `read` serves the label query and the timeline;
+   *  `readIssue` is the executor's re-read; `run` files issues and removes labels; `lease` is a
+   *  compare-and-set over one in-memory set, like the ref `claimHandoff` creates. */
+  const sharedGitHub = (timeline: readonly Record<string, unknown>[]) => {
+    const state = {
+      labels: ["feedback", "needs-session"],
+      filed: [] as string[],
+      held: new Set<string>(),
+    };
+    const read = (path: string): readonly Record<string, unknown>[] => {
+      if (path.includes("/timeline")) return timeline;
+      const wanted = decodeURIComponent(/labels=([^&]+)/.exec(path)?.[1] ?? "");
+      if (!state.labels.includes(wanted)) return [];
+      return [
+        {
+          number: 8192,
+          title: "[conflict] #8129: fix(study): the cross-feature round",
+          labels: state.labels.map((name) => ({ name })),
+          closed_at: closedAt,
+          state_reason: "completed",
+          state: "closed",
+        },
+      ];
+    };
+    const readIssue = () => ({ labels: state.labels.map((name) => ({ name })) });
+    const run = (_cmd: string, args: readonly string[]) => {
+      if (args[1] === "create") state.filed.push(String(args[args.indexOf("--title") + 1]));
+      const at = args.indexOf("--remove-label");
+      if (at >= 0) state.labels = state.labels.filter((l) => l !== args[at + 1]);
+      return `https://github.com/ejclark/skynet-capital/issues/${9013 + state.filed.length - 1}`;
+    };
+    const lease = {
+      claim: (slug: string) => {
+        if (state.held.has(slug)) return { claimed: false, reason: "held by another sweep" };
+        state.held.add(slug);
+        return { claimed: true };
+      },
+      release: (slug: string) => {
+        state.held.delete(slug);
+      },
+    };
+    const plan = () => routeRelay({ closedWithRemainder: gatherRelayDeps({ read }) });
+    const execute = (intents: ReturnType<typeof plan>) =>
+      intents.map((i) => executeRelay(i, { run, ensure: noUpsert, read: readIssue, lease }));
+    return { state, plan, execute, lease };
+  };
+
+  it("files one relay, not two, when two sweeps plan from the same read", () => {
+    const gh = sharedGitHub([closeRow]);
+
+    const first = gh.plan();
+    const second = gh.plan();
+    gh.execute(first);
+    const lines = gh.execute(second);
+
+    expect(gh.state.filed).toHaveLength(1);
+    expect(lines.join("\n")).toMatch(/another sweep already relayed/);
+  });
+
+  it("files nothing from a sweep that runs while another holds the issue's lease", () => {
+    const gh = sharedGitHub([closeRow]);
+    gh.lease.claim("ask-8192");
+
+    const lines = gh.execute(gh.plan());
+
+    expect(gh.state.filed).toEqual([]);
+    expect(gh.state.labels).toContain("needs-session");
+    expect(lines.join("\n")).toMatch(/another sweep holds/);
+  });
+
+  it("files no relay at all when the closing comment says it already shipped", () => {
+    const gh = sharedGitHub([closeRow, shippedNote]);
+
+    const intents = gh.plan();
+    gh.execute(intents);
+    gh.execute(gh.plan());
+
+    expect(gh.state.filed).toEqual([]);
+    expect(intents.map((i) => i.kind)).toEqual(["relay-clear-built"]);
+    expect(gh.state.labels).toEqual(["feedback"]);
+  });
+
+  it("names what shipped it, from the closing comment", () => {
+    const issue = issue8192([closeRow, shippedNote]);
+
+    expect(shippedCloseCites(issue)).toBe("#8129");
+    expect(notRelayableReason(issue)).toMatch(/already shipped, citing #8129/);
+    const intent = only(routeRelay({ closedWithRemainder: [issue] }));
+    expect(intent.kind === "relay-clear-built" && intent.builtBy).toBe(null);
+    expect(intent.kind === "relay-clear-built" && intent.sourceComment).toContain("#8129");
+  });
+
+  it("reads a commit sha as the citation too", () => {
+    const note = { ...shippedNote, body: "Already shipped as 0be1f7682 on main." };
+
+    expect(shippedCloseCites(issue8192([closeRow, note]))).toBe("0be1f7682");
+  });
+
+  it("still relays when the shipped comment cites nothing", () => {
+    const note = { ...shippedNote, body: "Already shipped, closing." };
+
+    expect(shippedCloseCites(issue8192([closeRow, note]))).toBe(null);
+  });
+
+  it("still relays when the shipped comment also names work left", () => {
+    const note = { ...shippedNote, body: "Shipped in #9001. Next slice: the stop-limit leg." };
+
+    expect(only(routeRelay({ closedWithRemainder: [issue8192([closeRow, note])] })).kind).toBe(
+      "relay-remainder",
+    );
+  });
+
+  it("does not take a stranger's word that it shipped — the repo is public", () => {
+    const note = { ...shippedNote, author_association: "NONE" };
+
+    expect(shippedCloseCites(issue8192([closeRow, note]))).toBe(null);
+  });
+
+  it("does not count a shipped comment written long before or after the close", () => {
+    const early = { ...shippedNote, created_at: "2026-12-07T15:00:00Z" };
+    const late = { ...shippedNote, created_at: "2026-12-07T18:00:00Z" };
+
+    expect(shippedCloseCites(issue8192([early, closeRow, late]))).toBe(null);
+  });
+
+  it("does not read its own relay receipt as a shipped close", () => {
+    const receipt = {
+      ...shippedNote,
+      user: { type: "Bot" },
+      body: "🧹 **Remainder label cleared** — #8192 was closed with a comment saying the work already shipped (#8129).",
+    };
+
+    expect(shippedCloseCites(issue8192([closeRow, receipt]))).toBe(null);
+  });
+});
+
+// #9144 (2026-12-08). #9093 read "shipped in #N" as nothing left unless that same comment matched
+// the remainder pattern, and the pattern missed how the lanes actually word a sliced close: "one
+// slice remains", "slices 2 and 3 remain", "is the next pickup". #784's bot comment ("slice 4
+// shipped as #4487, one slice remains … slice 5 (#4274) is the next pickup") would have cleared
+// `next-slice` and posted "nothing to relay". And a remainder said in a second comment was never read.
+describe("relay — a shipped close that names slices still to come (#9144)", () => {
+  const closedAt = "2026-12-08T10:00:00Z";
+  const closeRow = { event: "closed", created_at: closedAt } satisfies TimelineRow;
+  const note = (body: string, created_at = "2026-12-08T10:00:01Z") =>
+    ({ event: "commented", created_at, author_association: "OWNER", body }) satisfies TimelineRow;
+  const sliced = (timeline: readonly TimelineRow[]) =>
+    closed({
+      number: 784,
+      title: "Activity: unify on #1211's event bus, not three ad hoc widgets",
+      labels: ["plan", "next-slice"],
+      closedAt,
+      timeline: [...timeline],
+    });
+  const kindFor = (timeline: readonly TimelineRow[]) =>
+    only(routeRelay({ closedWithRemainder: [sliced(timeline)] })).kind;
+
+  const wordings = [
+    "Slice 4 shipped as #4487, one slice remains: slice 5 (#4274) is the next pickup.",
+    "Shipped in #9001, slices remain.",
+    "Slice 1 shipped in #9001; slices 2 and 3 remain.",
+    "Slice 2 landed as #9001 — two slices remaining.",
+    "Slice 2 shipped in #9001. **Next pickup:** slice 3, the stop leg.",
+    "Shipped in #9001; next slice: the stop-limit leg.",
+  ];
+
+  it.each(wordings)("relays %j", (body) => {
+    expect(shippedCloseCites(sliced([closeRow, note(body)]))).toBe(null);
+    expect(kindFor([closeRow, note(body)])).toBe("relay-remainder");
+  });
+
+  it("relays a 'Next slice:' comment that follows a 'Shipped in #N' one", () => {
+    const shipped = note("Shipped in #9001.");
+    const next = note("Next slice: the stop-limit leg.", "2026-12-08T10:00:30Z");
+
+    expect(kindFor([closeRow, shipped, next])).toBe("relay-remainder");
+    expect(kindFor([next, closeRow, shipped])).toBe("relay-remainder");
+  });
+
+  it("still clears a close that says only 'shipped in #N' (#9093 kept)", () => {
+    expect(shippedCloseCites(sliced([closeRow, note("Shipped in #9001.")]))).toBe("#9001");
+    expect(kindFor([closeRow, note("Shipped in #9001. Next pickup: none.")])).toBe(
+      "relay-clear-built",
+    );
+  });
+
+  it("does not read a final slice's 'the remaining 8 files' as slices left (#6880 kept)", () => {
+    const body = "Shipped in #9001 — slice 2, the remaining 8 files.";
+
+    expect(kindFor([closeRow, note(body)])).toBe("relay-clear-built");
+  });
+
+  it("does not let a stranger's remainder comment veto a member's shipped close", () => {
+    const shipped = note("Shipped in #9001.");
+    const stranger = { ...note("Next slice: everything."), author_association: "NONE" };
+
+    expect(kindFor([closeRow, shipped, stranger])).toBe("relay-clear-built");
+  });
+});
+
+// #9204 (2026-12-09). Even after #9151, a close escaped only when the remainder deny-list matched,
+// and the shipped side matched any "shipped as|in|by|with" anywhere: negated ("not shipped as"),
+// or said of one slice ("Slice 1 landed as #N"). #3811 closed at 02:28:53Z still carrying
+// `next-slice`; the bot's slice report four minutes later read as a whole-issue ship and cited
+// #4502, and slices 3+ were real (built later, the plan closed 10-26 via #6029). The rows below are
+// #3811's trusted comments in that window, verbatim but for the long tail of the report.
+describe("relay — a shipped phrase that is negated or about one slice (#9204)", () => {
+  const closedAt = "2026-10-03T02:28:53Z";
+  const closeRow = { event: "closed", created_at: closedAt } satisfies TimelineRow;
+  const bot = (created_at: string, body: string) =>
+    ({
+      event: "commented",
+      created_at,
+      author_association: "CONTRIBUTOR",
+      user: { type: "Bot" },
+      body,
+    }) satisfies TimelineRow;
+  const owner = (body: string) =>
+    ({
+      event: "commented",
+      created_at: "2026-10-03T02:28:54Z",
+      author_association: "OWNER",
+      body,
+    }) satisfies TimelineRow;
+  const issue3811 = (timeline: readonly TimelineRow[]) =>
+    closed({
+      number: 3811,
+      title: "Sector coverage: which sectors do we actually cover?",
+      labels: ["plan", "next-slice"],
+      closedAt,
+      timeline: [...timeline],
+    });
+  const kindFor = (timeline: readonly TimelineRow[]) =>
+    only(routeRelay({ closedWithRemainder: [issue3811(timeline)] })).kind;
+
+  const release = bot(
+    "2026-10-03T02:30:33Z",
+    ":tada: This issue has been resolved in version 1.647.0 :tada:\n\nThe release is available on [GitHub release](https://github.com/ejclark/skynet-capital/releases/tag/v1.647.0)",
+  );
+  const sliceReport = bot(
+    "2026-10-03T02:32:17Z",
+    [
+      "**Slice 2 shipped — five shapes are drawn, and the one thing left is yours: name one.**",
+      "",
+      "- **#4502** opens `docs/design/lofi/sector-coverage.html` into the tree: shapes **A–E** at 390 and 1280, with real values from `coverageBySector()` and a red pass per shape.",
+      "- **#4496 merged** on the way through. It was still open and **red** when this session started, not shipped as the block had recorded — the R&D known-good screenshot was stale twice over. Re-shot, full e2e green. The block's slice table is corrected.",
+      "",
+      "**`needs-eric` is back on, for exactly one thing.** Slice 3 builds the placed shape, so it cannot start until a shape is placed.",
+    ].join("\n"),
+  );
+
+  it("relays #3811's real close: a negated 'not shipped as' and a slice report are not a ship", () => {
+    const timeline = [closeRow, release, sliceReport];
+
+    expect(shippedCloseCites(issue3811(timeline))).toBe(null);
+    expect(kindFor(timeline)).toBe("relay-remainder");
+  });
+
+  it.each([
+    "never shipped in #9001, the PR was reverted",
+    "Slice 1 landed as #9001; the stop leg comes in a follow-up",
+    "Shipped in #9001. Slice 3 is blocked on #9002",
+    "It hasn't shipped in #9001 yet.",
+    "Shipped in #9001, not the final slice.",
+    // #9301 (2026-12-11): emphasis around the negation, and a word or two between it and the
+    // claim, each read as a whole-issue ship and cleared the remainder.
+    "**Not** shipped in #9001; the PR was reverted.",
+    "It was _never_ shipped in #9001.",
+    "#9001 was **not** shipped as planned.",
+    "It was not in fact shipped in #9001.",
+    "It didn't get shipped in #9001.",
+    "It didn’t get shipped in #9001.",
+    "None of it shipped in #9001.",
+    "Nothing has shipped in #9001 yet.",
+    // #9389 (2026-12-13): a bare determiner "no" or "neither" read as a whole-issue ship.
+    "No part of it shipped in #9001.",
+    "No PR has shipped in #9001 yet.",
+    "Neither leg shipped in #9001.",
+  ])("relays %j", (body) => {
+    const timeline = [closeRow, owner(body)];
+
+    expect(shippedCloseCites(issue3811(timeline))).toBe(null);
+    expect(kindFor(timeline)).toBe("relay-remainder");
+  });
+
+  it.each([
+    ["Slice 3 (final) shipped in #9001.", "#9001"],
+    ["Shipped in #9001, the final slice.", "#9001"],
+    ["Slice 2 landed as #9001. Nothing left to build.", "#9001"],
+    ["Slice 2 shipped in #9001. Next pickup: none.", "#9001"],
+    ["#9001 already shipped; closing.", "#9001"],
+    ["Not a regression. Already shipped in #9001.", "#9001"],
+    // #9301: a negation only turns the claim around when it sits close to it, in the same clause.
+    ["Not reverted, **shipped in #9001**.", "#9001"],
+    ["Nothing left to do: shipped in #9001.", "#9001"],
+    ["Not reverted but shipped in #9001.", "#9001"],
+    ["No regressions, shipped in #9001.", "#9001"],
+    ["No, it shipped in #9001.", "#9001"],
+    ["**Already shipped:** #9001 merged 2026-11-24.", "#9001"],
+  ])("still clears %j, citing the PR the claim names", (body, cite) => {
+    const timeline = [closeRow, owner(body)];
+
+    expect(shippedCloseCites(issue3811(timeline))).toBe(cite);
+    expect(kindFor(timeline)).toBe("relay-clear-built");
+  });
+
+  it("cites the PR the claim names, not the first one the comment mentions", () => {
+    const body = "Superseded #8000. Shipped in #9001.";
+
+    expect(shippedCloseCites(issue3811([closeRow, owner(body)]))).toBe("#9001");
+  });
+});
+
+// #9302 (2026-12-11). #9204 read a close as sliced only when a comment said the word "slice", and
+// the remainder list had no "follow-up" or "blocked on". So #9204's own two relay wordings, with the
+// word slice taken out or swapped for "part"/"phase", still cleared `next-slice` (post-merge audit
+// of #9249). A numbered part or phase now counts as a slice, and a leg deferred to a follow-up or
+// blocked on another issue counts as work left.
+describe("relay — a slice report worded without the word slice (#9302)", () => {
+  const closedAt = "2026-12-11T10:00:00Z";
+  const closeRow = { event: "closed", created_at: closedAt } satisfies TimelineRow;
+  const owner = (body: string) =>
+    ({
+      event: "commented",
+      created_at: "2026-12-11T10:00:01Z",
+      author_association: "OWNER",
+      body,
+    }) satisfies TimelineRow;
+  const planIssue = (timeline: readonly TimelineRow[]) =>
+    closed({
+      number: 9001,
+      title: "Stop-limit orders: the buy leg, then the stop leg",
+      labels: ["plan", "next-slice"],
+      closedAt,
+      timeline: [...timeline],
+    });
+  const kindFor = (timeline: readonly TimelineRow[]) =>
+    only(routeRelay({ closedWithRemainder: [planIssue(timeline)] })).kind;
+
+  it.each([
+    "Part 1 landed as #9001; the stop leg comes in a follow-up.",
+    "Landed as #9001; the stop leg comes in a follow-up.",
+    "Phase 1 shipped in #9001. Phase 2 is blocked on #9002.",
+    "Phase 1 shipped in #9001.",
+    "Shipped in #9001; the stop leg is deferred to a follow-up.",
+    "Shipped in #9001. The stop leg is still blocked by #9002.",
+  ])("relays %j", (body) => {
+    const timeline = [closeRow, owner(body)];
+
+    expect(shippedCloseCites(planIssue(timeline))).toBe(null);
+    expect(kindFor(timeline)).toBe("relay-remainder");
+  });
+
+  it.each([
+    "Phase 3 (final) shipped in #9001.",
+    "Part 2 of 2 landed as #9001.",
+    "Shipped in #9001, the last phase.",
+    "Shipped in #9001, a follow-up to #8990. Nothing left to build.",
+    "Shipped in #9001. Follow-ups: none.",
+  ])("still clears %j", (body) => {
+    const timeline = [closeRow, owner(body)];
+
+    expect(shippedCloseCites(planIssue(timeline))).toBe("#9001");
+    expect(kindFor(timeline)).toBe("relay-clear-built");
+  });
+
+  // #9388 (2026-12-13, post-merge audit of #9350). #9302 also let FINAL_SLICE's first form read an
+  // unnumbered "final part" or "last phase", so in a sliced close any sentence using those plain
+  // words was taken for the last slice, and each of these cleared `next-slice` with work left.
+  it.each([
+    "Slice 2 landed in #9001, with the final part still open.",
+    "The last part of slice 1 landed in #9001.",
+    "Slice 1 shipped in #9001, ahead of the final phase.",
+    "Shipped in #9001, the final part of slice 1.",
+  ])("relays a sliced close that only says %j", (body) => {
+    const timeline = [closeRow, owner(body)];
+
+    expect(shippedCloseCites(planIssue(timeline))).toBe(null);
+    expect(kindFor(timeline)).toBe("relay-remainder");
+  });
+
+  it.each(["Slice 3, the final slice, shipped in #9001.", "Phase 2 of 2 shipped in #9001."])(
+    "still clears a sliced close that says %j",
+    (body) => {
+      const timeline = [closeRow, owner(body)];
+
+      expect(shippedCloseCites(planIssue(timeline))).toBe("#9001");
+      expect(kindFor(timeline)).toBe("relay-clear-built");
+    },
+  );
 });

@@ -1,9 +1,15 @@
-import { render, screen } from "@testing-library/react";
-import type { ReactNode } from "react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { render as rtlRender, screen } from "@testing-library/react";
+import type { ReactElement, ReactNode } from "react";
 import type { DeskPosition } from "../../src/live/desk";
 import type { OptionPositions } from "../../src/live/options";
 import { greeksBySymbol } from "../../src/shell/holding-decay";
 import { PositionCards } from "../../src/shell/position-cards";
+
+// Each card also draws the league's reactions (#7820), which read through react-query; with no
+// stubbed route the read fails and they draw nothing, so these cards render as before.
+const render = (ui: ReactElement) =>
+  rtlRender(<QueryClientProvider client={new QueryClient()}>{ui}</QueryClientProvider>);
 
 /**
  * A phone position card opens that position on Trade (#4947): an option lands on the HELD contract

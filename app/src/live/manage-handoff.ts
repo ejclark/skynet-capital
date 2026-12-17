@@ -31,20 +31,27 @@ export const ROLL_TO = /^(\d{4}-\d{2}-\d{2}):(\d+(?:\.\d+)?)$/;
 let lastFocus: { readonly key: string; readonly value: PositionFocus | undefined } | undefined;
 
 /** The handed-off contract, from `?manage=` / `?rollTo=` — undefined unless `manage` is set. The
- *  same inputs return the SAME object, so a re-render never re-fires the row's scroll effect. */
-export function focusFrom(manage: string | undefined, rollTo: string | undefined) {
-  const key = `${manage ?? ""}|${rollTo ?? ""}`;
-  if (lastFocus?.key !== key) lastFocus = { key, value: buildFocus(manage, rollTo) };
+ *  same inputs return the SAME object, so a re-render never re-fires the row's scroll effect.
+ *
+ *  `tap` counts the page's hand-offs (#8997). A repeat Close for the contract already in the URL
+ *  navigates to the identical search, so the URL alone never changes and the row was neither
+ *  scrolled to nor re-keyed (after a partial close it stayed on "Sent and filled." for good). A new
+ *  tap is a new focus: the row re-keys on it, comes back idle, and lands again. */
+export function focusFrom(manage: string | undefined, rollTo: string | undefined, tap = 0) {
+  const key = `${manage ?? ""}|${rollTo ?? ""}|${tap}`;
+  if (lastFocus?.key !== key) lastFocus = { key, value: buildFocus(manage, rollTo, tap) };
   return lastFocus.value;
 }
 
 function buildFocus(
   manage: string | undefined,
   rollTo: string | undefined,
+  tap: number,
 ): PositionFocus | undefined {
   if (!manage) return undefined;
   const m = rollTo ? ROLL_TO.exec(rollTo) : null;
-  return m
+  const focus: PositionFocus = m
     ? { occ: manage, rollTo: { expiration: m[1] as string, strike: Number(m[2]) } }
     : { occ: manage };
+  return tap > 0 ? { ...focus, tap } : focus;
 }

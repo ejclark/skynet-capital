@@ -18,6 +18,8 @@ export interface ResearchPr {
   superseded: {
     prAssessed: string;
     mainAssessed: string;
+    /** Why it was not moving: it conflicts with `main`, or a failed check holds it (#8782). */
+    stuck?: "conflicting" | "red";
     successor: ResearchSuccessor | null;
   } | null;
   /** The newest failed check that holds it, or null. */
@@ -59,6 +61,7 @@ export const RESEARCH_RED_MARKER: RegExp;
 export function lastAssessed(text: string | null | undefined): string | null;
 export function isSuperseded(x: {
   conflicting: boolean;
+  red?: boolean;
   prAssessed: string | null;
   mainAssessed: string | null;
 }): boolean;

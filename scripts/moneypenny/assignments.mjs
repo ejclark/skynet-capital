@@ -63,16 +63,8 @@ import {
   readbackComment,
   readbackFor,
 } from "./answer-readback.mjs";
-import {
-  ASSIGN_MARKER,
-  askRank,
-  assignmentComment,
-  calloutLines,
-  decisionLine,
-  missingParts,
-  parseAsk,
-  UNASSIGN_MARKER,
-} from "./ask-card.mjs";
+import { ASSIGN_MARKER, askRank, assignmentComment, UNASSIGN_MARKER } from "./ask-card.mjs";
+import { calloutLines, decisionLine, missingParts, parseAsk } from "./ask-parse.mjs";
 import { ERIC, NEEDS_ERIC, withoutLaneAsk, writeIssueBody } from "./decision-callout.mjs";
 import { ghRest, ghRestAll, sh, trustedComment, withRetry } from "./gh.mjs";
 import { FOOTER, LABELS } from "./labels.mjs";
@@ -437,7 +429,8 @@ function planIssue(
  * row per irreversible class), no class graduates it. The guess alone reaches only three of
  * CLASS_MAP's seven rule-4 classes, so a merge ask guessed `unclassified` and rode its stated
  * reversible class past him (#7959); a single keyword list then missed "land", a Routine, the
- * public page and a friend's login (#8059). Pure.
+ * public page and a friend's login (#8059). The predicted answer is what a session would act on,
+ * so its words veto too: "Go ahead with the tidy?" predicted "merge it" is a merge (#8428). Pure.
  */
 export function graduatedClass(issue, graduated = []) {
   if (!graduated.length) return null;
@@ -449,13 +442,22 @@ export function graduatedClass(issue, graduated = []) {
     const words = `${it.question} ${issue.title ?? ""}`;
     const guess = classOf(words);
     if (ruleFour(guess).verdict === "irreversible") return null;
-    if (ruleFour(words).verdict === "irreversible") return null;
+    if (ruleFour(`${words} ${predictedAnswer(it)}`).verdict === "irreversible") return null;
     classes.add(it.cls || guess);
   }
   for (const c of classes) {
     if (!live.has(c.toLowerCase()) || ruleFour(c).verdict !== "reversible") return null;
   }
   return [...classes].join(", ");
+}
+
+/**
+ * The answer a session would act on: the `Predicted:` line and the predicted option's text. Options
+ * not predicted stay out, so an act named only by the road not taken never vetoes. Pure.
+ */
+function predictedAnswer(item) {
+  const picked = item.options.filter((o) => o.predicted).map((o) => o.text);
+  return [item.forecast ?? "", ...picked].join(" ");
 }
 
 /**

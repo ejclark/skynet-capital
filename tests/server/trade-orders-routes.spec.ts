@@ -1,15 +1,17 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { Readable } from "node:stream";
+import { WritableFixtureTradingTransport } from "../../src/adapters/writable-fixture-trading-transport.js";
 import { AlpacaApiError } from "../../src/alpaca/alpaca-api-error.js";
-import type {
-  AlpacaOrder,
-  AlpacaPosition,
+import {
+  type AlpacaOrder,
+  type AlpacaPosition,
   AlpacaTradingClient,
 } from "../../src/alpaca/alpaca-trading-client.js";
 import { verifyOwnAccount } from "../../src/server/account-identity-gate.js";
 import type { DashboardServerConfig } from "../../src/server/dashboard-server-config.js";
 import type { OrderAuditRecord } from "../../src/server/order-audit-log.js";
 import { serveTradeOrdersApi } from "../../src/server/trade-orders-routes.js";
+import { closeClientOrderId, closesEntryOrderIdOf } from "../../src/trading/close-order-id.js";
 
 /**
  * The order lifecycle API's contract (#3407 P1): session-only identity checked against the owned
@@ -604,4 +606,81 @@ describe("cancel and replace refuse exactly when submit would", () => {
       expect([...cancelled, ...replaced]).toEqual([]);
     },
   );
+});
+
+describe("POST /api/trade/replace — a close keeps the buy it names (#9197)", () => {
+  // A close names its buy only through its `skc1-` client order id, and Alpaca gives a
+  // replacement a fresh id unless one is sent. Over the fixture broker (which does the same), an
+  // edited close must still name the buy, under an id the account has not used.
+  const T = Date.parse("2026-12-08T15:00:00.000Z");
+  const broker = () => {
+    const transport = new WritableFixtureTradingTransport(
+      {
+        account: { id: "sim", cash: "10000.00", portfolio_value: "13060.00", status: "ACTIVE" },
+        positions: [{ symbol: "NVDA", qty: "30", avg_entry_price: "101", market_value: "3060" }],
+        orders: [],
+      },
+      { marks: new Map([["NVDA", 102]]), now: () => new Date(T) },
+    );
+    return new AlpacaTradingClient(transport);
+  };
+  const replace = async (client: AlpacaTradingClient, orderId: string, nowMs: number) => {
+    const { res, out } = fakeRes();
+    await serveTradeOrdersApi(
+      post("/api/trade/replace", { participantId: "human-eric", orderId, limitPrice: 105 }),
+      res,
+      "/api/trade/replace",
+      configWith({ tradingClientFor: () => client, now: () => new Date(nowMs) }),
+      session,
+    );
+    return json(out);
+  };
+
+  it("re-stamps the replacement with the same buy, under a new id", async () => {
+    const client = broker();
+    const stamp = closeClientOrderId("paper-3", T) as string;
+    const close = await client.placeOrder({
+      symbol: "NVDA",
+      qty: 10,
+      side: "sell",
+      type: "limit",
+      limit_price: 120,
+      client_order_id: stamp,
+    });
+    const answer = await replace(client, close.id, T + 60_000);
+    expect(answer).toMatchObject({ ok: true, replaces: close.id });
+    const next = await client.getOrder(String(answer.orderId));
+    expect(next.limit_price).toBe("105");
+    expect(closesEntryOrderIdOf(next.client_order_id)).toBe("paper-3");
+    expect(next.client_order_id).not.toBe(stamp);
+  });
+
+  it("steps past the old id when the clock has not moved since the close was stamped", async () => {
+    const client = broker();
+    const stamp = closeClientOrderId("paper-3", T) as string;
+    const close = await client.placeOrder({
+      symbol: "NVDA",
+      qty: 10,
+      side: "sell",
+      type: "limit",
+      limit_price: 120,
+      client_order_id: stamp,
+    });
+    const next = await client.getOrder(String((await replace(client, close.id, T)).orderId));
+    expect(closesEntryOrderIdOf(next.client_order_id)).toBe("paper-3");
+    expect(next.client_order_id).not.toBe(stamp);
+  });
+
+  it("sends no id of its own for an order that names no buy", async () => {
+    const client = broker();
+    const plain = await client.placeOrder({
+      symbol: "NVDA",
+      qty: 10,
+      side: "sell",
+      type: "limit",
+      limit_price: 120,
+    });
+    const next = await client.getOrder(String((await replace(client, plain.id, T)).orderId));
+    expect(closesEntryOrderIdOf(next.client_order_id)).toBeUndefined();
+  });
 });

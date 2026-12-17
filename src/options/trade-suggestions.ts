@@ -1,4 +1,5 @@
 import { fixedPct } from "../domain/percent.js";
+import { usdCents } from "../ui/usd-cents.js";
 import { priceInside, singleLegTick } from "./contract-picker.js";
 import {
   coverableLots,
@@ -10,7 +11,6 @@ import {
   MIN_BID,
   MIN_OPEN_INTEREST,
   QUOTE_STALE_MS,
-  usd,
 } from "./position-guidance-rules.js";
 import type { EarningsWindow, GuidanceQuote } from "./position-guidance-types.js";
 import { priceOption } from "./pricing.js";
@@ -280,21 +280,21 @@ function sizeFor(
   }
   const byRisk = Math.floor((rule.maxAccountAtRisk * account.equity) / loss + 1e-9);
   const byCash = Math.floor(account.cash / cash + 1e-9);
-  const at = `One contract at the ${usd(strike)} strike`;
+  const at = `One contract at the ${usdCents(strike)} strike`;
   const share = `(${fixedPct(loss / account.equity, 1)} of your account)`;
   const cap = `this tier caps that at ${fixedPct(rule.maxAccountAtRisk)}.`;
   if (byRisk < 1) {
     return {
       reason: long
-        ? `${at} costs ${usd(loss)} ${share}, all of it lost if it expires worthless; ${cap}`
-        : `${at} could lose ${usd(loss)} ${share} if the stock went to zero; ${cap}`,
+        ? `${at} costs ${usdCents(loss)} ${share}, all of it lost if it expires worthless; ${cap}`
+        : `${at} could lose ${usdCents(loss)} ${share} if the stock went to zero; ${cap}`,
     };
   }
   if (byCash < 1) {
     return {
       reason: long
-        ? `${at} costs ${usd(cash)}; you have ${usd(account.cash)} in cash.`
-        : `${at} needs ${usd(cash)} in cash to secure; you have ${usd(account.cash)}.`,
+        ? `${at} costs ${usdCents(cash)}; you have ${usdCents(account.cash)} in cash.`
+        : `${at} needs ${usdCents(cash)} in cash to secure; you have ${usdCents(account.cash)}.`,
     };
   }
   return { contracts: Math.min(byCash, byRisk) };
@@ -355,7 +355,7 @@ function optionFor(
     strike: quote.strike,
     contracts,
     limit,
-    summary: `${long ? "Buy" : "Sell"} ${contracts} ${input.symbol} ${dayText(quote.expiration)} ${usd(quote.strike)} ${kind} at ${usd(limit)}`,
+    summary: `${long ? "Buy" : "Sell"} ${contracts} ${input.symbol} ${dayText(quote.expiration)} ${usdCents(quote.strike)} ${kind} at ${usdCents(limit)}`,
     metrics: metricsFor({
       strategy: input.strategy,
       spot: input.spot,

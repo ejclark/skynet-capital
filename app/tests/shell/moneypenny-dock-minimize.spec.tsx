@@ -1,11 +1,6 @@
 import { act, fireEvent, screen, within } from "@testing-library/react";
-import {
-  EXPANDED_KEY,
-  MINIMIZED_KEY,
-  meetMoneypenny,
-  timing,
-  useMoneypenny,
-} from "../../src/live/moneypenny";
+import { meetMoneypenny, timing, useMoneypenny } from "../../src/live/moneypenny";
+import { EXPANDED_KEY, MINIMIZED_KEY } from "../../src/live/moneypenny-pane";
 import { SWIPE_PX, swipeStep } from "../../src/shell/moneypenny-dock";
 import { flush, json, mount, onboarding } from "./moneypenny-dock-harness";
 

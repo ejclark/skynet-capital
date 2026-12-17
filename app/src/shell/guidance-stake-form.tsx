@@ -1,6 +1,7 @@
 import { type ReactElement, useId, useState } from "react";
-import { GOAL_WORDS, usd } from "../../../src/options/position-guidance-rules";
+import { GOAL_WORDS } from "../../../src/options/position-guidance-rules";
 import type { GuidanceGoal, GuidanceStake } from "../../../src/options/position-guidance-types";
+import { usdCents } from "../../../src/ui/usd-cents";
 import { Toggle } from "./toggle";
 
 /**
@@ -49,8 +50,8 @@ const GOAL_OPTIONS: readonly (readonly [GuidanceGoal, string])[] = [
 export function stakeSummary(stake: GuidanceStake): string {
   const parts = [
     `${stake.shares ?? 0} shares`,
-    stake.costBasis !== undefined ? `paid ${usd(stake.costBasis)}` : "paid —",
-    stake.cash !== undefined ? `cash ${usd(stake.cash)}` : undefined,
+    stake.costBasis !== undefined ? `paid ${usdCents(stake.costBasis)}` : "paid —",
+    stake.cash !== undefined ? `cash ${usdCents(stake.cash)}` : undefined,
     stake.callsSold ? `${stake.callsSold} call${stake.callsSold === 1 ? "" : "s"} sold` : undefined,
     stake.goal ? `goal: ${GOAL_WORDS[stake.goal]}` : "no goal picked",
   ];

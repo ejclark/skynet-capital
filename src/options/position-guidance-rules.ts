@@ -202,9 +202,6 @@ export function pulseOf(pulse: readonly PulseItem[], id: PulseItem["id"]): Pulse
   return pulse.find((p) => p.id === id);
 }
 
-export const usd = (x: number): string =>
-  `$${x.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-
 /** The headline strike's target |delta| — the band income sellers actually use (≈ 1-in-5 odds). */
 export const HEADLINE_DELTA = 0.2;
 /** Prefer at least three weeks: time decay is fastest relative to risk from here out (≤ the print cap). */

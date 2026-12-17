@@ -1,11 +1,7 @@
 import { fireEvent, render, screen } from "@testing-library/react";
 import type { OptionPreview } from "../../src/live/options";
-import {
-  GateAction,
-  OptionPreviewBody,
-  percent,
-  signedMoney,
-} from "../../src/shell/option-preview";
+import { GateAction, OptionPreviewBody, percent } from "../../src/shell/option-preview";
+import { signedMoney } from "../../src/ui";
 
 /**
  * The option review body (#3407 P2 slice 2): chance of profit renders only beside expected

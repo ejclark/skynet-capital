@@ -37,11 +37,20 @@ describe("dockerignore — research shelf ships to prod", () => {
     }
   });
 
+  it("keeps the docs/week-plans proposal the /api/week-plan route reads at runtime (#9532)", () => {
+    // src/server/week-plan.ts reads docs/week-plans/<week>.json from the image's working tree; a
+    // miss answers 404 "No week has been planned yet." on the deployed /app/week page.
+    for (const p of ["docs/week-plans/2026-12-15.json", "docs/week-plans/2026-12-22.json"]) {
+      expect({ path: p, included: included(p) }).toEqual({ path: p, included: true });
+    }
+  });
+
   it("still excludes the rest of docs/ and root markdown (image stays lean)", () => {
     for (const p of [
       "docs/plans/research-lab.md",
       "docs/BRAND.md",
       "docs/ENGINEERING.md",
+      "docs/newsletters/2026-12-15.md",
       "README.md",
     ]) {
       expect({ path: p, included: included(p) }).toEqual({ path: p, included: false });

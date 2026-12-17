@@ -89,6 +89,7 @@ There are no tracked symbols, no commodity playbook, an **estimate** label that 
 | 2026-11-24 | D-5 | **Pulse; stance holds.** Searched 11-24: no OPEC primary since 11-01, date unchanged (FT-1); Interfax (11-17) still has the capacity review closed and the 2027 quotas to be discussed 11-29, no figures published; secondary sources only. **Brent** (Yahoo front-month) 86.81 on 11-23 (-6.2% from 92.57; lowest in this ledger), WTI 80.38; no OPEC+ headline found for the drop (Iran/Hormuz-supply tone, unconfirmed), so the 5% line in Today's falsifier is not read as OPEC-driven. FT-3 hold odds lower still (cut debate); Goldman 2027 Brent forecast 88 (11-15, secondary). **VIX** 26.62 (11-23) from 35.89. **Macro:** PCE and GDP 11-25, ISM 12-01, jobs 12-04, FOMC 12-09, adjacency unchanged. Cadence band now medium:0+ (2d). **Beyond horizon, named not filed:** the December seven-country meeting (undated). Nothing proposed (`--on-date=2026-11-29` shows only this entry). Conviction proposals: none. Intents: none. | Stand aside, unchanged | 2026-11-26 |
 | 2026-11-26 | D-3 | **Deterministic screen (no Claude session).** Readings — VIX 28.3 (+1.7pt since last), band unchanged (medium:0+), 48 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-11-28 |
 | 2026-11-28 | D-1 | **Pulse; stance holds.** Searched 11-28: no OPEC primary since 11-01, no delegate preview or leak of baseline figures, date unchanged (FT-1); the capacity review stays "closed, no figures" (Interfax 11-17). **Brent** (Yahoo front-month closes) 89.37 / 91.40 / 94.61 / 90.84 for 11-23 / 24 / 25 / 27 (11-27 half session), WTI 83.08; kill 5 already fired 11-20, no OPEC+ headline found for the moves. **VIX** 23.81 (11-27 close) from 28.29, calmer. **Macro:** adjacency unchanged (ISM 12-01, jobs 12-04, FOMC blackout from 11-28); one new adjacent, `bowman-oversight-testimony-2026-12-01`, not strong. Meeting is Sunday, so the first US cash read is 11-30. FT-1/2/3 score on 11-29 results; none due. **Beyond horizon, named not filed:** the December seven-country meeting (undated). Nothing proposed (`--on-date=2026-11-29` shows only this entry). Conviction proposals: none. Intents: none. | Stand aside, unchanged | 2026-11-30 |
+| 2026-12-02 | D+3 | **Close-out (session).** Primaries read direct: opec.org/pr-detail/628-29-november-2026.html (42nd ministerial, via videoconference) and /2055623-29-november-2026.html (the seven, virtual). **FT-1 pass, FT-2 pass, FT-3 VOID** (no January level stated), scored in the fragment. Baselines deferred: MSC assessment endorsed as the reference, some members want consultant talks to end-March, production decision to the 43rd ministerial **2027-06-06**. **Brent** (Yahoo front-month closes) 95.44 (11-27) to 95.66 (11-30), +0.2% on the first session after the meeting; ~91.8 intraday 12-02 (not a close); WTI 82.40 (11-30). **VIX** 21.96 (11-30), 19.26 (12-01) from 23.81. **Adjacency:** macro prints after the meeting (ISM 12-01, jobs 12-04, FOMC 12-09) are owned by their own ledgers; nothing new found. **Beyond horizon, named not filed:** the next JMMC (bimonthly, undated) and 2027-06-06. Nothing proposed. Intents: none. | Stand aside, closed | — (close-out) |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -103,6 +104,65 @@ in the row instead (#2946): it can never become due, so a calendar file for it i
 prose in a row is free. Close-out fills `## Outcome` below from re-run instrument data (cache busted
 first), never from memory. After that the assessment is closed; the doc reopens only to score a
 registered forward test whose `Score by` has arrived (`forward-test-due`).
+
+## Outcome
+
+**Close-out written 2026-12-02 (D+3).** The 42nd ministerial was held on the named day and **deferred the
+2027 baselines to 6 June 2027**; the seven said nothing about January. Stance (stand aside) was correct:
+nothing here licenses a trade (`symbols: []`, the date is still **estimate**, no commodity playbook).
+
+**Sourcing.** `earnings-cycle.mjs` and `intraday-edges.mjs` are equity-keyed and have no target for this
+event; their caches were busted per the standing rule and nothing below is from memory of the tape. The
+decisions are from opec.org's own pages, fetched direct 2026-12-02 (HTTP 200, read as raw text):
+`pr-detail/628-29-november-2026.html` (the ministerial) and `pr-detail/2055623-29-november-2026.html` (the
+seven). Prices are a fresh Yahoo v8 pull (`BZ=F`, `CL=F`, `^VIX`). Anything on Iraq or Kazakhstan is
+secondary (Particle, 2026-11-29, citing Reuters), not re-read at a primary.
+
+### 1. The call sheet, scored
+
+| Horizon | Call as written | What happened | Verdict |
+|---|---|---|---|
+| Today (D-7) | Stand aside | No position, entry stayed `estimate`. Falsifier (an OPEC+ headline moving Brent >5% in a session before 11-20) is not recorded in any ledger row. | **Correct** |
+| This week | Watch for leaked baselines, not the meeting | No delegate preview or figures leaked through 11-28 (row 11-28); the table never appeared. Falsifier (no review by 11-20 *and* a preview of numbers) did not fire. | **Correct** |
+| This month | Expect a hold and a deferral; take no position | Deferral correct. "Hold" has no text to match: the seven stated no level, so the hold half is unscored (FT-3 VOID). Falsifier (a January change or numbers for every member) did not fire. | **Deferral correct; hold unscored** |
+| This quarter | Watch Iran's war-suppressed baseline and the group's cohesion; falsifier a public rejection or exit by 12-31 | No exit. Secondary reports have Iraq and Kazakhstan rejecting their assigned capacities; the primary says only *"some Participating Countries requested further deliberations"*. Iran's number is not public. | **Open; not fired on primary evidence** |
+
+### 2. The decisions
+
+- **Ministerial (item 4):** endorsed the MSC assessment *"as a reference for determining 2027 production
+  baselines"*, with consultant deliberations to conclude by end-March 2027.
+- **Item 5:** *"a decision on the required production levels for the subsequent period"* moves to the 43rd
+  ministerial on **6 June 2027**, or earlier if market conditions permit. No table, no per-country figure.
+- **The seven:** no required production for January or Q1 2027 and no next-meeting date; the release is a
+  statement on shipping, insurance cost (over one third of cargo value) and attacks on energy infrastructure.
+  The monthly cycle that ran since April 2026 is not continued in text.
+
+### 3. Kill switches
+
+- **KS1** (moved or postponed): did not fire; held 11-29 by videoconference.
+- **KS2** (January change): did not fire; no January level stated.
+- **KS3** (numeric baselines for every member): did not fire.
+- **KS4** (a member rejects its baseline or exits by 11-29): **not fired on the primary**. Secondary reports
+  that Iraq and Kazakhstan rejected assigned capacities are consistent with item 4's *"some ... requested
+  further deliberations"* but are not a public rejection at a primary. Carried to the next JMMC.
+- **KS5** (Brent under $95 five straight sessions): fired 11-20 (see Stance); closes since, 89.37 to 95.66.
+
+### 4. The tape, descriptive only
+
+No price test was registered. Brent closed **95.44** (11-27) and **95.66** (11-30), +0.2%, on the first US
+cash session after the meeting; WTI 82.40 (11-30). VIX 23.81 (11-27), 21.96 (11-30), 19.26 (12-01). A
+non-event for crude: the deferral was the base case and the tape did not read it as news. (The 11-28 row's
+90.84 for 11-27 was a half-session reading; the Yahoo close now shows 95.44.)
+
+### 5. What transfers
+
+- **A deferral predicted at D-27 survived a mid-stream premise shift.** The 11-22 row weakened FT-2 when the
+  review was announced closed; the outcome still came back "no table", so a closed review is not a ready
+  allocation.
+- **Register VOID paths up front.** FT-3's VOID clause is why the missing January level scores cleanly
+  instead of bending a hold prediction around a silent release.
+- **Secondary "Q1 unchanged" claims disagree with the primary's silence.** Score on the primary.
+- **Beyond horizon, named not filed (#2946):** the 2027-06-06 ministerial and the next bimonthly JMMC.
 
 **Last assessed:** 2026-11-09
 <!-- probe-ref: {"symbols":{},"vix":25.64,"daysBand":"medium:8+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","case-shiller-hpi-2026-11-24","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","construction-spending-2026-12-01","consumer-confidence-2026-11-24","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fhfa-hpi-2026-11-24","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","industrial-production-annual-revision-2026-11-24","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","pce-2026-11-25","philly-fed-nbos-2026-11-24","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-2y-frn-2026-11-24","treasury-5y-note-2026-11-24","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0} -->
@@ -121,3 +181,6 @@ registered forward test whose `Score by` has arrived (`forward-test-due`).
 
 **Last assessed:** 2026-11-28
 <!-- probe-ref: {"symbols":{},"vix":23.81,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","case-shiller-hpi-2026-11-24","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","consumer-confidence-2026-11-24","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fhfa-hpi-2026-11-24","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","industrial-production-annual-revision-2026-11-24","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","pce-2026-11-25","philly-fed-nbos-2026-11-24","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-2y-frn-2026-11-24","treasury-5y-note-2026-11-24","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0} -->
+
+**Last assessed:** 2026-12-02
+<!-- probe-ref: {"symbols":{},"vix":19.26,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","case-shiller-hpi-2026-11-24","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","consumer-confidence-2026-11-24","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fhfa-hpi-2026-11-24","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","industrial-production-annual-revision-2026-11-24","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","pce-2026-11-25","philly-fed-nbos-2026-11-24","philly-fed-price-inflation-expectations-q4-2026-11-25","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-2y-frn-2026-11-24","treasury-5y-note-2026-11-24","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0} -->

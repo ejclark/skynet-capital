@@ -24,8 +24,10 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { readBaseline } from "./bottleneck-baseline.mjs";
 import { isMain } from "./is-main.mjs";
+import { aboveFold } from "./issue-fold.mjs";
 import { AUDIT_LIST_LIMIT, audit, auditReport } from "./issue-lint-audit.mjs";
 import { readinessNotes } from "./issue-readiness.mjs";
+import { missingParts, parseAsk } from "./moneypenny/ask-parse.mjs";
 import { LABEL_NAMES } from "./moneypenny/labels.mjs";
 import { BUILDING, STATUS_OPTIONS, WAITING_ON_PERSON } from "./moneypenny/projects.mjs";
 import { isPitchLine, pitchProblems } from "./pitch-issue.mjs";
@@ -67,12 +69,6 @@ const VAGUE_TITLES = [
   "misc",
   "changes",
 ];
-
-/** Everything before the first fold — what a human sees without clicking. */
-export function aboveFold(body) {
-  const at = body.indexOf("<details");
-  return at === -1 ? body : body.slice(0, at);
-}
 
 /** Paragraph blocks repeated verbatim — #455 filed its entire note twice (a paste accident the
  *  reader has to diff by hand to notice). */
@@ -248,7 +244,7 @@ function checkNeedsFromYou(text, labels, problems, notes) {
     );
   }
   if (!hasCallout) return;
-  noteCardGaps(text, top, labels, notes);
+  noteCardGaps(text, labels, notes);
 
   for (const line of top.split("\n")) {
     const item = /^>\s*\d+\.\s+(.+)$/.exec(line);
@@ -262,19 +258,25 @@ function checkNeedsFromYou(text, labels, problems, notes) {
 
 /** The assignment card carries a callout's whole ask (scripts/moneypenny/ask-card.mjs, #6953 slice 3);
  *  a labelled callout with no prediction or no silence line still assigns, so this only points at the
- *  gap — advisory, never a refusal, so no lane's ask is dropped for being thin (docs/ISSUES.md rule 8). */
-function noteCardGaps(text, top, labels, notes) {
+ *  gap — advisory, never a refusal, so no lane's ask is dropped for being thin (docs/ISSUES.md rule 8).
+ *  It reads the callout with the card's OWN parser (./moneypenny/ask-parse.mjs), so it names exactly
+ *  what the card and the Decisions page will miss: a keyword check here passed #8183, whose options
+ *  were bold words the parser cannot read, and the page asked a three-way choice as yes or no. */
+function noteCardGaps(text, labels, notes) {
   if (!(Array.isArray(labels) && labels.includes("needs-eric"))) return;
-  const callout = top.split("\n").filter((l) => l.startsWith(">"));
-  const missing = [];
-  if (!(callout.some((l) => /\bpredicted\b/i.test(l)) || /^###\s+Predicted answers/im.test(text)))
-    missing.push("a prediction");
-  if (!callout.some((l) => /\bon silence\b/i.test(l))) missing.push("an `On silence:` line");
-  if (missing.length) {
-    notes.push(
-      `\`Needs from you\` callout has no ${missing.join(" and no ")} — the assignment card shows both, and the digest lists the ask as incomplete (docs/ISSUES.md rule 8)`,
-    );
-  }
+  const BARE = {
+    "a question": "question",
+    "a prediction": "prediction",
+    "a silence line": "`On silence:` line",
+  };
+  const missing = missingParts(parseAsk(text)).map((m) => BARE[m] ?? m);
+  if (!missing.length) return;
+  const letters = missing.includes("options")
+    ? "; write each option as `- A (predicted, medium): …`, `- B: …` under its question, or the card falls back to yes / no"
+    : "";
+  notes.push(
+    `\`Needs from you\` callout has no ${missing.join(" and no ")} the card can read${letters} — the assignment card and the Decisions page show what this parse finds, and the digest lists the ask as incomplete (docs/ISSUES.md rule 8)`,
+  );
 }
 
 /** A `bottleneck` issue names a measured constraint, so it carries the number its fix should move

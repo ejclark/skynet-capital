@@ -170,7 +170,6 @@ describe("thrash-scan --digest — digest lines and the two-scan auto-file (#393
     unit: { signal: string; key: string };
   };
   type Digest = {
-    needsYou: string[];
     noise: string[];
     marker: string;
     baseline: boolean;
@@ -292,7 +291,7 @@ describe("thrash-scan --digest — digest lines and the two-scan auto-file (#393
     expect(d.noise.join("\n")).toContain("2 over the 3-per-run cap");
   });
 
-  it("a T3 burst goes to Needs you; hits older than the last digest are counted, not relisted", () => {
+  it("a T3 burst leads Noise absorbed, never Needs you; older hits are counted, not relisted", () => {
     const burst = {
       issues: Array.from({ length: 12 }, (_, n) =>
         issue(100 + n, `[event-research] e-${n}`, "2026-09-29T01:00:00Z"),
@@ -300,7 +299,8 @@ describe("thrash-scan --digest — digest lines and the two-scan auto-file (#393
       comments: [1, 2, 3, 4, 5].map((n) => failedAgain(3720, n, `2026-09-0${n}T00:00:00Z`)),
     };
     const d = digestRun(burst, prevDigest("<!-- thrash-snapshot:  -->", "2026-09-28"));
-    expect(d.needsYou.join("\n")).toContain("event-research burst on 2026-09-29");
+    expect(d).not.toHaveProperty("needsYou");
+    expect(d.noise[1]).toContain("T3 2026-09-29 event-research burst");
     expect(d.noise[0]).toContain("2 hit(s), 1 new since 2026-09-28");
     expect(d.noise.join("\n")).not.toContain("#3720");
   });

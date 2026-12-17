@@ -140,6 +140,14 @@ if (cases.inputs.length > MAX_PRS) throw new Error(`review-replay: ${cases.input
 if (!FORCED && cases.inputs.length > gate.grindWidth) throw new Error(`review-replay: refused — ${tooWide(cases.inputs.length)}. Nothing dispatched. If Eric typed this run himself, re-run it with force: true.`)
 log(`${lens}: ${cases.inputs.length} reviewers${PRE_MERGE ? ' + up to one refuter each' : ''} + 2 lookups, about ${cases.price?.startTokens ?? 'unknown'} tokens to start them, before what each reads`)
 
+// The set's defect files are repo-relative, and a worker's harness asks for absolute paths. The
+// prompt says which form to use (FILE_FORM in scripts/review-replay/score.mjs), and so does the
+// schema, for a reviewer that reads only the schema. The scorer accepts the other forms too (#6719).
+const FILE_FIELD = {
+  type: 'string',
+  description: 'repo-relative path such as src/server/app.ts: never absolute, never with :line (the line has its own field)',
+}
+
 const FINDINGS_SCHEMA = {
   type: 'object',
   required: ['ran', 'findings'],
@@ -152,7 +160,7 @@ const FINDINGS_SCHEMA = {
         required: ['severity', 'file', 'summary', 'failure_scenario'],
         properties: {
           severity: { type: 'string', enum: ['high', 'medium', 'low'] },
-          file: { type: 'string' },
+          file: FILE_FIELD,
           line: { type: 'number' },
           summary: { type: 'string', description: 'one sentence: the defect or the cost' },
           failure_scenario: { type: 'string', description: 'concrete input or state → wrong result or measurable cost' },
@@ -206,7 +214,7 @@ async function preMerge(cases) {
           properties: {
             severity: { type: 'string', enum: ['important', 'nit'] },
             category: { type: 'string', enum: CATEGORIES },
-            file: { type: 'string' },
+            file: FILE_FIELD,
             line: { type: 'number' },
             summary: { type: 'string', description: 'one sentence: the defect' },
             failure_scenario: { type: 'string', description: 'concrete input or state → wrong result' },

@@ -413,3 +413,13 @@ file, #1449) — recorded here as the adjacency finding its own next session sho
 This document is now closed; the scanner goes quiet on it permanently, except for
 `FT-pjm-reliability-backstop-procurement-2026-09-30-3`, which re-opens this lane as `forward-test-due`
 once 2026-12-09 arrives.
+
+**Forward-test scoring note (2026-12-09, `forward-test-due`).** `FT-…-3` scored **VOID**: the
+2026-12-02 RBP results it graded never existed because the procurement was suspended by FERC's
+2026-09-29 order (new effective date 2027-02-28) and PJM refiled on 2026-10-29 (ER27-330-000; again
+2026-11-09 as ER27-454) for a 2027-03-01 open and a 2027-05-10 results date, with a FERC order
+requested by 2027-01-29. Sources (NEWS, fetched 2026-12-09): insidelines.pjm.com
+`ferc-accepts-pjm-reliability-backstop-proposal`; theduckcurve.com refiling write-up; publicpower.org.
+No FERC order on the refiling was found (not a denial: elibrary.ferc.gov serves no document list to a
+plain fetcher). The Tier-2 gate call above ("hold closed") stands unchanged; the assessment is not
+re-opened and `## Outcome` carries no second verdict.

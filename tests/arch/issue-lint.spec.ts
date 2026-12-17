@@ -311,6 +311,44 @@ describe("issue lint — the 'Needs from you' decision callout", () => {
     expect(code).toBe(1);
     expect(problems.join("\n")).toContain('"Needs from you" item over');
   });
+
+  // #8183 wrote its options as bold words with "(predicted, medium)" beside one. A keyword check saw
+  // "predicted" and passed it, while the card's parser read no options and no prediction, so the
+  // Decisions page asked a three-way choice as "reply yes or no" for 13 days. The note now reads the
+  // callout with that same parser.
+  const ask = (...options: string[]) =>
+    [
+      "**Pick the face for diagram pictures.**",
+      "",
+      "- A talking point.",
+      "",
+      "> [!IMPORTANT]",
+      "> **Needs from you**",
+      "> 1. Which reads better on your phone?",
+      ...options.map((o) => `>    - ${o}`),
+      ">    - On silence: nothing proceeds",
+      "",
+      "Picture: waived — a decision, nothing to draw.",
+    ].join("\n");
+
+  it("notes options the card cannot read, even when the word 'predicted' is there", () => {
+    const bold = ask(
+      "**sans** (predicted, medium): the lane builds in sans.",
+      "**serif**: the same lane in serif.",
+      "**block**: the lane stops.",
+    );
+    const { code, notes } = lintWithLabels(bold, "needs-eric");
+    expect(code).toBe(0);
+    const note = notes.find((n) => n.includes("Needs from you"));
+    expect(note).toContain("no options and no prediction the card can read");
+    expect(note).toContain("- A (predicted, medium)");
+  });
+
+  it("is silent on a lettered callout the card reads whole", () => {
+    const lettered = ask("A (predicted, medium): sans", "B: serif", "C: block");
+    const { notes } = lintWithLabels(lettered, "needs-eric");
+    expect(notes.join("\n")).not.toContain("the card can read");
+  });
 });
 
 // The state block's top half is Eric's (docs/ISSUES.md → The state block; Eric, 2026-09-26: "the

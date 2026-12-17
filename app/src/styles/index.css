@@ -35,12 +35,14 @@
 @import "./landing.css";
 /* after desk.css, not alphabetical: it narrows the blotter's cells for the positions table. */
 @import "./positions-columns.css";
+@import "./position-reactions.css";
 /* after desk.css, not alphabetical: FilterChip's rules were desk.css's `.filter-chip` until #5365. */
 @import "./filter-chip.css";
 @import "./draft-builder.css";
 @import "./order-event-line.css";
 @import "./feedback.css";
 @import "./fast-track.css";
+@import "./week-plan.css";
 @import "./form-strip.css";
 @import "./gate.css";
 /* after gate.css, not alphabetical: the exit plan's Carry / Skip pair restyles its `.btn`. */
@@ -69,6 +71,9 @@
 @import "./milestones.css";
 @import "./money-strip.css";
 @import "./moneypenny.css";
+@import "./mp-box.css";
+@import "./mp-entries.css";
+@import "./mp-threads.css";
 @import "./mp-card.css";
 @import "./motion.css";
 @import "./networth.css";

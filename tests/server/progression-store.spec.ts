@@ -1,6 +1,7 @@
 import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { COURSES } from "../../src/domain/curriculum.js";
 import { createProgressionStore, ProgressionStore } from "../../src/server/progression-store.js";
 
 describe("progression store — durable wheels preference + claimed celebrations", () => {
@@ -125,4 +126,19 @@ describe("progression store — durable wheels preference + claimed celebrations
     );
     expect(new ProgressionStore(path).get("ann")).toBeUndefined();
   });
+
+  // The 2026-12 ladder bypass: graduated accepted only 100-300, so the first spreads (400) or
+  // zero-DTE (500) graduation made the whole file unreadable — every other member read as unseeded,
+  // re-seeded with wheels OFF on any fill, and could buy options before selling a covered call.
+  it.each(COURSES.map((c) => c.level))(
+    "keeps another member's training wheels after a level-%i graduation is banked",
+    (level) => {
+      const store = new ProgressionStore(path);
+      store.set("new-member", { trainingWheels: true }, new Date("2026-11-20T14:00:00Z"));
+      store.set("veteran", { trainingWheels: false, graduated: [level] });
+      const reread = new ProgressionStore(path);
+      expect(reread.get("new-member")?.trainingWheels).toBe(true);
+      expect(reread.get("veteran")?.graduated).toEqual([level]);
+    },
+  );
 });

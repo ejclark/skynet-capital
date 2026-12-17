@@ -724,35 +724,57 @@ describe("moneypenny projects: statusFieldUpdate", () => {
 });
 
 describe("moneypenny projects: viewsToCreate", () => {
-  const ids = { Status: 1, Priority: 2, Horizon: 3, "Target date": 4 };
+  const ids = { Status: 1, Priority: 2, Horizon: 3, "Target date": 4, Kind: 5 };
+  const ALL = ["Flow", "Backlog", "Flow by priority", "Roadmap"];
 
   it("builds a kanban on Status, a Priority-sorted backlog and a dateless Horizon roadmap", () => {
-    const [flow, backlog, roadmap] = viewsToCreate([], ids);
-    expect([flow?.name, backlog?.name, roadmap?.name]).toEqual(["Flow", "Backlog", "Roadmap"]);
-    expect(flow?.body).toMatchObject({ layout: "board", vertical_group_by: [1] });
-    expect(backlog?.body).toMatchObject({ layout: "table", sort_by: [[2, "asc"]] });
-    expect(roadmap?.body).toMatchObject({
+    const views = viewsToCreate([], ids);
+    expect(views.map((v) => v.name)).toEqual(ALL);
+    const by = (name: string) => views.find((v) => v.name === name)?.body;
+    expect(by("Flow")).toMatchObject({ layout: "board", vertical_group_by: [1] });
+    expect(by("Backlog")).toMatchObject({ layout: "table", sort_by: [[2, "asc"]] });
+    expect(by("Roadmap")).toMatchObject({
       layout: "board",
       vertical_group_by: [3],
       group_by: [2],
     });
   });
 
-  it("skips views that already exist by name", () => {
-    const names = viewsToCreate(["Flow", "Backlog", "View 1"], ids).map((v) => v.name);
-    expect(names).toEqual(["Roadmap"]);
+  // #6871 slice 6 / #6883: the username path made view creation work (2026-12-07), so the design's
+  // Flow — Status columns, Priority lanes, Backlog and Done out, sorted by Kind — is made by the API.
+  it("lays out Flow by priority as Status columns with Priority swimlanes, sorted by Kind", () => {
+    const flow = viewsToCreate([], ids).find((v) => v.name === "Flow by priority")?.body;
+    expect(flow).toMatchObject({
+      layout: "board",
+      vertical_group_by: [1],
+      group_by: [2],
+      sort_by: [[5, "asc"]],
+      filter: "-status:Backlog,Done",
+    });
   });
 
-  // #6871 slice 2: REST refused "Flow by priority" (404, 2026-11-05) and the design makes Eric's
-  // own view the Flow, so a later setup dispatch must not create a second flow beside it.
-  it("never creates a second flow view", () => {
-    expect(viewsToCreate([], ids).map((v) => v.name)).toEqual(["Flow", "Backlog", "Roadmap"]);
+  it("skips views that already exist by name", () => {
+    const names = viewsToCreate(["Flow", "Backlog", "Kanban Board", "Roadmap"], ids).map(
+      (v) => v.name,
+    );
+    expect(names).toEqual(["Flow by priority"]);
   });
 
   it("names the card fields it shows, which keeps Synced priority hidden", () => {
-    const withCards = { ...ids, Assignees: 7, Labels: 8, "Synced priority": 9 };
-    const view = viewsToCreate([], withCards).find((v) => v.name === "Roadmap");
-    expect(view?.body.visible_fields).toEqual([7, 8]);
+    const withCards = {
+      ...ids,
+      Assignees: 7,
+      Labels: 8,
+      "Synced priority": 9,
+      "Waiting on": 10,
+      "In this column since": 11,
+      "Sub-issues progress": 12,
+    };
+    const views = viewsToCreate([], withCards);
+    expect(views.find((v) => v.name === "Roadmap")?.body.visible_fields).toEqual([7, 8]);
+    expect(views.find((v) => v.name === "Flow by priority")?.body.visible_fields).toEqual([
+      7, 5, 10, 11, 12,
+    ]);
   });
 
   it("fails loudly when a field the views need is missing", () => {

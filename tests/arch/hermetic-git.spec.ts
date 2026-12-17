@@ -32,11 +32,38 @@ function specFiles(dir: string): string[] {
 /** A spec that spawns `git` as a child process, by any of the node:child_process entry points. */
 const SPAWNS_GIT = /(?:execFileSync|spawnSync|execFile|spawn)\(\s*"git"/;
 
+const OWN_CONFIG: Record<string, string> = {
+  GIT_CONFIG_COUNT: "1",
+  GIT_CONFIG_KEY_0: "safe.bareRepository",
+  GIT_CONFIG_VALUE_0: "all",
+};
+
 describe("hermetic git in specs", () => {
   it("scrubs every GIT_* variable, not a remembered allowlist", () => {
-    const env = hermeticGitEnv();
-    const leaked = Object.keys(env).filter((k) => k.startsWith("GIT_"));
-    expect(leaked).toEqual([]);
+    const saved = process.env.GIT_DIR;
+    process.env.GIT_DIR = "/the/real/repo/.git";
+    try {
+      const env = hermeticGitEnv({ GIT_WORK_TREE: "/also/real" });
+      const leaked = Object.keys(env).filter((k) => k.startsWith("GIT_") && !(k in OWN_CONFIG));
+      expect(leaked).toEqual([]);
+    } finally {
+      if (saved === undefined) delete process.env.GIT_DIR;
+      else process.env.GIT_DIR = saved;
+    }
+  });
+
+  it("sets only its own config pair: the fixture's bare repo is allowed under a hardened host (#7939)", () => {
+    // A ~/.gitconfig with safe.bareRepository=explicit made wt-start.spec.ts red on main.
+    const saved = process.env.GIT_CONFIG_COUNT;
+    process.env.GIT_CONFIG_COUNT = "7"; // an inherited pair count must not stretch over ours
+    try {
+      const env = hermeticGitEnv();
+      const own = Object.fromEntries(Object.keys(OWN_CONFIG).map((k) => [k, env[k]]));
+      expect(own).toEqual(OWN_CONFIG);
+    } finally {
+      if (saved === undefined) delete process.env.GIT_CONFIG_COUNT;
+      else process.env.GIT_CONFIG_COUNT = saved;
+    }
   });
 
   it("keeps the caller's own additions while scrubbing git's", () => {

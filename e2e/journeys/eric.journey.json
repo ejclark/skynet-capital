@@ -62,12 +62,12 @@
         {
           "id": "s5",
           "goto": "/research/nvda-aug-2026-print",
-          "sees": "the NVDA study he asked for (2026-08-15): the verdict in one line, then the evidence; ← Research goes back to the board",
+          "sees": "the NVDA study he asked for (2026-08-15): the verdict in one line, then the evidence; ← R&D goes back to the board",
           "ears": "WHEN the owner opens a study from R&D, the app shall show its verdict first and a way back to the board.",
           "expect": [
             { "url": "/research/nvda-aug-2026-print" },
             { "role": "heading", "name": "NVDA Aug-2026 print" },
-            { "role": "link", "name": "Research", "href": "/app/research" }
+            { "role": "link", "name": "R&D", "href": "/app/research" }
           ],
           "judge": "can this reader tell what to do about it, in ten seconds?"
         }

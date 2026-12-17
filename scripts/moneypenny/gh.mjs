@@ -204,22 +204,43 @@ export function restCall(
 /** A REST read on the budget — `restCall`'s GET. */
 export const restRead = (path, opts) => restCall("GET", path, undefined, opts);
 
+/** `execFileSync`'s first line for a failed curl: the whole argv, which ends with the URL. */
+const CURL_ARGV = /^Command failed: curl\b.*\s(https?:\/\/\S+)\s*$/;
+/** The credential in an argv as `execFileSync` prints it: `Authorization: Bearer <token>`. */
+const AUTH_HEADER = /(Authorization:\s*)(?:(?:Bearer|token)\s+)?\S+/gi;
+
 /**
  * Append GitHub's own reason — the error body's `message`, else the raw body — to a failed curl's
- * `message`, which `withRetry`, `boardSyncSkip` and every explainer already read. One line, capped,
- * so a stray HTML error page cannot flood a log. Leaves `stderr`/`status` untouched: the
- * `returned error: 5xx` wording the retry keys on is still exactly where it was.
+ * `message`, which `withRetry`, `boardSyncSkip` and every explainer already read; GitHub's line
+ * stays LAST, where rest-budget.mjs's `graphqlRefused` reads it. One line, capped, so a stray HTML
+ * error page cannot flood a log. Leaves `stderr`/`status` untouched: the `returned error: 5xx`
+ * wording the retry keys on is still exactly where it was.
+ *
+ * THE FIRST LINE IS `curl failed: <url>`, NOT THE ARGV (#6942, run 47868284143). `execFileSync`'s
+ * message opens `Command failed: <the whole argv>`, and the argv carries `Authorization: Bearer
+ * <token>`. Callers log `message.slice(0, 300)`; with an installation token that long, the 300
+ * characters ran out inside the token, so the capsule stall check went red with nothing after
+ * `Authorization: ***` — no status, no GitHub sentence, no way to tell a 5xx from a 404. It also
+ * put a live credential in every message a caller might post where the Actions log mask does not
+ * reach (an issue comment). An argv this cannot parse keeps its line, with the credential redacted.
  */
 export function withResponseBody(err) {
-  const body = String(err?.stdout ?? "").trim();
-  if (!err || typeof err !== "object" || !body) return err;
-  let said = body;
-  try {
-    said = JSON.parse(body)?.message ?? body;
-  } catch {
-    // not JSON — keep the raw text
+  if (!err || typeof err !== "object") return err;
+  const [first = "", ...rest] = String(err.message ?? "").split("\n");
+  const url = CURL_ARGV.exec(first)?.[1];
+  const lines = [url ? `curl failed: ${url}` : first.replace(AUTH_HEADER, "$1<redacted>"), ...rest];
+  const body = String(err.stdout ?? "").trim();
+  if (body) {
+    let said = body;
+    try {
+      said = JSON.parse(body)?.message ?? body;
+    } catch {
+      // not JSON — keep the raw text
+    }
+    while (lines.length > 1 && !lines.at(-1)?.trim()) lines.pop();
+    lines.push(`GitHub said: ${String(said).replace(/\s+/g, " ").slice(0, 300)}`);
   }
-  err.message = `${err.message}\nGitHub said: ${String(said).replace(/\s+/g, " ").slice(0, 300)}`;
+  err.message = lines.join("\n");
   return err;
 }
 

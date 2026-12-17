@@ -40,6 +40,14 @@ const RESETS: Record<string, ReadonlyArray<readonly [snippet: string, why: strin
     ['next === "ticket"', "section switch (held by #4943)"],
     ["guidanceSearch(prev, row)", "guidance 'Use this' lands on a preset ticket, a new view"],
     ["manageSearch(prev, call)", "'Manage' lands on the position's ticket, a new view"],
+    [
+      "manageSearch(prev, { occ })",
+      "a held badge's Close lands on its close row, a new view (#7669)",
+    ],
+    [
+      "manageSearch(prev, { occ: closing.occ })",
+      "a chain tap against a holding lands on its close row, a new view (#7669)",
+    ],
   ],
   "app/src/shell/bench-doors.tsx": [
     ['"guidance" as const', "Trade section door (held by #4943)"],

@@ -78,6 +78,7 @@ const PARTICIPANTS = [
 ];
 
 const STANDING: BotsStandingRead = {
+  polledAt: new Date(NOW).toISOString(),
   processMode: "live",
   verdicts: [
     { id: "sauron", ready: true, reason: "ok", wanted: "live", mode: "live" },
@@ -191,6 +192,21 @@ describe("serveBotsApi", () => {
     const silent = await call("/api/bots", get(), member, config({ readBotsStanding: undefined }));
     expect(silent.body.houseMode).toBeNull();
     expect(silent.body.bots.every((b: { standing: unknown }) => b.standing === null)).toBe(true);
+  });
+
+  // #9166: same stale age as the member menu, so the two surfaces never disagree.
+  it("reads a poll older than the bridge's stale age as not reported, never as its last words", async () => {
+    const stale = config({ now: () => new Date(NOW + 91_000) });
+    const { body } = await call("/api/bots", get(), member, stale);
+    expect(body.houseMode).toBeNull();
+    expect(body.bots.every((b: { standing: unknown }) => b.standing === null)).toBe(true);
+    const fresh = await call(
+      "/api/bots",
+      get(),
+      member,
+      config({ now: () => new Date(NOW + 90_000) }),
+    );
+    expect(fresh.body.houseMode).toBe("live");
   });
 
   it("stores a follow per member, lists it first, and removes it on unfollow (criterion 5)", async () => {

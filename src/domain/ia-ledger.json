@@ -340,7 +340,8 @@
       "screensCited": 1,
       "plans": [],
       "state": "fixed",
-      "fixedBy": 6952
+      "fixedBy": 6952,
+      "fixedOn": "2026-11-11"
     }
   ]
 }

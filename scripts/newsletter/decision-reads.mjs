@@ -9,7 +9,8 @@
 // are one listing. The series is one read.
 
 import { REPO } from "../agent-meter/lanes.mjs";
-import { ASSIGN_MARKER, parseAsk } from "../moneypenny/ask-card.mjs";
+import { ASSIGN_MARKER } from "../moneypenny/ask-card.mjs";
+import { parseAsk } from "../moneypenny/ask-parse.mjs";
 import { gather as gatherAsks, plan } from "../moneypenny/assignments.mjs";
 import { ERIC, NEEDS_ERIC } from "../moneypenny/decision-callout.mjs";
 import { gatherUnseen } from "../moneypenny/unseen-asks.mjs";

@@ -27,7 +27,8 @@
 
 import { blocksPhrase } from "../held-pr.mjs";
 import { ledgerRows, readbackComment } from "./answer-readback.mjs";
-import { askRank, cardTwin, parseAsk } from "./ask-card.mjs";
+import { askRank, cardTwin } from "./ask-card.mjs";
+import { parseAsk } from "./ask-parse.mjs";
 import { batchStart } from "./assignments.mjs";
 import { ERIC } from "./decision-callout.mjs";
 import { readDecisionsReply, saidOf } from "./decisions-reply.mjs";

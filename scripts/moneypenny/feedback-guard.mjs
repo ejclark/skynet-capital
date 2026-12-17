@@ -44,6 +44,13 @@ import { ensureLabel, FOOTER, LABELS } from "./labels.mjs";
  * lane's labels: this guard applies it itself, so counting it would let one run's own write vouch
  * for the next run's silence. Every hand-off carries `next-slice` anyway, which already does.
  *
+ * AFTER A BASELINE, ONLY THE SESSION'S OWN COMMENTS COUNT (#9160). Counting every comment after
+ * the baseline let a comment from anyone else stand in for the session's second word: on #9027 and
+ * #9041 a hand-retry note sat between the stall and the retry's receipt, so a retry that posted
+ * only its receipt would have read as visible, the second-stall ask would never fire, and the kept
+ * lease would loop the retry sweep. So signal 3, measured from `since`, counts `sessionComment`s
+ * only. The fresh-run path keeps its plain count: it has no baseline to be fooled after.
+ *
  * Pure: no network, no clock. `hasMatchingPR` and `commentCount` are gathered by the impure half
  * below so every branch here is fixture-drivable.
  */
@@ -54,10 +61,35 @@ export function visibleOutcome(issue = {}, hasMatchingPR = false) {
   if ((issue.labels ?? []).some((l) => terminal.has(l?.name))) return true;
   const since = Date.parse(issue.since ?? "");
   if (!Number.isNaN(since)) {
-    const after = (issue.comments ?? []).filter((c) => Date.parse(c?.createdAt ?? "") > since);
+    const after = (issue.comments ?? []).filter(
+      (c) => Date.parse(c?.createdAt ?? "") > since && sessionComment(c),
+    );
     return after.length > 1;
   }
   return (issue.commentCount ?? 0) > 1;
+}
+
+/**
+ * Who a build session writes as: the App (`skynet-envoy`) on the token the lane hands it, or the
+ * Actions bot when it falls back to the job token past the App token's hour
+ * (`feedback-build.md` step 7, #5936). `gh issue view`'s JSON drops the `[bot]` suffix; REST keeps it.
+ */
+const SESSION_AUTHOR = /^(?:app\/)?(?:skynet-envoy|github-actions)(?:\[bot\])?$/;
+
+/**
+ * A comment the build session itself wrote (#9160). Its identity is shared with Moneypenny's
+ * scripted notes (the queue note, the retry-hold note, …), and every one of those carries a
+ * `<!-- moneypenny:` marker the session never writes, so the marker sets them apart. This guard's
+ * own stall comment is the Actions bot's too, and is excluded by its head line. A person's comment
+ * (a member's reply, a hand-retry note) fails on its author.
+ */
+function sessionComment(c) {
+  const body = String(c?.body ?? "");
+  return (
+    SESSION_AUTHOR.test(String(c?.author?.login ?? "")) &&
+    !body.includes("<!-- moneypenny:") &&
+    !isStallNote(c)
+  );
 }
 
 /**
@@ -102,17 +134,87 @@ export function interactiveHandoff(issue = {}) {
   return HANDOFF_MARKER.test(String(comments[comments.length - 1]?.body ?? ""));
 }
 
+/** The first line of every stall comment, first or repeat: the marker `priorStallRuns` counts by. */
+const STALL_HEAD = "🔇 **Silent stall caught**";
+
+/**
+ * Only this guard's own comments count as an earlier stall. The step posts on GITHUB_TOKEN, so the
+ * author is the Actions bot (`github-actions` in `gh issue view`'s JSON, `github-actions[bot]` over
+ * REST). This repo is public, so anyone can paste the head line into a comment; filtering by author
+ * keeps a pasted line from skipping a member's one retry.
+ */
+const GUARD_AUTHOR = /^(?:app\/)?github-actions(?:\[bot\])?$/;
+
+/**
+ * THE RUNS OF EARLIER SILENT STALLS ON THIS ISSUE (#9091). The guard's comments are its only memory:
+ * each one starts with `STALL_HEAD` and carries a `Run: <url>` line, so counting them tells a first
+ * stall from a repeat with no new state anywhere. Returns one entry per earlier guard comment, oldest
+ * first: its run URL, or "" when that comment had none. Any earlier stall counts, however long ago:
+ * the retry is once per issue, never once per stall.
+ *
+ * Pure: `comments` is `gh issue view --json comments`'s list (`author.login`, `body`).
+ */
+export function priorStallRuns(comments = []) {
+  return comments.filter(isStallNote).map((c) => /^Run: (\S+)$/m.exec(String(c.body))?.[1] ?? "");
+}
+
+/** One of this guard's own stall comments: the Actions bot's, starting with `STALL_HEAD`. */
+function isStallNote(c) {
+  return (
+    GUARD_AUTHOR.test(String(c?.author?.login ?? "")) &&
+    String(c?.body ?? "").startsWith(STALL_HEAD)
+  );
+}
+
+/**
+ * WHERE A RETRY'S SILENCE IS MEASURED FROM (#9091). A retried build starts on an issue that already
+ * carries the first run's receipt and this guard's own stall comment, so signal 3's plain count is
+ * trivially > 1 and would vouch for a second silent run: the same failure `since` fixes for a
+ * resumed run (#3959). So the baseline moves to the newest guard stall comment, when that is later
+ * than `since`; after it, the retry's receipt is again the session's comment one and ">1" means it
+ * said more (only the session's own comments count, #9160).
+ *
+ * Pure: returns an ISO timestamp, or `since` unchanged when no stall comment is newer.
+ */
+export function silenceSince(comments = [], since) {
+  const stalls = comments.filter(isStallNote);
+  const newest = Math.max(
+    ...stalls.map((c) => Date.parse(c?.createdAt ?? "")).filter(Number.isFinite),
+  );
+  if (!Number.isFinite(newest)) return since;
+  const given = Date.parse(since ?? "");
+  return !Number.isNaN(given) && given >= newest ? since : new Date(newest).toISOString();
+}
+
 /**
  * The comment this guard posts when it catches a silent stall — visible, dated, and pointing at
  * the run so the cause is diagnosable rather than just flagged.
+ *
+ * TWO ENDINGS (#9091). `earlier` is `priorStallRuns` for this issue. Empty means a first stall: the
+ * comment says the lane retries once by itself. Otherwise it is a repeat: the comment lists every
+ * run and says the decision now waits on Eric. The `Run:` line stays first in both, because it is
+ * what the next stall's count reads.
  */
-export function stallGuardComment(issueNumber, runUrl) {
+export function stallGuardComment(issueNumber, runUrl, earlier = []) {
   const runLine = runUrl ? `Run: ${runUrl}` : "No run URL was available to this guard step.";
-  return `🔇 **Silent stall caught** — the \`build-feedback\` session for this issue finished without opening a PR, changing a label, or saying anything further on this thread. That breaks this lane's own contract (\`.github/prompts/feedback-build.md\`: "exactly one [of four visible endings], always, never silence") — and this run reached none of them.
+  const intro = `${STALL_HEAD} — the \`build-feedback\` session for this issue finished without opening a PR, changing a label, or saying anything further on this thread. That breaks this lane's own contract (\`.github/prompts/feedback-build.md\`: "exactly one [of four visible endings], always, never silence") — and this run reached none of them.
 
 This is a mechanical guard (#1028), not a verdict on the ask itself — the session may have found nothing to build, hit an error it never surfaced, or simply stopped early. \`claude-code-action\` hides the session's own reasoning, so there is no way to tell which from here.
 
-${runLine}
+${runLine}`;
+  if (!earlier.length) {
+    return `${intro}
+
+**Retrying once, on its own** (#9091). \`ready\` stays on, and the lease (\`claim/feedback-${issueNumber}\`) runs out within 2h; the lane's retry sweep then builds this issue again. If that build ends silently too, this guard asks Eric to retry or close, with both run links.
+
+${FOOTER}`;
+  }
+  const runs = [...earlier.map((u) => u || "(no run URL was recorded)"), runUrl || "(no run URL)"];
+  return `${intro}
+
+**This issue has stalled silently before**, so the guard does not retry it again: retry or close is Eric's call (\`needs-eric\`). Every silent run so far:
+
+${runs.map((u, i) => `${i + 1}. ${u}`).join("\n")}
 
 Re-applying the \`ready\` label (the one that starts the build since #3912, not \`feedback\`) will not retry the build while the lease is still held (\`claim/feedback-${issueNumber}\`, up to a 2h TTL) — someone with lease-release access can run \`node scripts/moneypenny/index.mjs --release feedback-${issueNumber}\` and then remove and re-add \`ready\` once the cause is understood.
 
@@ -131,8 +233,9 @@ ${FOOTER}`;
  * refuses a parked issue to every puller there is.
  *
  * The impure half: read what actually happened to this issue after a `build-feedback` attempt, and
- * — if nothing visible did — post the guard comment and apply `needs-eric` exactly as if the
- * session itself had reached that terminal state. Never called by the session; only by the
+ * — if nothing visible did — post the guard comment. On a first stall that is all, and the lane
+ * retries once (#9091, `retryFirstStall`); on a repeat it also applies `needs-eric` exactly as if
+ * the session itself had reached that terminal state. Never called by the session; only by the
  * workflow step right after it, which is the one vantage point that can tell "the session said
  * nothing" apart from "the session said something and I haven't looked yet".
  *
@@ -169,8 +272,9 @@ export function guardFeedbackOutcome(
     labels: view.labels,
     comments,
     commentCount: comments.length,
-    // #3959 slice 1: set only on a reply-resumed run — see `visibleOutcome`'s signal 3.
-    since,
+    // #3959 slice 1: set only on a reply-resumed run — see `visibleOutcome`'s signal 3. #9091: or
+    // the newest stall comment, on a retried run (`silenceSince`).
+    since: silenceSince(comments, since),
   };
   // Runs before the visibility branch, not inside it, because the two questions are independent:
   // "did the member see anything" vs "who can build what's left". A hand-off is always visible
@@ -187,10 +291,14 @@ export function guardFeedbackOutcome(
     console.log(`::notice::feedback #${n} — visible outcome confirmed, nothing to guard`);
     return { visible: true, handedOff, waitingOnMember };
   }
-  console.log(`::warning::feedback #${n} — silent stall caught, no visible outcome from the build`);
+  const earlier = priorStallRuns(comments);
+  if (!earlier.length) return retryFirstStall(n, view.labels, runUrl, { run, handedOff });
+  console.log(
+    `::warning::feedback #${n} — silent stall caught again (${earlier.length + 1} so far), asking Eric`,
+  );
   ensure(LABELS.needsEric);
   const ask =
-    "Retry this build, or close the issue? — the session ended and said nothing anyone can see.";
+    "Retry this build, or close the issue? — it stalled silently again, after one automatic retry.";
   const body = view.body ?? "";
   const stated = withLaneAsk(body, ask, undefined, STALL_ASK);
   // This step runs once per build, so the alarm below must land even when the body write does not:
@@ -200,15 +308,37 @@ export function guardFeedbackOutcome(
   } catch (err) {
     console.log(`::warning::feedback #${n} — could not state the ask: ${String(err?.message)}`);
   }
-  run("gh", ["issue", "comment", String(n), "--body", stallGuardComment(n, runUrl)]);
+  run("gh", ["issue", "comment", String(n), "--body", stallGuardComment(n, runUrl, earlier)]);
   run("gh", ["issue", "edit", String(n), "--add-label", LABELS.needsEric.name]);
-  return { visible: false, handedOff, waitingOnMember };
+  return { visible: false, handedOff, waitingOnMember, retry: false };
+}
+
+/**
+ * A FIRST SILENT STALL RETRIES ITSELF ONCE (#9091). Before this, every stall asked Eric "retry or
+ * close", and the ask's own predicted answer was retry: on 2026-12-07 seven fast-track bugs sat in
+ * `needs-eric` (four for 7 hours, three for 13 days) until a session cleared them all by hand. So a
+ * first stall keeps the comment and skips the ask. `ready` stays on (re-added if the session took it
+ * off), and the lease stays held: `buildEndVerdict` keeps it when no PR exists and the issue is
+ * still pullable ("the timeout paces a retry"). When the lease expires, the retry sweep claims the
+ * issue again. A second stall finds this comment and asks Eric.
+ *
+ * Label writes here go out on GITHUB_TOKEN, which starts no workflow run, so re-adding `ready`
+ * cannot start a build while the lease is held.
+ */
+function retryFirstStall(n, labels, runUrl, { run, handedOff }) {
+  console.log(`::warning::feedback #${n} — first silent stall, retrying once after the lease`);
+  run("gh", ["issue", "comment", String(n), "--body", stallGuardComment(n, runUrl)]);
+  if (!(labels ?? []).some((l) => l?.name === LABELS.ready.name)) {
+    run("gh", ["issue", "edit", String(n), "--add-label", LABELS.ready.name]);
+  }
+  return { visible: false, handedOff, waitingOnMember: false, retry: true };
 }
 
 /**
  * The stall's ask, answerable by letter on the Decisions page (#7939). Retry is the prediction:
  * the guard cannot see why the session stopped, and a stall is far more often a crash than a
- * verdict that the ask is not worth building.
+ * verdict that the ask is not worth building. Since #9091 only a repeat stall asks it; the first
+ * takes the predicted answer itself.
  */
 export const STALL_ASK = {
   options: [

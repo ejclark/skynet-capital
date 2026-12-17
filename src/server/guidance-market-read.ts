@@ -106,7 +106,9 @@ export async function readGuidanceMarket(
     .slice(0, 10);
   const [quote, expirations, bars, open, filings, ivSamples] = await Promise.all([
     client.getUnderlyingQuote(symbol),
-    client.getExpirations(symbol, today, MAX_EXPIRATIONS).catch(() => [] as string[]),
+    // A failed read is undefined, not []: an empty list means the symbol lists no options, and a
+    // broker hiccup must not tell the member a real optionable ticker has none.
+    client.getExpirations(symbol, today, MAX_EXPIRATIONS).catch(() => undefined),
     client.getBars(symbol, barsFrom, today),
     trading ? marketOpen(trading) : Promise.resolve(undefined),
     clients.edgar.eightKs(symbol, { fresh: refresh }),
@@ -120,6 +122,11 @@ export async function readGuidanceMarket(
   const earnings = active?.window;
   if (!quote)
     return { reason: "failed", note: `No live quote for ${symbol} — nothing to advise on.` };
+  if (!expirations)
+    return {
+      reason: "failed",
+      note: `Couldn't read ${symbol}'s listed options right now — try again shortly.`,
+    };
   if (expirations.length === 0)
     return { reason: "no-options", note: `No listed options for ${symbol}.` };
   const spot = quote.last;

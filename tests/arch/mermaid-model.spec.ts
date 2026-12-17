@@ -123,6 +123,14 @@ describe("mermaid model — the parsed diagram as data", () => {
     ]);
   });
 
+  it("reads a Rel_Back the way its arrow points, not in argument order", () => {
+    // Mermaid draws Rel_Back(a, b) with its one arrowhead on a: the page says b → a.
+    const m = diagramModel(
+      'C4Container\n  Container(a, "A")\n  Container(b, "B")\n  Rel_Back(a, b, "pushes")',
+    );
+    expect(m.edges).toEqual([{ from: "b", to: "a", label: "pushes", kind: "rel_b" }]);
+  });
+
   it("reads a sequence's messages and leaves notes and activations out", () => {
     const m = diagramModel(
       "sequenceDiagram\n  participant A as Alice\n  activate A\n  A->>B: ask\n  Note over A,B: aside\n  B-->>A: answer\n  deactivate A",

@@ -14,6 +14,9 @@ function actionPhrase(r) {
 
 /** One trace record: the action, where the page went, and every finding on it. */
 function printRecord(r) {
+  // A refused record (a phone `type` with no keyboard, #8126) spent no step and has no before,
+  // after or scroll to report: it says what was tried and why it was refused.
+  if (r.refused) return console.log(`  refused ${actionPhrase(r)}: ${r.refused}`);
   console.log(`  #${r.step} ${actionPhrase(r)}`);
   const text = r.before.textHash === r.after.textHash ? "unchanged" : "changed";
   const landed = r.landing ? ` · landed ${r.landing.screens} screens from "${r.landing.name}"` : "";

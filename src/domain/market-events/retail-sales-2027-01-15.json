@@ -1,0 +1,11 @@
+{
+  "id": "retail-sales-2027-01-15",
+  "kind": "macro-print",
+  "title": "Retail Sales — advance monthly (Dec 2026)",
+  "date": "2027-01-15",
+  "status": "confirmed",
+  "source": "CENSUS: census.gov/retail/release_schedule.html lists the Advance Monthly Retail Trade Report for December 2026 data on \"January 15, 2027\", 8:30 am, fetched direct 2026-12-16 (no delay or lapse note on the page); census.gov/economic-indicators/calendar-listview.html (2027 Economic Indicator Calendar) agrees on the same date and time.",
+  "impact": "high",
+  "symbols": [],
+  "notes": "The December holiday-season advance print: the first Census read on the full season, and the print that revises the 2026-12-16 November advance. Lands at 08:30 ET on the third Friday, the same morning as opex-2027-01-15 (AM settlement), industrial production and UK monthly GDP, two days after CPI (2027-01-13) and one day before the FOMC blackout opens (2027-01-16) ahead of the 01-27 meeting. FUNDING BRANCH RETIRED: the stopgap signed 2026-12-12 funds most agencies to 2027-03-19 (secondary-sourced per the cr-expiry ledger), so no lapse can delay this print; the next cliff is past the horizon. CANONICAL FILE WRITTEN at this event's own initial research (2026-12-16, docs/research/events/retail-sales-2027-01-15.md), from the single prior proposal `retail-sales-2027-01-15.from-opex-2027-01-15.json`, which stands as filed and is now shadowed. Promoted estimate to confirmed because the owner re-read the Census release-schedule primary (the same page and CENSUS: prefix that seeded the 09-16, 10-15, 11-17 and 12-16 entries)."
+}

@@ -52,7 +52,13 @@ const labelNames = (issue) =>
  */
 export function owedAnswer(issue = {}) {
   const names = labelNames(issue);
-  const spoke = [LABELS.needsEric.name, LABELS.needsInfo.name, LABELS.nextSlice.name];
+  // `needs-session` too (#8005): the pull rule keeps every lane off it, so a re-label retries nothing.
+  const spoke = [
+    LABELS.needsEric.name,
+    LABELS.needsInfo.name,
+    LABELS.nextSlice.name,
+    LABELS.needsSession.name,
+  ];
   return (
     names.includes("feedback") &&
     names.includes(LABELS.ready.name) &&
@@ -63,7 +69,7 @@ export function owedAnswer(issue = {}) {
 
 /**
  * When this issue last BEGAN waiting for an answer (#6042): the latest `ready` or `feedback`
- * added, or a parking label (`PARKING_LABELS`) or `next-slice` removed — each is the moment the
+ * added, or a parking label (`PARKING_LABELS`), `next-slice` or `needs-session` removed — each is the moment the
  * claim paths treat as an unpark. Every parking label counts (#6287): the plan clock missed
  * `needs-design` / `hold-merge` removals, so an unparked plan read as stalled since its old flip.
  * `fallback` (its `createdAt`) covers an issue whose timeline shows none of them.
@@ -71,7 +77,7 @@ export function owedAnswer(issue = {}) {
  */
 export function waitingSince(timeline = [], fallback = undefined) {
   const added = [LABELS.ready.name, "feedback"];
-  const removed = [...PARKING_LABELS, LABELS.nextSlice.name];
+  const removed = [...PARKING_LABELS, LABELS.nextSlice.name, LABELS.needsSession.name];
   const starts = (timeline ?? [])
     .filter(
       (e) =>
@@ -370,9 +376,20 @@ function haltedOrUnread(workMode) {
  * Has a plan already been spoken for, by labels alone (#6042)? Answered (closed, linked PR), handed
  * on (`next-slice`), parked, or being built (`in-progress`) — a plan in any of these is not waiting
  * on its trigger. The cheap half of the plan test, so a spoken-for plan costs no timeline read.
+ *
+ * `needs-session` counts as handed on (#8005, 2026-12-07): `notPullableReason` refuses it to every
+ * lane, so no claim lease can ever appear, and "re-add `ready` to retry" retries nothing. #8005
+ * carried `ready` + `needs-session` on purpose while a session held its slices; this check read it
+ * as "never claimed", flagged it, and a later session was dispatched to rebuild slices that had
+ * merged two weeks before.
  */
 export function planSpokenFor(issue = {}) {
-  const spoke = [LABELS.nextSlice.name, LABELS.inProgress.name, ...PARKING_LABELS];
+  const spoke = [
+    LABELS.nextSlice.name,
+    LABELS.inProgress.name,
+    LABELS.needsSession.name,
+    ...PARKING_LABELS,
+  ];
   return answered(issue) || labelNames(issue).some((n) => spoke.includes(n));
 }
 

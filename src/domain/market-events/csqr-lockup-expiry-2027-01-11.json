@@ -4,8 +4,8 @@
   "title": "CSQR IPO lockup ends — Csquare, 180 days after its 2026-07-15 prospectus",
   "date": "2027-01-11",
   "status": "confirmed",
-  "source": "SEC: 424B4 https://www.sec.gov/Archives/edgar/data/2105398/000110465926084293/tm264837-15_424b4.htm, fetched 2026-10-20 (scripts/research/lockup-discovery.mjs). Prospectus dated 2026-07-15 (read from its cover); 180 days after it is 2027-01-11. Lock-up clause: \"See \" Executive Compensation— ​ Executive Compensation Tables—Outstanding Equity Awards .\" Lock-up Agreements We, Brookfield and all of our directors and executive officers, who collectively hold substantially all of our issued and outstanding common stock, have agreed not to sell any common stock or securities conv…\"",
+  "source": "SEC: 424B4 https://www.sec.gov/Archives/edgar/data/2105398/000110465926084293/tm264837-15_424b4.htm, fetched 2026-10-20 (scripts/research/lockup-discovery.mjs). Prospectus dated 2026-07-15 (read from its cover); 180 days after it is 2027-01-11. Re-read 2026-12-12: the underwriting section sets the restricted period as 'ending 180 days after the date of this prospectus' for the company, Brookfield and all directors and executive officers, who 'collectively hold substantially all of our issued and outstanding common stock'; Morgan Stanley and TD Securities may release shares 'at any time and for any reason', and none of the fifteen exceptions is an earnings, price or blackout trigger. Last locked day 2027-01-11; first session insiders may sell is 2027-01-12.",
   "impact": "medium",
   "symbols": ["CSQR"],
-  "notes": "$1.1B offering. Insiders may sell from the next session; the pullback the lockup-expiry playbook studies (#5912) is the supply that unlocks then."
+  "notes": "$1.1B offering at $21.00 (50.0M primary shares plus a 7.499M over-allotment exercised 2026-07-27). Brookfield holds 103.9M locked shares (about 62% of 166.6M) and is Rule 144-capped as an affiliate. Insiders may sell from the next session, 2027-01-12; the pullback the lockup-expiry playbook studies (#5912) is the supply that unlocks then. Initial research: docs/research/events/csqr-lockup-expiry-2027-01-11.md."
 }

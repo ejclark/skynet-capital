@@ -169,6 +169,46 @@ describe("MoneypennyDock", () => {
     });
   });
 
+  // #9310: a new report that names an earlier filing and closes on a question was told "nothing
+  // new was filed", and the member's follow-up got the nudge; nothing reached /api/feedback.
+  it("files a new report that mentions an earlier issue and asks if it is known (#9310)", async () => {
+    stubFetch(
+      {
+        "/api/onboarding": () => onboarding(true),
+        "/api/feedback": (body) =>
+          body
+            ? { ok: true, url: "u", number: 8 }
+            : {
+                enabled: true,
+                coachEnabled: false,
+                followupEnabled: false,
+                feedbackCount: 3,
+                celebrating: [],
+                recent: [],
+              },
+      },
+      calls,
+    );
+    mount();
+    await showHistory();
+    const box = screen.getByLabelText("Message Moneypenny");
+    const note =
+      "Not sure if this is related to issue 8673, but the fills page is blank. Has this been reported already?";
+    fireEvent.change(box, { target: { value: note } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await flush();
+    expect(await inHistory().findByText(/where in the app does this bite you/)).toBeInTheDocument();
+    expect(inHistory().queryByText(/nothing new was filed/)).toBeNull();
+    fireEvent.change(box, { target: { value: "the fills page, I expect to see my fills" } });
+    fireEvent.click(screen.getByRole("button", { name: "Send" }));
+    await flush();
+    expect(await inHistory().findByText(/filed as issue #8/)).toBeInTheDocument();
+    const posts = calls.filter((c) => c.url === "/api/feedback" && c.body);
+    expect(posts).toHaveLength(1);
+    expect(posts[0]?.body).toMatchObject({ title: note.slice(0, 80) });
+    expect(JSON.stringify(posts[0]?.body)).toContain("Has this been reported already?");
+  });
+
   it("says so when feedback isn't switched on, and sends nothing", async () => {
     stubFetch(
       {

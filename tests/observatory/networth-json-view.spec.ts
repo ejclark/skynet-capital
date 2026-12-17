@@ -45,7 +45,7 @@ describe("accountsNetWorthView", () => {
     expect(a.dayChange).toBe("+$1,000 · +1.00%");
     expect(a.dayTone).toBe("pos");
     expect(a.cash).toBe("$50,000");
-    expect(a.windows.map((w) => w.value)).toEqual(["+1.00%", "+2.00%", "-3.00%", "+12.00%"]);
+    expect(a.windows.map((w) => w.value)).toEqual(["+1.00%", "+2.00%", "\u22123.00%", "+12.00%"]);
     expect(a.windows.every((w) => w.known)).toBe(true);
   });
 

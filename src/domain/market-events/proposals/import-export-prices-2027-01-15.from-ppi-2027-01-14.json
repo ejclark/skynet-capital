@@ -1,0 +1,11 @@
+{
+  "id": "import-export-prices-2027-01-15",
+  "kind": "macro-print",
+  "title": "U.S. Import and Export Price Indexes (Dec 2026 data)",
+  "date": "2027-01-15",
+  "status": "estimate",
+  "source": "EST: bls.gov/schedule/2027/01_sched.htm (\"U.S. Import and Export Price Indexes / December 2026 / 08:30 AM\" on Friday 2027-01-15) read by WebFetch 2026-12-16; corroborated by import-export-prices-2026-12-17's source note (\"December data Jan. 15, 2027\", bls.gov/schedule/news_release/ximpim.htm). Estimate only: an in-sweep discovery may not self-confirm; its own initial research should re-read both pages",
+  "impact": "low",
+  "symbols": [],
+  "notes": "Tariff pass-through gauge on the same Friday as retail-sales-2027-01-15 and opex-2027-01-15, one day after ppi-2027-01-14. Low impact on its own; tracked because it closes the Jan 13 to Jan 15 inflation-into-expiry corridor before the FOMC blackout (2027-01-16, estimate). --on-date=2027-01-15 on 2026-12-16 showed industrial-production, opex, retail-sales and uk-gdp-monthly, and no import/export entry. PROPOSED by the ppi-2027-01-14 initial research."
+}

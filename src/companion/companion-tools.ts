@@ -1,3 +1,4 @@
+import { cents } from "../domain/cents.js";
 import { lockedOnLadder } from "../domain/progression.js";
 import { TRADE_TYPES } from "../domain/trade-types.js";
 import type { TradeActivityRecord } from "../observatory/activity-store.js";
@@ -436,9 +437,6 @@ export interface CompanionDeskDeps {
 export type CompanionToolResult =
   | { readonly ok: true; readonly result: unknown }
   | { readonly ok: false; readonly error: string };
-
-/** Dollars to the cent, so a tool row never carries float noise into her answer. */
-const cents = (n: number): number => Math.round(n * 100) / 100;
 
 function positionsResult(snapshot: ParticipantSnapshot | undefined): CompanionToolResult {
   if (!snapshot) return { ok: false, error: "no linked desk" };

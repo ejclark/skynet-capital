@@ -74,6 +74,59 @@ describe("the audit's copy of the review roots", () => {
     for (const p of probes)
       expect([p, isDeepPath(p)]).toEqual([p, audit.some((r) => p.startsWith(r))]);
   });
+
+  // #8084: the standard pass found 1 of the 2 confirmed defects in #7735, the deep pass both. Its
+  // files go deep with no `deep:` override; an observatory view stays off the deep tier.
+  it("routes #7735's capital-flow files deep and observatory views standard", () => {
+    const deep = (p: string) => auditDeep().some((r) => p.startsWith(r));
+    for (const p of ["src/observatory/capital-flow.ts", "src/observatory/capital-flow-census.ts"])
+      expect([p, deep(p)]).toEqual([p, true]);
+    for (const p of [
+      "src/observatory/standings-view.ts",
+      "src/observatory/dashboard-shell.ts",
+      "src/observatory/milestone-banner.ts",
+    ])
+      expect([p, deep(p)]).toEqual([p, false]);
+  });
+
+  // #9167: unrealized P/L, cost basis, day P/L, return and options spendable cash live in the first
+  // two; the live reducer books cash, average cost and realized P/L on every fill.
+  it("routes participant-snapshot, participant-card and reduce deep in both copies", async () => {
+    const { isDeepPath } = await roots();
+    const audit = auditDeep();
+    for (const p of [
+      "src/observatory/participant-snapshot.ts",
+      "src/observatory/participant-card.ts",
+      "src/observatory/reduce.ts",
+    ])
+      expect([p, isDeepPath(p), audit.some((r) => p.startsWith(r))]).toEqual([p, true, true]);
+  });
+
+  // #9171: the eleven files the money-pattern search still matched, sorted by a read of each. A file
+  // that makes a money figure goes deep; one that only reads, subtracts or averages figures made
+  // upstream stays standard.
+  it("routes the observatory files that make a money figure deep, and the rest standard", async () => {
+    const { isDeepPath } = await roots();
+    const audit = auditDeep();
+    const route = (p: string) => [p, isDeepPath(p), audit.some((r) => p.startsWith(r))];
+    for (const p of [
+      "src/observatory/desk-data.ts",
+      "src/observatory/desk-json-view.ts",
+      "src/observatory/networth-json-view.ts",
+      "src/observatory/order-estimate.ts",
+      "src/observatory/position-plain.ts",
+      "src/observatory/spread-activity.ts",
+      "src/observatory/standings-cohort.ts",
+    ])
+      expect(route(p)).toEqual([p, true, true]);
+    for (const p of [
+      "src/observatory/history-record.ts",
+      "src/observatory/standings-board-view.ts",
+      "src/observatory/standings-party.ts",
+      "src/observatory/world-transitions.ts",
+    ])
+      expect(route(p)).toEqual([p, false, false]);
+  });
 });
 
 describe("the audit's copy of the same-defect rule", () => {

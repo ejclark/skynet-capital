@@ -103,3 +103,17 @@
   flex-wrap: wrap;
   gap: 0 16px;
 }
+
+/* Trade's intro, curated at phone width (#7670): one line there, so the form's symbol field clears
+   the assistant dock on the first screen; the full sentence from 701px up. */
+.trade-intro-short {
+  display: none;
+}
+@media (max-width: 700px) {
+  .trade-intro-short {
+    display: inline;
+  }
+  .trade-intro-long {
+    display: none;
+  }
+}

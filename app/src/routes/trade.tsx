@@ -8,9 +8,10 @@ import { fetchDesk } from "../live/desk";
 import type { DraftLeg, NewLeg } from "../live/draft-order";
 import { normalizeExpiration } from "../live/expiration";
 import { carriedPlan, planSearch } from "../live/fast-track";
+import { closingTap, heldOnChain } from "../live/held-contracts";
 import { focusFrom, manageSearch, ROLL_TO } from "../live/manage-handoff";
 import { fetchPlays, type PlayInfo } from "../live/options";
-import { navForPlay } from "../live/plays";
+import { chainTapSide, navForPlay } from "../live/plays";
 import { questSearch } from "../live/quest-link";
 import { fetchSettings } from "../live/settings";
 import { normalizeStrike } from "../live/strike";
@@ -241,6 +242,13 @@ function TradePage(): ReactElement {
   // can't price a ticket the member reached some other way.
   const [preset, setPreset] = useState<ChainPreset | undefined>(undefined);
   const presetCounter = useRef(0);
+  // Every hand-off to a close row counts here (#8997): a repeat for the contract already in the
+  // URL navigates to the same search, so only this count tells the row it was asked for again.
+  // It moves once the navigation has resolved, never before: the router's jump to the top fires
+  // just ahead of that, so the row's landing comes after it, and the count never re-keys the row
+  // the URL is leaving.
+  const [handoffs, setHandoffs] = useState(0);
+  const handOff = () => setHandoffs((n) => n + 1);
   const stagePreset = (next: Omit<ChainPreset, "key">) =>
     setPreset({ ...next, key: ++presetCounter.current });
   useEffect(() => {
@@ -269,6 +277,28 @@ function TradePage(): ReactElement {
       search: ({ qty: _q, limit: _l, tier: _t, ...rest }) => rest,
     });
   }, [play, strike, qty, limit, tier]);
+  // A PRACTICE PICK'S COUNT (`?shares=`, #8250) is spent the same way (#8998): held here with the
+  // symbol it was sized for, taken out of the URL, and handed to the share ticket once. Left in the
+  // URL, every search write kept it, and folded the ticket pane remounts on each section switch, so
+  // a sent order's count came back on a fresh draft and a ticket for another symbol opened with it.
+  // Refs, not state: the ticket reads its seed only when it mounts. `seenShares` holds the last URL
+  // value so a render between the ticket taking it and the strip landing can't capture it twice.
+  const seenShares = useRef<number | undefined>(undefined);
+  const shareSeed = useRef<{ readonly symbol: string; readonly shares: number } | undefined>(
+    undefined,
+  );
+  if (shares !== seenShares.current) {
+    seenShares.current = shares;
+    if (shares !== undefined && symbol) shareSeed.current = { symbol, shares };
+  }
+  useEffect(() => {
+    if (shares === undefined) return;
+    void navigate({
+      replace: true,
+      resetScroll: false,
+      search: ({ shares: _s, ...rest }) => rest,
+    });
+  }, [shares, navigate]);
   const [draftLegs, setDraftLegs] = useState<readonly DraftLeg[]>([]);
   // The strikes of a structure picked on the Outlook pane — outlined on the chain so the member can
   // see which rows the proposal sits on (`onOutlookUse`). The SYMBOL it was picked against is held
@@ -300,6 +330,20 @@ function TradePage(): ReactElement {
       return;
     }
     if (isSpread) return;
+    // A tap that trades AGAINST a holding is a close (#7669, the rule the ticket's own chain
+    // shares, `held-contracts.ts`): a held long call's bid — or a bare strike tap while the ticket
+    // sits on a sell rung (#9060) — never presets a covered-call sale on it.
+    const closing = closingTap(
+      heldOnChain(ownDesk.data?.desk.positions ?? [], symbol ?? "", pick.expiration).get(
+        Number(pick.strike),
+      ),
+      pick.side,
+      chainTapSide(play ?? "101", pick.cell?.price),
+    );
+    if (closing) {
+      void navigate({ search: (prev) => manageSearch(prev, { occ: closing.occ }) }).then(handOff);
+      return;
+    }
     const current = play ?? "101";
     const target = chainPickTarget(current, pick.side, plays.data?.plays, pick.cell?.price);
     stagePreset(
@@ -374,6 +418,13 @@ function TradePage(): ReactElement {
   const activeDesk = (desk && accounts.some((a) => a.id === desk) ? desk : accounts[0]?.id) as
     | string
     | undefined;
+  // The account's own book, read under the same key the ticket's chain reads it (a cache hit): the
+  // chain pane checks a tap against it before presetting a ticket (#7669, `onChainPick`).
+  const ownDesk = useQuery({
+    queryKey: ["desk", activeDesk],
+    queryFn: () => fetchDesk(activeDesk ?? ""),
+    enabled: activeDesk !== undefined && symbol !== undefined,
+  });
   const foreignId = desk && settings.data && desk !== activeDesk ? desk : undefined;
   const foreign = useQuery({
     queryKey: ["desk", foreignId],
@@ -392,7 +443,15 @@ function TradePage(): ReactElement {
   });
   const stageProps: StageProps = {
     section,
-    ...(shares !== undefined ? { initialShares: shares } : {}),
+    // Only to a ticket for the symbol the count was sized for, and only until one has taken it.
+    ...(shareSeed.current && shareSeed.current.symbol === symbol
+      ? {
+          initialShares: shareSeed.current.shares,
+          onInitialSharesTaken: () => {
+            shareSeed.current = undefined;
+          },
+        }
+      : {}),
     ...(notYours ? { notYours } : {}),
     symbol: symbol ?? "",
     play: play ?? "101",
@@ -404,8 +463,11 @@ function TradePage(): ReactElement {
     onGuidanceUse,
     onOutlookUse,
     onWatchPick,
-    onManage: (call) => void navigate({ search: (prev) => manageSearch(prev, call) }),
-    focus: focusFrom(manage, rollTo),
+    onManage: (call) => void navigate({ search: (prev) => manageSearch(prev, call) }).then(handOff),
+    // A held contract's Close on a chain (#7669): the same hand-off, with no roll.
+    onCloseHeld: (occ) =>
+      void navigate({ search: (prev) => manageSearch(prev, { occ }) }).then(handOff),
+    focus: focusFrom(manage, rollTo, handoffs),
     onExpirationCommit: commitExpiration,
     onPreset: (code) =>
       void navigate({ resetScroll: false, search: (prev) => ({ ...prev, play: code }) }),
@@ -431,6 +493,30 @@ function TradePage(): ReactElement {
   // link came back into the page head (#3816 slice 7): the topbar's Profile tab opens the DEFAULT
   // account, so a member trading any other one had no one-tap way back to it.
   const guidanceLink = docked ? <BenchDoors /> : null;
+  // THE FORM LEADS ON A PHONE (#7670, shape A): a ticket is a path workflow, and a path workflow
+  // leads with the next action (.claude/rules/member-surfaces.md, Eric 2026-11-09). At 390px the
+  // full ladder card above the form pushed its first field under the assistant dock, and a blind
+  // member's first move on every order scenario was to scroll looking for the form (faculty round,
+  // 2026-11-16). Folded, the ticket card already opens on `RungChip` (rung · state word · count ·
+  // "Trading ladder →"), so the ladder stays one tap away at the top of the form and the full card
+  // follows the bench. Docked (1280px+) nothing moves: the strip stays across the top, where Eric
+  // put it on 2026-09-22.
+  const ladder = plays.data ? (
+    <div className="trade-strip-row">
+      <MilestoneStrip
+        deskId={activeDesk ?? ""}
+        current={play ?? "101"}
+        plays={plays.data.plays}
+        wheels={plays.data.wheels}
+        gate={plays.data.gate}
+        nextUp={plays.data.nextUp}
+        linked={plays.data.linked}
+      />
+      {guidanceLink}
+    </div>
+  ) : (
+    guidanceLink
+  );
   // Priority+ on the folded switch (#5072, the Profile switch's own mechanism): at phone width the
   // sections past the fourth sit behind "More ▾" instead of past the screen's edge. Without it
   // Watchlist and Orders were cut off at 390px with no cue, and no blind member of the change study
@@ -459,27 +545,19 @@ function TradePage(): ReactElement {
           </Link>
         ) : null}
         <h1>Trade</h1>
+        {/* One line on a phone (#7670): the three-line version alone pushed the symbol field
+            under the assistant dock. Both say paper and reviewed; the long one adds the re-check. */}
         <p>
-          Paper account · the gate reviews every order before anything is sent, and re-checks your
-          paper account's buying power and positions at submit.
+          <span className="trade-intro-short">
+            Paper account · reviewed before anything is sent.
+          </span>
+          <span className="trade-intro-long">
+            Paper account · the gate reviews every order before anything is sent, and re-checks your
+            paper account's buying power and positions at submit.
+          </span>
         </p>
       </header>
-      {plays.data ? (
-        <div className="trade-strip-row">
-          <MilestoneStrip
-            deskId={activeDesk ?? ""}
-            current={play ?? "101"}
-            plays={plays.data.plays}
-            wheels={plays.data.wheels}
-            gate={plays.data.gate}
-            nextUp={plays.data.nextUp}
-            linked={plays.data.linked}
-          />
-          {guidanceLink}
-        </div>
-      ) : (
-        guidanceLink
-      )}
+      {docked ? ladder : null}
       {plan ? <FastTrackPlan plan={plan} /> : null}
       {/* A failed settings read has no `data`, so `accounts` is `[]`: ask "did it fail?" before
           "is it empty?", or a linked member is told no accounts are linked and sent to re-link
@@ -514,6 +592,7 @@ function TradePage(): ReactElement {
       ) : activeDesk ? (
         <Bench docked={docked} section={section} asked={askedSection} props={stageProps} />
       ) : null}
+      {docked ? null : ladder}
     </PageFrame>
   );
 }

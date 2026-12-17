@@ -119,7 +119,7 @@ const patterns = analyzed.filter(Boolean).flatMap((r) => r.patterns);
 log(`${analyzed.filter(Boolean).length}/${batches.length} batches returned, ${patterns.length} patterns`);
 
 const checked = await agent(
-  `Check the memory files in ${args.memoryDir} against today's code on origin/main. Start from this mechanical report of cited paths and npm scripts that no longer exist, flags no longer in the script they are passed to, cited issues now closed, and wording that still waits on a closed issue: ${args.staleReport ?? "(none supplied)"}. A closed issue only makes a memory stale if its wording still depends on it being open. A column reading "unread", and every issue listed under unreadIssues, is unchecked, never clean: the report could not read it, so check it yourself, and if you cannot read it either, report it as kind "unchecked" rather than dropping it or calling it stale. Each row is a candidate to check against the code, not a verdict. Also find duplicates, contradictions between memories, contradictions with origin/main:CLAUDE.md, and memories that merely repeat a skill or doc. ${READ_ONLY}`,
+  `Check the memory files in ${args.memoryDir} against today's code on origin/main. Start from this mechanical report of cited paths and npm scripts that no longer exist, flags no longer in the script they are passed to, cited issues now closed, and wording that still waits on a closed issue: ${args.staleReport ?? "(none supplied)"}. A closed issue only makes a memory stale if its wording still depends on it being open. A column reading "unread", and every issue listed under unreadIssues, is unchecked, never clean: the report could not read it, so check it yourself, and if you cannot read it either, report it as kind "unchecked" rather than dropping it or calling it stale. Every "unchecked" finding carries a cause: "not found" only when the issue does not exist here (gh answered 404 or 410, as for another repo's issue, which unreadCauses names "not found"), and "could not reach" for any other failure (rate limit, no login, network, an error you cannot place). Each row is a candidate to check against the code, not a verdict. Also find duplicates, contradictions between memories, contradictions with origin/main:CLAUDE.md, and memories that merely repeat a skill or doc. ${READ_ONLY}`,
   {
     label: "check:memory",
     phase: "Check",
@@ -134,6 +134,11 @@ const checked = await agent(
             properties: {
               file: { type: "string" },
               kind: { type: "string", enum: ["stale", "duplicate", "contradiction", "repeats a doc", "unchecked"] },
+              cause: {
+                type: "string",
+                enum: ["not found", "could not reach"],
+                description: 'kind "unchecked" only: "not found" when the issue does not exist here (404 or 410), "could not reach" for anything else',
+              },
               detail: { type: "string" },
               evidence: { type: "string" },
             },
@@ -151,13 +156,22 @@ if (!checked) {
   log("check:memory did not return");
 }
 // An "unchecked" row is a check nobody could run (#6717): name it, and keep it out of the
-// propose agent's input so it can never become a "retire" on an unverified verdict. It is named
-// in its own `unchecked` list, never in notRun: notRun means a stage died and a re-run fixes it,
-// while an unreadable row (another repo's issue, a 404 here) survives every re-run, so putting
-// it there made the review unscoreable for good (#7728).
-const unchecked = (checked?.findings ?? []).filter((f) => f.kind === "unchecked");
-const verdicts = (checked?.findings ?? []).filter((f) => f.kind !== "unchecked");
-if (unchecked.length) log(`${unchecked.length} memory row(s) could not be checked: ${unchecked.map((f) => f.file).join(", ")}`);
+// propose agent's input so it can never become a "retire" on an unverified verdict. Where it is
+// named turns on its cause. A "not found" row (another repo's issue, a 404 here) survives every
+// re-run, so it goes in its own `unchecked` list and the run is still scored: putting it in notRun
+// made the review unscoreable for good (#7728). Any other cause (rate limit, no login, network)
+// is a passing failure a re-run clears, so it goes in notRun and the run is not scored (#8260).
+// A row with no cause counts as could not reach: doubt re-runs, it never scores.
+const findings = checked?.findings ?? [];
+const verdicts = findings.filter((f) => f.kind !== "unchecked");
+const unchecked = findings.filter((f) => f.kind === "unchecked" && f.cause === "not found");
+const unreached = findings.filter((f) => f.kind === "unchecked" && f.cause !== "not found");
+if (unchecked.length) log(`${unchecked.length} memory row(s) cite an issue that does not exist here: ${unchecked.map((f) => f.file).join(", ")}`);
+if (unreached.length) {
+  const files = [...new Set(unreached.map((f) => f.file))].join(", ");
+  notRun.push(`${unreached.length} memory row(s) went unchecked because an issue read failed for a passing reason (rate limit, no login or network), so re-run once gh answers: ${files}`);
+  log(`${unreached.length} memory row(s) could not reach an issue: ${files}`);
+}
 
 const PROPOSALS = {
   type: "object",

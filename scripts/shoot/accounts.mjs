@@ -10,6 +10,8 @@
 // Usage: npm run build --prefix app && npm run shoot:accounts [outdir]
 
 import { join } from "node:path";
+import { playbookStoreView } from "../../src/observatory/playbook-store-json-view.ts";
+import { playbookName } from "../../src/playbooks/pair-table.ts";
 import { ericActivity, sauronActivity } from "./accounts-activity-fixture.mjs";
 import { ericDesk } from "./accounts-eric-desk-fixture.mjs";
 import {
@@ -297,6 +299,9 @@ const { page, origin, out, close } = await openShell({
     "/api/settings": settings,
     "/api/board": board,
     "/api/research": research,
+    // An opened playbook card reads its rule from the Store (#8495): the view the server builds,
+    // never a hand-written shape, so the frame pictures the real rule and not an error card.
+    "/api/playbook-store": playbookStoreView([]),
     // The calendar-only slice (#4204) the Events section and the cockpit head now read.
     "/api/research/calendar": research,
     // The netted option book the Money strip reads its plain greeks from: the NVDA call, 3 contracts.
@@ -625,13 +630,16 @@ await page.locator(".pbb-cards").waitFor();
 await settle();
 await shootCockpit("accounts-playbooks-phone");
 // One card opened in place: the rest of its reason, its mode and since, the way to change it.
-await page.getByText("S1-NVDA", { exact: true }).click();
+// Cards are titled by strategy, never by id, since #8341 ("The … on NVDA"), so the shot finds
+// S1-NVDA's card by the same name the app gives it (#8495).
+const nvdaCard = page.locator(".pbb-card summary", { hasText: playbookName("S1-NVDA") });
+await nvdaCard.click();
 await page.locator(".pbb-card details[open] .pbb-open").waitFor();
 await underHead(".pbb-card:has(details[open])", 150);
 await settle();
 await shootCockpit("accounts-playbooks-open-phone");
 // The footer: the playbook that is off, opened to why, beside the way to change it.
-await page.getByText("S1-NVDA", { exact: true }).click();
+await nvdaCard.click();
 await page.locator(".pbb-off summary").click();
 await underHead(".pbb-foot", 260);
 await settle();
@@ -683,19 +691,19 @@ await page.locator(".sp-card").scrollIntoViewIfNeeded();
 await shootCockpit("accounts-playbooks-probes-desktop");
 
 // Decisions folded into Activity (#3687 slice 4): a beta-scout trade opened to its decision.
+// At 390 the ledger is one card an order (#5101, `ledger-cards.tsx`), so the order opens from its
+// card's head; the "Why MSFT was bought" chevron is the desk table's, from the bench width up.
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(`${origin}/app/accounts?account=bot-sauron&section=ledger`);
-await page.getByRole("button", { name: "Why MSFT was bought" }).click();
-await page.locator(".row-why").waitFor();
+await page.locator("#act-ord-s3 .act-card-head").click();
+await page.locator("#act-ord-s3 .act-card-body").waitFor();
+await underHead("#act-ord-s3");
+await settle();
 await shootCockpit("accounts-activity-why-phone");
-// The round behind that fill (#3961), at the foot of the same why: how many ideas the pass raised,
-// how many cleared the guards, and the link to the whole pass on Heartbeat.
-await page.locator(".why-round").scrollIntoViewIfNeeded();
-// Scrolling the row into view also scrolls the blotter sideways at 390 — put the columns back so
-// the frame pictures the why, not a mid-scroll table.
-await page.locator(".blotter-scroll").evaluate((el) => {
-  el.scrollLeft = 0;
-});
+// The round behind that fill (#3961), now a row of the opened order's table (#5262): how many ideas
+// the pass raised, how many cleared the guards, and the link to the whole pass on Heartbeat.
+await underHead("#act-ord-s3 .oo-table");
+await settle();
 await shootCockpit("accounts-activity-round-phone");
 await page.setViewportSize({ width: 1280, height: 900 });
 await page.goto(`${origin}/app/accounts?account=bot-sauron&section=ledger`);
@@ -703,20 +711,11 @@ await page.getByRole("button", { name: "Why MSFT was bought" }).click();
 await page.locator(".row-why").waitFor();
 await shootCockpit("accounts-activity-why-desktop");
 
-// Sauron's character card (#3727, handoff 6a): the tower over the league. Phone first (the card
-// follows the decision, full ladder kept), then the wide page — the tower in the frame's own
-// column (#3977) — then the same page mid-glance after a range chip is clicked.
-// From the bench width the tower is the page frame's one frame over its column (#3977,
-// `iframe.vantage`); below it, the boxed card's own (`.char-art iframe`).
-const cardReady = async (frame = ".char-art iframe") => {
-  await page.locator(frame).waitFor();
-  await page.waitForFunction(
-    (sel) => document.querySelector(sel)?.contentWindow?.__ready === true,
-    frame,
-    { timeout: 60000 },
-  );
-  await page.waitForTimeout(1200);
-};
+// Sauron's character card (#3727, handoff 6a): the league under its mist, phone then wide. Since
+// #8189/#8286 the tower stands on the home screen only, so no tower frame mounts on this page at
+// any width and the card is bare (`sauron-card.tsx`). The wide shot waits on the card itself; the
+// old mid-glance frame (`accounts-card-glance-desktop`, the Eye turning to a clicked range chip) is
+// retired, because the tower it pictured no longer renders here (#8495).
 await page.setViewportSize({ width: 390, height: 844 });
 await page.goto(`${origin}/app/accounts?account=bot-sauron`);
 // No WebGL on a phone (#4190): the card at 390 is the league under its mist, no tower frame.
@@ -732,10 +731,11 @@ await page.locator(".char-card").screenshot({
 console.log(`shot ${join(out, "accounts-card-phone.jpg")}`);
 await page.setViewportSize({ width: 1650, height: 1100 });
 await page.goto(`${origin}/app/accounts?account=bot-sauron`);
-await cardReady("iframe.vantage");
+await page.locator(".char-card").waitFor();
+await settle();
 await shootCockpit("accounts-card-desktop");
-await page.getByRole("button", { name: "3M", exact: true }).click();
-await page.waitForTimeout(900);
-await shootCockpit("accounts-card-glance-desktop");
+console.log(
+  "dropped accounts-card-glance-desktop: no tower renders on Accounts since #8286 (#8495)",
+);
 
 await close();

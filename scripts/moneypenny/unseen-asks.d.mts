@@ -11,7 +11,21 @@ export interface UnseenRow {
   branch?: string;
   title?: string;
   why: string;
+  /** On a `protected-pr` row the platter sweep would board (#8894). */
+  adoptable?: { since: string | null; days: number | null; command: string };
 }
+export interface AdoptRead {
+  adopt?: boolean;
+  since?: string | null;
+  error?: string;
+}
+
+export function adoptCommand(number: number): string;
+export function withAdoptable(
+  rows: readonly UnseenRow[],
+  verdicts?: Map<number, AdoptRead>,
+  now?: number,
+): UnseenRow[];
 export interface UnseenInput {
   issues?: readonly Record<string, unknown>[];
   commentCallouts?: readonly { number: number; title?: string; url?: string }[];
@@ -34,4 +48,5 @@ export function gatherUnseen(deps?: {
   listed?: Iterable<number>;
   now?: number;
   isProtected?: (path: string) => boolean;
+  judge?: (number: number, files?: string[]) => AdoptRead;
 }): UnseenRow[];

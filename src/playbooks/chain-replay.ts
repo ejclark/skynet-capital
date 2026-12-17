@@ -86,7 +86,7 @@ export type Holding =
     };
 
 /** One session's decision by the link that owns the holding. */
-export interface LinkStep {
+interface LinkStep {
   readonly holding: Holding;
   /** Dollars this session moved: + premium received or shares sold, − premium paid or shares bought. */
   readonly cash: number;
@@ -172,7 +172,7 @@ function wheelSale(
  * the position. Called away, the shares are sold at the strike and the position ends on the
  * wheel's own exit plan.
  */
-export function wheelModel(options: { putDelta: number; callDelta: number }): LinkModel {
+function wheelModel(options: { putDelta: number; callDelta: number }): LinkModel {
   return {
     step(tape, t, holding) {
       switch (holding.kind) {
@@ -256,7 +256,7 @@ function settleCoveredCall(tape: Tape, t: number, holding: HoldingOf<"covered">)
  * expiry floor is one date read once, so the replay leaves it out (it binds only when no later
  * expiry is listed; the long-call fence study restates it as a rule).
  */
-export function longCallModel(options: { delta: number }): LinkModel {
+function longCallModel(options: { delta: number }): LinkModel {
   return {
     step(tape, t, holding) {
       const spot = at(tape.closes, t);
@@ -323,7 +323,7 @@ function markOf(tape: Tape, t: number, holding: Holding): number {
 /** One session of a run: every model asked to decide (logged at the call, not from the owner
  *  variable, so the check below reads what happened), who owns the holding at the close, and what
  *  happened. */
-export interface RunStep {
+interface RunStep {
   readonly t: number;
   readonly asked: readonly string[];
   readonly ownerAfter: string;

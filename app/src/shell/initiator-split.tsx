@@ -1,7 +1,6 @@
 import type { ReactElement } from "react";
 import type { Initiator, InitiatorSplitView } from "../live/playbook-performance";
-import { EnvPill } from "../ui";
-import { signedMoney } from "./option-preview";
+import { EnvPill, signedMoney } from "../ui";
 
 /**
  * WHO STARTED THE BOTS' CLOSED TRADES (#4450 slice 4) — three rows: a playbook's own signal, the

@@ -1,5 +1,6 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { ladderRefusal } from "../domain/progression.js";
+import { ladderRefusalFor } from "../domain/ladder-gate.js";
+import { ENTRY_ORDER_ID_PATTERN } from "../trading/close-order-id.js";
 import { EXIT_AT_ENTRY, exitAtEntryAdmits } from "../trading/exit-at-entry-flag.js";
 import {
   normalizeSymbol,
@@ -13,7 +14,6 @@ import { requesterFor, resolveOwnedIds } from "./dashboard-identity.js";
 import type { DashboardServerConfig } from "./dashboard-server-config.js";
 import { opaqueMemberId } from "./feedback-issue.js";
 import { parseJsonRecord, readJsonPost, sendJson } from "./page-shell.js";
-import { playLocked } from "./progression-service.js";
 import { questIdOf, settleTakenQuest } from "./quest-taken.js";
 
 /**
@@ -45,6 +45,7 @@ interface TradeApiBody {
   readonly stopPrice?: number;
   readonly timeInForce?: TicketTimeInForce;
   readonly exit?: TicketExit;
+  readonly closesEntryOrderId?: string;
 }
 
 const TRADE_BODY_CAP_BYTES = 8_192;
@@ -115,6 +116,14 @@ function parseTradeBody(raw: string, exitAtEntry = false): TradeApiBody | undefi
   // default it will send, so a stray value can't silently become a different order.
   const timeInForce =
     body.timeInForce === "day" || body.timeInForce === "gtc" ? body.timeInForce : undefined;
+  // The buy a sell closes (#5967): a broker order id or nothing. A malformed one is dropped, not
+  // refused — the sale is still the sale the member reviewed; it just pairs oldest-first.
+  const closesEntryOrderId =
+    action === "sell" &&
+    typeof body.closesEntryOrderId === "string" &&
+    ENTRY_ORDER_ID_PATTERN.test(body.closesEntryOrderId)
+      ? body.closesEntryOrderId
+      : undefined;
   return {
     participantId,
     symbol,
@@ -125,6 +134,7 @@ function parseTradeBody(raw: string, exitAtEntry = false): TradeApiBody | undefi
     ...(stopPrice !== undefined ? { stopPrice } : {}),
     ...(timeInForce ? { timeInForce } : {}),
     ...(exit ? { exit } : {}),
+    ...(closesEntryOrderId ? { closesEntryOrderId } : {}),
   };
 }
 
@@ -153,8 +163,9 @@ async function readTradeBody(
 
 /**
  * The two ladder-level refusals a stock ticket can hit, resolved together since both need the
- * same progression view. The feedback gate (#1119) is buy-only and wins when both hold, so the
- * per-rung lock below is skipped then — never two refusal sentences for one order.
+ * same progression view — asked of the one ladder gate (`domain/ladder-gate.ts`) every order path
+ * shares. The feedback gate (#1119) is buy-only and wins when both hold, so the per-rung lock is
+ * skipped then — never two refusal sentences for one order.
  *
  *   - **Feedback gate**: training wheels on, no feedback filed yet — every BUY refused, a sell
  *     stays an exit and is never gated (restricting how someone leaves a position would be a
@@ -177,11 +188,7 @@ export async function resolveStockRefusal(
           session ? opaqueMemberId(session.email) : undefined,
         )
       : undefined;
-  if (action === "buy" && progression?.ladderGate) {
-    return ladderRefusal("101", true);
-  }
-  const code: "101" | "102" = action === "buy" ? "101" : "102";
-  return playLocked(code, progression) ? ladderRefusal(code, false) : undefined;
+  return ladderRefusalFor({ kind: "shares", action }, progression, config.now?.() ?? new Date());
 }
 
 /** The latest trade price the review costs a first buy at (#5173) — the same source the quote above

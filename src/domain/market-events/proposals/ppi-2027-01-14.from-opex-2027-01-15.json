@@ -1,0 +1,11 @@
+{
+  "id": "ppi-2027-01-14",
+  "kind": "macro-print",
+  "title": "PPI release (Dec 2026 data)",
+  "date": "2027-01-14",
+  "status": "estimate",
+  "source": "EST: bls.gov/schedule/news_release/ppi.htm fetched via WebFetch 2026-12-16 (curl returns 403 to the runner), row 'December 2026 | Jan. 14, 2027 | 08:30 AM'; corroborated by the cpi-2027-01-13 ledger's 2026-12-13 note naming PPI 2027-01-14. Estimate only: in-sweep discovery may not self-confirm.",
+  "impact": "medium",
+  "symbols": [],
+  "notes": "Wholesale-inflation print the morning before opex-2027-01-15 and the day after cpi-2027-01-13 (confirmed). The cpi-2027-01-13 ledger left it unfiled as outside the 30-day all-impacts window on 2026-12-13; it is inside on 2026-12-16 (D-29). PROPOSED by the opex-2027-01-15 pulse of 2026-12-16 (adjacency sweep), on the SAME DATE as that expiration; --on-date=2027-01-15 showed only opex-2027-01-15 and uk-gdp-monthly-2027-01-15 before this filing. Filed estimate: the lane may not self-confirm an in-sweep discovery; the primary named in the source is what the canonical owner's initial research should re-read to promote it."
+}

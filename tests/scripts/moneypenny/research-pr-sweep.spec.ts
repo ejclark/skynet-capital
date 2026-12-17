@@ -128,6 +128,10 @@ describe("isSuperseded — main must already carry the PR's assessment or a late
   it("WHEN it merges cleanly, it is the re-arm's to land, not this sweep's to close", () => {
     expect(isSuperseded({ conflicting: false, ...superseded })).toBe(false);
   });
+  // #8782: #7241 merged cleanly but was red, so nothing would ever land it.
+  it("WHEN it merges cleanly but is red, main's same-day pulse supersedes it", () => {
+    expect(isSuperseded({ conflicting: false, red: true, ...superseded })).toBe(true);
+  });
   it("WHEN either ledger has no date, nothing is decided", () => {
     expect(isSuperseded({ conflicting: true, prAssessed: null, mainAssessed: "2026-10-19" })).toBe(
       false,
@@ -142,8 +146,35 @@ describe("gatherResearchPrs — which research PRs have sat open past the floor"
   it("reads a conflicting PR whose pulse main already carries as superseded, naming the PR that landed it", () => {
     expect(RESEARCH_PR_HOURS).toBe(6);
     expect(gather()).toEqual([
-      expect.objectContaining({ number: 5798, eventId: EVENT, hours: 177, superseded, red: null }),
+      expect.objectContaining({
+        number: 5798,
+        eventId: EVENT,
+        hours: 177,
+        superseded: { ...superseded, stuck: "conflicting" },
+        red: null,
+      }),
     ]);
+  });
+
+  // #8782, the #7241 shape: clean, red, and main already carries the PR's 11-10 pulse.
+  it("reads a red PR that merges cleanly as superseded when main carries its pulse", () => {
+    const [pr] = gather([listed(), { mergeable: true, checks: [check("verify", "failure")] }]);
+    expect(pr).toMatchObject({ superseded: { ...superseded, stuck: "red" }, red: null });
+  });
+
+  it("still flags a red PR that merges cleanly and carries a newer pulse than main", () => {
+    const head = ledger("2026-09-04", "2026-10-27");
+    const [pr] = gather([
+      listed(),
+      { mergeable: true, head, checks: [check("verify", "failure")] },
+    ]);
+    expect(pr).toMatchObject({ superseded: null, red: { name: "verify" } });
+  });
+
+  it("still flags a conflicting red PR that carries a newer pulse than main", () => {
+    const head = ledger("2026-09-04", "2026-10-27");
+    const [pr] = gather([listed(), { head, checks: [check("verify", "failure")] }]);
+    expect(pr).toMatchObject({ superseded: null, red: { name: "verify" } });
   });
 
   it("leaves a conflicting PR with a newer pulse than main unsuperseded", () => {
@@ -165,7 +196,12 @@ describe("gatherResearchPrs — which research PRs have sat open past the floor"
     const flagged = { body: `old <!-- moneypenny:research-red sha=${SHA} -->` };
     const [pr] = gather([
       listed(),
-      { mergeable: true, checks: [check("verify", "failure")], comments: [flagged] },
+      {
+        mergeable: true,
+        head: ledger("2026-09-04", "2026-10-27"),
+        checks: [check("verify", "failure")],
+        comments: [flagged],
+      },
     ]);
     expect(pr).toMatchObject({
       red: { name: "verify", url: "https://github.com/x/actions/runs/1/job/verify" },
@@ -216,6 +252,12 @@ describe("researchSweepIntents — close what main carries, flag red once per he
     expect(i?.body).toContain("landed by #5787");
     expect(i?.body).toContain(`the research lane skipped \`${EVENT}\``);
     expect(i?.body).toContain("git fetch origin pull/5798/head");
+    expect(i?.body).toContain("it has conflicted with `main` for 177h");
+  });
+
+  it("says the checks were red when that is what held it", () => {
+    const [i] = researchSweepIntents([candidate({ superseded: { ...superseded, stuck: "red" } })]);
+    expect(i?.body).toContain("its checks have been red for 177h");
   });
 
   it("names the commit when GitHub links no PR to it", () => {

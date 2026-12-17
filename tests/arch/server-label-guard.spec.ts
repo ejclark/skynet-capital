@@ -29,6 +29,10 @@ const KNOWN_WRITERS: Readonly<Record<string, { why: string; refusesPlans: boolea
     why: "comments on the member's own filing and may cycle `ready`; refuses a plan issue first",
     refusesPlans: true,
   },
+  "week-plan.ts": {
+    why: "the owner's weekly lock-in (/app/week, #8677): P1/P3/ready on the plan's own cards after reading each one, never ready on a plan, and one footed record comment on unlabelled #9512",
+    refusesPlans: true,
+  },
   "unclean-restart-report.ts": {
     why: "files, labels and comments on its own restart incident issue, in text it writes itself",
     refusesPlans: false,

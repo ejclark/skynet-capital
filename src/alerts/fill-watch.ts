@@ -1,4 +1,5 @@
 import { finiteOrUndefined } from "../domain/finite.js";
+import { usdCents } from "../ui/usd-cents.js";
 import type { Alert } from "./alert.js";
 import type { DeliveryMessage } from "./alert-delivery.js";
 import { ORDER_WATCH_SOURCE } from "./order-watch.js";
@@ -76,10 +77,6 @@ export function fillWatchFingerprint(orderId: string): string {
   return `fill-watch:${orderId}`;
 }
 
-function usd(value: number): string {
-  return `$${value.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
-}
-
 /** "Filled: 3 NVDA at $120.00" · "Cancelled, not filled: 10 NVDA" · "Cancelled with 4 of 10
  *  filled: NVDA". The size and price are the ledger's; an absent number is left out, not guessed. */
 export function fillWatchSubject(outcome: WatchOutcome): string {
@@ -88,7 +85,7 @@ export function fillWatchSubject(outcome: WatchOutcome): string {
   if (ending.filled) {
     const size = filledQuantity ?? quantity;
     const sized = size !== undefined ? `${size} ${display}` : display;
-    return `${ending.word}: ${sized}${price !== undefined ? ` at ${usd(price)}` : ""}`;
+    return `${ending.word}: ${sized}${price !== undefined ? ` at ${usdCents(price)}` : ""}`;
   }
   if (filledQuantity !== undefined && filledQuantity > 0 && quantity !== undefined) {
     return `${ending.word} with ${filledQuantity} of ${quantity} filled: ${display}`;

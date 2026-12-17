@@ -102,6 +102,13 @@ describe("which tier a code PR gets", () => {
     });
   });
 
+  it("is deep on an observatory money module, and leaves its views to size (#8084)", () => {
+    expect(run([file("src/observatory/capital-flow-census.ts", 1)]).tier).toBe("deep");
+    expect(run([file("src/observatory/standings-view.ts", 41, { deletions: 20 })]).tier).toBe(
+      "standard",
+    );
+  });
+
   it("is deep on an envelope-protected path that sits under no deep root", () => {
     expect(run([file("envelope.json", 1)])).toMatchObject({
       tier: "deep",

@@ -63,6 +63,8 @@ export function serveResearchDoc(res: ServerResponse, path: string, root?: strin
     return;
   }
   res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  // The back link names the place by the top bar's word for it, "R&D" (docs/IA.md §8.3: one
+  // place, one word, #8236); its spec reads the tab's label so the two cannot drift apart.
   // The body is already bytes (#6957): splicing it into a template would rebuild the register's
   // ~5 MB page as a 10 MB two-byte string on every request.
   const head = `<!doctype html>
@@ -74,7 +76,7 @@ export function serveResearchDoc(res: ServerResponse, path: string, root?: strin
 <style>${STYLE}</style>
 </head>
 <body><div class="wrap">
-<a class="back" href="/app/research">← Research</a>
+<a class="back" href="/app/research">← R&amp;D</a>
 ${doc.glanceHtml ? `<div class="rs-glance">${doc.glanceHtml}</div>` : ""}
 `;
   res.end(Buffer.concat([Buffer.from(head), doc.html, Buffer.from("\n</div></body>\n</html>")]));

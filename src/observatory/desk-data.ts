@@ -1,3 +1,4 @@
+import { closesEntryOrderIdOf } from "../trading/close-order-id.js";
 import { LIFECYCLE_STATUS } from "../trading/option-lifecycle.js";
 import { contractMultiplier } from "../trading/option-symbols.js";
 import type { TicketContext } from "../trading/order-ticket.js";
@@ -15,6 +16,7 @@ import {
   type TradeActivityRecord,
 } from "./activity-store.js";
 import type { ActivityView, ParticipantSnapshot } from "./participant-snapshot.js";
+import { formatSignedPercent } from "./render-atoms.js";
 
 /**
  * The adapter between the observatory's account snapshot and the pure trading layer. It exists so
@@ -78,6 +80,9 @@ export function fillsFrom(
     .map((row) => {
       const scale = contractMultiplier(row.symbol);
       const tag = row.orderId ? playbookTags?.get(row.orderId) : undefined;
+      // A desk close stamped the buy it closes into its client order id (#5967); the matcher
+      // books the sale against that buy first. Any other id (a bot's, none) names nothing.
+      const closes = closesEntryOrderIdOf(row.clientOrderId);
       return {
         symbol: row.symbol,
         side: row.side as "buy" | "sell",
@@ -90,6 +95,7 @@ export function fillsFrom(
         ...(tag?.playbookMode ? { playbookMode: tag.playbookMode } : {}),
         ...(tag?.initiator ? { initiator: tag.initiator } : {}),
         ...(row.orderId ? { orderId: row.orderId } : {}),
+        ...(closes ? { closesEntryOrderId: closes } : {}),
       };
     });
 }
@@ -101,7 +107,7 @@ export function fillsFrom(
  * activity store loses nothing — it just stays bounded by the broker's window.
  */
 function mergedDeskActivity(
-  snapshot: ParticipantSnapshot,
+  snapshot: Pick<ParticipantSnapshot, "id" | "activity">,
   durable?: readonly TradeActivityRecord[],
 ): readonly ActivityView[] {
   if (!durable || durable.length === 0) return snapshot.activity ?? [];
@@ -112,7 +118,7 @@ function mergedDeskActivity(
  *  else whatever fill window the snapshot holds. `playbookTags` (#885) is optional and additive —
  *  see `fillsFrom`. */
 export function deskLedger(
-  snapshot: ParticipantSnapshot,
+  snapshot: Pick<ParticipantSnapshot, "id" | "activity">,
   durable?: readonly TradeActivityRecord[],
   playbookTags?: PlaybookTagsByOrder,
 ): RoundTripLedger {
@@ -221,11 +227,11 @@ export function formatRatio(value: number | null, suffix = ""): string {
   return value === null ? "—" : `${value.toFixed(2)}${suffix}`;
 }
 
-/** A percentage that renders "—" when unmeasurable rather than a confident 0%. */
+/** A percentage that renders "—" when unmeasurable rather than a confident 0%. Signed, it is
+ *  `formatSignedPercent`'s text (a real minus, a flat move unsigned, #8925). */
 export function formatPctOrDash(value: number | null, signed = false): string {
   if (value === null) return "—";
-  const sign = signed && value >= 0 ? "+" : "";
-  return `${sign}${value.toFixed(2)}%`;
+  return signed ? formatSignedPercent(value) : `${value.toFixed(2)}%`;
 }
 
 /** One label/value line on a review screen — shared by the share and option review views. */

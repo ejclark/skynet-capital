@@ -1185,16 +1185,31 @@ platter_board_item() {
     echo "ship platter: cannot fetch origin/main to check the item's base" >&2; exit 1; }
   git fetch --quiet origin "$item" || {
     echo "ship platter: cannot fetch origin/$item — push the item branch first" >&2; exit 1; }
-  git merge-base --is-ancestor "$(git merge-base FETCH_HEAD origin/main)" HEAD || {
+  # Held by sha from here on: the deepening fetch below rewrites FETCH_HEAD.
+  local before item_sha; before="$(git rev-parse HEAD)"; item_sha="$(git rev-parse FETCH_HEAD)"
+  # A cloud session clones shallow, and an item cut before the clone's cut-off shares no commit the
+  # clone can see with main: merge-base printed nothing, `--is-ancestor ""` died on "Not a valid
+  # object name", and the refusal below blamed a newer main (#8834: dependabot #8731, refused twice
+  # on 2026-12-03). Deepen first, as platter sync and rebuild do; an empty merge-base still refuses,
+  # under its own name.
+  if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+    git fetch --quiet --unshallow origin main "$item" ||
+      echo "ship platter: could not unshallow this clone — the base check below decides." >&2
+  fi
+  local item_base; item_base="$(git merge-base "$item_sha" origin/main || true)"
+  [ -n "$item_base" ] || {
+    echo "ship platter: $item shares no commit with origin/main that this clone can see — nothing boarded." >&2
+    echo "  In a shallow clone, deepen it (git fetch --unshallow origin), then re-board." >&2
+    exit 1; }
+  git merge-base --is-ancestor "$item_base" HEAD || {
     echo "ship platter: $item is based on a newer main than the platter — boarding it would fold" >&2
     echo "  those main commits into this one item. Catch the platter up first, then re-board:" >&2
     echo "  git merge origin/main --no-edit" >&2
     exit 1; }
 
-  local before item_sha; before="$(git rev-parse HEAD)"; item_sha="$(git rev-parse FETCH_HEAD)"
   # Default to the item's newest subject; --subject overrides, which is what a multi-commit item
   # branch wants (a squash has no subject of its own, and the newest one can under-describe it).
-  [ -n "$subject" ] || subject="$(git log -1 --format=%s FETCH_HEAD)"
+  [ -n "$subject" ] || subject="$(git log -1 --format=%s "$item_sha")"
   # A here-string, not `printf | npx commitlint`: the pipe's writer could lose a SIGPIPE race to a
   # commitlint that exits early, and pipefail then refused a valid subject with no lint output —
   # the board specs' parallel-verify flake (#7555; the trap is the one at checkbody).
@@ -1206,7 +1221,7 @@ platter_board_item() {
     echo "ship platter: the item's issue refs did not resolve (platter-refs says why, above) — the platter is unchanged." >&2
     exit 1; }
 
-  git merge --squash FETCH_HEAD || {
+  git merge --squash "$item_sha" || {
     git merge --abort >/dev/null 2>&1 || git reset --hard --quiet "$before"
     echo "ship platter: $item conflicts with the platter — the platter is unchanged." >&2
     echo "  Catch the item up on ITS OWN branch (git merge origin/main --no-edit), then re-board." >&2
@@ -1451,6 +1466,15 @@ platter_catch_up() {
     echo "ship platter: uncommitted changes — commit or drop them before boarding" >&2; exit 1; }
   git fetch --quiet origin main || {
     echo "ship platter: cannot fetch origin/main to catch the platter up" >&2; exit 1; }
+  # A cloud session clones shallow, and a platter held for days was last caught up to a main older
+  # than the clone's cut-off: the clone sees no shared commit, so the merge below refused "unrelated
+  # histories" and told the session to re-open a healthy platter (#9067, `platter adopt` onto an open
+  # platter). Deepen first, as platter_board_item does — it runs after this, too late for the merge.
+  if [ "$(git rev-parse --is-shallow-repository)" = true ]; then
+    local platter; platter="$(git rev-parse --abbrev-ref HEAD)"
+    git fetch --quiet --unshallow origin main "$platter" ||
+      echo "ship platter: could not unshallow this clone — the merge below decides." >&2
+  fi
   git merge-base --is-ancestor origin/main HEAD && return 1
   local before behind conflicts
   before="$(git rev-parse HEAD)"; behind="$(git rev-list --count HEAD..origin/main)"
@@ -1772,6 +1796,24 @@ platter_comment() {
   [ "$(http_of "$resp")" = 201 ] || echo "ship platter: the comment on #$num did not post (HTTP $(http_of "$resp")) — post it by hand." >&2
 }
 
+# Where a command that moves the checkout started, so its early exits can put it back: the branch
+# name, or the commit sha on a detached HEAD. Cloud sessions start detached at origin/main, and
+# `rev-parse --abbrev-ref HEAD` reads the literal `HEAD` there — "returning" to it stayed on the
+# temporary branch, which then could not be deleted (#9380).
+platter_start_ref() { git symbolic-ref -q --short HEAD || git rev-parse HEAD; }
+
+# Return to the start platter_start_ref recorded (detached when it is a sha), then delete the
+# temporary branch.
+platter_leave_work() {
+  local start="$1" work="$2"
+  if git show-ref --verify --quiet "refs/heads/$start"; then
+    git checkout -q "$start"
+  else
+    git checkout -q --detach "$start"
+  fi
+  git branch -q -D "$work"
+}
+
 cmd_platter_rebuild() {
   local src="${1:-}"; shift || true
   case "$src" in ''|*[!0-9]*)
@@ -1821,7 +1863,7 @@ cmd_platter_rebuild() {
   [ "$dry" = 1 ] || [ "$name" != "$old_ref" ] || {
     echo "ship platter rebuild: --name must differ from the old platter's branch ($old_ref) — it is never force-pushed" >&2; exit 1; }
 
-  local start; start="$(git rev-parse --abbrev-ref HEAD)"
+  local start; start="$(platter_start_ref)"
   local work="$name"; [ "$dry" = 0 ] || work="platter-dry-run/$src"
   git checkout -q -B "$work" origin/main
   local drops="/tmp/ship-platter-drops.$$.tsv" rc=0
@@ -1832,7 +1874,7 @@ cmd_platter_rebuild() {
   if [ "$dry" = 1 ] || [ "$rc" != 0 ] || [ "$kept" = 0 ]; then
     [ "$dry" = 1 ] && { cmd_platter_ledger; cat "$drops"; }
     [ "$kept" = 0 ] && [ "$dry" = 0 ] && echo "ship platter rebuild: nothing re-boarded — no PR can open on an empty diff; #$src is untouched." >&2
-    git checkout -q "$start"; git branch -q -D "$work"
+    platter_leave_work "$start" "$work"
     [ "$dry" = 1 ] && [ "$rc" = 0 ] && return 0
     exit "$([ "$rc" != 0 ] && echo "$rc" || echo 1)"
   fi
@@ -1881,6 +1923,21 @@ Closing this one so the new platter is the one tap; its items' revert shas live 
   fi
 }
 
+# The first word after a Conventional Commit's type prefix, lowercased. Dependabot titles its PRs
+# "chore: Bump …" and offers no setting to change it. commitlint.config.js exempts that exact title,
+# but its pattern is anchored at the end of the whole message, so the platter commit (that title plus
+# its Platter-* trailers) no longer matched, and the commit-msg hook refused it as sentence-case
+# (#8834). Any other subject passes through as given: hand-written PR titles are already linted.
+# `tr`, not ${word,,}: macOS ships bash 3.2.
+platter_subject_lowercase() {
+  local s="$1" re='^([a-z]+(\([^)]*\))?!?: +)([^ ]+)(.*)$'
+  if [[ $s =~ $re ]]; then
+    printf '%s%s%s\n' "${BASH_REMATCH[1]}" "$(tr '[:upper:]' '[:lower:]' <<<"${BASH_REMATCH[3]}")" "${BASH_REMATCH[4]}"
+  else
+    printf '%s\n' "$s"
+  fi
+}
+
 cmd_platter_adopt() {
   local pr="${1:-}"; shift || true
   case "$pr" in ''|*[!0-9]*)
@@ -1908,7 +1965,7 @@ print("\x1f".join(str(x) for x in [v["adopt"], v["branch"], p.get("number", ""),
   fi
   # The PR's title is the item's subject: CI lints it, and a branch's newest commit can under-describe
   # the PR (#7711's head commit was a docs census, not the work-mode fix it carries).
-  flags+=(--subject "$title")
+  flags+=(--subject "$(platter_subject_lowercase "$title")")
   if [ -z "$pnum" ]; then
     echo "ship platter adopt: no platter is open — #$pr opens one."
     cmd_platter_open "$branch" "${flags[@]}"

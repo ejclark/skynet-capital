@@ -5,7 +5,8 @@
  * and one-and-a-bit trades; nothing downstream can say "your win rate" until those fills are
  * matched into closed round trips. Every serious journal does this, and does it with **FIFO lot
  * matching** — first shares in are the first shares out — because that is the industry (and IRS)
- * default. Each lot keeps its own fill price.
+ * default. Each lot keeps its own fill price. A close that names the lot it closes
+ * (`TradeFill.closesEntryOrderId`, #5967) takes that lot first instead; FIFO covers the rest.
  *
  * That does NOT always match Alpaca's position (#6169): its `avg_entry_price` averages same-day buys
  * and runs a compressed FIFO overnight, so after a partial sell the open lots' basis can differ from
@@ -65,6 +66,16 @@ export interface TradeFill {
    * `unmatchedSellQuantity` with a caveat it didn't earn. Ordinary fills never set this.
    */
   readonly synthetic?: boolean;
+  /**
+   * The opening order id (`OpenLot.entryOrderId`) of the buy this sell closes (#5967), or of the
+   * write a buy-to-close closes: the member picked it. The matcher takes the fill from that lot
+   * first and from the oldest open lots for any remainder; with no such lot open it pairs
+   * oldest-first and marks the trips `closedChosenBuy: false`, so a row can say the choice missed.
+   * With nothing open at all there is no trip to mark: a stock sell then lands in
+   * `unmatchedSellQuantity` (`truncated`), which is the signal a row reads instead. Absent on a
+   * close that names nothing (a bot's order, the trade form, backfilled history): oldest-first.
+   */
+  readonly closesEntryOrderId?: string;
   /**
    * True on the synthetic close an ASSIGNMENT made (`OPASN`), as against an expiry (#7306). The
    * option leg's number is the same either way — the writer keeps the premium — but an assigned
@@ -139,6 +150,10 @@ export interface RoundTrip {
   readonly entryOrderId?: string;
   /** Carried from the opening fill's `TradeFill.entryIntentId` (#2287 PR 7) — see that field. */
   readonly entryIntentId?: number;
+  /** Present only when the closing fill named a buy (`TradeFill.closesEntryOrderId`, #5967): true
+   *  when this trip came out of that lot, false when it came out of the oldest open lot instead
+   *  (the named one was already gone, or held fewer shares than the sale). */
+  readonly closedChosenBuy?: boolean;
 }
 
 /** An unmatched lot still open at the end of the fill window. */
@@ -285,7 +300,20 @@ function closesPosition(fill: TradeFill, direction: LotDirection): boolean {
   return direction === "long" ? fill.side === "sell" : fill.side === "buy";
 }
 
-/** Consume open lots FIFO against a closing fill. Returns the quantity it could not close. */
+/**
+ * Where a closing fill draws from, in order: the lot it names first (#5967), then the oldest.
+ * The named lot is found by its opening order id among this symbol's open lots only. Order ids
+ * are unique per lot because the desk feed folds each order to one row (`mergedDeskActivity`).
+ */
+function nextLotIndex(lots: readonly Lot[], fill: TradeFill): number {
+  const chosen = fill.closesEntryOrderId;
+  if (!chosen) return 0;
+  const at = lots.findIndex((lot) => lot.entryOrderId === chosen);
+  return at >= 0 ? at : 0;
+}
+
+/** Consume open lots against a closing fill — the named lot first, then FIFO. Returns the quantity
+ *  it could not close. */
 function closeAgainst(
   lots: Lot[],
   fill: TradeFill,
@@ -296,12 +324,18 @@ function closeAgainst(
 ): number {
   let remaining = quantity;
   while (remaining > 0 && lots.length > 0) {
-    const lot = lots[0] as Lot;
+    const index = nextLotIndex(lots, fill);
+    const lot = lots[index] as Lot;
     const matched = Math.min(remaining, lot.quantity);
-    trips.push(tripFrom(lot, fill, price, matched, direction));
+    const trip = tripFrom(lot, fill, price, matched, direction);
+    trips.push(
+      fill.closesEntryOrderId
+        ? { ...trip, closedChosenBuy: lot.entryOrderId === fill.closesEntryOrderId }
+        : trip,
+    );
     lot.quantity -= matched;
     remaining -= matched;
-    if (lot.quantity <= 0) lots.shift();
+    if (lot.quantity <= 0) lots.splice(index, 1);
   }
   return remaining;
 }

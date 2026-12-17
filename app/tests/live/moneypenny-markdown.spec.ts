@@ -1,5 +1,5 @@
-import { formatTranscript } from "../../src/live/moneypenny";
 import { plainReply, readMarkdown } from "../../src/live/moneypenny-markdown";
+import { formatTranscript } from "../../src/live/moneypenny-types";
 
 // #7166 — her replies carried `**CRWV earnings**`, asterisks and all. The rail reads a small
 // subset as structure; nothing she writes shows a mark as a literal.

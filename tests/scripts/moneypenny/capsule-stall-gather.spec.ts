@@ -235,3 +235,46 @@ describe("gatherCapsules — #5955's shape, read live (#6076)", () => {
     ]);
   });
 });
+
+// #6942, run 47868284143: the run pages and job lists were the gather's only reads with one
+// attempt (ghRestAll retries each page, #5918), so a single GitHub 5xx turned `route` red.
+describe("gatherCapsules — a single read retries GitHub's 5xx (#6942)", () => {
+  it("reads the job list again after a 502 instead of failing the audit", () => {
+    const runsPath = (event: string) =>
+      `actions/workflows/77/runs?branch=main&event=${event}&status=completed&per_page=20`;
+    const io = fakeRest({
+      "issues?state=open&labels=ci-failure": [
+        {
+          number: 9,
+          title: "[ci] Moneypenny Events — route",
+          body: BODY,
+          created_at: hoursAgo(2),
+          labels: [{ name: "ci-failure" }],
+        },
+      ],
+      "issues/9/comments": [],
+      "actions/workflows?per_page=100": { workflows: [{ name: "Moneypenny Events", id: 77 }] },
+      [runsPath("push")]: {
+        workflow_runs: [{ id: 21, conclusion: "success", created_at: hoursAgo(1), html_url: "u" }],
+      },
+      [runsPath("workflow_dispatch")]: { workflow_runs: [] },
+      "actions/runs/21/jobs?per_page=100": {
+        total_count: 1,
+        jobs: [{ name: "route", conclusion: "success" }],
+      },
+    });
+    let failed = false;
+    const rest = (path: string) => {
+      if (path === "actions/runs/21/jobs?per_page=100" && !failed) {
+        failed = true;
+        throw Object.assign(new Error("curl: (22) The requested URL returned error: 502"), {
+          stderr: "curl: (22) The requested URL returned error: 502\n",
+        });
+      }
+      return io.rest(path);
+    };
+    const capsules = gatherCapsules(NOW, { ...io, rest, sleep: () => undefined });
+    expect(failed).toBe(true);
+    expect(capsules[0]?.recentRuns?.map((r) => r.id)).toEqual([21]);
+  });
+});

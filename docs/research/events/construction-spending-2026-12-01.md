@@ -474,6 +474,69 @@ every row; a dated adjacent event found gets proposed as a new
 Close-out fills `## Outcome` below from re-run instrument data (cache busted first), never from
 memory — after which this doc goes quiet.
 
+## Outcome
+
+**Close-out (2026-12-02, D+1).** Macro-print mode runs no `earnings-cycle` / `intraday-edges` instrument
+(`symbols: []` by design); the cache was busted first (`rm -rf node_modules/.cache/earnings-cycle
+node_modules/.cache/intraday-edges`) and nothing here reads it. The *print* is scored from Census's own
+release **CB26-192** (`census.gov/construction/c30/current/index.html`), the *nowcast* from the Atlanta Fed
+workbook (`GDPTrackingModelDataAndForecasts.xlsx`, sheet `ContribHistory`; `ContribArchives` ends 2026-10-28
+and does not yet hold this vintage; `GDPNowcastDataReleaseDates.xlsx` for the vintage's composition), the
+*tape* from Yahoo daily bars — all fetched direct 2026-12-02. The header date was already **confirmed** on
+two Census primaries and is unchanged. No October consensus was found at any pulse, so "vs expectations" is
+not claimed.
+
+| Measure | Oct 2026 | Line | Result |
+|---|---|---|---|
+| **Total construction m/m** | **$2,215.7B, +1.7% (±0.8%)**, no asterisk; −1.1% (±1.3%)\* y/y | asterisk expected (27 of 29 at registration) | **FT-4 kill** |
+| **GDPNow Q4 structures contribution** | **0.1963 → 0.2459 = +0.0496pp** (11-27 → 12-01 vintage) | pass at ≥ 0.02pp | **FT-1 pass** |
+| **SPY 2026-12-01 range** | **0.920%** of close (high 740.24, low 733.44, close 739.05) | pass below 1.734% | **FT-2 pass** |
+| September, restated | $2,186.1B first print → **$2,179.7B** (−0.29%) | first print's m/m was −1.9% | revision smaller than the move |
+| Residential / nonresidential / public | +3.1% (±1.3) / +1.0% (±0.5) / +0.4% (±1.5)\* | not registered | the rise was private |
+| GDPNow total, same vintage | 1.8853% → **3.1036%** (+1.2183pp) | not registered | see below |
+| VIX | 21.96 → **19.26** (12-01 close) | not registered | closed lower on the day |
+
+**What happened vs the stance.** The stance held on the nowcast and on the tape, and failed on the claim
+that carried it.
+
+- **The print was not noise.** +1.7% against a ±0.8% margin is the fourth edition in this ledger's sample
+  to clear its own error bar (April and May 2023, September 2026, now October), so 4 of 31 (12.9%), up from
+  2 of 29 (6.9%) at registration. The residential line cleared its margin too (+3.1% ±1.3), and the
+  nonresidential one (+1.0% ±0.5). Leg 5's "indistinguishable from zero" framing was a base rate, and the
+  last two editions went against it; it is not refuted at 27 of 31, but it is no longer a safe default for
+  a first print.
+- **The structures footprint was real again.** +0.0496pp is 2.5× the bar and in line with the isolated
+  class's 0.0438pp, on a day that also carried ISM Manufacturing. Residential moved +0.2544pp in the same
+  vintage, which fits a +3.1% private-residential print.
+- **The headline did move, and that is not scored as a kill.** GDPNow rose **+1.2183pp**, 3.3× the CS+ISM
+  class median of 0.3653pp. Kill switch 1 names a vintage naming construction spending **alone**; this one
+  names it with ISM Manufacturing, so it did not fire. The structures and residential lines together are
+  **0.30pp** of the move (25%); equipment (+0.3414pp), consumption (+0.7719pp), exports (+0.3930pp) and
+  imports (−0.5923pp) are the rest, none of which this print feeds. The interval from the 11-27 vintage also
+  spans a weekend and the 11-30 session, and the vintage names ISM Manufacturing too, so the move is not
+  attributable to this release. It sits against Leg 3's p=0.77 headline null, as one co-release day.
+- **The tape was an ordinary session.** SPY ranged 0.920% on a day carrying ISM Manufacturing, JOLTS, the
+  Georgia runoff and this print, and closed +0.84%. ITB 1.746% and XHB 1.371%, both under their class
+  medians. Leg 4's unattributable verdict stands; one pass is one observation.
+- **Kill switch 2 fired.** "The 2026-12-01 headline m/m clears its own stated margin" is exactly this
+  print. Its prescription is that Leg 5's arithmetic is re-derived on a longer archive rather than patched;
+  that re-derivation is owed and is not done here (it needs the Wayback archive re-harvested, which this
+  close-out did not run). Kill switch 1 did not fire (above). The release landed on the first trading day (4),
+  the reference month was not deleted (5), and `trade-playbooks.md` still has zero construction, Census or
+  GDPNow hits (6). Switch 3 scores on 2027-01-04.
+- **`-3` stays open, and is now harder to pass.** It scores on 2027-01-04's restatement of October, which
+  is past the close-out window, so the scanner re-dispatches it on 2027-01-08. Its bar is the m/m the
+  release reports, now **1.7%**, and only 3 of 21 pairs (Mar-23 +2.74%, Apr-24 +2.05%, May-26 −1.89%)
+  revised by that much. This edition also added a pair against the claim (September: revision −0.29% vs a
+  −1.9% first-print move), so the sample is 15 of 21 (71.4%) with the revision larger than the move.
+  Nothing about `-3` is edited.
+
+Forward tests: `FT-construction-spending-2026-12-01-1` **pass**, `-2` **pass**, `-4` **kill**, `-3` open
+until 2027-01-08, all in [`forward-tests/construction-spending-2026-12-01.md`](../forward-tests/construction-spending-2026-12-01.md).
+The kill moves to the [sweep doc's kill list](../multi-symbol-sweep.md). The November-data successor
+(2027-01-04, 10:00, per Census's C30 schedule) is D+33, low impact, past `allImpactsWithinDays` 30, so it is
+named here and not proposed.
+
 **Last assessed:** 2026-11-01
 <!-- probe-ref: {"symbols":{},"vix":19.42,"daysBand":"low:15+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","chicago-pmi-2026-11-30","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eroc-lockup-expiry-2026-12-06","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","pbls-lockup-expiry-2026-12-06","pjm-reliability-backstop-results-2026-12-02","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-coupon-announcement-2026-12-03"],"adjacentStrongIds":["jobs-2026-12-04"],"screenStreak":0} -->
 
@@ -485,3 +548,6 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-01
 <!-- probe-ref: {"symbols":{},"vix":21.96,"daysBand":"low:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04"],"screenStreak":0} -->
+
+**Last assessed:** 2026-12-02
+<!-- probe-ref: {"symbols":{},"vix":19.26,"daysBand":"low:0+","adjacentIds":[],"adjacentStrongIds":[],"screenStreak":0} -->

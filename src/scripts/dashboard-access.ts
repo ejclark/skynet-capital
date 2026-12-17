@@ -30,6 +30,7 @@ import {
   resolveOwnedParticipantIds,
 } from "../server/owner-link-store.js";
 import { createPlayMilestoneLedger } from "../server/play-milestone-ledger.js";
+import { createPositionReactionsStore } from "../server/position-reactions-store.js";
 import { createSavedPositionsStore } from "../server/saved-positions-store.js";
 import { createSettingsChangeLog } from "../server/settings-change-log.js";
 import { createSubscriptionStore } from "../server/subscription-store.js";
@@ -53,6 +54,7 @@ export interface AccessSetup {
   memberCampaigns: ReturnType<typeof createMemberCampaignStore>;
   memberChains: ReturnType<typeof createMemberChainStore>;
   memberFollows: ReturnType<typeof createMemberFollowStore>;
+  positionReactions: ReturnType<typeof createPositionReactionsStore>;
   discoveryQueue: ReturnType<typeof createDiscoveryQueueStore>;
   campaignQuestions: ReturnType<typeof createCampaignQuestionsStore>;
   memberConvictions: ReturnType<typeof createMemberConvictionStore>;
@@ -131,6 +133,8 @@ export function setupAccess(
   const memberChains = createMemberChainStore(env, (m) => console.error(m));
   // The bots a member follows on the Bots screen (#8254) — a pin, a sibling of the same file.
   const memberFollows = createMemberFollowStore(env, (m) => console.error(m));
+  // Members' reactions on each other's positions (#7820) — counts only, a sibling of the same file.
+  const positionReactions = createPositionReactionsStore(env, (m) => console.error(m));
   // Questions waiting for the research lane (#6952 slice 2b), another sibling file; appending starts nothing.
   const discoveryQueue = createDiscoveryQueueStore(env, (m) => console.error(m));
   const campaignQuestions = createCampaignQuestionsStore(env, (m) => console.error(m));
@@ -187,6 +191,7 @@ export function setupAccess(
     memberCampaigns,
     memberChains,
     memberFollows,
+    positionReactions,
     discoveryQueue,
     campaignQuestions,
     memberConvictions,

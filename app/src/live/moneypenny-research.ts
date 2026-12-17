@@ -1,6 +1,7 @@
 import type { ResearchAskDraft } from "../../../src/companion/companion-research-ask";
 import type { AskReply } from "./landing-ask";
 import type { Chip } from "./moneypenny-script";
+import type { CardOutcome } from "./moneypenny-types";
 import { postJson } from "./post";
 
 /**
@@ -47,12 +48,13 @@ export function researchAnswerFor(note: string): ResearchAnswer | undefined {
   return ANSWERS.find((a) => plain(a.chip.msg) === said)?.answer;
 }
 
-/** The card as the thread shows it: what it is about, the member's question, and the two exits. */
+/** The card as the thread shows it: what it is about, the member's question, and its consent. */
 export function researchAskCardText(draft: ResearchAskDraft): string {
   return [
     `Research question · ${draft.label}`,
     draft.question ? `“${draft.question}”` : "no question text",
-    `— tap “Ask the research desk” to put it on the house's research list, or “Not now”. nothing is asked until you tap.`,
+    // its exits are the card's own buttons (#7614); the text keeps only the consent (#7541)
+    "— nothing is asked until you tap.",
   ].join("\n\n");
 }
 
@@ -85,6 +87,8 @@ function askedLine(reply: Extract<AskReply, { ok: true }>): string {
 
 export interface ResearchLaneDeps {
   readonly say: (lines: readonly string[]) => Promise<void>;
+  /** What the tap did, for the card's foot (#9059); never called when the card parks again. */
+  readonly settled?: (outcome: CardOutcome) => void;
 }
 
 /** The lane: the only thing in the rail that puts a question on the research list, and only on an
@@ -94,6 +98,7 @@ export function createResearchAskLane(deps: ResearchLaneDeps) {
   return {
     act: async (answer: ResearchAnswer, draft: ResearchAskDraft): Promise<boolean> => {
       if (answer === "not-now") {
+        deps.settled?.({ state: "dropped", words: "Set aside — nothing was asked" });
         await deps.say(["Moneypenny · set aside — nothing was asked."]);
         return true;
       }
@@ -114,6 +119,12 @@ export function createResearchAskLane(deps: ResearchLaneDeps) {
         await deps.say([`Moneypenny · ${unlinked(reply.error)} nothing was asked.`]);
         return false;
       }
+      // A covered ask put nothing new on the list, so its card never claims it was asked.
+      deps.settled?.(
+        reply.status === "covered"
+          ? { state: "done", words: "Already covered — nothing new was asked" }
+          : { state: "done", words: "Asked the research desk" },
+      );
       await deps.say([`Moneypenny · ${askedLine(reply)}`]);
       return true;
     },

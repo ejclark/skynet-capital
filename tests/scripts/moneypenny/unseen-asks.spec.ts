@@ -4,6 +4,7 @@ import {
   protectedTest,
   unseenAsks,
   unseenLine,
+  withAdoptable,
 } from "../../../scripts/moneypenny/unseen-asks.mjs";
 
 // #6953 slice 4: the "unseen" line SHALL name every item matching the four cases — a needs-eric
@@ -86,6 +87,54 @@ describe("unseenLine", () => {
   });
 });
 
+// #8894: #8731, a protected dependabot bump, was adoptable from 2026-12-01; three digests printed
+// it as a plain unseen row and the Routine that should board it skipped it twice. When the platter
+// sweep says `adopt: true`, the row SHALL say so, how many days, and the command that boards it.
+describe("withAdoptable — an adoptable protected PR names its age and its repair", () => {
+  const NOW = Date.parse("2026-12-06T12:00:00Z");
+  const base = unseenAsks({
+    prs: [
+      { number: 8731, title: "bump", labels: [], files: [".github/workflows/pipeline.yml"] },
+      { number: 8740, title: "red bump", labels: [], files: [".github/workflows/x.yml"] },
+    ],
+    platters: [{ branch: "platter/old", prs: 0 }],
+    isProtected,
+  });
+  const rows = withAdoptable(
+    base,
+    new Map([
+      [8731, { adopt: true, since: "2026-12-01T15:04:00Z" }],
+      [8740, { adopt: false }],
+    ]),
+    NOW,
+  );
+
+  it("gives the days since it went green and the exact adopt command", () => {
+    const row = rows.find((r) => r.number === 8731);
+    expect(row?.adoptable).toEqual({
+      since: "2026-12-01T15:04:00Z",
+      days: 4,
+      command: "scripts/ship.sh platter adopt 8731",
+    });
+    expect(row?.why).toMatch(
+      /adoptable onto the platter for 4d \(green since 2026-12-01\), a session's repair: `scripts\/ship\.sh platter adopt 8731`$/,
+    );
+    expect(unseenLine(rows)).toContain("`scripts/ship.sh platter adopt 8731`");
+  });
+
+  it("leaves a refused PR and every other case exactly as they were", () => {
+    expect(rows.filter((r) => r.number !== 8731)).toEqual(base.filter((r) => r.number !== 8731));
+  });
+
+  it("still names the command when no check run is dated", () => {
+    const first = base.find((r) => r.number === 8731);
+    if (!first) throw new Error("fixture: #8731 is not unseen");
+    const [row] = withAdoptable([first], new Map([[8731, { adopt: true, since: null }]]), NOW);
+    expect(row?.adoptable?.days).toBeNull();
+    expect(row?.why).toMatch(/adoptable onto the platter, a session's repair: `scripts/);
+  });
+});
+
 describe("gatherUnseen — the reads", () => {
   const comments: Record<string, unknown[]> = {
     "issues/6771/comments": [
@@ -116,6 +165,7 @@ describe("gatherUnseen — the reads", () => {
       { number: 6953, title: "has it", body: callout("resume") },
     ],
   });
+  const judged: [number, string[] | undefined][] = [];
   const rows = gatherUnseen({
     rest,
     read,
@@ -125,6 +175,29 @@ describe("gatherUnseen — the reads", () => {
       { number: 7, title: "armed", auto_merge: {}, labels: [], head: { ref: "feat/y" } },
     ],
     isProtected,
+    judge: (n, files) => {
+      judged.push([n, files]);
+      return { adopt: false };
+    },
+  });
+
+  it("asks the platter sweep about each protected-pr row only, handing it the files already read", () => {
+    expect(judged).toEqual([[6768, [".github/workflows/x.yml"]]]);
+    expect(calls.filter((c) => c.startsWith("pulls/6768/files"))).toHaveLength(1);
+  });
+
+  it("says a failed platter read on the row as unknown, never as not adoptable", () => {
+    const failed = gatherUnseen({
+      rest,
+      read,
+      issues: [],
+      prs: [{ number: 6768, title: "bump", labels: [], head: { ref: "dependabot/x" } }],
+      isProtected,
+      judge: () => {
+        throw new Error("HTTP 502\nbody");
+      },
+    });
+    expect(failed.find((r) => r.number === 6768)?.why).toMatch(/adoptable unknown: HTTP 502\)$/);
   });
 
   it("counts only a trusted comment's real callout, and reads files only for unarmed, unheld PRs", () => {

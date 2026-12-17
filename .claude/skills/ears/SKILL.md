@@ -5,6 +5,7 @@ description: >-
   (Easy Approach to Requirements Syntax) and scaffold the matching BDD specs. Use when writing
   acceptance criteria for a plan/issue/PR, when a requirement reads vague ("should support…"),
   or before writing a spec — EARS is the upstream half of our BDD loop (docs/ENGINEERING.md).
+  Also when a plan or doc draws its lifecycle as a stateDiagram-v2: the lines are generated from it.
 ---
 
 # /ears — write requirements the way we test them
@@ -42,6 +43,35 @@ shape a BDD spec needs. Reach for the simplest pattern that fits.
    docs/ENGINEERING.md (observable behavior only; `tests/support/builders.ts` for data).
 4. **Hand off.** The EARS lines are the acceptance criteria (drop them in the plan/issue/PR); the
    scaffolded specs are the failing tests TDD then makes pass. The spec-gap coach ensures they land.
+
+## From a state diagram (mechanical)
+
+When the plan, issue or doc already draws its lifecycle as a `stateDiagram-v2`, don't hand-write
+the lines — the diagram is the source, and a hand copy drifts from it. Generate them:
+
+```sh
+gh api repos/{owner}/{repo}/issues/<n> --jq .body | npm run ears:lifecycle -s -- --stdin --system "the <component>"
+npm run ears:lifecycle -s -- <file.md> --spec     # the describe/it.todo scaffold instead (step 3)
+```
+
+- **Feed it a system's lifecycle.** Drawn in a comment rather than the body? Pipe
+  `gh api 'repos/{owner}/{repo}/issues/<n>/comments?per_page=100' --jq '.[].body'`. REST, not
+  `gh issue view` — cloud sessions refuse GraphQL. No diagram in the input exits 1 and says so.
+  A plan's *state block* tracks slices (`Done --> S3: next pickup`), not a system: its lines are
+  not acceptance criteria.
+- **One line per guarded transition** — an arrow with a label. The label is the clause: `event`
+  → WHEN, `event [guard]` → WHEN + IF/THEN, a `<<choice>>`'s arrows → IF/THEN (a choice carries
+  conditions, not events). The from-state is the WHILE (a choice's WHILE is the state feeding it;
+  a top-level `[*] -->` has none). `[*] -->` reads "shall enter"; `--> [*]` "shall finish", or
+  "shall complete `<composite>`" inside one. Exact mapping: the script's header.
+- **Unlabeled arrows get no line** and are listed under *unguarded*. Each one is a move with no
+  trigger written — label it in the diagram (then re-run), or say why it needs none.
+- **Name the system** with `--system`; otherwise the lines carry a visible `<system>` blank
+  (rule 2 — never "the app"). A frontmatter `title:` is a caption, never read as the name.
+- Then carry on at step 2 for what the diagram cannot say: the IF/THEN error paths no arrow draws.
+
+Mapping and its reasons: `scripts/ears-lifecycle.mjs` (plan #3748 slice 9); spec:
+`tests/arch/ears-lifecycle.spec.ts`.
 
 ## Example
 

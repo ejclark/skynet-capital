@@ -233,11 +233,13 @@ describe("buildReadout — a round with more than ten structural problems (#5845
     finding("L1", "low", "Lead low, second critical"),
     finding("L2", "critical", "The same, worse"),
   ];
-  // The shown lead cites five frames, as an expert's finding can cite forty: only four are shown.
+  // The shown lead cites six frames, as an expert's finding can cite forty: only four are shown.
+  // Its second was never written, so the fifth takes its place (#8227).
   const lead = pair[0];
   if (lead) {
-    lead.evidence = Array.from({ length: 5 }, (_, i) => `extra/l1-${i}.jpg`);
-    for (const rel of lead.evidence) copyFileSync(frame, join(round, rel));
+    lead.evidence = Array.from({ length: 6 }, (_, i) => `extra/l1-${i}.jpg`);
+    for (const rel of lead.evidence)
+      if (rel !== "extra/l1-1.jpg") copyFileSync(frame, join(round, rel));
   }
   appendFileSync(
     join(round, "findings.jsonl"),
@@ -269,13 +271,13 @@ describe("buildReadout — a round with more than ten structural problems (#5845
     expect(markdown.slice(markdown.indexOf("<details>"))).not.toContain("Lead low");
   });
 
-  it("copies at most FRAMES_SHOWN frames of a shown problem, its first ones", () => {
+  it("copies at most FRAMES_SHOWN frames of a shown problem, its first ones that exist", () => {
     const l1 = copied.filter((name) => name.includes("extra-l1-"));
     expect(l1.sort()).toEqual([
       "extra-l1-0.jpg",
-      "extra-l1-1.jpg",
       "extra-l1-2.jpg",
       "extra-l1-3.jpg",
+      "extra-l1-4.jpg",
     ]);
   });
 
@@ -283,9 +285,9 @@ describe("buildReadout — a round with more than ten structural problems (#5845
     const evidence = copied.filter((f) => f.startsWith("extra-")).sort();
     const shown = [
       "l1-0",
-      "l1-1",
       "l1-2",
       "l1-3",
+      "l1-4",
       ...Array.from({ length: 9 }, (_, i) => `s${i + 1}`),
     ];
     expect(evidence).toEqual(shown.map((id) => `extra-${id}.jpg`).sort());

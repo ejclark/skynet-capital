@@ -61,8 +61,10 @@ Four things the front matter cannot carry, because `grind.js` cannot enforce the
   `/governor` step 2 does.
 
 **Landing the wave is the caller's job, not a rep's.** Each rep pushes its own branch and opens
-nothing. After the run, merge every green branch into one `refactor/governed-cycle-<n>` branch
-(commits stay distinct for bisectability), verify the union once, and open one PR per
+nothing. After the run, merge every green branch into one `refactor/governed-cycle-<n>` branch,
+started from the claim the caller pushed before dispatch (`docs/process/LOOPS-ROUTINE.md` step 7,
+*Claim the cycle before dispatch*, #9355) so every push is a fast-forward (commits stay distinct
+for bisectability), verify the union once, and open one PR per
 `docs/COACHES.md` → *How the loop runs*. Never `scripts/ship.sh platter` — that is a different
 mechanism, reserved for the irreversible class.
 

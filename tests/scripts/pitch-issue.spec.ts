@@ -2,7 +2,7 @@ import { execFileSync } from "node:child_process";
 import { describe, expect, it } from "@rstest/core";
 // @ts-expect-error plain .mjs script, no declarations
 import { ruleFour } from "../../scripts/alignment-graduation.mjs";
-import { parseAsk } from "../../scripts/moneypenny/ask-card.mjs";
+import { parseAsk } from "../../scripts/moneypenny/ask-parse.mjs";
 import { LABEL_NAMES, MANAGED_LABELS } from "../../scripts/moneypenny/labels.mjs";
 import { PITCH_FIELDS, pitchField, pitchProblems } from "../../scripts/pitch-issue.mjs";
 

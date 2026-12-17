@@ -297,7 +297,7 @@ C4Dynamic
   RelIndex(4, mp_events, github, "Claim refs/tags/claim/feedback-N and pick the model tier", "index.mjs --claim-feedback")
   RelIndex(5, mp_events, cca, "build-feedback session", "CLAUDE_CODE_OAUTH_TOKEN plus App github_token")
   RelIndex(6, cca, github, "Push the feedback/N branch, open the PR, post the receipt", "App token so pull_request.opened fires")
-  RelIndex(7, mp_events, github, "guard-feedback-outcome: needs-eric when nothing visible happened", "feedback-guard.mjs")
+  RelIndex(7, mp_events, github, "guard-feedback-outcome: one retry on a first silent stall, needs-eric on a repeat", "feedback-guard.mjs")
   RelIndex(8, github, pipeline, "pull_request opened", "Actions event")
   RelIndex(9, pipeline, envelope, "envelope.spec in --lane mode on the feedback branch, then --check before arming", "verify and arm-auto-merge jobs")
   RelIndex(10, pipeline, github, "gh pr merge --auto --squash with the App token", "arm-auto-merge job")

@@ -12,8 +12,10 @@ import { armSweepClock, OPTION_LIFECYCLE_SWEEP_MS } from "../runtime/sweep-clock
  * every 30 minutes after, on the bots' own sweep clock. Wiring only; the read-and-journal step is
  * `sweepParticipantOptionLifecycle`, which also explains how a pass resumes.
  *
- * THE CALL BUDGET: one read-only broker call per account per pass, so 2 an hour per account (3 in
- * the hour the server boots), each on that account's own credential.
+ * THE CALL BUDGET: one read-only broker call per account per pass, so 2 an hour per account, each on
+ * that account's own credential. The exception is each account's first good pass after a boot, which
+ * pages its whole lifecycle history once (one call per 100 reports, at most 40) so a row an older
+ * parser refused is read again by the deployed one (#9297).
  */
 
 type Log = { log(line: string): void; warn(line: string): void };
@@ -50,10 +52,14 @@ function errorKind(error: unknown): string {
  * One pass per call, over every account that has a credential. A failing account is logged once,
  * when it starts failing, and again when it recovers, so a revoked key is one line rather than 48 a
  * day. It never stops the accounts after it; its next read is simply the next pass.
+ *
+ * An account's first good pass in this process re-reads its history from the start (`fromStart`);
+ * until one succeeds, every pass tries the full read again, then each resumes from the cursor.
  */
 export function lifecycleSweepPass(deps: LifecycleSweepDeps): () => Promise<void> {
   const logger = deps.logger ?? console;
   const failing = new Set<string>();
+  const reread = new Set<string>();
   const failed = (id: string, why: string) => {
     if (!failing.has(id)) {
       logger.warn(`[activity] ${id}: option expiry/assignment ${why} — next pass retries`);
@@ -71,11 +77,13 @@ export function lifecycleSweepPass(deps: LifecycleSweepDeps): () => Promise<void
           participantId: id,
           store: deps.store,
           readLifecycleAfter: (afterId) => client.readOptionLifecycleActivitiesAfter(afterId),
+          fromStart: !reread.has(id),
         });
         if (!result.ok) {
           failed(id, "read failed");
           continue;
         }
+        reread.add(id);
         if (failing.delete(id)) {
           logger.log(`[activity] ${id}: option expiry/assignment reads recovered`);
         }
@@ -108,7 +116,7 @@ export async function wireOptionLifecycleSweep(
   }
   await afterBoot.catch(() => undefined);
   logger.log(
-    `[activity] option expiry/assignment sweep armed — one page per account every ${Math.round(everyMs / 60_000)} min`,
+    `[activity] option expiry/assignment sweep armed — history re-read once, then one page per account every ${Math.round(everyMs / 60_000)} min`,
   );
   return armSweepClock(lifecycleSweepPass(deps), everyMs);
 }

@@ -17,7 +17,10 @@ export const OFFLINE_SOURCE = "Offline fixture bars, not market data";
  * adds one small REST read per name per day, and opens no socket.
  *
  * Offline (dev, e2e) there is no feed; the bars come from `fixtures/offline/practice-bars.json`,
- * labelled as invented wherever they show, on the edition's pinned clock.
+ * labelled as invented wherever they show. Its clock is the edition's pinned one when the boot sets
+ * it, else the fixture's own `asOf`, the day its bars were cut for (#9004): the journey boots
+ * (`offlineBootEnv`) pin no clock, and against the wall clock the puzzle lost a name each time a
+ * cast name's newer report was confirmed and passed, because the fixture has no bar for it.
  */
 export function wirePracticeData(input: {
   readonly dataSource: Pick<DataSource, "mode" | "optionsClientFactory">;
@@ -29,10 +32,11 @@ export function wirePracticeData(input: {
     const fixture = readFixture(
       input.fixturePath ?? join(process.cwd(), "fixtures/offline/practice-bars.json"),
     );
+    const now = input.offlineNow ?? fixture.asOf;
     return {
       source: OFFLINE_SOURCE,
-      bars: (symbol) => Promise.resolve(fixture[symbol]),
-      ...(input.offlineNow ? { now: input.offlineNow } : {}),
+      bars: (symbol) => Promise.resolve(fixture.bars[symbol]),
+      ...(now ? { now } : {}),
     };
   }
   const house = input.envRoster.find((p) => p.kind === "bot");
@@ -44,11 +48,24 @@ export function wirePracticeData(input: {
   };
 }
 
-function readFixture(path: string): Record<string, readonly Bar[]> {
+interface Fixture {
+  readonly bars: Record<string, readonly Bar[]>;
+  /** The fixture's own day, when it names a parseable one. */
+  readonly asOf?: () => Date;
+}
+
+function readFixture(path: string): Fixture {
   try {
-    const parsed = JSON.parse(readFileSync(path, "utf8")) as { bars?: Record<string, Bar[]> };
-    return parsed.bars ?? {};
+    const parsed = JSON.parse(readFileSync(path, "utf8")) as {
+      bars?: Record<string, Bar[]>;
+      asOf?: string;
+    };
+    const ms = Date.parse(parsed.asOf ?? "");
+    return {
+      bars: parsed.bars ?? {},
+      ...(Number.isNaN(ms) ? {} : { asOf: () => new Date(ms) }),
+    };
   } catch {
-    return {};
+    return { bars: {} };
   }
 }

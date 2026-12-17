@@ -219,9 +219,6 @@ function digest(hits, state, win, explain) {
 
 function renderDigest(d) {
   return [
-    "## Needs you",
-    ...(d.needsYou.length ? d.needsYou.map((l, n) => `${n + 1}. ${l}`) : ["(no thrash burst)"]),
-    "",
     "## Noise absorbed",
     ...d.noise.map((l) => (l.startsWith("  ") ? l : `- ${l}`)),
     ...(d.baseline

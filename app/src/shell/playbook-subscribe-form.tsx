@@ -11,7 +11,7 @@ import {
   subscribeRequest,
 } from "../live/playbook-store";
 import { defaultCheckOn, initialCapital } from "../live/subscribe-defaults";
-import { FilterChip, InlineResult } from "../ui";
+import { FilterChip, InlineResult, wholeDollars } from "../ui";
 import { ConvictionFields, convictionOf } from "./playbook-conviction";
 
 /**
@@ -56,8 +56,6 @@ function floorShare(typed: string): number | null | undefined {
   return Number.isFinite(pct) ? pct / 100 : undefined;
 }
 
-const dollars = (n: number): string => `$${Math.round(n).toLocaleString("en-US")}`;
-
 /** The preflight in words: what a clear pair costs, or the server's own sentence for a refusal. */
 export function preflightLine(answer: PreflightAnswer): { glyph: string; text: string } {
   if (!answer.ok) return { glyph: "–", text: answer.error };
@@ -65,7 +63,7 @@ export function preflightLine(answer: PreflightAnswer): { glyph: string; text: s
     const idle = Math.round((answer.idleShare ?? 0) * 100);
     return {
       glyph: "✓",
-      text: `Clear. One contract ties up about ${dollars(answer.oneContractCash)}, which leaves ${
+      text: `Clear. One contract ties up about ${wholeDollars(answer.oneContractCash)}, which leaves ${
         idle > 0 ? `${idle}% of this budget idle` : "none of this budget idle"
       }.`,
     };

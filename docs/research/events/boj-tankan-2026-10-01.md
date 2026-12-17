@@ -553,3 +553,26 @@ scored against never triggers, and treating a near-miss on a void test as inform
 exactly the retrofitting this doc's own rules forbid. This document goes quiet on its own stance as
 of this `## Outcome` section, except for FT-3, which remains genuinely open until the December
 Tankan prints.
+
+**Forward-test close, 2026-12-15 (`forward-test-due`, FT-boj-tankan-2026-10-01-3).** Scored from fresh
+pulls today (instrument cache busted first; nothing here reads it, `symbols: []`): Yahoo's chart endpoint for
+`^N225`, `^GSPC`, `^VIX`, and the BoJ's own release pages (HTTP 200). This note only records the
+score; the event's assessment is not re-opened and no registered prediction was edited.
+`conviction-proposals.mjs` and `intents.mjs` both printed `[]` for this event.
+
+**FT-3 — KILL.** The row predicted a December Nikkei opening gap **at or below 0.641%**. The
+December Tankan published 2026-12-14 (large-manufacturer DI **+27** vs the **+21** forecast made in
+September) and the Nikkei opened **58,118.90** against a **57,564.61** prior close:
+\|gap\| = **0.963%**, 1.50x the floor. The kill switch ("a December-survey gap above 0.641%")
+fired on the cell this ledger called the one structurally clean cut. The caveats stand beside the
+kill, not under it: Monday after a −3.76% Friday (S&P 500 closed 7,066.17 on 12-11 and 6,984.58 on 12-14, VIX 23.25
+then 24.61) and a gap that went **up**, with no source found crediting the Tankan. The [December
+ledger](boj-tankan-2026-12-14.md) separately argued this cell is a Monday-before-the-BoJ-meeting
+cell, not a survey cell; one observation cannot settle which, so the channel question stays where
+the sibling put it. Two data limits: Yahoo's `^N225` 12-14 daily bar is null, so the open is the
+first 5-minute bar (its opens matched the daily bars on 12-02 to 12-11 to the cent); and the 08:50 JST
+minute is not restated on the release pages read. The scored kill is added to the sweep doc's
+kill list.
+
+**Last assessed:** 2026-12-15
+<!-- probe-ref: {"symbols":{},"vix":24.61,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-09-30","advance-economic-indicators-2026-09-30","amzn-prime-big-deal-days-2026-10-06","apple-eu-dma-terms-2026-10-01","bloomberg-agg-index-rebalance-2026-09-30","boe-dmp-2026-10-02","boj-jgb-purchase-schedule-q4-2026-09-30","boj-summary-of-opinions-2026-10-01","case-shiller-hpi-2026-09-29","census-benchmark-revision-nsa-2026-09-28","chicago-pmi-2026-09-30","construction-spending-2026-10-01","consumer-confidence-2026-09-29","crwv-fully-connected-2026-09-29","dallas-fed-mfg-2026-09-28","dallas-fed-trimmed-mean-2026-09-30","dallas-fed-tssos-2026-09-29","eia-steo-2026-10-06","eia-weekly-petroleum-status-2026-09-30","eurostat-hicp-flash-2026-10-01","fhfa-hpi-2026-09-29","g20-trade-ministerial-milwaukee-2026-09-30","gdp-q2-2026-third-2026-09-30","google-adtech-final-judgment-2026-10-02","government-funding-deadline-2026-09-30","intl-trade-full-report-2026-10-06","ism-manufacturing-2026-10-01","ism-services-2026-10-05","jgb-10y-auction-2026-10-06","jgb-2y-auction-2026-09-30","jgb-40y-auction-2026-09-29","jobs-2026-10-02","jolts-2026-09-29","m3-full-report-2026-10-02","mrvl-investor-day-2026-10-06","mu-2026-09-30-print","opec-jmmc-68th-2026-10-04","opec-plus-meeting-2026-10-04","openai-devday-2026-09-29","pce-2026-09-30","pjm-reliability-backstop-procurement-2026-09-30","pmms-2026-10-01","russell-style-quarter-end-capping-effective-2026-09-30","sp-global-manufacturing-pmi-2026-10-01","sp-global-pmi-commodity-price-supply-2026-10-01","sp-global-services-pmi-2026-10-05","sp-select-sector-secondary-reweight-2026-09-30","tic-quarterly-external-debt-2026-09-30","treasury-3y-note-2026-10-06","treasury-buyback-10y20y-2026-10-01","treasury-buyback-2y3y-2026-10-06","treasury-buyback-tips-1y10y-2026-09-29","treasury-coupon-announcement-2026-10-01","uk-electricity-vat-zero-rate-2026-10-01","uk-quarterly-national-accounts-2026-09-30","unsc-haiti-gsf-mandate-adoption-2026-09-29","unsc-haiti-gsf-mandate-expiry-2026-09-30","unsc-iran-panel-mandate-expiry-2026-09-26","unsc-middle-east-2334-2026-09-28"],"adjacentStrongIds":["ism-manufacturing-2026-10-01","ism-services-2026-10-05","jobs-2026-10-02","mu-2026-09-30-print","pce-2026-09-30"],"screenStreak":0} -->

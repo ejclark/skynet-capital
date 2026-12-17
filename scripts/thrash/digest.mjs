@@ -116,19 +116,24 @@ export function bottleneckIssue(unit, { since, today }) {
 const fmt = (h) => `${h.signal} ${h.date} ${h.key} — ${h.detail}`;
 
 /** The digest's lines. Only hits dated on/after the last digest get their own line — the window is
- *  30 days, so the rest were in an earlier digest already and are only counted. T3 (a burst) goes
- *  to Needs you, per #3939's response table; everything else is Noise absorbed. */
+ *  30 days, so the rest were in an earlier digest already and are only counted. Every line is
+ *  Noise absorbed, a T3 burst included: the digest's Needs you is digest-scan's selector and
+ *  nothing else (#5850), and a burst that persists reaches a session as the bottleneck issue
+ *  `--file` opens for it. T3 lines lead because a burst is the loudest signal. */
 export function digestLines(hits, units, { since, today, lastDigest, filed = [], skipped = [] }) {
   const fresh = hits.filter((h) => !lastDigest || h.date >= lastDigest);
-  const needsYou = fresh
+  const bursts = fresh
     .filter((h) => h.signal === "T3")
     .map(
-      (h) =>
-        `Look at the ${h.lane} burst on ${h.date} — ${h.detail}; a bottleneck issue files if it persists.`,
+      (h) => `T3 ${h.date} ${h.lane} burst — ${h.detail}; a bottleneck issue files if it persists.`,
     );
   const rest = fresh.filter((h) => h.signal !== "T3" && h.signal !== "T2");
   const t2 = units.filter((u) => u.signal === "T2" && (!lastDigest || u.date >= lastDigest));
-  const lines = [...t2.map((u) => `T2 ${u.date} ${u.key} — ${u.detail}`), ...rest.map(fmt)];
+  const lines = [
+    ...bursts,
+    ...t2.map((u) => `T2 ${u.date} ${u.key} — ${u.detail}`),
+    ...rest.map(fmt),
+  ];
   const shown = lines.slice(0, MAX_DIGEST_LINES);
   if (lines.length > shown.length) {
     shown.push(`+${lines.length - shown.length} more — \`npm run thrash:scan\``);
@@ -143,5 +148,5 @@ export function digestLines(hits, units, { since, today, lastDigest, filed = [],
     );
   }
   if (skipped.length) noise.push(`Thrash auto-file deferred: ${skipped.join("; ")}.`);
-  return { needsYou, noise };
+  return { noise };
 }

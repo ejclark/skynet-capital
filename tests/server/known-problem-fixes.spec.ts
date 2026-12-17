@@ -37,13 +37,16 @@ const entry = (issueNumber: number, over: Partial<FeedbackLogEntry> = {}): Feedb
   ...over,
 });
 
-/** A fake `FetchBuiltPlans`: the plans in `built` were built (plan-fix-built.spec.ts covers what
- *  "built" reads from GitHub, #8077). */
+/** A fake `FetchBuiltPlans`: the plans in `built` were built, closing at `closedAt` — a week after
+ *  `entry`'s filing unless a spec says otherwise (plan-fix-built.spec.ts covers what "built" reads
+ *  from GitHub, #8077). */
 const builtPlans =
-  (built: readonly number[], asked: number[][] = []) =>
+  (built: readonly number[], asked: number[][] = [], closedAt = "2026-11-30T00:00:00Z") =>
   (plans: readonly number[]) => {
     asked.push([...plans]);
-    return Promise.resolve(new Set(plans.filter((n) => built.includes(n))));
+    return Promise.resolve(
+      new Map(plans.filter((n) => built.includes(n)).map((n) => [n, closedAt] as const)),
+    );
   };
 
 function fakeRes() {
@@ -74,6 +77,20 @@ describe("knownProblemFixes", () => {
     const asked: number[][] = [];
     expect((await knownProblemFixes([entry(3)], builtPlans([], asked))).size).toBe(0);
     expect(asked).toEqual([]);
+  });
+
+  // #8423: the post-merge audit's repro. U17 was fixed on 2026-11-11 and chat matching shipped on
+  // 2026-11-23, so every U17-matched filing was filed after the fix: none of them is "fixed since
+  // they asked", with the plan reader unwired or with one that says nothing is built.
+  it("does not mark a filing fixed when its row was already fixed when it was filed", async () => {
+    const filing = entry(9001, { match: { row: "U17" }, filedAt: "2026-11-24T17:33:01.996Z" });
+    expect(KNOWN_PROBLEMS.find((r) => r.id === "U17")?.state).toBe("fixed");
+    const unwired = await knownProblemFixes([filing], undefined);
+    const nothingBuilt = await knownProblemFixes([filing], builtPlans([]));
+    expect({ unwired: unwired.has(9001), nothingBuilt: nothingBuilt.has(9001) }).toEqual({
+      unwired: false,
+      nothingBuilt: false,
+    });
   });
 
   it("reads nothing as fixed when the plan read fails", async () => {

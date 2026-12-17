@@ -45,9 +45,10 @@
     {
       "statement": "5. NVDA runs up into its print. Already S1-NVDA's study; adds no size.",
       "score": {
-        "outcome": "pending",
-        "basis": "Not due: scored on 2026-11-30.",
-        "dueOn": "2026-11-30"
+        "outcome": "fail",
+        "basis": "FT-nvda-2026-11-18-print-3 was killed: this claim's falsifier landed.",
+        "dueOn": "2026-11-30",
+        "scoredOn": "2026-12-02"
       }
     },
     {

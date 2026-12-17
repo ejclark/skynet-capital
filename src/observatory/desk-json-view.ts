@@ -147,11 +147,10 @@ function carriedPlan(
 }
 
 /** A position's return: "+3.63%" to the hundredth, but whole percent once it is past ±100%
- *  ("-116%" on a sold put that would cost $550 to close against $255 collected). Past 100 the
+ *  ("−116%" on a sold put that would cost $550 to close against $255 collected). Past 100 the
  *  hundredths are noise, and on a phone card they push the size line onto a second row (#5059). */
 function returnLabel(value: number): string {
-  if (Math.abs(value) < 100) return formatSignedPercent(value);
-  return `${value >= 0 ? "+" : ""}${value.toFixed(0)}%`;
+  return formatSignedPercent(value, Math.abs(value) < 100 ? 2 : 0);
 }
 
 /**

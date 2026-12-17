@@ -254,7 +254,7 @@ describe("recoverStreamGap", () => {
   });
 
   it("reads one recent window when its oldest order is already older than the drop", async () => {
-    const calls: Array<{ limit: number; until?: string }> = [];
+    const calls: Array<{ limit: number; until?: string; nested?: boolean }> = [];
     const window = Array.from({ length: 15 }, (_, i) =>
       order(`w${i}`, `2026-11-24T14:${String(59 - i * 3).padStart(2, "0")}:00Z`),
     );
@@ -267,7 +267,7 @@ describe("recoverStreamGap", () => {
       },
       droppedAt: "2026-11-24T14:45:00Z",
     });
-    expect(calls).toEqual([{ limit: 15 }]);
+    expect(calls).toEqual([{ limit: 15, nested: true }]);
   });
 
   it("pages back while the window is still newer than the drop, then stops", async () => {

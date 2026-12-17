@@ -2,6 +2,7 @@ import type { ReactElement } from "react";
 import { occStrikeLabel, parseOccSymbol } from "../../../src/trading/option-symbols";
 import type { DeskPosition } from "../live/desk";
 import { dollarsOf, type WheelPhase, wheelStep } from "../live/playbook-rule";
+import { priceDollars } from "../ui";
 
 /**
  * THE RULE AS A PICTURE (#5073 slice 3; #5037 round 2's PATTERNS row "The rule as a picture": an
@@ -175,8 +176,6 @@ function edgeSafe(
   return { x: at, y, textAnchor: anchor };
 }
 
-const money = (n: number) => `$${n.toFixed(2).replace(/\.00$/, "")}`;
-
 /** A put: kept above the strike, part-kept down to the breakeven, lost below it. A covered call:
  *  kept below the strike, called away above it. In strip units. */
 function stripZones(
@@ -192,9 +191,9 @@ function stripZones(
 /** What the strip draws, in a sentence for a screen reader. */
 function stripSentence(put: boolean, strike: number, be: number | undefined): string {
   if (!put)
-    return `the covered call keeps its premium below ${money(strike)}; above it the shares are called away at ${money(strike)}`;
-  const loses = be !== undefined ? ` and loses below ${money(be)}` : "";
-  return `the sold put keeps its premium above ${money(strike)}${loses}`;
+    return `the covered call keeps its premium below ${priceDollars(strike)}; above it the shares are called away at ${priceDollars(strike)}`;
+  const loses = be !== undefined ? ` and loses below ${priceDollars(be)}` : "";
+  return `the sold put keeps its premium above ${priceDollars(strike)}${loses}`;
 }
 
 /**
@@ -236,7 +235,7 @@ export function PriceStrip({
       className="pbr-strip"
       viewBox="0 0 340 92"
       role="img"
-      aria-label={`${symbol}${spot !== undefined ? ` at ${money(spot)}` : ""}: ${said}.`}
+      aria-label={`${symbol}${spot !== undefined ? ` at ${priceDollars(spot)}` : ""}: ${said}.`}
     >
       <defs>
         <pattern
@@ -285,25 +284,25 @@ export function PriceStrip({
       <line className="pbr-tick" x1={x(strike)} x2={x(strike)} y1={y - 8} y2={y + 10} />
       <text
         className="pbr-fig"
-        {...edgeSafe(x(strike), `${money(strike)} strike`, put ? "start" : "end", y + 24)}
+        {...edgeSafe(x(strike), `${priceDollars(strike)} strike`, put ? "start" : "end", y + 24)}
       >
-        {money(strike)} strike
+        {priceDollars(strike)} strike
       </text>
       {be !== undefined ? (
         <>
           <line className="pbr-tick pbr-tick-be" x1={x(be)} x2={x(be)} y1={y - 8} y2={y + 10} />
           <text
             className="pbr-fig pbr-fig-muted"
-            {...edgeSafe(x(be), `${money(be)} breakeven`, "end", y + 24)}
+            {...edgeSafe(x(be), `${priceDollars(be)} breakeven`, "end", y + 24)}
           >
-            {money(be)} breakeven
+            {priceDollars(be)} breakeven
           </text>
         </>
       ) : null}
       {spot !== undefined ? (
         <g className="pbr-now">
           <text x={x(spot)} y={y - 20} textAnchor="middle" className="pbr-now-fig">
-            ▼ {symbol} {money(spot)}
+            ▼ {symbol} {priceDollars(spot)}
           </text>
           <line className="pbr-now-line" x1={x(spot)} x2={x(spot)} y1={y - 16} y2={y + 8} />
         </g>

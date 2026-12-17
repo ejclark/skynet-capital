@@ -71,9 +71,114 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The 2026-12-16 MTIS session is an ordinary Wednesday in quad-witching week: SPY's range lands under 1.424% (FT-mtis-2026-12-16-2)"** — added 2026-12-17 from the
+  [mtis-2026-12-16 close-out](events/mtis-2026-12-16.md). SPY ranged **1.558%** (698.618 / 687.77, close 696.15) with prior-close VIX **25.40**, a 13:30 ET half-hour carrying the high; the 12-16 pulse had already cut the base rate to 43.2% for that VIX band.
+  Do not register a fixed-threshold SPY range test on a macro-print day without conditioning on prior-close VIX (second miss after 11-17); cause of the afternoon move not established.
+
+- **"The industrial-production-co-release MTIS vintage is loud: the Q4 inventory contribution moves 0.10pp or more (FT-mtis-2026-12-16-1)"** — added 2026-12-17 from the
+  [mtis-2026-12-16 close-out](events/mtis-2026-12-16.md). It moved **−0.0208pp** (0.4912 to 0.4704) with PCE +0.0101pp, a miss by 0.079pp on a registered ~45.5% subclass base rate, despite the "Retail sales, Industrial production" posting.
+  Do not use IP co-release as a predictor of a loud inventories vintage; n=1 on the registered shape, third consecutive MTIS-week vintage under the 0.10pp line (10-15, 11-17, 12-16).
+
+- **"A smaller lock-up stage trades smaller than a larger one: SPCX's Dec 8–9 (797.6M-share) |excess vs SPY| stays below the Oct 22–23 (~1.3B-share) stage's 5.72pp (FT-spcx-lockup-expiry-2026-12-08-2)"** — added 2026-12-16 from the
+  [spcx-lockup-expiry-2026-12-08 forward-test scoring](events/spcx-lockup-expiry-2026-12-08.md). Dec 8–9 printed **+7.13pp** (SPCX +7.63%, SPY +0.50%, Dec 7 close → Dec 9 close), 1.25x the bar, with a rise rather than a pullback.
+  Do not carry "stage size sets the move size" forward as a pre-committed call; one observation on a tape where an unattributed bid and a macro turn sat on the same two sessions, so it retires the size ordering as registered and says nothing about supply — FT-1's pass is the supply read, and it passed.
+
+- **"Microsoft's annual meeting is a non-event: the meeting-day |MSFT − QQQ| stays at or below 1.0pp, the band it has never left in sixteen years (FT-msft-annual-meeting-2026-12-08-1)"** — added 2026-12-16 from the
+  [msft-annual-meeting-2026-12-08 forward-test close](events/msft-annual-meeting-2026-12-08.md). 2026-12-08 printed **+3.13pp** (MSFT +3.99%, QQQ +0.86%), 3.1x the line, with no 8-K between 11-05 and the 12-09 voting-results filing, on a tape where 14 of the prior 20 sessions already breached 1.0pp.
+  Do not carry "a shareholders meeting is inside a ±1pp band" forward as a pre-committed call in a high-dispersion regime; one observation that cannot separate the meeting from the pre-FOMC and pre-CPI bid, so it retires the band as registered and says nothing about a governance channel.
+
+- **"PJM's backstop procurement results land before the 2029/30 capacity auction and are December's real price-discovery print (FT-pjm-capacity-auction-2026-12-2)"** — added 2026-12-16 from the
+  [pjm-capacity-auction-2026-12 close-out](events/pjm-capacity-auction-2026-12.md). No backstop results were published by 12-14: FERC suspended the procurement on 2026-09-29 and PJM refiled for results on 2027-05-10 (estimate).
+  Do not carry "a second December print beyond the collared auction" forward; one regulatory sequence, and it says nothing about the 2029/30 clearing price, which `-3` scores on PJM's 12-22 posting.
+
+- **"A Tankan day's Tokyo move does not survive the opening auction: the 12-14 Nikkei |close ÷ open − 1| stays at or below the 0.492% pool median (FT-boj-tankan-2026-12-14-4)"** — added 2026-12-15 from the
+  [boj-tankan-2026-12-14 close-out](events/boj-tankan-2026-12-14.md). It printed **0.963%** (58,118.90 open, 58,678.83 last 15-minute close; the feed's 12-14 daily bar is null), 1.96x the line, on a Monday after a −3.76% Friday and a funding-deadline weekend.
+  Do not carry "the Tankan reprices only in the auction" forward as a pre-committed call; one observation, and it cannot separate the survey from the bounce, so it retires the 15-of-22 intraday base rate as registered and says nothing about a Tankan channel.
+
+- **"At least 2 of XLE, XLC, XLK, XLY trip an S&P Select Sector cap test at the 2026-12-11 Quarterly Qualification Date close (FT-sp-rebalance-reference-close-2026-12-11-3)"** — added 2026-12-15 from the
+  [sp-rebalance-reference-close-2026-12-11 close-out](events/sp-rebalance-reference-close-2026-12-11.md). Only XLC tripped (cohort **61.93%**); XLE's cohort printed **49.55%**, XLY's **49.47%**, XLK's **45.34%**, and no single name reached 24%.
+  Do not register a "≥2 funds trip" call from a tape a month out on a coin-flip base rate (18 of 37 sessions); one strike, with XLE and XLY within 0.55pp of the 50% line, so it retires the count as registered and says nothing about March.
+
+- **"The December Tankan, the one cut with no quarter-start collinearity, opens the Nikkei quietly: the 12-14 |opening gap| lands at or below 0.641% (FT-boj-tankan-2026-10-01-3)"** — added 2026-12-15 from the
+  [boj-tankan-2026-10-01 forward-test close](events/boj-tankan-2026-10-01.md). It printed **0.963%** (58,118.90 open vs 57,564.61 prior close; the feed's 12-14 daily bar is null, so the open is the first 5-minute bar), 1.50x the floor, on a Monday after a −3.76% Friday, with the large-manufacturer DI at +27 against a +21 forecast.
+  Do not carry "the December survey is the clean quiet control" forward as a pre-committed call; one observation that cannot separate the survey from the Monday bounce, so it retires the 0.80x December baseline as registered and says nothing about a Tankan channel.
+
+- **"The lame-duck December cliff after a midterm that changes control is a lapse, not a repeat of September: federal funding lapses on 2026-12-12 (legacy FT-48)"** — added 2026-12-14 from the
+  [cr-expiry-2026-12-11 close-out](events/cr-expiry-2026-12-11.md). Democrats won both chambers on 11-03, the configuration that matched 2018-19, and the pattern still did not fire: the Senate cleared the House's clean 344-74 stopgap 82-14 on 12-11 and Trump signed it on 12-12, funding most agencies through 2027-03-19; OPM read Open for Mon 12-14.
+  Do not carry "a handover lame duck defers to the new Congress" forward as a base case on n=1; the Iran-war fight was deferred to the 03-19 expiry, not settled, so it retires the December call as registered and says nothing about March.
+
+- **"The pre-FOMC Tokyo bar opens quieter than the post-FOMC one: the 12-08 Nikkei |opening gap| lands below the 12-10 one (FT-japan-balance-of-payments-2026-12-08-2)"** — added 2026-12-11 from the
+  [japan-balance-of-payments-2026-12-08 close-out](events/japan-balance-of-payments-2026-12-08.md). 12-08 opened **−0.910%** (59,080.78 vs 59,623.36) against **+0.619%** on 12-10 (59,722.32 vs 59,354.99), a miss on a 0.582 base rate, one observation, with Japan's Q3 GDP revision (−0.8% annualized) landing the same minute as the print. Do not carry "D−1 is the quiet Tokyo cell" forward as a pre-committed call on a day a same-minute Japan release is stacked on it; this retires the pair ordering as registered and says nothing about the 0.78× D−1 base rate.
+
+- **"Toll's own Q4 guide is a floor it can meet: deliveries ≥ 3,450 and adjusted home-sales gross margin ≥ 26.0% (FT-toll-brothers-q4-fy2026-2026-12-07-1)"** — added 2026-12-10 from the
+  [toll-brothers-q4-fy2026-2026-12-07 close-out](events/toll-brothers-q4-fy2026-2026-12-07.md). The 8-K printed deliveries **3,432** and adjusted margin **25.3%**, missing both floors, on contracts of 2,217 (−14.7% y/y).
+  Do not carry "a builder with a luxury buyer meets its own guide floors" forward as a prior; one print in a quarter Toll's CEO tied to rapidly rising mortgage rates, so it retires the call as registered and says nothing about other quarters.
+
+- **"Japan's second preliminary GDP revises the first print upward: the July–September 2026 revision prints above −0.1% annualized (FT-japan-gdp-q3-second-2026-12-08-2)"** — added 2026-12-09 from the
+  [japan-gdp-q3-second-2026-12-08 close-out](events/japan-gdp-q3-second-2026-12-08.md). Printed **−0.8%** annualized (−0.7pp), the largest of three measured revisions, while two of three forecasts found sat above the first print.
+  Do not register a revision-direction call for a Japanese GDP print from a split forecast set and a coin-flip prior; one observation, and the first-print-to-revision sign has now gone up once and down twice.
+
+- **"A December full FT-900 report moves GDPNow's net-exports line less than 0.10pp, as the five prior December editions did (FT-intl-trade-full-report-2026-12-08-1)"** — added 2026-12-09 from the
+  [intl-trade-full-report-2026-12-08 close-out](events/intl-trade-full-report-2026-12-08.md). The 12-08 vintage (solo, October data, month 1 of Q4) moved Q4 net exports **−0.3780pp** (−1.9523 → −2.3302), 2.3x the month-1 class median of 0.167pp.
+  Do not carry the five-December record (median 0.049pp, n=5) forward as a seasonal prior, and do not read a month-1 FT-900 as a rounding correction; one draw, so it retires the December call as registered and favors the position-in-quarter model without proving it.
+
+- **"The GDPNow vintage on the M3-2 full-report day moves the Q4 equipment contribution by under 0.05pp (FT-m3-full-report-2026-12-03-1)"** — added 2026-12-09 from the
+  [m3-full-report-2026-12-03 close-out](events/m3-full-report-2026-12-03.md). Equipment read 1.6933pp on 12-01 and 1.5031pp on 12-03, **−0.1902pp**; the 12-03 vintage's text is "ISM Services, Auto sales (12/2)", not M3-2.
+  Do not quote the M3-2 "indistinguishable from zero" class as covering a day that shares its slot with auto sales; the M3-2-alone vintage of 11-03 did move only +0.0022pp, so the class result is not refuted, only this co-release day.
+
+- **"Marvell's real earnings 8-K is separable from a non-print Item-2.02 8-K by filer prefix: the print carries `0001835632` (Marvell's own filer id), a non-print does not (FT-mrvl-investor-day-2026-10-06-2)"** — added 2026-12-08 from the
+  [mrvl-investor-day-2026-10-06 forward-test scoring](events/mrvl-investor-day-2026-10-06.md). The FQ3 FY27 print 8-K of 2026-12-01 (`0001104659-26-133339`) was filed through an outside agent, not under `0001835632`; the 2021-2026 record of 22 self-filed in 24 Item-2.02 8-Ks broke on the first print after the rule was written.
+  Do not ship a filer-prefix repair for `earningsDates()` on this evidence, or read an agent prefix as "not an earnings print"; Marvell uses both routes, and the one-name sample is why it was only ever a hypothesis.
+
+- **"The S&P 500 addition cohort in the December 2026 rebalance prints a positive median excess vs SPY on its D0 reaction session (FT-sp-rebalance-proforma-2026-12-04-4)"** — added 2026-12-08 from the
+  [sp-rebalance-proforma-2026-12-04 close-out](events/sp-rebalance-proforma-2026-12-04.md). The release named two 500 additions; LNG printed **−0.29%** and ROIV **−1.72%** excess vs SPY on 2026-12-07 (median **−1.01%**, 0 of 2) on a −0.95% SPY day.
+  Do not quote the n=2 miss as refuting the 35-name 500-addition panel (+5.22%, 27/35), nor that panel as a live reaction rule; one draw at the registered minimum size retires the premise as registered.
+
+- **"When AWS re:Invent announces capacity or silicon naming an external merchant supplier (NVDA, AVGO or MRVL), that supplier out-returns AMZN on the first full session after (FT-aws-reinvent-2026-2)"** — added 2026-12-08 from the
+  [aws-reinvent-2026 forward-test scoring](events/aws-reinvent-2026.md). The 12-01 CEO keynote named Nvidia (2M more GPUs, EC2 P7 Vera Rubin); on 12-02 NVDA printed **−3.16%** against AMZN **−0.00%**.
+  Do not quote "the supplier captures the announcement" as a one-sided channel; NVDA's 12-02 drop was Huang's China-chips testimony, and anchoring to the 11-30 evening keynote instead gives NVDA +2.70% vs AMZN +1.45%, so the kill is on the registered anchor and not a read on the mechanism.
+
+- **"AI has faded as the reason for cuts: November's AI-cited share of Challenger's announced cuts is under 15% (FT-jobs-2026-12-04-1)"** — added 2026-12-05 from the
+  [jobs-2026-12-04 close-out](events/jobs-2026-12-04.md). The report printed **20,992 AI-cited of 75,321 = 27.87%**, up from 3% in October, on a month driven by a few large announcements.
+  Do not carry a one-month low AI share as a trend; one observation, so it retires the "fading now" call as registered, not the broader slow-erosion reading.
+
+- **"Information-sector payrolls (USINFO) fall below October's level in the November report (FT-jobs-2026-12-04-2)"** — added 2026-12-05 from the
+  [jobs-2026-12-04 close-out](events/jobs-2026-12-04.md). November printed **2,739k** against October's revised **2,738k** (+1k, first print, BLS API).
+  Do not read a drift of a few thousand in a 2.7M series as erosion or as recovery; one month's observation, half of the conviction's falsifier, the other half is the December report.
+
+- **"TLT's day-after-Thanksgiving half session prints thin AND not calm: volume below 0.70x its trailing-20 median with |move| at or above 0.80x (FT-sifma-bond-early-close-2026-11-27-1)"** — added 2026-12-04 from the
+  [sifma-bond-early-close-2026-11-27 ledger](events/sifma-bond-early-close-2026-11-27.md). TLT's 11-27 volume was **37.46M** against a **38.54M** median, **0.972x** (not thin), with |move| **3.271x** (1.179%).
+  Do not quote the 42% (10 of 24) conjunction as a TLT half-day expectation, or read the credit and aggregate ETFs' 0.43x-0.49x thinning as a bond-wide discount; TLT's duration move drew its own volume, and it is one year against a below-even-money base rate.
+
+- **"A JOLTS release sharing its 10:00 ET minute with ISM Manufacturing is damped at the release-bar scale: SPY 10:00 bar below its 50th percentile and ISM Services the louder 10:00 release (FT-jolts-2026-12-01-1)"** — added 2026-12-04 from the [jolts-2026-12-01 forward-test scoring](events/jolts-2026-12-01.md). The 12-01 double printed SPY **−0.199% (93rd pct)** and QQQ **−0.420% (98th)** on the 10:00–10:05 bar while ISM Services 12-03 printed SPY 6.8th. One quiet double (09-01) and one loud one (12-01) is n=2 and no pattern.
+  Do not quote "the pairing damps the bar" as a regime; the bar was also shared with ISM Manufacturing, Construction Spending and a Fed testimony, so the 12-01 move is not attributable to JOLTS either.
+
+- **"Challenger's November 2026 total lands between 30,000 and 65,000, the trailing five-month band holding (FT-challenger-job-cuts-2026-12-03-1)"** — added 2026-12-04 from the
+  [challenger-job-cuts-2026-12-03 close-out](events/challenger-job-cuts-2026-12-03.md). The report printed **75,321** (+71% m/m, +6% y/y), 16% over the ceiling, on a few large announcements (Consumer Products 16,807, Ohio 15,790).
+  Do not size an announcement-count band off a trailing average widened for seasonality; one observation on an announcement-based series, so it retires the band as registered, not the "low fire" 2026 level.
+
+- **"NVDA's 20-day pre-print run-up repeats on the November print: close D-20 to close D is positive (FT-nvda-2026-11-18-print-3)"** — added 2026-12-02 from the [nvda-2026-11-18-print forward-test scoring](events/nvda-2026-11-18-print.md). Close D-20 (2026-10-20) $216.47 to close D (2026-11-17) $155.46 was **−28.18%**, the first miss after 15 straight positive modern-era windows.
+  Do not quote "15 of 15" as a live regime or open an S1 bid off it unqualified; this window carried the 11-05 AI-complex break and the 11-08 board investigation of the CEO, so it is one confounded miss that retires the premise as registered, not a refutation of the earlier fifteen.
+
+- **"The 20-year paper stays out of the 11-39y zone because of its low coupon: a fourth print takes 20-year under 5% while the 30Y No.27-34 block takes 5% or more (FT-jgb-liquidity-enhancement-5-11y-2026-10-22-3)"** — added 2026-12-02 from the
+  [jgb-liquidity-enhancement-5-11y-2026-10-22 forward-test scoring](events/jgb-liquidity-enhancement-5-11y-2026-10-22.md). The 2026-10-27 print took **¥181.2bn = 72.8%** 20-year (the 0.5%-coupon No.179 alone ¥115.3bn) and the 30Y control block 5.3%. Same data as the 11-39y sibling's FT-2 kill. Do not
+  call the zero-20-year run a coupon effect: a low-coupon 20-year issue was taken heavily once the run ended; n=3 and a post-hoc split never supported more.
+
+- **"The 5-11y Liquidity Enhancement coupon-weighted overweight prints positive on 2026-10-22, restoring the run after August's single negative (FT-jgb-liquidity-enhancement-5-11y-2026-10-22-4)"** — added 2026-12-02 from the
+  [jgb-liquidity-enhancement-5-11y-2026-10-22 forward-test scoring](events/jgb-liquidity-enhancement-5-11y-2026-10-22.md). Rebuilt at **−0.069pp** (taken 1.066% vs eligible 1.135%), the second straight negative; the 2026-11-27 print then read −0.499pp. Same
+  observation as the 11-27 entry below, scored on its own row. Do not quote the 2025-onward +0.42pp as a live regime.
+
+- **"The 2026-12-01 Construction Spending release carries Census's not-statistically-significant asterisk on its total-construction m/m, the 27-of-29 base rate (FT-construction-spending-2026-12-01-4)"** — added 2026-12-02 from the
+  [construction-spending-2026-12-01 close-out](events/construction-spending-2026-12-01.md). October printed **+1.7% (±0.8%)** with no asterisk (CB26-192), the second edition in a row to clear its margin after September's −1.9% (±0.7%); by the ledger's count 4 of 31 editions now do.
+  Do not register a "noise print" claim off a 93% base rate pooled over a quiet 2022–26 stretch; the last two editions were the clearing ones, and the residential line (+3.1% ±1.3) cleared its own margin too.
+
 - **"The first December Russell lock-down day draws no Russell-specific turnover: IWM volume on 2026-11-30 at or below 1.25× its trailing-60-session median (FT-russell-recon-lockdown-2026-11-30-3)"** — added 2026-12-01 from the
   [russell-recon-lockdown-2026-11-30 close-out](events/russell-recon-lockdown-2026-11-30.md). Regular-session IWM volume was **at least 1.279×** the 24.6M median (31.46M from the 5-minute bars; the daily bar was not final), about 1.39× at the usual daily-to-5-minute ratio.
   Do not quote the slot's 0.92× median as a lock-down-day baseline; one draw, confounded by a post-half-day Monday and a VIX retrace from 35.89, so it does not show the step is Russell either.
+
+- **"The first December Russell lock-down-to-implementation window leans positive for small caps: IWM minus SPY total return from the 2026-11-30 close to the 2026-12-11 close prints positive (FT-russell-recon-lockdown-2026-11-30-2)"** — added 2026-12-14 from the
+  [russell-recon-lockdown-2026-11-30 forward-test score](events/russell-recon-lockdown-2026-11-30.md#outcome). IWM **−3.783%**, SPY **−3.770%**, spread **−0.013%** (273.60 → 263.25 against 732.92 → 705.29), so the geometry-matched 12-of-18 seasonal missed.
+  Do not quote the calendar baseline's +1.54% median as a lock-down-window lean, and do not read 1.3 basis points as evidence for a lock-down-window effect either; the window was a shared drawdown (VIX 18.46 → 26.23 on 12-03 → 12-10) and the sign has no size.
 
 - **"The day-after-Thanksgiving half session does not deliver the ordinary Friday implied-vol crush: VIX closes 2026-11-27 at or above its 11-25 close minus 0.27 (FT-thanksgiving-half-day-2026-11-27-1)"** — added 2026-11-30 from the
   [thanksgiving-half-day-2026-11-27 close-out](events/thanksgiving-half-day-2026-11-27.md). VIX closed **23.81** against **28.29** on 11-25 (−4.48), confirmed against Cboe's own VIX history file, with SPY +1.62% over the two sessions.
@@ -142,6 +247,13 @@ robust, alpha fragile — is the finding.
   [vix-expiration-2026-11-18 close-out](events/vix-expiration-2026-11-18.md). The VIX opened **24.22** against a **25.46** close (**-4.87%**; VRO 24.25), on a day the minutes released on their slot.
   Do not register a fixed open-gap line on a VIX day without conditioning on the prior day's VIX move; after a +8% day the open gap averages -0.14% (n=602, sd 5.52), so a -0.5% line is a coin flip there, and n=1.
 
+- **"The November 2026 UK CPI annual rate rises above October's 3.6% on easy-base arithmetic (FT-uk-cpi-2026-12-16-2)"** — added 2026-12-17 from the
+  [uk-cpi-2026-12-16 ledger](events/uk-cpi-2026-12-16.md). ONS printed **3.6%**, unchanged; the month was **−0.3%** against −0.2% a year earlier, with motor fuels the largest downward contribution.
+  Do not call a headline direction off last year's soft month alone without modelling pump prices as a first-order leg; services (3.7%) and core (2.8%) stayed flat either way.
+
+- **"UK alcohol and tobacco CPI rises 1.0% m/m or more in November 2026 because the Budget moved to 28 October (FT-uk-cpi-2026-12-16-3)"** — added 2026-12-17 from the same ledger. ONS division 02 rose **+0.4%**.
+  Do not read a Budget date as a duty step in the index: uprating dates (tobacco 1 Oct, alcohol 1 Feb 2027) are what move prices, and gov.uk states them.
+
 - **"The scheduled 1 October electricity VAT cut pulls UK October 2026 headline CPI to 3.4% or lower (FT-uk-cpi-2026-09-16-3)"** — added 2026-11-19 from the
   [uk-cpi-2026-09-16 ledger](events/uk-cpi-2026-09-16.md). ONS printed **3.6%** (3.5% in September): electricity fell 0.8% m/m, but motor fuels (+33.2% y/y) and gas (+6.3%) outweighed it.
   Do not size a pre-announced tax cut against a headline print without netting the energy and fuel base moves first; the 0.10pp government estimate is a counterfactual, not a forecast of the annual rate.
@@ -206,6 +318,17 @@ robust, alpha fragile — is the finding.
   October table's dollar rounding. Do not cite a "November revises colder" direction off two winters; weather revisions follow the month's own forecast, not the calendar. The magnitude claim
   (FT-3: no fuel moves more than 5%, no year-on-year sign flips) **passed** on the same edition (largest move heating oil **+3.0%**).
 
+- **"A STEO released on an FOMC day-1 leaves the noon hour inside each name's all-days p90" (FT-eia-steo-2026-12-08-2)** — added 2026-12-10 from the
+  [eia-steo-2026-12-08 close-out](events/eia-steo-2026-12-08.md). Registered at n=2 with p90s from a 2y hourly sample (NVDA 0.92%, MSFT 0.52%, SPY 0.36%) and
+  **failed on its first out-of-sample day**: 12:00–13:00 ET read NVDA **+1.21%**, MSFT **+0.56%** (+0.63% on the 12:30 bar), SPY +0.24%. The release's own 12:00–12:15
+  was flat (NVDA +0.25%, MSFT +0.11%, CL=F +0.07%), so the breach is not the STEO, and a 60-session 5m sample puts the same hour at the 76th–90th percentile of its own
+  distribution at VIX 15–36. Do not register a fixed p90 hour-test off a calm-regime sample for a VIX-20+ week; use a vol-conditioned threshold, and score the release quarter-hour on its own.
+
+- **"National 2027 electricity consumption stays at or above the August edition's 4,391 bkWh" (FT-eia-steo-2026-12-08-4)** — added 2026-12-10 from the
+  [eia-steo-2026-12-08 close-out](events/eia-steo-2026-12-08.md). The December Table 7a reads **4,368** (Sep 4,349, Oct 4,356) after EIA rebased history up (2025 4,195 → 4,216, 2026 4,288 → 4,311);
+  2027 growth over 2026 fell to +1.3% from +1.6% and Texas generation growth to +1.3% from +3.4%, with no data-center cause cited. Do not use an earlier edition's absolute level as a floor
+  for a later edition's number; revisions move the base, so test growth over the same edition's prior year.
+
 - **"An M3-2 update the Atlanta Fed lists as internal-only leaves no observable GDPNow vintage" (FT-m3-full-report-2026-11-03-1)** — added 2026-11-09 from the
   [m3-full-report-2026-11-03 close-out](events/m3-full-report-2026-11-03.md). The workbook's current-quarter tabs carry an **11-03** column ("M3-2 Manufacturing (Full report)", GDPNow 3.7383 to 3.7213),
   and `ContribArchives` already holds vintages on the 2026-06-03, 07-02, 09-02 and 10-02 internal dates. Do not infer "no vintage" from `InternalUpdates`; read the vintage tabs. The registered cell,
@@ -219,6 +342,11 @@ robust, alpha fragile — is the finding.
   [productivity-costs-q3-2026-11-05 close-out](events/productivity-costs-q3-2026-11-05.md). The ledger's identity arithmetic was exact (151.663 ÷ 121.922 × 100 = 124.393), but every anchor
   came from a vintage the 2026 NIPA annual update then revised: ULC y/y printed **2.4%** (called <2.0%), productivity y/y **2.1%** (called 1.0–2.0%), labor-share index **93.729**
   (called <93.446). Do not register a level-keyed threshold on a BLS productivity release without checking whether BEA's annual update lands before it, and key it to the q/q SAAR instead.
+
+- **"The revision cannot move hours or the output line — it is a compensation event" (FT-productivity-costs-q3-revised-2026-12-08-1, -3)** — added 2026-12-09 from the
+  [productivity-costs-q3-revised-2026-12-08 close-out](events/productivity-costs-q3-revised-2026-12-08.md). Hours were revised **−0.1pp** (0.1→0.0) and output **+1.2pp** (3.7→4.9) against a
+  hourly-compensation revision of **−0.1pp**: the five-vintage record (hours 0.0 every time, comp the usual channel) did not hold once BEA's 11-25 GDP second estimate moved +0.9pp and the
+  12-04 jobs report cut September hours. Do not register a "which line revises" test off a five-vintage base without checking whether the quarter's GDP revision and payroll revisions were already large.
 
 - **"The strip is pricing a hike no forecaster the Bank asks expects, so the meeting holds" (FT-boe-decision-2026-11-05-1)** — added 2026-11-06 from the
   [boe-decision-2026-11-05 close-out](events/boe-decision-2026-11-05.md). The MPC raised Bank Rate 25bp to **4%** on an **8–1** vote. Do not take the under on a central-bank strip off surveys and
@@ -472,6 +600,22 @@ robust, alpha fragile — is the finding.
   **1.90%** range (+2.37% close to close, VIX 25.64 → 19.92) after a 4.54% range the Thursday before; the
   stacked-quiet classes were fitted in a VIX ~14.5 regime. Do not register a session-range bet from
   unconditional class medians without conditioning on the prior close's VIX regime.
+
+- **"SPY's 10:00-11:00 ET range is below 30.3% of the session range on an SEP decision day with a 10:00
+  print" (FT-wholesale-trade-2026-12-09-2)** — added 2026-12-10 from the
+  [wholesale-trade-2026-12-09 close-out](events/wholesale-trade-2026-12-09.md). The share printed
+  **30.32%** (3.969 of 13.090), killed by 0.003 of a SPY dollar against a one-decimal p25; the 14:00-16:00
+  share was 79.5% and the 10:00 bar moved -0.05%. Do not cite this as a refutation of the compression
+  ordering, and do not register a session-share line at a rounded quartile without a stated tolerance.
+
+- **A pooled $22B-reopening bid-to-cover band of 2.30–2.52, registered at D-92 for the FOMC-then-CPI
+  session (FT-treasury-30y-bond-2026-12-10-3)** — added 2026-12-11 from the
+  [treasury-30y-bond-2026-12-10 close-out](events/treasury-30y-bond-2026-12-10.md). The 12-10 reopening
+  cleared **2.57** at **5.300%** (indirect 70.8%, dealer 8.1%), the third consecutive reopening above
+  2.52 after 09-10 (2.61) and 10-08 (2.54). It broke upward, so no weak-demand reading fired, and the
+  FOMC-then-CPI arrangement left no footprint. Do not re-register the n=20 band for a later reopening;
+  condition on the recent regime, and note the 5.300% yield sits against the "higher yield pulls in end
+  investors" reading from the 10-08 entry below (one print; the correlation was not recomputed).
 
 - **A 30Y reopening's bid-to-cover band as "yield-insensitive", registered as 2.30–2.52 on evidence that
   stopped at a 5.058% clearing yield (FT-treasury-30y-bond-2026-10-08-1)** — added 2026-10-09 from the
@@ -1295,6 +1439,11 @@ robust, alpha fragile — is the finding.
 - **"The $42B-era indirect-share floor of 61.7% holds on the November 10-Year new issue (FT-treasury-10y-note-2026-11-10-5)"** — added 2026-11-12 from the
   [treasury-10y-note-2026-11-10 close-out](events/treasury-10y-note-2026-11-10.md). The 11-10 auction printed indirect **61.23%** of competitive awards, 0.47pp under a floor that was simply the minimum of 11 prior prints (2024-11-05). Direct bidders took 29.0% and dealers 9.77%, so end-investor demand held. Do not register a floor equal to a small sample's own minimum; the next print is a coin flip against it.
 
+- **"No Continuing Common Unitholder launches a registered secondary within eight sessions of an Up-C lockup expiry while the stock sits 44% under its IPO price" (FT-qnt-lockup-expiry-2026-11-30-2)** — added 2026-12-10 from the
+  [qnt-lockup-expiry-2026-11-30 ledger](events/qnt-lockup-expiry-2026-11-30.md). Quantinuum filed an S-1 on 2026-12-04 registering up to 124.6M Honeywell-entity shares (2.9x its Class A float) for resale, three sessions after the unlock.
+  The registration read a depressed price as the reason a holder would wait; QNT then ran +52% in four sessions to $56.15, 6.4% under the $60 IPO price, and the filing followed. Do not register "no registered sale" off the
+  price level on the registration date: a holder's resale decision is conditional on price, and a +50% run inside the window moves the premise the bet rests on.
+
 ## Portfolio-level critique — what no single-symbol view sees
 
 1. **Multiple testing.** ~40–70 statistical looks across eight tickers; the family-corrected bar
@@ -1355,3 +1504,19 @@ for the full attack transcripts.
   Do not treat the survey's 10-year line as a frozen anchor in a quarter that follows a headline CPI step; the 10-year breakeven moved 4bp (T10YIE 2.24 to 2.20) on the same release day, so this kills the "anchor" call and not the "tape is unmoved" one.
 
 - **"Calendar proximity between super-long JGB auctions does not damage demand: at most one of November 2026's three super-long auctions prints weak on its own tenor's threshold (FT-jgb-30y-auction-2026-11-10-2)"** — added 2026-11-30 from the [jgb-30y-auction-2026-11-10 forward-test scoring](events/jgb-30y-auction-2026-11-10.md). Two of three printed weak: 30Y 11-10 tail **2.4bp** (≥ 1.69bp) and 20Y 11-18 tail **2.6bp** (≥ 2.00bp); the 40Y 11-25 cover of **2.625x** was not below 2.5x. Do not re-register the "at most one weak" line for a crowded super-long month without a fresh calibration; the 200-auction correlation null (t = −0.70) still stands, so this is one month's tails, not a proven congestion effect.
+
+- **"A payrolls-day M3-2 print keeps the payrolls-day dispersion, and the Monday after is quieter" (FT-m3-full-report-2026-10-02-2, -3)** — added 2026-12-02 from the
+  [m3-full-report-2026-10-02 forward-test scoring](events/m3-full-report-2026-10-02.md). SPY ranged **0.715%** on payrolls day 2026-10-02 (threshold 1.076%) and **0.901%** on Monday 10-05
+  (ISM Services). Do not carry the n=11 payrolls-day cohort median as a session-range forecast, and do not register "decay into the next session" when a high-tier print sits on that next
+  session. Also dead: **"the 10-02 `ContribArchives` vintage is absent" (FT-1)** — the tab holds internal-update dates; a contrast between posted and unposted must read `PostedUpdates`.
+
+- **"The S&P Global Investment Manager Index releases on the Tuesday eight days after the month's first Monday, and its field window is Mon–Thu of that first-Monday week (FT-sp-global-investment-manager-index-2026-12-15-1, -3)"** — added 2026-12-09 from the [sp-global-investment-manager-index-2026-12-15 close-out](events/sp-global-investment-manager-index-2026-12-15.md). December 2026 released **Tuesday 12-08** (not 12-15) with data *"collected 1-4 December 2026"*, after the rule had gone 12 for 12 across 34 months. The month's first day was a Tuesday, and both the date and the window sat in the week *before* the first Monday (12-07). Do not derive an IMI date from this rule for a month that opens on a Tuesday; read the publisher's `ReleaseDates` listing (`[today+2, today+28]`) and label anything beyond it `estimate`. The registered time claim (1000 EST / 1500 UTC) held.
+
+- **"On a vintage shared with wholesale trade, the inventories line moves more than the residential line (FT-existing-home-sales-2026-12-09-2)"** — added 2026-12-10 from the [existing-home-sales-2026-12-09 close-out](events/existing-home-sales-2026-12-09.md). The 12-09 vintage moved inventories **+0.0084pp** and residential **−0.0981pp**; the wholesale half was quiet. Do not register a "which line moves more" test off two class medians when one co-release can print near zero; register each line against its own threshold. One vintage.
+
+- **"ITB's 10:00–11:00 hour is under 28.7% of a decision-day session range (FT-existing-home-sales-2026-12-09-3)"** — added 2026-12-10 from the [existing-home-sales-2026-12-09 close-out](events/existing-home-sales-2026-12-09.md). The hour held at least **45.1%** of the day's range (1.825 of at most 4.0457; the feed ended 13:43 ET). Do not carry the 2023–26 decision-day hourly share (n=24) to a single date without conditioning on the regime and on a release in that hour; one session.
+
+- **"November 2026's DTS cash interest on Treasury securities lands at $85–101B, from mid-month coupon growth alone (FT-mts-november-2026-12-10-4)"** — added 2026-12-11 from the [mts-november-2026-12-10 close-out](events/mts-november-2026-12-10.md). The DTS total was **$147.68B** ($33.46B on 11-02, $87.36B on 11-16, $26.79B on 11-30): October 31 was a Saturday, so its month-end coupon paid on 11-02, and November 30 was a Monday, so its own paid in-month; Nov-25 had neither. Do not band a DTS cash line for a month without first rolling the 15th and month-end coupon dates for weekends; one observation, and the corrected twin (FT-5, $140–170B) passed.
+
+- **"The AVGO reaction session is event-sized: the close-to-close move exceeds 8.0% either way (FT-avgo-2026-12-09-print-1)"** — added 2026-12-11 from the [avgo-2026-12-09-print close-out](events/avgo-2026-12-09-print.md). The 12-10 close printed **+1.99%** ($316.37 → $322.66) after a +2.40% gap and a +9.27% intraday high that faded.
+  Do not carry ">8% on the close" forward as a per-print call from the 7-of-12 base rate alone; one print, and the registration already said a lone kill on a modest gap is weak evidence about the distribution.

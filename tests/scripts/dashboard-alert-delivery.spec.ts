@@ -164,6 +164,27 @@ describe("wireAlertDelivery — a watched order's failed send is retried by the 
     expect(statuses).toEqual([429]);
   });
 
+  // stop() ends the wiring: a pass queued before it (an event that landed mid-pass earns one more)
+  // must not run after it. It did, and under load the previous spec's late pass bumped the next
+  // spec's derivation count before its boot reconcile was released.
+  it("runs no pass after stop(), even one an event queued mid-pass", async () => {
+    await new JsonlAlertDeliveryStore(dir).saveWatch("human-ann", watch);
+    let releaseSend: () => void = () => undefined;
+    globalThis.fetch = (() =>
+      new Promise<Response>((resolve) => {
+        releaseSend = () => resolve(new Response(JSON.stringify({ id: "msg-1" }), { status: 200 }));
+        statuses.push(200);
+      })) as typeof fetch;
+    const { nudge, stop } = wire();
+    nudge?.("human-ann");
+    await until(() => statuses.length >= 1, "the first pass's send");
+    nudge?.("human-ann"); // lands mid-pass: earns one more pass after this one
+    stop();
+    releaseSend();
+    await new Promise((resolve) => setTimeout(resolve, 100));
+    expect(derivations).toBe(1);
+  });
+
   it("does no work for a member with the channel off and no open watch", async () => {
     await new JsonlAlertDeliveryStore(dir).savePrefs("human-ann", {
       channel: "off",

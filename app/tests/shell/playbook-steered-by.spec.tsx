@@ -54,14 +54,14 @@ const VIEW: SteeredByView = {
 
 describe("SteeredBy", () => {
   it("reads as one line a phone can hold: the view, the check day and the counts in words", () => {
-    render(<SteeredBy view={VIEW} />);
+    render(<SteeredBy view={VIEW} today="2026-11-16" />);
     expect(screen.getByText(/steered by:/, { selector: "summary" }).textContent).toBe(
       "steered by: AI-dip view · check 2027-01-29 · ✓ 3 pass / ✗ 1 fail / ○ 3 pending",
     );
   });
 
   it("gives every claim its outcome as a word, so colour never carries it", () => {
-    render(<SteeredBy view={VIEW} />);
+    render(<SteeredBy view={VIEW} today="2026-11-16" />);
     expect(screen.getByText(/^held · The floor/)).toBeTruthy();
     expect(screen.getByText(/^failed · Back above/)).toBeTruthy();
     expect(screen.getByText(/^pending · Print moves/)).toBeTruthy();
@@ -69,7 +69,7 @@ describe("SteeredBy", () => {
   });
 
   it("says when each claim is scored, and what was read once it has been", () => {
-    render(<SteeredBy view={VIEW} />);
+    render(<SteeredBy view={VIEW} today="2026-11-16" />);
     expect(screen.getByText(/^scored 2027-01-21 · this pair's fence rests on it/)).toBeTruthy();
     expect(
       screen.getByText("CRWV's lowest close was $52.00, inside $41.00 to $60.90."),
@@ -80,8 +80,21 @@ describe("SteeredBy", () => {
     expect(screen.queryByText("Not due: scored on 2026-11-17.")).toBeNull();
   });
 
+  it("says a pending claim past its day has no reading yet, and keeps it pending", () => {
+    render(<SteeredBy view={VIEW} today="2026-12-07" />);
+    expect(screen.getByText("was due 2026-11-17 · no reading yet")).toBeTruthy();
+    expect(screen.getByText(/^pending · Print moves/)).toBeTruthy();
+    // A decided claim keeps its scored day, however long ago its due day was.
+    expect(screen.getByText(/^scored 2027-01-21/)).toBeTruthy();
+  });
+
+  it("does not call a claim late on its own due day: it is read after that close", () => {
+    render(<SteeredBy view={VIEW} today="2026-11-17" />);
+    expect(screen.getByText("due 2026-11-17")).toBeTruthy();
+  });
+
   it("says it only narrows, leaves timing to the playbook, and is SIM", () => {
-    render(<SteeredBy view={VIEW} />);
+    render(<SteeredBy view={VIEW} today="2026-11-16" />);
     const note = screen.getByText(/untestable at size zero/).textContent ?? "";
     expect(note).toContain("It only narrows this pair; the playbook still picks the timing. SIM.");
     expect(note).toContain("Eric's view; 1 claim untestable");

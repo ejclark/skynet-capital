@@ -1,0 +1,11 @@
+{
+  "id": "umich-sentiment-final-2026-12-18",
+  "kind": "macro-print",
+  "title": "University of Michigan consumer sentiment — final (Dec 2026), the last national sentiment read before the Conference Board's 12-22 panel prints",
+  "date": "2026-12-18",
+  "status": "estimate",
+  "source": "EST: the publisher's own `2026 Release Dates` document, data.sca.isr.umich.edu/fetchdoc.php?docid=79628 (HTTP 200, 132,710 bytes, PDF streams inflated direct 2026-12-15), whose text layer reads verbatim \"December 4 / December Prelim\" and \"December 18 / December Final\". Filed `estimate` on this lane's no-self-confirm limit only; its own never-assessed lane can promote it off the same document plus `2026 Interview Dates` (docid=79629). No clock time appears in the release-dates document, so 10:00 ET is customary, not sourced. Proposed 2026-12-15 by consumer-confidence-2026-12-22's pulse sweep.",
+  "impact": "low",
+  "symbols": [],
+  "notes": "PROPOSED 2026-12-15 at D-3, inside the all-impacts horizon (30 days). WHY IT HAS STANDING: it is the final December reading, four days before the Conference Board's December panel and on the same day as quad-witching (opex-2026-12-18), and its prelim (12-04, 55.7) was fetched by the sibling close-out. Filed `low` to match umich-sentiment-final-2026-11-20 (same series, same tier). `--on-date=2026-12-18` listed no UMich entry before this proposal. Read-it-do-not-trade-it: `symbols: []`, `estimate` date."
+}

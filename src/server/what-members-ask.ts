@@ -40,9 +40,9 @@ import type { FeedbackKind } from "./feedback-issue.js";
 import type { FeedbackLogEntry, FeedbackLogStore } from "./feedback-log.js";
 
 /** The windows a read may cover, in days. Fixed choices keep the model from inventing a span. */
-export const ASK_WINDOWS = [7, 30, 90] as const;
+const ASK_WINDOWS = [7, 30, 90] as const;
 export type AskWindow = (typeof ASK_WINDOWS)[number];
-export const DEFAULT_ASK_WINDOW: AskWindow = 30;
+const DEFAULT_ASK_WINDOW: AskWindow = 30;
 /** The most subjects one read lists; the rest are counted in `more`. */
 export const SUBJECT_ROWS = 8;
 
@@ -57,7 +57,7 @@ const NOT_COUNTED: readonly string[] = [
   "issues filed on GitHub directly rather than from the app",
 ];
 
-export interface SubjectCount {
+interface SubjectCount {
   readonly kind: DiscoveryKind;
   readonly subject: string;
   /** Asks about it: one per campaign it was asked in, plus one if it was asked outside any. */
@@ -66,7 +66,7 @@ export interface SubjectCount {
   readonly askedBy: number;
 }
 
-export type ResearchListCounts =
+type ResearchListCounts =
   | {
       readonly available: true;
       readonly questions: number;
@@ -76,7 +76,7 @@ export type ResearchListCounts =
     }
   | { readonly available: false };
 
-export type FilingCounts =
+type FilingCounts =
   | {
       readonly available: true;
       readonly total: number;

@@ -106,6 +106,19 @@ describe("parseProspectus", () => {
     expect(p.earlyRelease).toMatch(/Restricted Period will expire 48 hours after/);
   });
 
+  // #8573: the 'Restricted Period' branch (#8552) also accepts "quarterly results", a wording
+  // neither EARLY nor BLACKOUT names, so the trigger came back null and the quote threw a TypeError
+  // that aborted the whole discovery run.
+  it("flags a lock-up that terminates after 'quarterly results', a sentence that never says earnings", () => {
+    const text =
+      "Prospectus dated July 15, 2026. Prior to this offering, there has been no public market for our common stock. Our officers and directors are subject to a lock-up, for a period of 180 days after the date of this prospectus. Notwithstanding the foregoing, the lock-up period will terminate two trading days following our public release of quarterly results for the second fiscal quarter.";
+    const p = parseProspectus(text);
+    expect(p.lockupDays).toBe(180);
+    expect(p.earlyRelease).toMatch(
+      /terminate two trading days following our public release of quarterly results/,
+    );
+  });
+
   it("does not read the lock-up risk factor's 'early release' as a trigger", () => {
     const p = parseProspectus(RISK_FACTOR);
     expect(p.lockupDays).toBe(180);

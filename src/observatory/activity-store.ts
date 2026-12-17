@@ -95,12 +95,20 @@ export interface FoldableFill {
   readonly orderId: string;
   readonly filledQuantity: number;
   readonly at: string;
+  /** A spread leg's parent order — kept across lines, never compared (see the fold). */
+  readonly parentOrderId?: string;
 }
 
 /**
  * `collapseActivity`'s fold, one batch at a time: lines folded in file order onto `byOrder`, a
  * later batch landing exactly as if it had been appended to the first. A held fold that advances
  * by `since` stays identical to a whole read because both go through here.
+ *
+ * A leg's parent is a fact about the order, not about how far it filled, and only the live stream
+ * writes it (`activitiesFromMessage`): the boot reconcile, the gap re-read and the backfill read the
+ * broker's flat order list, which names none. So whichever line wins, the held one keeps the parent
+ * any line of its order carried — a spread closed while the dashboard was restarting still scores
+ * as one close (#9057).
  */
 export function foldLatestPerOrder<T extends FoldableFill>(
   byOrder: Map<string, T>,
@@ -108,11 +116,15 @@ export function foldLatestPerOrder<T extends FoldableFill>(
 ): void {
   for (const record of records) {
     const held = byOrder.get(record.orderId);
-    if (
+    const wins =
       !held ||
       record.filledQuantity > held.filledQuantity ||
-      (record.filledQuantity === held.filledQuantity && record.at >= held.at)
-    ) {
+      (record.filledQuantity === held.filledQuantity && record.at >= held.at);
+    const kept = wins ? record : held;
+    const parentOrderId = kept.parentOrderId ?? (wins ? held?.parentOrderId : record.parentOrderId);
+    if (parentOrderId !== undefined && kept.parentOrderId === undefined) {
+      byOrder.set(record.orderId, { ...kept, parentOrderId });
+    } else if (wins) {
       byOrder.set(record.orderId, record);
     }
   }
@@ -188,11 +200,13 @@ export function filterActivity<T extends { readonly at: string; readonly side: s
 /**
  * One broker order → one journal line. Null for orders the ledger can't honestly hold: a side
  * that isn't buy/sell, or no timestamp at all (an unplaceable-in-time line can never be windowed).
+ * `parentOrderId` names the multi-leg order a leg belongs to (`unrollOrderLegs`, #8991).
  */
 export function recordFromOrder(
   order: AlpacaOrder,
   participantId: string,
   source: ActivitySource,
+  parentOrderId?: string,
 ): TradeActivityRecord | null {
   if (order.side !== "buy" && order.side !== "sell") return null;
   const at = order.filled_at ?? order.submitted_at;
@@ -212,6 +226,8 @@ export function recordFromOrder(
     status: order.status,
     at,
     source,
+    ...(order.client_order_id ? { clientOrderId: order.client_order_id } : {}),
+    ...(parentOrderId ? { parentOrderId } : {}),
   };
 }
 

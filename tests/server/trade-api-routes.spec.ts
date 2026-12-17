@@ -234,6 +234,31 @@ describe("serveTradeApi", () => {
     expect(seen[1]).toBe("human-eric");
   });
 
+  it("passes the buy a sell closes (#5967) through, and drops a malformed one or one on a buy", async () => {
+    const seen: Record<string, unknown>[] = [];
+    const config = configWith({
+      submitTrade: (request: Record<string, unknown>) => {
+        seen.push(request);
+        return Promise.resolve({ ok: true, orderId: "o1", status: "accepted", symbol: "AAPL" });
+      },
+    } as never);
+    const buyId = "61e69015-8549-4bfd-b9c3-01e75843f47d";
+    for (const body of [
+      { ...ticket, closesEntryOrderId: buyId },
+      { ...ticket, closesEntryOrderId: "not an id!" },
+      { ...ticket, closesEntryOrderId: 42 },
+      { ...ticket, action: "buy", closesEntryOrderId: buyId },
+    ]) {
+      await serveTradeApi(post(body), fakeRes().res, "/api/trade/submit", config, session);
+    }
+    expect(seen.map((request) => request.closesEntryOrderId)).toEqual([
+      buyId,
+      undefined,
+      undefined,
+      undefined,
+    ]);
+  });
+
   it("says plainly when no execution seam is wired", async () => {
     const { res, out } = fakeRes();
     const config = configWith();

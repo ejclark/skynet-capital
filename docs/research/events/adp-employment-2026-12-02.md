@@ -384,3 +384,65 @@ never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-01
 <!-- probe-ref: {"symbols":{},"vix":21.96,"daysBand":"medium:0+","adjacentIds":["advance-economic-indicators-2026-11-27","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04"],"screenStreak":0,"blocked":[{"url":"https://mediacenter.adp.com/press-releases","status":403,"at":"2026-12-01"}]} -->
+
+## Outcome
+
+**Close-out (2026-12-03, D+1).** Macro-print mode runs no `earnings-cycle` / `intraday-edges` instrument
+(`symbols: []` by design); the cache was busted first (`rm -rf node_modules/.cache/earnings-cycle
+node_modules/.cache/intraday-edges`) and nothing here reads it. The *print* is scored from ADP's own
+press-release index (`mediacenter.adp.com/press-releases`, fetched via WebFetch 2026-12-03, which lists
+*"ADP National Employment Report: Private-Sector Employment Increased by 76,000 Jobs in November"*
+dated Dec 2, 2026; a plain curl got HTTP 403 the same day); the *tape* from Yahoo daily closes and
+5-minute `ES=F` bars pulled fresh. The consensus and the October revision are **secondaries**:
+Dow Jones 75k (stockanalysis.com), ~80k (Fox Business), October 86k → 67k (stockanalysis.com); the
+release body itself was not opened, so the revision and the sector detail below are `NEWS:`-grade.
+Date label unchanged: `confirmed`, `IR:`.
+
+| Measure | 2026-12-02 | Line | Result |
+|---|---|---|---|
+| **ADP November headline** | **+76,000** | Dow Jones **75k** · other relays ~80k (secondary) | in line (+1k vs DJ, −4k vs ~80k) |
+| **October revision** | **86,000 → 67,000 (−19k)** | kill switch: "outsized prior-month revision"; prior editions −2k (09-30), −4k (11-04), +5k (2025-12-03) | **fired on the revision half**; 4-5x any prior revision this ledger measured |
+| **QCEW / benchmark language** | none found (release page and two relays) | kill switch: present | did not fire |
+| **S&P 500 close** | **7,404.20 → 7,401.26 (−0.04%)** | FT-52 line: below 0.523%; kill at ≥1.459% | **pass**, 13x under the line |
+| Russell / Nasdaq close | **+0.55%** (2,766.06 → 2,781.24) / **−0.45%** (24,800.05 → 24,689.01) | Russell p90 1.847% | ordinary |
+| **VIX close** | **19.26 → 18.38 (−0.88)** | 2025-12-03: −0.51 | ordinary |
+| 10-year (`^TNX`) | **5.054 → 5.076% (+2.2bp)** | 2023/24/25 Decembers: −5.0 / −4.3 / −2.9bp | opposite sign, below 2026's 5bp p75 |
+| **`ES=F` around the release** | 13:10Z **7,416.75** → 13:15Z **7,420.5** → 13:30Z **7,435.5** (+0.25% over the 20 minutes) | cash close 7,401.26 | the early drift faded by the close |
+| S&P intraday range | **7,381.75 – 7,427.36** (0.62%) | — | a quiet range |
+
+**What happened vs the stance.** The stance held: stand aside, treat 12-02 as a measurement and not a
+trade. The measurement came out cleanly.
+
+- **The null held in the cleanest window of the year.** Fed in blackout, nothing else tracked on the
+  morning, the election branch dead: the S&P closed **−0.04%**, below every one of the nine 2026
+  ADP-day moves measured on 09-03 (lowest then 0.168%). The 2026 all-day median is now **0.510%**
+  over 231 sessions (it was 0.523% over 163).
+- **Regime, as the 11-09 to 12-01 rows promised to state.** The registration assumed VIX 15.20; the
+  tape printed at VIX ~18-19 after a 35.89 peak 12 sessions earlier. A 0.040% day in a *more*
+  volatile regime is a stronger null than the same day in a calm one. The ≥1.459% kill line was never
+  in play, and the 11-04 doc's measured-ceiling framing needs no re-argument.
+- **Direction convention was uninformative, not refuted.** A print in line with consensus gives no
+  soft/firm read; the 10-year rose 2.2bp, so the three-December "10y fell" pattern (p≈0.125, recorded
+  in the 09-03 row as *not* a finding) did not extend to a fourth.
+- **Kill switch 3 fired on its second clause only.** The −19k October revision is outsized against
+  every revision this ledger measured, but there was no QCEW/benchmark language, so leg 7's
+  mechanism ("the re-benchmark lands in September") is not contradicted. It is a data-quality note
+  (ADP's own earlier reads are being revised down), not a premise failure. Both
+  [09-30](adp-employment-2026-09-30.md) and [11-04](adp-employment-2026-11-04.md) keep their calls.
+  The level, for context only: +76k is below October's original 86k and above the revised 67k, so
+  the revised series reads 67k → 76k, a small step up.
+- **Carried to the labor read of record.** [`jobs-2026-12-04`](jobs-2026-12-04.md) (BLS, consensus
+  ~86-90k, u-rate 4.1%) is two sessions later and 12-09 FOMC is the next dated decision; neither is
+  re-assessed here.
+- **Forward test:** FT-52 scored **pass** in
+  [`forward-tests/legacy.md`](../forward-tests/legacy.md) (a bare-number row; legacy is frozen except
+  for scoring). It is one observation on a null, never a promotion, and it says nothing about the
+  small-cap channel (Russell +0.55%, no repeat of the n=2).
+
+**Process note (what a person still had to do).** This close-out sensed and scored from public
+pages, but the ADP release body was unreachable by plain fetch (HTTP 403, recorded in
+`probe-ref.blocked`), so the revision and consensus rest on two secondary relays. A fetch path that
+reads `mediacenter.adp.com` unattended would remove the one manual cross-check this lane still needs.
+
+**Last assessed:** 2026-12-03
+<!-- probe-ref: {"symbols":{},"vix":18.38,"daysBand":"medium:0+","adjacentIds":["advance-economic-indicators-2026-11-27","aws-reinvent-2026","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","eroc-lockup-expiry-2026-12-06","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","opec-plus-meeting-2026-11-29","pbls-lockup-expiry-2026-12-06","qnt-lockup-expiry-2026-11-30","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","treasury-3y-note-2026-12-07","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04"],"screenStreak":0,"blocked":[{"url":"https://mediacenter.adp.com/press-releases","status":403,"at":"2026-12-03"}]} -->

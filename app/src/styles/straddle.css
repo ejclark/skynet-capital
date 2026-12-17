@@ -214,6 +214,28 @@
 .straddle-held-empty {
   visibility: hidden;
 }
+/* The held badge as a Close button (#7669): the word says the action and the letter the side, so
+   nothing rides on the accent alone; the outline is the tap target's shape. Sized to read at 390px
+   and still sit in the strike cell. */
+.straddle-held-close {
+  vertical-align: middle;
+  margin-left: 6px;
+  padding: 2px 6px;
+  min-height: 22px;
+  font: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--accent);
+  background: transparent;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  cursor: pointer;
+}
+.straddle-held-close:hover,
+.straddle-held-close:focus-visible {
+  background: var(--surface-2);
+}
 /* A call/put price cell's own pick button (#2017 Phase 0 task 4e) — distinct from `.straddle-pick`
    (the strike button), which carries active/selected styling that doesn't apply here: a call/put
    pick has no "selected" state of its own, only a hover affordance. */

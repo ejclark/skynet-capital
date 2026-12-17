@@ -30,6 +30,8 @@ interface TradeUpdateOrder {
   readonly filled_qty?: string;
   readonly filled_avg_price?: string;
   readonly order_class?: string;
+  /** The id the submitter stamped; a desk close names its buy here (`close-order-id.ts`, #5967). */
+  readonly client_order_id?: string;
   /** An `mleg` parent's legs, each a full order under its own id and contract. */
   readonly legs?: readonly TradeUpdateOrder[] | null;
 }
@@ -124,6 +126,7 @@ export function activityFromMessage(
     status: order.status ?? data.event ?? "unknown",
     at: data.timestamp ?? new Date().toISOString(),
     source: "stream",
+    ...(order.client_order_id ? { clientOrderId: order.client_order_id } : {}),
   };
 }
 

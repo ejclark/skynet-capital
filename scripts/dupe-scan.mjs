@@ -53,6 +53,39 @@ const SCOPES = {
       // `parseRecord` is each store's private (unexported) validator for its own record shape
       // (authored play, campaign, chain, conviction) — same name, four different jobs; no shared body.
       "parseRecord",
+      // `refuse` is each module's private one-liner for its own refusal shape: a typed `{ ok: false,
+      // reason }` result (journal post, conviction steering, play target, option guard — four different
+      // unions, one of them a literal-reason union), a thrown paper-only host error, and an HTTP 200
+      // refusal responder. Same name, six jobs; a shared generic would couple unrelated modules.
+      "refuse",
+      // `EMPTY` is each JSON store's private (unexported) seed for its own state type, handed to
+      // `createJsonFileStore` as `empty` (book health history, campaigns, chains, follows, position
+      // reactions) — same name, five different state types, no shared body; a shared one would
+      // couple unrelated stores or need a cast.
+      "EMPTY",
+      // `rowOf` is each view module's own row builder for its own input and output types: a store
+      // pair to a store row, a bot to a roster row, a pair to a fit-finder row, a raw GitHub issue
+      // to a dated queue entry (or undefined), a fast-track event to an upcoming-events row — five
+      // signatures, five jobs, no shared body; a shared one would couple unrelated views.
+      "rowOf",
+      // `at` is each module's private (unexported) one-line accessor for its own domain: a New York
+      // wall-clock instant from a date and hour (paper-check windows), a UTC-midnight millisecond
+      // stamp from a date (edition sectors), a close picked by session index with a throw when it is
+      // missing (chain replay), and a `T00:00:00Z` ISO string from a date (print-date refresh) —
+      // four signatures, four return types, no shared body; a shared one would couple unrelated modules.
+      "at",
+      // `iso` is each module's private (unexported) one-line formatter for its own input: a Date to a
+      // `YYYY-MM-DD` day (synthetic option expiries), epoch ms to a full ISO timestamp (paper-check
+      // run stamps), epoch ms or null to an ISO string or null (bots health file), and epoch ms to a
+      // `YYYY-MM-DD` day (edition sectors) — four signatures, four return types, no shared body; a
+      // shared one would couple unrelated modules.
+      "iso",
+      // `serveList` is each route module's private (unexported) GET handler for its own resource: desk
+      // alerts (ownership check, then derived alerts or an unavailable answer), journal notes (401 sign-in
+      // gate, store check, newest-first notes), quests (account resolve, optional refresh, quest list) and
+      // the watchlist (store check, member link, watched tickers) — four signatures, four answer shapes,
+      // no shared body; a shared one would couple unrelated routes behind a generic that only forwards.
+      "serveList",
     ]),
   },
   app: {

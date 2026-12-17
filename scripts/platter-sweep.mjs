@@ -34,7 +34,7 @@ const PAGE = 100;
 const MAX_PAGES = 10;
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "..");
 
-const defaultExec = (cmd, args) =>
+export const defaultExec = (cmd, args) =>
   execFileSync(cmd, args, { encoding: "utf8", stdio: ["ignore", "pipe", "pipe"] });
 
 /** One REST read; `{owner}/{repo}` is filled in by gh from the checkout's remote. */
@@ -58,10 +58,11 @@ export function protectedTest(root = ROOT) {
   return (path) => breachOf(path, rules) !== null;
 }
 
-/** The verdict on one PR, from the single-PR read (it alone carries `mergeable`). */
-function judgeOne(exec, number, isProtected) {
+/** The verdict on one PR, from the single-PR read (it alone carries `mergeable`). `files` may be
+ *  handed in by a caller that already listed them (the digest's unseen scan, #8894): one read saved. */
+export function judgeOne(exec, number, isProtected, files = null) {
   const pr = get(exec, `pulls/${number}`);
-  const files = everyPage(exec, `pulls/${number}/files`).map((f) => f.filename);
+  files ??= everyPage(exec, `pulls/${number}/files`).map((f) => f.filename);
   const checkRuns = everyPage(exec, `commits/${pr.head.sha}/check-runs`, (page) => page.check_runs);
   return judgeAdopt({ pr, files, isProtected, checkRuns });
 }

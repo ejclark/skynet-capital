@@ -1,4 +1,4 @@
-import type { MpMessage } from "./moneypenny";
+import type { MpMessage } from "./moneypenny-types";
 
 /**
  * SIDE THREADS ON THEIR ROW (#7167 criterion 11; docs/PATTERNS.md → *A thread on its row*). A

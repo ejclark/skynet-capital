@@ -215,7 +215,7 @@ describe("formatPctOrDash", () => {
   it("renders — for null, and a leading + only when signed", () => {
     expect(formatPctOrDash(null)).toBe("—");
     expect(formatPctOrDash(3.2, true)).toBe("+3.20%");
-    expect(formatPctOrDash(-3.2, true)).toBe("-3.20%");
+    expect(formatPctOrDash(-3.2, true)).toBe("\u22123.20%");
     expect(formatPctOrDash(3.2, false)).toBe("3.20%");
   });
 });

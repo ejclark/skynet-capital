@@ -1,6 +1,7 @@
 import type { ReactElement } from "react";
-import { DOTS, dayText, usd } from "../../../src/options/position-guidance-rules";
+import { DOTS, dayText } from "../../../src/options/position-guidance-rules";
 import type { LongCallCall } from "../../../src/options/position-guidance-types";
+import { usdCents } from "../../../src/ui/usd-cents";
 
 /**
  * CALLS YOU HOLD — what the house's long-call exit rules say about a call the member bought (#5709
@@ -29,7 +30,7 @@ const GLYPH: Readonly<Record<LongCallCall["call"], string>> = {
 };
 
 export const longCallName = (m: LongCallCall): string =>
-  `Your ${usd(m.strike)} call, ${dayText(m.expiration)}${m.contracts > 1 ? ` ×${m.contracts}` : ""}`;
+  `Your ${usdCents(m.strike)} call, ${dayText(m.expiration)}${m.contracts > 1 ? ` ×${m.contracts}` : ""}`;
 
 function Confidence({ m }: { readonly m: LongCallCall }): ReactElement | null {
   if (m.confidence === "none") return null;

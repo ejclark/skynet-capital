@@ -64,6 +64,7 @@ import { installGracefulShutdown } from "../server/graceful-shutdown.js";
 import { guidanceMarketFor, withWindowChain } from "../server/guidance-route.js";
 import { heldActivity, heldOrderOrigins } from "../server/held-activity.js";
 import { ladderEvidenceReader } from "../server/ladder-evidence.js";
+import { gateDeskSeams } from "../server/ladder-seam-gate.js";
 import { marketClockReader } from "../server/market-clock.js";
 import { createMemberVisitStore } from "../server/member-visits.js";
 import { ObservatoryHub } from "../server/observatory-hub.js";
@@ -73,6 +74,7 @@ import { PartySeats } from "../server/party-seats.js";
 import { recordPasses } from "../server/play-milestone-sync.js";
 import { publicOriginFrom } from "../server/public-url.js";
 import { resolvePort } from "../server/resolve-port.js";
+import { weekPlanWiring } from "../server/week-plan.js";
 import { exitAtEntrySetting } from "../trading/exit-at-entry-flag.js";
 import { setupAccess } from "./dashboard-access.js";
 import { buildAccountAdmin } from "./dashboard-account-admin.js";
@@ -332,6 +334,7 @@ async function main(): Promise<void> {
     memberCampaigns,
     memberChains,
     memberFollows,
+    positionReactions,
     discoveryQueue,
     campaignQuestions,
     memberConvictions,
@@ -423,6 +426,10 @@ async function main(): Promise<void> {
         : market;
     },
   });
+  // The desk's three execution seams, each asking the account's ladder before it can reach the
+  // broker — the routes ask too, but a seam is never handed out unwrapped
+  // (`tests/arch/ladder-seam-wiring.spec.ts`).
+  const ladderDesk = gateDeskSeams(desk, { view: (id) => progressionService.view(id) });
 
   // Alert delivery (#3407 P4 slice 3) — the member's own switch, durable; plus the two triggers
   // that reach them when the Alerts strip is not on screen. Off (and said so in words) until the
@@ -490,8 +497,10 @@ async function main(): Promise<void> {
     memberCampaigns,
     memberChains,
     memberFollows,
+    positionReactions,
     // The Bots screen's standing words (#8254): the same poll and holds the ops panel reads.
     readBotsStanding: () => ({
+      polledAt: insightsBridge.lastControlsPollAt(),
       processMode: insightsBridge.botsProcessMode(),
       verdicts: insightsBridge.botsGate(),
       suspendedReason: (botId: string) => suspendedReason(botControls.load(), botId),
@@ -527,6 +536,7 @@ async function main(): Promise<void> {
           // behind `isOwnerEmail` in companion-routes.ts, so it rides the same OAuth-only branch.
           // Two read-only GETs on the feedback lane's token; inert without it.
           ...ownerQueueWiring(process.env),
+          ...weekPlanWiring(process.env),
           rosterIds: () => new Set(envRoster.map((p) => p.id)),
         }
       : {}),
@@ -676,9 +686,9 @@ async function main(): Promise<void> {
     // The stop-limit and exit-at-entry setting (#8249): the committed value, which only the offline
     // writes boot may override (`exitAtEntrySetting` ignores the variable on a live boot).
     exitAtEntry: exitAtEntrySetting(process.env, dataSource.mode),
-    submitTrade: desk.submit,
-    submitOptionTrade: desk.submitOption,
-    submitDraftOrder: desk.submitDraft,
+    submitTrade: ladderDesk.submit,
+    submitOptionTrade: ladderDesk.submitOption,
+    submitDraftOrder: ladderDesk.submitDraft,
     activityEvents: activityEventBus,
     activityLog: activityEventBus,
     // A member's alert dismissals, durable on the volume (#3407 P4 slice 1 follow-up).

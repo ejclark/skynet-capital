@@ -14,13 +14,14 @@ import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { defectIssues, searchIssues } from "../agent-meter/github.mjs";
+import { auditBugIssues, searchIssues } from "../agent-meter/github.mjs";
 import { parseRows } from "../agent-meter/jobs.mjs";
 import { createRest, listRuns, REPO } from "../agent-meter/lanes.mjs";
 import { CONTRACTS } from "../fitness.mjs";
 import { FLIP_REFUSALS_PATH } from "../flip-refusals.mjs";
 import { parseLoopList } from "../loop-list-decide.mjs";
-import { askRank, decisionLine } from "../moneypenny/ask-card.mjs";
+import { askRank } from "../moneypenny/ask-card.mjs";
+import { decisionLine } from "../moneypenny/ask-parse.mjs";
 import { trustedComment } from "../moneypenny/gh.mjs";
 import { readLedgerFile } from "../pr-review/ledger.mjs";
 import { readCorpus, scorecard } from "../research-scorecard.mjs";
@@ -235,9 +236,9 @@ export function gather(week, asOfMs, nowMs = Date.now()) {
   const receipts = join(runsDir, "post-merge-audit.jsonl");
   const prs = attempt(() => mergedPrs(rest, w));
   // The audit's bug issues: the defects count reads them, and rework follows a fix that names one
-  // back to the PR its Introduced in cell blames (#8061), so each keeps its number.
+  // back to the PR it blames (#8061, #8572), so each keeps its number.
   const defects = attempt(() =>
-    defectIssues(rest, w.sinceMs)
+    auditBugIssues(rest, w.sinceMs)
       .filter(trustedComment)
       .map((i) => ({ number: i.number, created_at: i.created_at, body: i.body })),
   );

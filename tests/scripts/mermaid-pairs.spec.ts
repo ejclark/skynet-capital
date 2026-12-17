@@ -360,7 +360,8 @@ describe.skipIf(!HAVE_CHROMIUM)(
       expect(missing.status).toBe(5);
       expect(missing.stderr).toContain('the face "Verdana"');
       expect(missing.stderr).toContain("could not be read");
-      expect(readdirSync(join(dirs.missing)).filter((f) => f.endsWith(".jpg"))).toEqual([]);
+      // Frames land in the run's out dir (made before the face loads), not the fonts dir above it.
+      expect(readdirSync(join(dirs.missing, "out")).filter((f) => f.endsWith(".jpg"))).toEqual([]);
     });
 
     it("stops with exit 5 when the face is there but will not load", () => {

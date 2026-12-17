@@ -32,7 +32,7 @@ export interface SessionDay {
 }
 
 /** Alpaca's `/v3/clock` phases for a market; NYSE never reports `lunch`, but the enum has it. */
-export type MarketPhase = "closed" | "pre" | "core" | "lunch" | "post";
+type MarketPhase = "closed" | "pre" | "core" | "lunch" | "post";
 const PHASES: readonly MarketPhase[] = ["closed", "pre", "core", "lunch", "post"];
 
 /** The broker's `/v3/clock` answer for NYSE, parsed. */
@@ -44,7 +44,7 @@ export interface BrokerClock {
 }
 
 /** A day as the route serves it. `designatedPicksLockAt` only on a full day from the start date. */
-export interface MarketClockDay {
+interface MarketClockDay {
   readonly date: string;
   readonly openAt: string;
   readonly closeAt: string;
@@ -79,7 +79,7 @@ const FULL_CLOSE_MINUTES = 16 * 60;
  * docs.alpaca.markets' options extended-hours page by that session; carried here 2026-11-24. Which
  * names are designated is #8161 step 9's read, not this module's.
  */
-export const DESIGNATED_LOCK = {
+const DESIGNATED_LOCK = {
   from: "2026-12-04",
   afterCloseMs: 15 * 60_000,
   source: "#8161 stage 1, platform limits row 4 (Alpaca options extended hours)",
@@ -189,7 +189,7 @@ export function calendarDrift(broker: readonly SessionDay[], from: string, to: s
 }
 
 /** True when `day` closes before 4:00 PM ET — the exchange's 1:00 PM early close. */
-export function isHalfDay(day: SessionDay): boolean {
+function isHalfDay(day: SessionDay): boolean {
   return day.closeAt < newYorkInstant(day.date, FULL_CLOSE_MINUTES);
 }
 
@@ -265,7 +265,7 @@ const ET_DAY: Intl.DateTimeFormatOptions = {
 };
 
 /** "1:00 PM ET" for an ISO instant. */
-export function etTime(iso: string): string {
+function etTime(iso: string): string {
   return `${cachedDateTimeFormat("en-US", ET_TIME).format(Date.parse(iso))} ET`;
 }
 

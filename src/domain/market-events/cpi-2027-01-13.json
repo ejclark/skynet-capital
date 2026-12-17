@@ -1,0 +1,11 @@
+{
+  "id": "cpi-2027-01-13",
+  "kind": "macro-print",
+  "title": "CPI release (Dec 2026 data) — the first inflation print after the 2026-12-09 rate hike, one day after the 10-Year reopening",
+  "date": "2027-01-13",
+  "status": "confirmed",
+  "source": "BLS: bls.gov/schedule/news_release/cpi.htm — table rows \"November 2026 | Dec. 10, 2026 | 08:30 AM\", \"December 2026 | Jan. 13, 2027 | 08:30 AM\", \"January 2027 | Feb. 11, 2027 | 08:30 AM\"; bls.gov/schedule/2027/01_sched_list.htm lists the same Wednesday 08:30 AM slot (PPI Thursday 2027-01-14). Read directly by WebFetch on 2026-12-13 (curl got HTTP 403 on both pages the same day, recorded in the ledger's probe-ref.blocked). Promoted from EST: by this event's own never-assessed research",
+  "impact": "high",
+  "symbols": [],
+  "notes": "CANONICAL FILE WRITTEN BY THIS EVENT'S OWN never-assessed RESEARCH (2026-12-13), superseding proposals/cpi-2027-01-13.from-treasury-10y-note-2027-01-12.json, which stays where it is and is now shadowed. The proposal's date was a search-reached estimate; this session read the BLS release table itself and the date, time and the neighbouring Dec. 10 and Feb. 11 rows all match the calendar. The 2026-12-11 funding cliff that could have moved the date was cleared: the Senate passed a stopgap 82-14 on 12-11 and it was signed 12-12, funding through March 19 (press via search, a secondary), so 01-13 sits inside a funded window. Same day as the 30-Year reopening (13:00 ET) and the December Monthly Treasury Statement; one day after the 10-Year reopening."
+}

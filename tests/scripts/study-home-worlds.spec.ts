@@ -2,8 +2,14 @@ import { spawnSync } from "node:child_process";
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "@rstest/core";
+import { routesFor } from "../../scripts/study/census-plan.mjs";
 import { cardEchoes, memberCard, rolesPacket } from "../../scripts/study/packets.mjs";
-import { type AreaConfig, profileProblems } from "../../scripts/study/round-plan.mjs";
+import {
+  type AreaConfig,
+  censusPlan,
+  profileProblems,
+  selectMatrix,
+} from "../../scripts/study/round-plan.mjs";
 import { WORLDS } from "../../scripts/study/worlds/index.mjs";
 import { githubAnswer, loadInput } from "../../scripts/study/worlds/inputs.mjs";
 
@@ -91,6 +97,18 @@ describe("the home area config", () => {
       .filter((s) => s.viewer === viewer && !s.struck)
       .map((s) => s.route);
     expect(routes).toContain(config.thin.expertRoute);
+  });
+
+  // The thin cut's task lint checks against the labels its censuses harvest, so the page its
+  // member starts on must be one they walk (#8227); a census naming no routes walks its surfaces.
+  it("harvests the thin cut's labels on the page its member starts on", () => {
+    const row = selectMatrix(config, { thin: true })[0];
+    const walked = censusPlan(config, { thin: true })
+      .filter((c) => c.for.includes("labels"))
+      .flatMap((c) =>
+        c.routes.length > 0 ? c.routes : routesFor(world(c.world)?.surfaces ?? [], c.viewer),
+      );
+    expect(walked).toContain(row?.start);
   });
 
   it("ships roles that repeat no member card", () => {

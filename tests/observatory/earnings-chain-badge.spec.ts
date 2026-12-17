@@ -130,6 +130,23 @@ describe("expirationPrintMark", () => {
     );
   });
 
+  // #9083: a cadence fill whose date passed is dated on its window's last day (#8987), so keyed on
+  // that date an expiry inside the window lost its ⚡ while the print could still land before it.
+  it("marks an expiry inside an estimate's window, counting from the window's first day", () => {
+    const fill: EarningsPrint = {
+      symbol: "AVGO",
+      date: "2026-12-16",
+      status: "estimate",
+      source: "EST: auto cadence",
+      window: { start: "2026-11-25", end: "2026-12-16" },
+    };
+    const mark = expirationPrintMark("AVGO", "2026-12-11", "2026-12-07T15:00:00Z", [fill]);
+    expect(mark).toContain("⚡");
+    expect(mark).toContain("between 2026-11-25 and 2026-12-16");
+    expect(mark).toContain("may live through the print");
+    expect(expirationPrintMark("AVGO", "2026-11-20", "2026-11-18T15:00:00Z", [fill])).toBe("");
+  });
+
   it("marks nothing without a symbol or a scheduled print", () => {
     expect(expirationPrintMark(undefined, "2026-10-16", "2026-08-20T14:00:00Z", prints)).toBe("");
     expect(expirationPrintMark("XYZ", "2026-10-16", "2026-08-20T14:00:00Z", prints)).toBe("");

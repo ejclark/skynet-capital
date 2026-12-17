@@ -11,6 +11,7 @@ import { GlossaryTerm } from "./glossary-term";
 import type { HoldingGreeks } from "./holding-decay";
 import { type LockInFlag, lockInFlag } from "./locked-in";
 import { BestWorstContent, EventContent, GreeksContent } from "./position-columns";
+import { PositionReactions } from "./position-reactions";
 import { useHeldSpot } from "./use-held-spot";
 
 /**
@@ -19,7 +20,8 @@ import { useHeldSpot } from "./use-held-spot";
  * position bets on in plain words; the figures with no column at this width (a figure whose column
  * is showing hides here, `positions-columns.css`, so nothing is said twice); the buys that make up
  * the position, each closable on its own (#3186 slice 1); then the position's own Guidance and
- * Close. The writes are the owner's (#3807 slice 2d); everyone can open a row.
+ * Close. The writes are the owner's (#3807 slice 2d); everyone can open a row. Last, the league's
+ * reactions to the position (#7820, `position-reactions.tsx`).
  * @category trading
  */
 
@@ -288,6 +290,14 @@ export function PositionRowOpen({
           }}
         />
       ) : null}
+      {/* Last, after the owner's own actions (#7820): a league mate's one tap on this position, or,
+          on the owner's row, what the league said. */}
+      <PositionReactions
+        deskId={deskId}
+        symbol={position.symbol}
+        display={position.display}
+        own={canTrade}
+      />
     </div>
   );
 }

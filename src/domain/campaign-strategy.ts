@@ -45,18 +45,18 @@ import { type HouseCall, houseCall, isFund, lessonsNaming } from "./campaign-ver
 import { type Campaign, castSymbols } from "./campaigns.js";
 
 /** The forms a name can be handed to, in the order the encounter lists them. */
-export const STRATEGY_DOORS = ["view", "play", "chain"] as const;
+const STRATEGY_DOORS = ["view", "play", "chain"] as const;
 export type StrategyDoor = (typeof STRATEGY_DOORS)[number];
 
 /** What each door does, as its choice reads. */
-export const DOOR_LABELS: Readonly<Record<StrategyDoor | "not-yet", string>> = {
+const DOOR_LABELS: Readonly<Record<StrategyDoor | "not-yet", string>> = {
   view: "State it as a view: claims with falsifiers",
   play: "Write it as a play that shadow-tests first",
   chain: "Chain playbooks that trade it",
   "not-yet": "Not yet: leave it unbuilt",
 };
 
-export interface Door {
+interface Door {
   readonly id: StrategyDoor;
   readonly label: string;
   readonly open: boolean;
@@ -65,7 +65,7 @@ export interface Door {
 }
 
 /** The conviction form's opening values: the house's evidence, the member's claim left blank. */
-export interface ViewSeed {
+interface ViewSeed {
   readonly title: string;
   /** The member's subscribed conviction pairs on the name: the only pairs a view may steer. */
   readonly steers: readonly string[];
@@ -75,7 +75,7 @@ export interface ViewSeed {
   readonly evidence?: string;
 }
 
-export interface StrategySeeds {
+interface StrategySeeds {
   readonly view?: ViewSeed;
   readonly play?: AuthoredPlayForm;
   /** The playbooks on the chain menu that trade the name: where a chain can start. */

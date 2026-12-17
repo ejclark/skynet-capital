@@ -1,5 +1,6 @@
 import { fixedPct } from "../domain/percent.js";
-import { dayText, usd } from "./position-guidance-rules.js";
+import { usdCents } from "../ui/usd-cents.js";
+import { dayText } from "./position-guidance-rules.js";
 import { priceOption } from "./pricing.js";
 import { probabilityAbove, probabilityBelow } from "./terminal-odds.js";
 import { isLong, type SuggestionStrategy } from "./trade-suggestions-rules.js";
@@ -56,7 +57,7 @@ export interface CitedTrade {
 const deltaMetric = (t: CitedTrade): SuggestionMetric => ({
   id: "delta",
   value: t.absDelta,
-  text: `Delta ${t.absDelta.toFixed(2)}: the option moves about ${usd(t.absDelta)} per $1 the stock moves.`,
+  text: `Delta ${t.absDelta.toFixed(2)}: the option moves about ${usdCents(t.absDelta)} per $1 the stock moves.`,
 });
 
 /** IV rank, cited only when the instrument has a full window. */
@@ -99,17 +100,17 @@ function longMetrics(t: CitedTrade): SuggestionMetric[] {
     {
       id: "chance-of-profit",
       value: profit,
-      text: `${fixedPct(profit)} model chance of a profit at expiry (break-even ${usd(breakEven)}).`,
+      text: `${fixedPct(profit)} model chance of a profit at expiry (break-even ${usdCents(breakEven)}).`,
     },
     {
       id: "chance-in-the-money",
       value: inMoney,
-      text: `${fixedPct(inMoney)} model chance it finishes in the money, ${call ? "above" : "below"} ${usd(t.strike)}.`,
+      text: `${fixedPct(inMoney)} model chance it finishes in the money, ${call ? "above" : "below"} ${usdCents(t.strike)}.`,
     },
     {
       id: "theta-per-day",
       value: decay,
-      text: `About ${usd(decay)} a day lost to time decay today, if nothing else moves (model).`,
+      text: `About ${usdCents(decay)} a day lost to time decay today, if nothing else moves (model).`,
     },
     { id: "iv", value: t.iv, text: `Implied volatility ${fixedPct(t.iv)} on this contract.` },
   ];
@@ -125,12 +126,12 @@ function longMetrics(t: CitedTrade): SuggestionMetric[] {
     {
       id: "premium",
       value: paid,
-      text: `${usd(paid)} premium paid if filled at the limit.`,
+      text: `${usdCents(paid)} premium paid if filled at the limit.`,
     },
     {
       id: "max-loss",
       value: paid,
-      text: `${usd(paid)} if it expires worthless: the premium paid, the most this trade can lose.`,
+      text: `${usdCents(paid)} if it expires worthless: the premium paid, the most this trade can lose.`,
     },
     {
       id: "account-at-risk",
@@ -170,19 +171,19 @@ export function metricsFor(t: CitedTrade): SuggestionMetric[] {
     {
       id: "chance-of-profit",
       value: profit,
-      text: `${fixedPct(profit)} model chance of a profit at expiry (break-even ${usd(breakEven)}).`,
+      text: `${fixedPct(profit)} model chance of a profit at expiry (break-even ${usdCents(breakEven)}).`,
     },
     {
       id: "chance-assigned",
       value: assigned,
       text: call
-        ? `${fixedPct(assigned)} model chance the shares are called away at ${usd(t.strike)}.`
-        : `${fixedPct(assigned)} model chance you are assigned and buy ${shares} shares at ${usd(t.strike)}.`,
+        ? `${fixedPct(assigned)} model chance the shares are called away at ${usdCents(t.strike)}.`
+        : `${fixedPct(assigned)} model chance you are assigned and buy ${shares} shares at ${usdCents(t.strike)}.`,
     },
     {
       id: "theta-per-day",
       value: decay,
-      text: `About ${usd(decay)} a day from time decay today, if nothing else moves (model).`,
+      text: `About ${usdCents(decay)} a day from time decay today, if nothing else moves (model).`,
     },
     { id: "iv", value: t.iv, text: `Implied volatility ${fixedPct(t.iv)} on this contract.` },
   ];
@@ -191,14 +192,14 @@ export function metricsFor(t: CitedTrade): SuggestionMetric[] {
     {
       id: "premium",
       value: t.limit * shares,
-      text: `${usd(t.limit * shares)} premium collected if filled at the limit.`,
+      text: `${usdCents(t.limit * shares)} premium collected if filled at the limit.`,
     },
     {
       id: "max-loss",
       value: maxLoss,
       text: call
-        ? `${usd(maxLoss)} if the stock went to zero: the shares' risk, less the premium. The call adds no downside to shares you already hold.`
-        : `${usd(maxLoss)} if assigned and the stock went to zero (strike less the premium).`,
+        ? `${usdCents(maxLoss)} if the stock went to zero: the shares' risk, less the premium. The call adds no downside to shares you already hold.`
+        : `${usdCents(maxLoss)} if assigned and the stock went to zero (strike less the premium).`,
     },
     {
       id: "account-at-risk",

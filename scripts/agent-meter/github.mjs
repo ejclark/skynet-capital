@@ -80,6 +80,21 @@ export function defectIssues(rest, sinceMs) {
 }
 
 /**
+ * Every audit bug issue the newsletter's rework reads, each once (#8572): the `Introduced in`
+ * issues above, plus the ones scripts/audit-file.mjs files, whose brief ends `### Found in PR #N`
+ * and carries no Introduced in cell. Only rework reads them: the defects count still needs both
+ * table fields, and a filer issue carries neither, so the extra issues change no count.
+ */
+export function auditBugIssues(rest, sinceMs) {
+  const day = new Date(sinceMs).toISOString().slice(0, 10);
+  const filed = searchIssues(rest, `"Found in PR" in:body is:issue created:>=${day}`);
+  const seen = new Set();
+  return [...defectIssues(rest, sinceMs), ...filed].filter(
+    (i) => !seen.has(i.number) && seen.add(i.number),
+  );
+}
+
+/**
  * Every held PR open now, with when its head last went green (#7317): one list read and one
  * check-runs read per held PR — a handful, never one per open PR. The meter reports their wait
  * apart from open-to-merge, which only ever sees a held PR after it has merged.

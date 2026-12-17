@@ -1,5 +1,5 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
-import { ladderRefusal } from "../domain/progression.js";
+import { ladderRefusalFor } from "../domain/ladder-gate.js";
 import type { DraftLeg, DraftOrder, DraftVerdict, NewLeg } from "../trading/draft-order.js";
 import {
   addLeg,
@@ -18,7 +18,7 @@ import { requesterFor, resolveOwnedIds } from "./dashboard-identity.js";
 import type { DashboardServerConfig } from "./dashboard-server-config.js";
 import { opaqueMemberId } from "./feedback-issue.js";
 import { boundedString, parseJsonRecord, readJsonPost, sendJson } from "./page-shell.js";
-import { type ParticipantProgression, playLocked } from "./progression-service.js";
+import type { ParticipantProgression } from "./progression-service.js";
 
 /**
  * THE MULTI-LEG DRAFT AS A ROUTE — one endpoint, `POST /api/trade/draft`, that
@@ -164,13 +164,15 @@ function parseRequest(raw: string): DraftRequestBody | undefined {
   return { participantId, draft: body.draft, action: action as DraftAction };
 }
 
-/** The rung this whole route gates — every action here builds toward one 401 order. */
-const MULTI_LEG_CODE = "401";
-
-/** The same locked-rung sentence the single-leg tickets use (#469), for the one rung this route
- *  gates (#1671); the feedback gate (#1119) outranks the rung below while it holds. */
-function draftLockedSentence(progression: ParticipantProgression | undefined): string {
-  return ladderRefusal(MULTI_LEG_CODE, Boolean(progression?.ladderGate));
+/** The ladder's refusal for this draft, from the one gate every order path shares
+ *  (`domain/ladder-gate.ts`): 401 for the spread itself, then 501 when any leg expires today. */
+function draftLadderRefusal(
+  draft: DraftOrder,
+  progression: ParticipantProgression | undefined,
+  now: Date,
+): string | undefined {
+  const expirations = draft.legs.map((leg) => leg.expiration);
+  return ladderRefusalFor({ kind: "multi-leg", expirations }, progression, now);
 }
 
 /** Apply exactly one transition — the same functions #635/#861 already ship and test. Add/remove/
@@ -182,6 +184,7 @@ function applyAction(
   action: DraftAction,
   account: DraftAccountContext,
   progression: ParticipantProgression | undefined,
+  now: Date,
 ): DraftOrder {
   if (action.kind === "add-leg") {
     const leg = parseNewLeg(action.leg);
@@ -201,9 +204,8 @@ function applyAction(
         : undefined;
     return id ? repriceLeg(draft, id, limitPrice) : draft;
   }
-  if (playLocked(MULTI_LEG_CODE, progression)) {
-    return { ...draft, refusals: [draftLockedSentence(progression)] };
-  }
+  const locked = draftLadderRefusal(draft, progression, now);
+  if (locked) return { ...draft, refusals: [locked] };
   if (action.kind === "validate") return validateDraft(draft, validateDraftAccount(draft, account));
   if (action.kind === "review") return reviewDraft(draft);
   return submitDraft(draft);
@@ -263,7 +265,8 @@ export async function serveDraftOrderApi(
       )
     : undefined;
   const reviewed = parseDraft(request.draft);
-  const draft = applyAction(reviewed, request.action, account, progression);
+  const now = config.now?.() ?? new Date();
+  const draft = applyAction(reviewed, request.action, account, progression, now);
   if (request.action.kind !== "submit" || draft.phase !== "submitted") {
     sendJson(res, 200, {
       draft,

@@ -48,6 +48,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          # #4479: a persisted checkout leaves an `http.https://github.com/.extraheader` holding this
+          # job's read-only GITHUB_TOKEN, and that header beats the App token put in the remote URL
+          # below — so every push 403'd as `github-actions[bot]` from 2026-11-23 to 12-04 while the
+          # table it carried sat unshipped (the #3334 root cause, moneypenny-repair.yml). Nothing here
+          # needs the ambient credential after checkout; every push goes through the App token.
+          persist-credentials: false
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
@@ -133,6 +139,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           ref: main
+          persist-credentials: false # pushes through the App token only — see `refresh` above (#4479)
 
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:

@@ -23,8 +23,31 @@ export const REFUSAL_DAYS = 7;
 const DAY_MS = 86_400_000;
 
 /**
+ * The lines the flip writes when an agent does not return (a usage or rate limit, a timeout):
+ * .claude/workflows/clear-path-flip.js and scripts/moneypenny/triage-assess.mjs both stand in
+ * `failed: ["judge did not return"]` and `"<lens> — verifier did not return"`. Those entries are
+ * outages, not judgments (#7440): recording them hid a whole outage run from flip-due for 7 days,
+ * and a starved queue read as "nothing worth judging". Matched here, by text, so neither caller
+ * (clear-path-post.mjs is protected) needs to change; tests/scripts/flip-refusals.spec.ts pins both
+ * producers' text, so a reworded marker goes red there first.
+ */
+const JUDGE_LOST = "judge did not return";
+const VERIFIER_LOST = /verifier did not return$/;
+
+/**
+ * Pure. True when no agent actually judged this entry: its judge did not return, or one of its
+ * verifiers did not. A refuted entry with one verifier lost is skipped even if the other refuted:
+ * the record's worst case is meant to be "one issue judged again", never "one issue hidden unjudged".
+ */
+const unjudged = (entry) =>
+  (Array.isArray(entry?.failed) && entry.failed.includes(JUDGE_LOST)) ||
+  (Array.isArray(entry?.verifiers) &&
+    entry.verifiers.some((line) => VERIFIER_LOST.test(String(line))));
+
+/**
  * Pure. A flip workflow result → the rows to record: every `refuted` and `notClear` entry that names
- * an issue, once each. Survivors are not refusals (the post step labels them `ready`).
+ * an issue, once each, unless no agent actually judged it (`unjudged`). Survivors are not refusals
+ * (the post step labels them `ready`).
  */
 export function refusalRows(result, at) {
   const seen = new Set();
@@ -32,7 +55,7 @@ export function refusalRows(result, at) {
   for (const kind of ["refuted", "notClear"]) {
     for (const entry of Array.isArray(result?.[kind]) ? result[kind] : []) {
       const issue = entry?.issue;
-      if (!Number.isInteger(issue) || issue <= 0 || seen.has(issue)) continue;
+      if (!Number.isInteger(issue) || issue <= 0 || seen.has(issue) || unjudged(entry)) continue;
       seen.add(issue);
       rows.push({ at, issue, kind });
     }

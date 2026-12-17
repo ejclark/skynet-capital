@@ -13,14 +13,17 @@ const noop = () => {
 
 /** Stubs `fetch` for the tier-2 client (`app/src/live/symbol-search.ts`), same idiom as
  *  `app/tests/live/wire.spec.ts`. Returns the call log so a test can assert whether/what it hit. */
-function stubSymbolSearchFetch(hits: readonly { symbol: string; name: string }[]): {
+function stubSymbolSearchFetch(
+  hits: readonly { symbol: string; name: string; tradable?: boolean }[],
+  universe?: unknown,
+): {
   calls: string[];
 } {
   const calls: string[] = [];
   globalThis.fetch = ((url: string) => {
     calls.push(url);
     return Promise.resolve(
-      new Response(JSON.stringify({ hits }), {
+      new Response(JSON.stringify({ hits, ...(universe ? { universe } : {}) }), {
         status: 200,
         headers: { "content-type": "application/json" },
       }),
@@ -302,6 +305,99 @@ describe("SymbolField", () => {
       });
       expect(screen.getByText("ZQVY - Zaqville Corp")).toBeInTheDocument();
       expect(screen.queryByText("Should Never Render")).not.toBeInTheDocument();
+    });
+  });
+
+  // The ANT bug (2026-12): "ANT" matched Palantir by NAME in the built-in list, which counted as a
+  // hit, so Alpaca's live list was never asked and a new listing could never appear.
+  describe("a new listing the built-in list doesn't know", () => {
+    afterEach(() => {
+      rstest.useRealTimers();
+    });
+
+    /** Type `text`, let the debounce elapse, and return the fetch log. */
+    async function typeAndWait(text: string, calls: string[]): Promise<string[]> {
+      const { rerender } = render(
+        <SymbolField id="sym" label="Symbol" value="" onChange={noop} onCommit={noop} />,
+      );
+      fireEvent.change(screen.getByLabelText("Symbol"), { target: { value: text } });
+      rerender(
+        <SymbolField id="sym" label="Symbol" value={text} onChange={noop} onCommit={noop} />,
+      );
+      await act(async () => {
+        await rstest.advanceTimersByTimeAsync(300);
+      });
+      return calls;
+    }
+
+    beforeEach(() => {
+      rstest.useFakeTimers();
+    });
+
+    it("asks Alpaca when the built-in list only matches by company name, and shows the listing", async () => {
+      const { calls } = stubSymbolSearchFetch(
+        [{ symbol: "ANT", name: "Fixture IPO Inc.", tradable: true }],
+        { state: "fresh", fetchedAt: "2026-12-02T15:00:00.000Z" },
+      );
+      expect(await typeAndWait("ANT", calls)).toEqual(["/api/symbols/search?q=ANT"]);
+      expect(screen.getByText("ANT - Fixture IPO Inc.")).toBeInTheDocument();
+    });
+
+    it("drops the highlight when Alpaca's list replaces the name matches, so Enter never commits a row the member didn't pick", async () => {
+      rstest.useFakeTimers();
+      stubSymbolSearchFetch([{ symbol: "ANT", name: "Fixture IPO Inc.", tradable: true }]);
+      let committed = "";
+      const onCommit = (sym: string) => {
+        committed = sym;
+      };
+      const { rerender } = render(
+        <SymbolField id="sym" label="Symbol" value="" onChange={noop} onCommit={onCommit} />,
+      );
+      const input = screen.getByLabelText("Symbol");
+      fireEvent.change(input, { target: { value: "ANT" } });
+      rerender(
+        <SymbolField id="sym" label="Symbol" value="ANT" onChange={noop} onCommit={onCommit} />,
+      );
+      // Palantir (a name match) is showing; the member highlights it.
+      fireEvent.keyDown(input, { key: "ArrowDown" });
+      await act(async () => {
+        await rstest.advanceTimersByTimeAsync(300);
+      });
+      expect(screen.getByText("ANT - Fixture IPO Inc.")).toBeInTheDocument();
+      // The highlighted row (Palantir) is gone; no row of the new list is silently highlighted.
+      expect(input).not.toHaveAttribute("aria-activedescendant");
+      fireEvent.keyDown(input, { key: "Enter" });
+      expect(committed).toBe("ANT");
+    });
+
+    it("clears a stale note about Alpaca's list once the field is emptied", async () => {
+      const { calls } = stubSymbolSearchFetch([], {
+        state: "unavailable",
+        error: "Alpaca answered 401",
+      });
+      await typeAndWait("ZQ", calls);
+      expect(screen.getByRole("status")).toBeInTheDocument();
+      fireEvent.change(screen.getByLabelText("Symbol"), { target: { value: "" } });
+      expect(screen.queryByRole("status")).not.toBeInTheDocument();
+    });
+
+    it("says in words when a listed symbol isn't tradable yet", async () => {
+      const { calls } = stubSymbolSearchFetch([
+        { symbol: "ZQPRE", name: "Fixture Pending Co.", tradable: false },
+      ]);
+      await typeAndWait("ZQPRE", calls);
+      expect(screen.getByRole("option")).toHaveTextContent("not tradable yet");
+    });
+
+    it("says so when Alpaca's live list can't be read, instead of an empty silence", async () => {
+      const { calls } = stubSymbolSearchFetch([], {
+        state: "unavailable",
+        error: "Alpaca answered 401",
+      });
+      await typeAndWait("ZQ", calls);
+      const note = screen.getByRole("status");
+      expect(note).toHaveTextContent("Couldn't reach Alpaca's live symbol list");
+      expect(note).toHaveTextContent("401");
     });
   });
 });

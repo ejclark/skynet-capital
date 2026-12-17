@@ -18,6 +18,22 @@ Eric-sourced.
 
 ## Inbox (captured, not yet started)
 
+- **Flag test spawns that hand a child the ambient git env.** Under a git hook in a linked worktree an
+  inherited `GIT_DIR` outranks `cwd`, so a spec that spawns with `...process.env` reads the pusher's repo:
+  `rest-budget.spec.ts` refused a governed-cycle rep's push on a diff it never touched (fixed in #9028), and
+  at least four sibling specs scrub `GIT_*` by hand. A spec in `tests/arch/` that every spawn in `tests/`
+  spreading `process.env` goes through `hermeticGitEnv()` (or names why not) closes the class.
+  _(src: Claude · while: governor cycle 18, 2026-12-07)_
+- **Let a dedupe rep read the last rep's call on the same symbol.** Two reps on `refuse` six hours apart
+  disagreed: cycle 18's consolidated it into `src/domain/refusal.ts` and renamed two different-job copies;
+  cycle 19's judged all six unrelated and added the name to `ignore`. The drill's same-job call is not
+  reproducible across reps; having the drill write its per-copy job table into the ignore comment or the
+  ledger row, and read the previous one first, would make the second rep confirm or overturn on evidence.
+  _(src: Claude · while: governor cycles 18–19, 2026-12-07)_
+- **Hold every scheduled workflow to a watcher.** A `schedule:` workflow missing from the repair
+  lane's `workflow_run` list can stay red forever unseen (the calendar refresh, 10 runs, #4479). A spec
+  in `tests/arch/workflows.spec.ts` that every scheduled workflow is watched, or listed as deliberately
+  unwatched with a reason, closes the class. _(src: Claude · while: #4479's push fix)_
 - **Commit a `scripts/research/lea-coupon-overweight.mjs` that rebuilds a Liquidity Enhancement print's
   coupon-weighted overweight from MOF's issue workbook and its "Issues Re-opened" page.** The 5-11y and 1-5y
   ledgers score it by hand each print (2026-11-28 close-out used a scratch parse, checked against three stored
@@ -1986,3 +2002,11 @@ before FT-1's own bar has closed, so the session can write the outcome but not t
 latest *in-window* score-by, and leaving the beyond-window row to the `forward-test-due` door, would save
 that session. Falsifier: count close-outs dispatched with an in-window row still unscoreable.
 _(src: Claude · while: closing out jpx-market-closure-2026-11-23 at D+1)_
+
+- **`forward-test-due` fires on the calendar date, not the release hour.** `advance-services-q3-2026-11-19`
+  FT-1 (score-by 2026-12-10) dispatched at 00:30 UTC for a 15:00 UTC release, so the session could only write
+  `unscoreable — settles …`, which ends the re-dispatch and leaves a 12/12-base-rate test unscored. Holding a
+  macro-print row's dispatch until its event's release time (the ledger's own `10:00 a.m. ET` title text, or
+  a `releaseTimeUtc` field) would let one session score it. Falsifier: count `forward-test-due` rows closed
+  `unscoreable — settles <same day>` over the next month; zero means the gap is rare, drop this.
+  _(src: Claude · while: scoring FT-advance-services-q3-2026-11-19-1 at 00:30 UTC on its score-by day)_

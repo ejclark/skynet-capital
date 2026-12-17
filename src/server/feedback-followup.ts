@@ -150,7 +150,7 @@ export function holdsForRecheck(issue: LabelledIssue): boolean {
  *  strings out of the workflow, so a change to the gate fails it. Asked only before putting `ready`
  *  BACK (a `labeled` event under the owner's token); taking it off opens nothing. */
 const LANE_MENTION = "@claude";
-function opensClaudeLane(body: unknown): boolean {
+export function opensClaudeLane(body: unknown): boolean {
   if (typeof body !== "string") return false;
   const text = body.toLowerCase();
   return text.includes(LANE_MENTION) && !text.includes(CLAUDE_CODE_LINK.toLowerCase());

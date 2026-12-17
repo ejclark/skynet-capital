@@ -1,0 +1,82 @@
+/* A position's reactions in its opened row (#7820, position-reactions.tsx). Chips wrap rather than
+   scroll at 390px; each is a thumb-sized target. The member's own pick carries a ✓ and a heavier,
+   brighter edge — a shape and a weight step, never a tint alone (BRAND.md → Accessibility). */
+.pos-react-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pos-react-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 22px;
+  background: var(--surface);
+  color: var(--text);
+  font: inherit;
+  font-size: 13px;
+  white-space: nowrap;
+}
+button.pos-react-chip {
+  cursor: pointer;
+}
+button.pos-react-chip:hover:not(:disabled) {
+  border-color: var(--muted);
+}
+.pos-react-chip:disabled {
+  cursor: progress;
+}
+.pos-react-chip.is-mine {
+  border: 2px solid var(--text);
+  padding: 0 11px;
+  font-weight: 600;
+}
+/* the owner's counts are read, not tapped: a shorter chip, no hover */
+.pos-react-chip.is-count {
+  min-height: 32px;
+  color: var(--muted);
+}
+.pos-react-none {
+  margin: 0;
+  font-size: 12.5px;
+  color: var(--muted);
+}
+/* The phone card's compact form (#7820): under the link, inside the card, like the guidance line —
+   the counts said so far, then one "React" button; the four chips open under them. */
+.pos-cards > li > .pos-react.is-compact {
+  grid-column: 1 / -1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin: 0 14px;
+  padding: 6px 0 8px;
+  border-top: 1px solid color-mix(in srgb, var(--border) 70%, transparent);
+}
+.pos-react-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+.pos-react-bar .pos-react-list {
+  flex: 1 1 auto;
+}
+.pos-react-open {
+  margin-left: auto;
+  min-height: 44px;
+  padding: 0 10px;
+  border: 0;
+  background: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 12.5px;
+  white-space: nowrap;
+  cursor: pointer;
+}

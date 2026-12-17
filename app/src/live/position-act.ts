@@ -1,5 +1,5 @@
 import { parseOccSymbol } from "../../../src/trading/option-symbols";
-import { signOf } from "../ui/numbers";
+import { signedPriceDollars } from "../ui/numbers";
 import type { DeskPosition } from "./desk";
 import type { ChainRow } from "./options";
 import { signedDollars, stakeFigure } from "./position-picture";
@@ -115,8 +115,8 @@ export function actFigures(
 /** "$550", "$5,512.40" — whole dollars unless the cents say something. */
 export const dollars = (x: number) => strikeMoney(cents(Math.abs(x)));
 
-/** "−$295", "+$200", "$0". */
-export const signedMoney = (x: number) => `${signOf(x)}${dollars(x)}`;
+/** "−$295", "+$200", "$0" — signed from the cent it prints. */
+export const signedMoney = signedPriceDollars;
 
 /** The ticket's one line: "Cash out $550 · locks in −$295 · frees $8,000". */
 export function actLine(figures: ActFigures, verb: ActVerb): string {

@@ -1,4 +1,5 @@
 import type { ReactElement } from "react";
+import { marketDayOf } from "../live/market-session";
 import type { ClaimOutcome, SteeredByView } from "../live/playbook-store";
 
 /**
@@ -19,13 +20,31 @@ const MARK: Readonly<Record<ClaimOutcome, { glyph: string; word: string }>> = {
   untestable: { glyph: "–", word: "untestable" },
 };
 
-/** "due 2026-11-20" for a claim waiting on its day, "scored 2027-01-20" once it has one. */
-function dayOf(claim: SteeredByView["claims"][number]): string {
+/**
+ * "due 2026-11-20" for a claim waiting on its day, "scored 2027-01-20" once it has one.
+ *
+ * A PENDING CLAIM PAST ITS DAY says so (#5482, 2026-12-07): "was due 2026-11-20 · no reading yet".
+ * A bare "due 2026-11-20" read three weeks later looks like a reading is on its way, and for some
+ * claims none is (claim 1's option chain can't be fetched, #7896; claim 9's forward test was never
+ * registered). It promises nothing and guesses no outcome: the claim stays pending and uncounted
+ * either way. `today` is the New York market day, so a claim due today is not late until tomorrow.
+ */
+function dayOf(claim: SteeredByView["claims"][number], today: string): string {
   if (claim.scoredOn) return `scored ${claim.scoredOn}`;
-  return claim.dueOn ? `due ${claim.dueOn}` : "no day set";
+  if (!claim.dueOn) return "no day set";
+  return claim.outcome === "pending" && today > claim.dueOn
+    ? `was due ${claim.dueOn} · no reading yet`
+    : `due ${claim.dueOn}`;
 }
 
-export function SteeredBy({ view }: { readonly view: SteeredByView }): ReactElement {
+export function SteeredBy({
+  view,
+  today = marketDayOf(new Date()),
+}: {
+  readonly view: SteeredByView;
+  /** `YYYY-MM-DD`, the market day it is read on; injectable so specs run on a fixed clock. */
+  readonly today?: string;
+}): ReactElement {
   const { scorecard: card } = view;
   return (
     <details className="pb-steered">
@@ -48,7 +67,7 @@ export function SteeredBy({ view }: { readonly view: SteeredByView }): ReactElem
                   {mark.word} · {claim.statement}
                 </p>
                 <p>
-                  {claim.outcome === "untestable" ? "size zero" : dayOf(claim)}
+                  {claim.outcome === "untestable" ? "size zero" : dayOf(claim, today)}
                   {claim.backsThisPair ? " · this pair's fence rests on it" : ""}
                 </p>
                 {claim.outcome === "pass" || claim.outcome === "fail" ? <p>{claim.basis}</p> : null}

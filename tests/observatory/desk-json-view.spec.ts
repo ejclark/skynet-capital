@@ -72,7 +72,7 @@ describe("deskView", () => {
     expect(view.positions[0]).toMatchObject({
       totalPl: "−$295",
       totalTone: "neg",
-      returnPct: "-116%",
+      returnPct: "\u2212116%",
     });
   });
 

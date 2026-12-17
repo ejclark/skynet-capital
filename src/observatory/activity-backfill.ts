@@ -1,5 +1,6 @@
 import type { AlpacaAccountActivity, LifecycleRead } from "../alpaca/alpaca-options-client.js";
 import { type AlpacaOrder, RECENT_ORDER_WINDOW } from "../alpaca/alpaca-trading-client.js";
+import { unrollOrderLegs } from "../alpaca/order-legs.js";
 import { parseLifecycleActivity } from "../trading/option-lifecycle.js";
 import {
   type ActivitySource,
@@ -81,6 +82,11 @@ export interface BackfillResult {
   readonly pages: number;
 }
 
+/** One page of the broker's order list. Always read `nested`, so each multi-leg leg arrives under
+ *  its parent and is journaled with `parentOrderId` (`unrollOrderLegs`, #8991); the flat list names
+ *  no parent, and a spread banked from it was scored leg by leg. */
+type OrderPageParams = { limit: number; until?: string; nested: true };
+
 /** A page cap so a paging bug can never hammer the broker forever: 40 × 500 = 20k orders. */
 const MAX_PAGES = 40;
 const PAGE_SIZE = 500;
@@ -93,7 +99,7 @@ const PAGE_SIZE = 500;
 export async function backfillParticipantActivity(opts: {
   readonly participantId: string;
   readonly store: ActivityStore;
-  readonly listOrders: (params: { limit: number; until?: string }) => Promise<AlpacaOrder[]>;
+  readonly listOrders: (params: OrderPageParams) => Promise<AlpacaOrder[]>;
   readonly pageSize?: number;
   /** Stop once a page reaches an order submitted at or before this moment (ISO) — the walk the
    *  stream-gap net needs, not the whole history. Omitted: page to the first order. */
@@ -109,14 +115,23 @@ export async function backfillParticipantActivity(opts: {
   let until: string | undefined;
 
   while (pages < MAX_PAGES) {
-    const orders = await opts.listOrders({ limit: pageSize, ...(until ? { until } : {}) });
+    const orders = await opts.listOrders({
+      limit: pageSize,
+      nested: true,
+      ...(until ? { until } : {}),
+    });
     if (orders.length === 0) break;
     pages += 1;
     fetched += orders.length;
 
     const rows: TradeActivityRecord[] = [];
-    for (const order of orders) {
-      const row = recordFromOrder(order, opts.participantId, opts.source ?? "backfill");
+    for (const { order, parentOrderId } of unrollOrderLegs(orders)) {
+      const row = recordFromOrder(
+        order,
+        opts.participantId,
+        opts.source ?? "backfill",
+        parentOrderId,
+      );
       if (row) rows.push(row);
     }
     // A gap re-read runs beside the live stream, which may have journaled one of these orders
@@ -144,7 +159,7 @@ export async function backfillParticipantActivity(opts: {
 export function recoverStreamGap(opts: {
   readonly participantId: string;
   readonly store: ActivityStore;
-  readonly listOrders: (params: { limit: number; until?: string }) => Promise<AlpacaOrder[]>;
+  readonly listOrders: (params: OrderPageParams) => Promise<AlpacaOrder[]>;
   /** When the stream first dropped (ISO), from `AlpacaTradeUpdatesStream`'s `onResume`. */
   readonly droppedAt: string;
 }): Promise<BackfillResult> {
@@ -233,26 +248,53 @@ type LifecycleSweepResult =
   | { readonly ok: false };
 
 /**
- * ONE PAGE of what is new for one participant — the dashboard's half-hourly pass
- * (`dashboard-option-lifecycle.ts`); full paging stays with `backfillParticipantOptionLifecycle`.
+ * What is new for one participant — the dashboard's half-hourly pass (`dashboard-option-lifecycle.ts`).
  *
- * It resumes from the ledger, not from memory: the cursor is the newest lifecycle activity id the
- * store already holds, and the read starts just past it, oldest first. So a pass never re-reads
- * history the ledger has, a restart loses nothing, and a burst longer than one page is finished by
- * the passes after it rather than skipped. With nothing held yet, the read starts at the account's
- * first lifecycle activity. Idempotent by the same `advancesLedger` predicate as every other path:
- * a page the store already holds appends nothing. A row the parser refuses is never journaled, so
- * the cursor stays behind it and the next pass reads it again: re-read, never skipped.
+ * An ordinary pass reads ONE PAGE and resumes from the ledger, not from memory: the cursor is the
+ * newest lifecycle activity id the store already holds, and the read starts just past it, oldest
+ * first. So a pass never re-reads history the ledger has, a restart loses nothing, and a burst
+ * longer than one page is finished by the passes after it rather than skipped. With nothing held
+ * yet, the read starts at the account's first lifecycle activity. Idempotent by the same
+ * `advancesLedger` predicate as every other path: a page the store already holds appends nothing.
+ *
+ * `fromStart` (the first pass after each boot) instead pages the account's whole lifecycle history,
+ * oldest first, up to `LIFECYCLE_MAX_PAGES`. The cursor alone cannot heal a row the parser refused
+ * once a later row was journaled: the cursor is already past it, so no ordinary pass reads it
+ * again (#9297 — a credit spread's long-leg expiry refused before #9247 kept its lot open and the
+ * booked P/L wrong). A parser fix only ever arrives with a deploy, and a deploy is a boot, so one
+ * full re-read per boot is what lets the fixed parser reach the rows the old one refused.
  */
 export async function sweepParticipantOptionLifecycle(opts: {
   readonly participantId: string;
   readonly store: ActivityStore;
   readonly readLifecycleAfter: (afterId?: string) => Promise<LifecycleRead>;
+  readonly fromStart?: boolean;
 }): Promise<LifecycleSweepResult> {
   const known = await knownOrders(opts.store, opts.participantId);
-  const read = await opts.readLifecycleAfter(newestLifecycleActivityId(known.values()));
-  if (!read.ok) return { ok: false };
-  const rows = lifecycleRows(read.rows, opts.participantId);
-  const appended = await appendAdvancing(opts.store, rows, known);
-  return { ok: true, fetched: read.rows.length, appended };
+  if (!opts.fromStart) {
+    const read = await opts.readLifecycleAfter(newestLifecycleActivityId(known.values()));
+    if (!read.ok) return { ok: false };
+    const rows = lifecycleRows(read.rows, opts.participantId);
+    const appended = await appendAdvancing(opts.store, rows, known);
+    return { ok: true, fetched: read.rows.length, appended };
+  }
+
+  let fetched = 0;
+  let appended = 0;
+  let after: string | undefined;
+  for (let pages = 0; pages < LIFECYCLE_MAX_PAGES; pages += 1) {
+    const read = await opts.readLifecycleAfter(after);
+    // A failed page keeps what the pages before it banked; the caller re-reads from the start.
+    if (!read.ok) return { ok: false };
+    fetched += read.rows.length;
+    appended += await appendAdvancing(
+      opts.store,
+      lifecycleRows(read.rows, opts.participantId),
+      known,
+    );
+    const newest = read.rows[read.rows.length - 1]?.id;
+    if (read.rows.length < LIFECYCLE_PAGE_SIZE || !newest || newest === after) break;
+    after = newest;
+  }
+  return { ok: true, fetched, appended };
 }

@@ -11,6 +11,7 @@ export interface CheckRun {
   name: string;
   status?: string;
   conclusion?: string | null;
+  completed_at?: string | null;
 }
 export interface PrFacts {
   number: number;
@@ -33,6 +34,8 @@ export interface AdoptVerdict {
   reason?: string;
   kind?: "held" | "dependabot";
   protected?: string[];
+  /** When the head first went green (ISO), on an adoptable verdict; null when undated. */
+  since?: string | null;
 }
 export interface RebuildVerdict {
   number: number;
@@ -44,6 +47,7 @@ export interface RebuildVerdict {
 export function isPlatterBranch(ref: unknown): boolean;
 export function tasteHold(pr: PrFacts): string | null;
 export function bumpLevel(title: unknown): "major" | "minor" | "patch" | null;
+export function greenSince(checkRuns?: CheckRun[]): string | null;
 export function checksGreen(checkRuns?: CheckRun[]): { green: boolean; why: string };
 export function judgeAdopt(args: {
   pr: PrFacts;

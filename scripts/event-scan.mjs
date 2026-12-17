@@ -282,21 +282,27 @@ function passedEventDue(event, ledger, today, cadence, days, none) {
   // So the owning lane is sent BACK when one of its own rows comes due, rather than a gate
   // refusing the registration up front (which would only pressure lanes into short, dishonest
   // score-by dates and would fix none of the stock). Deliberately AFTER the close-out branch: an
-  // event still owed its `## Outcome` gets that first, and this only ever fires on a ledger that
-  // has already closed out. `nextDueDate` is today because the row is due now, not on a cadence —
+  // event still owed its `## Outcome` gets that first, and this only ever fires once the close-out
+  // has been written or its window has passed. `nextDueDate` is today because the row is due now, not on a cadence —
   // this is a one-shot pulse that stops the moment the row carries any verdict, which
   // docs/process/EVENT-RESEARCH.md's terminal-verdict rule is what guarantees.
-  if (ledger?.hasOutcome) {
-    const due = dueForwardTests(event.id, today, FORWARD_TESTS_DIR);
-    if (due.length)
-      return {
-        due: true,
-        reason: "forward-test-due",
-        intervalDays: null,
-        nextDueDate: today,
-        forwardTestsDue: due,
-      };
-  }
+  //
+  // A MISSED CLOSE-OUT TAKES THE SAME DOOR (#5482, #8782). Reaching here with no `## Outcome`
+  // means the event aged out of its close-out window unserved: `nvda-2026-11-18-print` did, while
+  // an open red PR held it, and its four rows (one of them scores a conviction claim) then had no
+  // net at all, because this branch used to require the outcome first. The outcome record stays
+  // lost, which is a separate call. The rows are not lost: the data settled, and the owning lane
+  // scores them in the same narrow mode, writing no late `## Outcome`. Measured on `main` on
+  // 2026-12-02, 4 events and 14 rows stood in this shape.
+  const due = dueForwardTests(event.id, today, FORWARD_TESTS_DIR);
+  if (due.length)
+    return {
+      due: true,
+      reason: "forward-test-due",
+      intervalDays: null,
+      nextDueDate: today,
+      forwardTestsDue: due,
+    };
   return none;
 }
 
@@ -326,13 +332,41 @@ function assessmentDue(event, ledger, today, cadence) {
   return { due, reason: due ? "interval-elapsed" : null, intervalDays: interval, nextDueDate };
 }
 
+/** THE STUCK-DUE CLOCK (#8782). `--due` answers "due today?", and nothing remembered "due since
+ *  when?", so an event the lane skipped every tick looked the same on day 13 as on day 1:
+ *  `nvda-2026-11-18-print` read DUE 11-11 → 11-23 while an open red PR held it, and no line in any
+ *  log said so. This replays the verdict backwards, one day at a time, against the same ledger. That
+ *  replay is exact back to the ledger's last assessment, because nothing landed on the ledger since
+ *  (a landed pulse is a new `**Last assessed:**`), so the streak stops there: the day a pulse landed
+ *  the event was served. Capped at 30 days, well past the 6-day close-out window and any cadence gap.
+ *  `moneypenny/events.mjs`'s `dueForResearch` reads `dueDays` and warns on a skipped streak. */
+const DUE_LOOKBACK_DAYS = 30;
+
+function dueSince(event, ledger, today, cadence) {
+  let since = today;
+  for (let back = 1; back <= DUE_LOOKBACK_DAYS; back++) {
+    const day = addDays(today, -back);
+    if (ledger?.lastAssessed && day <= ledger.lastAssessed) break;
+    if (!assessmentDue(event, ledger, day, cadence).due) break;
+    since = day;
+  }
+  return since;
+}
+
 // Contract validation (validateEvent, validateCadence, validateLedgers, runValidate) lives in
 // event-scan-validation.mjs — a distinct concern from extraction and cadence math below.
 
-function printDue(rows, campaigns) {
+function printDue(rows, campaigns, today, cadence) {
   const due = rows
     .filter((r) => r.verdict.due)
     .map(({ e, ledger, days, verdict }) => ({
+      e,
+      ledger,
+      days,
+      verdict,
+      since: dueSince(e, ledger, today, cadence),
+    }))
+    .map(({ e, ledger, days, verdict, since }) => ({
       id: e.id,
       kind: e.kind,
       title: e.title,
@@ -345,6 +379,9 @@ function printDue(rows, campaigns) {
       lastAssessed: ledger?.lastAssessed ?? null,
       intervalDays: verdict.intervalDays,
       reason: verdict.reason,
+      // How long it has read DUE with no pulse landing, today included (the stuck-due clock above).
+      dueSince: since,
+      dueDays: daysBetween(since, today) + 1,
       ledger: ledger?.file ?? `docs/research/events/${e.id}.md`,
       // The campaigns that link this event, each with its strongest reason (`cast` or `force`), so
       // the dispatch ceiling can spend itself on the stories members are playing (#6949
@@ -500,7 +537,7 @@ function main() {
     .filter((r) => r.verdict.due || r.days >= 0 || r.verdict.reason === HELD)
     .sort((a, b) => compareEventOrder(a.e, b.e));
 
-  if (has("due")) printDue(rows, readCampaignDir(CAMPAIGNS_DIR));
+  if (has("due")) printDue(rows, readCampaignDir(CAMPAIGNS_DIR), today, cadence);
   else printReport(rows);
 }
 

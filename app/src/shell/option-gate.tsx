@@ -1,8 +1,8 @@
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import type { ReactElement } from "react";
 import { useEffect, useId, useRef, useState } from "react";
-import { parseOccSymbol } from "../../../src/trading/option-symbols";
 import { fetchDesk } from "../live/desk";
+import { closeLabel, closingTap, type HeldContract, heldOnChain } from "../live/held-contracts";
 import {
   fetchChain,
   type OptionDraft,
@@ -12,7 +12,7 @@ import {
   submitOption,
 } from "../live/options";
 import type { SentOrder } from "../live/order-receipt";
-import { type PlayCode, rungForChainTap } from "../live/plays";
+import { chainTapSide, navForPlay, type PlayCode, rungForChainTap } from "../live/plays";
 import { formatExpiration } from "../live/straddle";
 import { type ChainPreset, lockedTapNote } from "./chain-section";
 import { ChainStraddle } from "./chain-straddle";
@@ -133,6 +133,7 @@ export function OptionGate({
   onStage,
   carriedContracts,
   onContractsCarry,
+  onCloseHeld,
 }: {
   readonly deskId: string;
   readonly play: PlayInfo;
@@ -196,6 +197,10 @@ export function OptionGate({
   readonly carriedContracts?: string;
   /** Reports the count on every edit; undefined once an order was sent. */
   readonly onContractsCarry?: (contracts: string | undefined) => void;
+  /** Close a contract the desk holds (#7669): the chain's held badge, and a price tap that trades
+   *  against a holding, hand the member here instead of opening a second position. The route sends
+   *  it to the Orders pane's existing close row (`?manage=`). Omitted, the badge stays a letter. */
+  readonly onCloseHeld?: (contract: HeldContract) => void;
 }): ReactElement {
   const [symbol, setSymbol] = useState(initialSymbol ?? "");
   const [chainSym, setChainSym] = useState(initialSymbol ?? "");
@@ -286,20 +291,9 @@ export function OptionGate({
    *  a row this table can even show. Reflects only real, filled holdings (never a draft in
    *  progress) — `submit`'s own `["desk", deskId]` invalidation below is what makes a JUST-filled
    *  position appear here without a reload (Eric, 2026-09-22). */
-  const heldBadges = new Map<number, string>();
-  if (chainData) {
-    const underlying = (chainSym || symbol).trim().toUpperCase();
-    for (const position of desk.data?.desk.positions ?? []) {
-      if (!position.isOption) continue;
-      const parts = parseOccSymbol(position.symbol);
-      if (!parts || parts.underlying !== underlying || parts.expiration !== chainData.expiration) {
-        continue;
-      }
-      const letter = parts.type === "call" ? "C" : "P";
-      const existing = heldBadges.get(parts.strike);
-      heldBadges.set(parts.strike, existing && existing !== letter ? "C/P" : letter);
-    }
-  }
+  const heldBadges = chainData
+    ? heldOnChain(desk.data?.desk.positions ?? [], chainSym || symbol, chainData.expiration)
+    : new Map<number, readonly HeldContract[]>();
 
   /** Withhold state (#2017 Phase 0 task 4d): idle → nothing, loading → a note, stopped → a note
    *  (genuine dead end), otherwise (resolved chain, or a degraded/unrecognized answer) → fields. */
@@ -353,6 +347,17 @@ export function OptionGate({
    *  same-rung behavior (fill and commit) for every click. */
   const onChainCellPick = (clickedStrike: number, side: "call" | "put", cell?: PickedCell) => {
     setLockedPickNote(undefined);
+    // A tap that trades AGAINST a holding is a close, never a second opening (#7669): a held long
+    // call's bid used to preset a covered-call SELL TO OPEN on the very contract the member wanted
+    // out of, and a bare strike tap on a sell rung still did until #9060. It goes to the existing
+    // close row instead, whose review step still stands.
+    const closing = onCloseHeld
+      ? closingTap(heldBadges.get(clickedStrike), side, chainTapSide(play.code, cell?.price))
+      : undefined;
+    if (closing && onCloseHeld) {
+      onCloseHeld(closing);
+      return;
+    }
     const value = String(clickedStrike);
     // The tapped bid/ask beats the mid `pickStrike` seeds — that price is what the member chose.
     const pickAtCell = () => {
@@ -526,7 +531,17 @@ export function OptionGate({
   // default ticket refused itself: `limit` with an empty price and Review enabled). Withhold
   // Review until the price is there and say why, instead of letting the server say it.
   const limitMissing = orderType === "limit" && limitPrice.trim() === "";
-  const drafted = symbol.trim() !== "" && strike !== "" && contracts !== "" && !limitMissing;
+  /** The holding this ticket would trade AGAINST (#9060): a sell rung on a strike the book holds
+   *  long, or a buy rung on one it holds short — the same contract, so the order would close it
+   *  while calling itself an opening. The chain taps already hand off to the close row; this
+   *  catches every other way onto that ticket (the Side control, a shared link), withholding
+   *  Review and offering the close in its place. */
+  const tradesAgainst =
+    onCloseHeld && strike !== ""
+      ? closingTap(heldBadges.get(Number(strike)), optionType, navForPlay(play.code).side)
+      : undefined;
+  const drafted =
+    symbol.trim() !== "" && strike !== "" && contracts !== "" && !limitMissing && !tradesAgainst;
   const limitNote =
     limitMissing && symbol.trim() !== "" && strike !== ""
       ? "A limit order needs a premium per share — pick a strike from the chain to seed it from the mid, or type one."
@@ -653,8 +668,22 @@ export function OptionGate({
           disabled={state.step === "submitting"}
         />
       ) : null}
+      {tradesAgainst && onCloseHeld ? (
+        <p className="tkt-note">
+          You already hold this contract, so {tradesAgainst.short ? "buying" : "selling"} it here
+          would close your position, not open a new one.{" "}
+          <button
+            type="button"
+            className="tkt-chain-change"
+            onClick={() => onCloseHeld(tradesAgainst)}
+          >
+            {closeLabel(tradesAgainst, chainSym || symbol)}
+          </button>
+        </p>
+      ) : null}
       <GateAction
-        state={state}
+        // a review that stood before the holding appeared never offers its Submit
+        state={tradesAgainst && state.step === "reviewed" ? { step: "draft" } : state}
         drafted={drafted}
         onReview={() => void review()}
         onSubmit={() => void submit()}
@@ -769,8 +798,11 @@ export function OptionGate({
           strike={strike}
           expirationField={expirationField}
           heldBadges={heldBadges}
+          onCloseHeld={onCloseHeld}
           pending={chain.isFetching}
-          onPickStrike={pickStrikeAndCommit}
+          // A bare strike tap runs the cell pick's rule with no price (#9060), so a tap on a held
+          // strike while on a sell rung hands off to the close like a bid does.
+          onPickStrike={(value) => onChainCellPick(Number(value), optionType)}
           onPickSide={onChainCellPick}
         />
       ) : null}

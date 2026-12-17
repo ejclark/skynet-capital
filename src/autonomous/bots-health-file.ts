@@ -56,7 +56,8 @@ export interface BotsHealthFile {
   restored(state: RestoredBotsState | null): void;
   /** A price event arrived on the shared market-data stream. Cheap: one number, no write. */
   ticked(): void;
-  /** A bot emitted a decision record — one per cycle, idle or not. Cheap: no write. */
+  /** A bot emitted a decision record: a trading bot one per cycle, idle or not; a scout only on a
+   *  cycle with intents (`BotVitals.lastEvalAt`). Cheap: no write. */
   decided(pulse: DecisionPulse): void;
   /** The pulse as of now, for the controls poll to carry; undefined until the boot verdict is in,
    *  so the boot fetch never reports a bridge verdict nobody has reached yet. */

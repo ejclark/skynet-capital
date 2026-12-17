@@ -34,7 +34,15 @@
 // deduped by a hidden marker in the comment itself. Pure core (`capsuleIntents` and its helpers) +
 // a thin gather/act shell, so every branch is fixture-drivable.
 import { decisionLine } from "./assignments.mjs";
-import { ghRest, ghRestAll, isRateLimited, sh, trustedComment } from "./gh.mjs";
+import {
+  ghRest,
+  ghRestAll,
+  isRateLimited,
+  sh,
+  sleepSync,
+  trustedComment,
+  withRetry,
+} from "./gh.mjs";
 import { ensureLabel, FOOTER, LABELS } from "./labels.mjs";
 import { LOST_RUNNER, normalizeJobName, REOPEN_DAYS, REOPEN_MARKER } from "./repair.mjs";
 
@@ -371,12 +379,23 @@ function recentRuns(workflowId, target, cutMs, { rest }) {
 
 /** Read every open capsule and the lookups each one needs. Loud on failure, like audit.mjs.
  *  Run pages and job lists are read once per gather, not once per capsule: three capsules on one
- *  workflow (the study's shape) share every one of them. */
-export function gatherCapsules(nowMs, { rest = ghRest, restAll = ghRestAll } = {}) {
+ *  workflow (the study's shape) share every one of them.
+ *
+ *  Each single read gets `withRetry`, as `ghRestAll` gives every page (#5918): the run pages and job
+ *  lists were the gather's only reads with one attempt, so one GitHub 5xx on any of them turned
+ *  `route` red for a check the next push makes again (#6942, run 47868284143). */
+export function gatherCapsules(
+  nowMs,
+  { rest = ghRest, restAll = ghRestAll, sleep = sleepSync } = {},
+) {
   const open = restAll(`issues?state=open&labels=${encodeURIComponent(LABELS.ciFailure.name)}`);
   const once = new Map();
   const cached = (path) => {
-    if (!once.has(path)) once.set(path, rest(path));
+    if (!once.has(path))
+      once.set(
+        path,
+        withRetry(() => rest(path), { sleep }),
+      );
     return once.get(path);
   };
   let workflowIds;

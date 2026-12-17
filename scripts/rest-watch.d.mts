@@ -18,13 +18,16 @@ export interface WindowVerdict {
   seen: [number, number];
   peakUsed: number;
   emptyAt: number | null;
-  verdict: "wrong" | "held" | "unread";
+  /** `quiet`: every sample read `used: 0`, a window GitHub never opened (#9142). */
+  verdict: "wrong" | "held" | "unread" | "quiet";
 }
 export interface WatchVerdict {
   verdict: "wrong" | "held" | "unread";
   bucket: string;
   windows: WindowVerdict[];
   otherBuckets: number;
+  /** The unread window that keeps the overall verdict off `held` (#9066), or null. */
+  blockedBy?: WindowVerdict | null;
 }
 export const WINDOW_SECONDS: number;
 export const FALSIFIER_MINUTE: number;

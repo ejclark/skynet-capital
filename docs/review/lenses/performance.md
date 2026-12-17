@@ -7,11 +7,14 @@ since 2026-10-01 touched one.
 **Kill rule:** under 0.1 confirmed findings per reviewed PR, or fewer than one in three surviving
 the refuters, after 40 PRs: delete this file and leave the facet to the budget run.
 
-**Size:** 3,610 characters.
+**Size:** 3,859 characters.
 
 A finding needs a concrete cost: the route or boot step, the store it reads, why the read grows with
 history, and the budget row it moves. "This looks slow" is not a finding. Zero findings is a normal
-answer: a reviewer told to find gaps manufactures them.
+answer: a reviewer told to find gaps manufactures them. A diff that drops or loosens an ownership or
+visibility check, or runs a lookup for viewers who got none before, reprices its path: name the
+per-request cost every viewer now pays against the 150 ms row, and report any cost only owners paid
+before.
 
 The number this serves is `npm run stability:budget` (`scripts/stability/budget-run.mjs`): 180 days x
 12 accounts in 512 MB, every common GET at p50 under 150 ms, peak memory under 300 MB. CI runs it on
