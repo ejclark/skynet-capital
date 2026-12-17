@@ -266,10 +266,17 @@ const WISH_SUBJECT = "(?:i|we|you|they|he|she|i'd|we'd|you'd|they'd)";
  *  open wish"), or is a word of its name ("the do not disturb wish", "the always show greeks
  *  wish"); refused anywhere, each of those opened a filing and the next line was filed. */
 const WISH_ADVERB = "(?:really|just|still|truly|honestly|always|also|kinda|do|so)";
-/** "all" and "both" lean on the verb after a word ("the kids all wish"), but lead the noun after
- *  a preposition or with nothing before them ("what happened to both wishes I sent?"). */
-const WISH_ALL_VERB = `(?<!\\b(?!${WISH_PREP}\\b)[\\w']+\\s+(?:all|both)\\s+)`;
-const SENT_FILING = `(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|(?<=(?<!\\b(?:i|we|you|they)\\s+)\\b(?:${WISH_DET}|${WISH_PREP})\\s+(?:(?!${WISH_SUBJECT}\\s)${TITLE_WORD}\\s+){0,4})(?<!\\b${WISH_ADVERB}\\s+)${WISH_ALL_VERB}wish(?:es)?)`;
+/** "all" and "both" lean on the verb only after a plural subject ("the kids all wish", "my friends
+ *  both wish"), and then only on the singular "wish": a plural subject never "wishes". #9439: after
+ *  any other word they lead the noun, so a verb before them ("where are both wishes I sent?") or a
+ *  wish named with them ("the close all wish I sent") is still a sent wish; #9406 refused every word
+ *  but a preposition there, and each of those opened a filing and the next line was filed. A plural
+ *  here is a word ending in one "s" that is not a verb or a pronoun ("is", "has", "this"), or one of
+ *  the plurals with no "s". */
+const WISH_PLURAL =
+  "(?:(?!(?:is|was|has|does|this|his|its|as|us|yes|plus|thus)\\b)[\\w']*[^\\Ws']s|people|men|women|children|folk|team|crew|staff|family)";
+const WISH_ALL_VERB = `(?<!\\b${WISH_PLURAL}\\s+(?:all|both)\\s+)`;
+const SENT_FILING = `(?:(?:issue|bug|feedback|filing|request|report|idea|feature)s?|(?<=(?<!\\b(?:i|we|you|they)\\s+)\\b(?:${WISH_DET}|${WISH_PREP})\\s+(?:(?!${WISH_SUBJECT}\\s)${TITLE_WORD}\\s+){0,4})(?<!\\b${WISH_ADVERB}\\s+)(?:wishes|${WISH_ALL_VERB}wish))`;
 /** The member (or Moneypenny, "you") having sent it: "I've just filed", "we had raised". */
 const SENT_IT =
   "(?:'ve|'d|\\s+have|\\s+had)?\\s+(?:just\\s+|already\\s+)?(?:filed|sent|submitted|reported|raised|requested|logged|opened|left|gave";
