@@ -239,6 +239,13 @@ robust, alpha fragile — is the finding.
   [vix-expiration-2026-11-18 close-out](events/vix-expiration-2026-11-18.md). The VIX opened **24.22** against a **25.46** close (**-4.87%**; VRO 24.25), on a day the minutes released on their slot.
   Do not register a fixed open-gap line on a VIX day without conditioning on the prior day's VIX move; after a +8% day the open gap averages -0.14% (n=602, sd 5.52), so a -0.5% line is a coin flip there, and n=1.
 
+- **"The November 2026 UK CPI annual rate rises above October's 3.6% on easy-base arithmetic (FT-uk-cpi-2026-12-16-2)"** — added 2026-12-17 from the
+  [uk-cpi-2026-12-16 ledger](events/uk-cpi-2026-12-16.md). ONS printed **3.6%**, unchanged; the month was **−0.3%** against −0.2% a year earlier, with motor fuels the largest downward contribution.
+  Do not call a headline direction off last year's soft month alone without modelling pump prices as a first-order leg; services (3.7%) and core (2.8%) stayed flat either way.
+
+- **"UK alcohol and tobacco CPI rises 1.0% m/m or more in November 2026 because the Budget moved to 28 October (FT-uk-cpi-2026-12-16-3)"** — added 2026-12-17 from the same ledger. ONS division 02 rose **+0.4%**.
+  Do not read a Budget date as a duty step in the index: uprating dates (tobacco 1 Oct, alcohol 1 Feb 2027) are what move prices, and gov.uk states them.
+
 - **"The scheduled 1 October electricity VAT cut pulls UK October 2026 headline CPI to 3.4% or lower (FT-uk-cpi-2026-09-16-3)"** — added 2026-11-19 from the
   [uk-cpi-2026-09-16 ledger](events/uk-cpi-2026-09-16.md). ONS printed **3.6%** (3.5% in September): electricity fell 0.8% m/m, but motor fuels (+33.2% y/y) and gas (+6.3%) outweighed it.
   Do not size a pre-announced tax cut against a headline print without netting the energy and fuel base moves first; the 0.10pp government estimate is a counterfactual, not a forecast of the annual rate.
