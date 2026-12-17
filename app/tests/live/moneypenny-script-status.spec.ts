@@ -578,3 +578,112 @@ describe("a filing asked after past a longer tail or with no comma before the qu
     expect(isStatusCheck(note)).toBe(false);
   });
 });
+
+// #9439: #9406's guard read "all"/"both" before "wish" as the verb's company after any word but a
+// preposition, so "where are both wishes I sent?" and "any update on the close all wish I sent?"
+// opened the filing question its parent answered as a check, and the member's next line was filed.
+// Only a plural subject ("the kids all wish") takes the verb, and only the singular "wish".
+describe("a sent wish named with 'all' or 'both' (#9439)", () => {
+  let realFetch: typeof globalThis.fetch;
+  beforeEach(() => {
+    realFetch = globalThis.fetch;
+    timing.typingMs = 0;
+    timing.opsMs = 0;
+    localStorage.clear();
+    useMoneypenny.getState().reset();
+  });
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  const LINES = [
+    "where are both wishes I sent?",
+    "have both wishes I sent been built?",
+    "where do both wishes I sent stand?",
+    "any update on the close all wish I sent?",
+  ];
+  it.each(LINES)("%s → a check", (line) => {
+    expect(isStatusCheck(line)).toBe(true);
+    expect(routeNote(line, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+  });
+
+  const storeRun = async (line: string, companion: "off" | "503") => {
+    const calls: { url: string; body: unknown }[] = [];
+    stubFetch(
+      {
+        "/api/companion": () => ({ enabled: false }),
+        "/api/feedback": (body) =>
+          body
+            ? { ok: true, url: "https://github.com/x/y/issues/1", number: 1 }
+            : { enabled: true, coachEnabled: false, followupEnabled: false, recent: [] },
+      },
+      calls,
+    );
+    if (companion === "503") {
+      const stubbed = globalThis.fetch;
+      globalThis.fetch = ((url: string, init?: RequestInit) =>
+        url === "/api/companion"
+          ? Promise.resolve(new Response("{}", { status: 503 }))
+          : stubbed(url, init)) as typeof globalThis.fetch;
+    }
+    const { send } = useMoneypenny.getState();
+    await send(line);
+    const flowAfterQuestion = useMoneypenny.getState().flow;
+    await send("never mind");
+    const said = useMoneypenny.getState().messages.map((m) => m.text);
+    const posts = calls.filter((c) => c.url === "/api/feedback" && c.body).map((c) => c.body);
+    return { flowAfterQuestion, answered: said.includes(STATUS_CHECK), posts };
+  };
+  it.each(LINES)("%s, then 'never mind' → nothing filed through the real store", async (line) => {
+    expect(await storeRun(line, "off")).toEqual({
+      flowAfterQuestion: "idle",
+      answered: true,
+      posts: [],
+    });
+  });
+  it("where are both wishes I sent?, with the live-chat check failing (503) → nothing filed", async () => {
+    expect(await storeRun("where are both wishes I sent?", "503")).toEqual({
+      flowAfterQuestion: "idle",
+      answered: true,
+      posts: [],
+    });
+  });
+
+  // The crossed wordings: each status phrase against each way of naming those wishes.
+  const ASKS = [
+    "what happened to %?",
+    "any update on %?",
+    "what's the status of %?",
+    "where does % stand?",
+    "has % been built?",
+    "any word on %?",
+    "where are %?",
+    "have % been built?",
+  ];
+  const WISHES = [
+    "both wishes I sent",
+    "all wishes I sent",
+    "the close all wish I sent",
+    "the sell all wish I sent",
+    "the show both wish I sent",
+  ];
+  it("every phrase × wish named with 'all' or 'both' is a check", () => {
+    const missed = ASKS.flatMap((ask) => WISHES.map((wish) => ask.replace("%", wish))).filter(
+      (line) => !isStatusCheck(line),
+    );
+    expect(missed).toEqual([]);
+  });
+
+  // …while a plural subject before "all"/"both" keeps "wish" the verb: a new wish, into the question.
+  it.each([
+    "the kids all wish you sent an update on every fill",
+    "we all wish you made a progress bar on each order",
+    "honestly they both wish you sent an update on every fill",
+    "the traders all wish you made the status of each order clearer",
+    "the two guys both wish you sent an update on each fill",
+    "the people all wish you made a progress bar on each order",
+  ])("%s → still a new wish", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+    expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
+  });
+});
