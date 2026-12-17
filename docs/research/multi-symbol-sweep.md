@@ -71,6 +71,13 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"QNT's lock-up day 0..+2 volume stays under 1.5x its pre-window 30-session mean (FT-qnt-lockup-expiry-2026-11-30-3)"** — added 2026-12-17 from the
+  [qnt-lockup-expiry-2026-11-30 forward-test scoring](events/qnt-lockup-expiry-2026-11-30.md). 12-01..12-03 averaged **6.20M** against 2.38M (**2.60x**), 12.2M of it on 12-03, a +27.6% day.
+  Do not carry "a sponsor-gated Up-C unlock trades quietly because Rule 144 caps unregistered sales" forward as a volume call; one name, and the run-up and the 12-04 S-1 share the same days, so it says the window was traded, not that supply drove it.
+- **"No Continuing Common Unitholder launches a registered secondary by 2026-12-08 (FT-qnt-lockup-expiry-2026-11-30-2)"** — added 2026-12-17 from the
+  [qnt-lockup-expiry-2026-11-30 forward-test scoring](events/qnt-lockup-expiry-2026-11-30.md) (scored 2026-12-10). The 12-04 S-1 registered up to **124,628,729** Class A shares for the Honeywell Entities, three sessions after the unlock and after a +52% run from the 11-30 close; it went effective 12-11.
+  Do not carry "a stock under its IPO price makes a sponsor resale shelf unlikely" forward as a pre-committed call: QNT was 6% under $60 when it filed, so the price premise moved before the filing did; one name.
+
 - **"A smaller lock-up stage trades smaller than a larger one: SPCX's Dec 8–9 (797.6M-share) |excess vs SPY| stays below the Oct 22–23 (~1.3B-share) stage's 5.72pp (FT-spcx-lockup-expiry-2026-12-08-2)"** — added 2026-12-16 from the
   [spcx-lockup-expiry-2026-12-08 forward-test scoring](events/spcx-lockup-expiry-2026-12-08.md). Dec 8–9 printed **+7.13pp** (SPCX +7.63%, SPY +0.50%, Dec 7 close → Dec 9 close), 1.25x the bar, with a rise rather than a pullback.
   Do not carry "stage size sets the move size" forward as a pre-committed call; one observation on a tape where an unattributed bid and a macro turn sat on the same two sessions, so it retires the size ordering as registered and says nothing about supply — FT-1's pass is the supply read, and it passed.

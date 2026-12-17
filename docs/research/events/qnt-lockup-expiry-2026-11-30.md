@@ -181,3 +181,26 @@ standing stance is unchanged by this note: no position, estimate-or-confirmed la
 
 **Last assessed:** 2026-12-10
 <!-- probe-ref: {"symbols":{"QNT":54.97},"vix":20.73,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0} -->
+
+### Forward-test scoring note — 2026-12-17 (`forward-test-due`; no second verdict on the event)
+
+**FT-qnt-lockup-expiry-2026-11-30-1 scored: pass. FT-qnt-lockup-expiry-2026-11-30-3 scored: kill.** Both from
+daily bars re-fetched 2026-12-17 (Yahoo, NEWS-grade; instrument cache busted), not from memory.
+
+- **FT-1 (pass):** QNT minus XLK summed daily 11-16..12-15 = **+60.94 pts** against the -5 line (QNT 35.40 to
+  54.40, +53.7%; XLK 170.28 to 152.00, -10.7%). The tally sat under -5 on 11-16 and 11-18..11-24 (trough -16.31 on
+  11-19), recovered by 11-25; the run was 12-01..12-03. One observation, opposite in sign to the study's pullback premise.
+- **FT-3 (kill):** mean volume 12-01..12-03 = 6.20M vs the registered 2.38M baseline = **2.60x**, past 1.5x. 12-03
+  alone was 12.2M (5.1x) on a +27.6% day. The unlock window was heavily traded; that does not say supply drove it.
+- **Since the 12-10 note (EDGAR, SEC:, fetched 12-17):** the 12-04 S-1 went **effective 12-11** and a 424B3
+  resale prospectus was filed the same day: up to 124,628,729 Class A shares for the Honeywell Entities (via
+  redemption of Common Units) plus the Commerce Department's 2,369,528, sold from time to time, no proceeds to the
+  company. An 8-K of 12-04 (Item 5.02) adopts an executive severance plan, nothing about the lock-up. No Form 144
+  in the recent filings list. Honeywell's shares are now registered, so the Rule 144 cap no longer bounds them.
+- **Price after the window:** $54.01 on 12-16 (-10.0% vs the $60 IPO price), VIX 23.77 (12-16).
+- FT-2 (kill, scored 12-10) and FT-3's kill are entered on the sweep doc's kill list in this PR. The standing
+  stance is unchanged by this note: no position, confirmed-date labels as above, paper-only.
+- Not found in this run: the cause of the 12-03 jump (no source opened), so no read on mechanism is made.
+
+**Last assessed:** 2026-12-17
+<!-- probe-ref: {"symbols":{"QNT":54.01},"vix":23.77,"daysBand":"medium:0+","adjacentIds":["adp-employment-2026-12-02","advance-economic-indicators-2026-11-27","aws-reinvent-2026","beige-book-2026-11-25","boe-dmp-2026-12-04","bowman-oversight-testimony-2026-12-01","challenger-job-cuts-2026-12-03","chicago-pmi-2026-11-30","china-ga-ge-sb-suspension-expiry-2026-11-27","construction-spending-2026-12-01","cyber-monday-2026-11-30","dallas-fed-mfg-2026-11-30","dallas-fed-tssos-2026-12-01","durable-goods-2026-11-25","eurostat-hicp-flash-2026-12-01","fomc-blackout-start-2026-11-28","gdp-q3-2026-second-2026-11-25","georgia-senate-runoff-2026-12-01","inio-lockup-expiry-2026-11-30","ism-manufacturing-2026-12-01","ism-services-2026-12-03","japan-cpi-tokyo-flash-2026-11-27","jgb-2y-auction-2026-11-30","jgb-40y-auction-2026-11-25","jgb-liquidity-enhancement-5-11y-2026-11-27","jobs-2026-12-04","jolts-2026-12-01","m3-full-report-2026-12-03","new-home-sales-2026-11-25","ofgem-price-cap-announcement-2026-11-25","opec-plus-meeting-2026-11-29","pce-2026-11-25","philly-fed-price-inflation-expectations-q4-2026-11-25","russell-recon-lockdown-2026-11-30","russell-style-month-end-capping-effective-2026-11-30","sifma-bond-early-close-2026-11-27","sp-rebalance-proforma-2026-12-04","thanksgiving-half-day-2026-11-27","thanksgiving-market-closure-2026-11-26","treasury-7y-note-2026-11-25","treasury-coupon-announcement-2026-12-03","umich-sentiment-prelim-2026-12-04"],"adjacentStrongIds":["gdp-q3-2026-second-2026-11-25","ism-manufacturing-2026-12-01","ism-services-2026-12-03","jobs-2026-12-04","pce-2026-11-25"],"screenStreak":0} -->
