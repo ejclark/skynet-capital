@@ -86,6 +86,13 @@ const SCOPES = {
       // the watchlist (store check, member link, watched tickers) — four signatures, four answer shapes,
       // no shared body; a shared one would couple unrelated routes behind a generic that only forwards.
       "serveList",
+      // `serveWrite` is each route module's private (unexported) POST handler for its own resource: desk
+      // alert delivery (own-account check, delivery store, channel and priority prefs), book waits
+      // (own-account check, set or clear a reopen date with one clock read), fill watches (order-id
+      // validation, email destination, watch cap, a modify that carries the watch over) and journal posts
+      // (401 sign-in gate, then a note or wish split) — four signatures, four body shapes, four answers,
+      // no shared body; a shared one would couple unrelated routes behind a generic that only forwards.
+      "serveWrite",
     ]),
   },
   app: {
