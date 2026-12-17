@@ -408,6 +408,7 @@ reported as a consumer verdict.
 | 2026-12-14 | D-2 | **Full session — `interval-elapsed`, band `high:0+` (1d); screen not material-flagged, streak ceiling.** Adjacency sweep, terse. **Date:** census.gov/retail/release_schedule.html fetched direct today (HTTP 200): Nov 2026 data **December 16, 2026**, Dec data **January 15, 2027** — `confirmed` (`CENSUS:`), no delay note. **Funding (existence branch) — RETIRED:** the [cr-expiry](cr-expiry-2026-12-11.md) 12-14 close-out (CNBC/Time 12-12, OPM status Open 12-14) has the Senate clearing the stopgap 82-14 late 12-11, signed 12-12, funding to **2027-03-19**; no full day lapsed, so this print is on schedule, no longer day 5 of a lapse (signing rests on secondary sources). Next cliff 03-19 is past the horizon, not proposed. **FT-2:** untouched, scores 12-17 (FT-1 scored kill 12-02). **Gas:** EIA/FRED weekly regular 12/07 **3.464** (12/14 not yet posted), still a headline drag. **Vol/tape (Yahoo, 12-11 bar):** VIX **23.25** (26.23), SPY 705.29, QQQ 640.57, XRT **86.15** (85.13), 10y **4.88** (4.93); Brent **83.46** (12-14 intraday; 90.18 on 12-10, ~-6% on 12-11 on Iran-fear easing, aggregator-grade). **Consensus:** none for Nov 2026 data (search returned only earlier years; MARTS: release week). **Peers:** n/a. **Corridor:** same 39 ids, strong set `opex-2026-12-18`; PPI/Empire 12-15 tomorrow; `--on-date=2026-12-16` lists 9, all on calendar; nothing new, nothing past horizon, no proposals. **Conviction proposals / declared intents:** both `[]`. | — (stance holds: stand aside; the existence branch it feared is retired, so read the control group on schedule; estimate-labeled caution only) | 2026-12-15 (high, 0+d band: every 1d) |
 | 2026-12-15 | D-1 | **Deterministic screen (no Claude session).** Readings — VIX 24.6 (+1.4pt since last), band unchanged (high:0+), 39 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-16 |
 | 2026-12-16 | D-0 | **Deterministic screen (no Claude session).** Readings — VIX 25.4 (+0.8pt since last), band unchanged (high:0+), 40 adjacent event(s) tracked, new in corridor since last pulse: `umich-sentiment-final-2026-12-18` (recorded, not assessed). Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-17 |
+| 2026-12-17 | D+1 | **Full session — `event-passed-unscored` close-out.** Print read from Census primary (see `## Outcome`): headline **+0.0%\*** ($748.7B), Oct revised +0.3%; FT-2 scored **pass**; FT-1 already scored kill 12-02. Tape sources blocked this run (Yahoo 429, stooq challenge, FRED timeouts): VIX carried from the 12-16 screen, not re-read. **Conviction proposals / declared intents:** both `[]`. | — (close-out; stance held: stand aside) | — (closed; `## Outcome` written) |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -485,3 +486,69 @@ never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-16
 <!-- probe-ref: {"symbols":{},"vix":25.4,"daysBand":"high:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","cr-expiry-2026-12-11","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","russell-reconstitution-2026-12-11","sp-quarterly-rebalance-effective-2026-12-21","sp-rebalance-reference-close-2026-12-11","tic-monthly-2026-12-15","treasury-coupon-announcement-2026-12-17","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18"],"screenStreak":2} -->
+
+## Outcome
+
+**Close-out (2026-12-17, D+1 — inside the `closeOutWithinDays` window).** Macro-print mode carries no
+`earnings-cycle` / `intraday-edges` instrument (`symbols: []` by design); the cache bust was run
+regardless and held nothing. "Re-run instrument data" here is the release itself, fetched direct on
+2026-12-17 from `census.gov/retail/marts/www/marts_current.pdf` (HTTP 200, 1,234,684 bytes, text
+decompressed locally; release CB26-203) and the schedule page (still "December 16, 2026"). `CENSUS:`
+primary; the event stays `confirmed`. **No street consensus was located** across the 12-09 to 12-14
+sweeps (searches returned only prior years), so no beat/miss is scored — none is invented. The
+release's tables rendered as graphics, so only the text and the chart's series were machine-readable;
+the gasoline and nonstore lines are **not** quoted below because they were not read.
+
+### What printed — Census primary
+
+| Line (SA) | Nov 2026 m/m | Oct 2026 m/m (revised) | Read |
+|---|---|---|---|
+| **Headline** | **+0.0%\*** ($748.7B; ±0.4pp, CI includes zero) | **+0.3%** (was +0.2%\*, now ±0.2pp) | flat; y/y **+6.2%** (±0.7pp) |
+| Ex-autos (chart) | 0.0%\* | +0.6% | — |
+| Ex-autos-and-gas (chart) | **+0.7%** | +0.4% | the demand-side line accelerated |
+
+Census's own text: *"…sales for November 2026 … were $748.7 billion, virtually unchanged (±0.4
+percent)\* from the previous month, but up 6.2 percent (±0.7 percent) from November 2025 … The September
+2026 to October 2026 percent change was revised from up 0.2 percent (±0.4 percent)\* to up 0.3 percent
+(±0.2 percent)."* The leg-5 asterisk rule applied: the headline's interval includes zero, so the print is
+not distinguishable from flat. The Total series on the chart (Sep +0.8 · Oct +0.3 · Nov 0.0\*) and the
+Ex-auto-and-gas series (Sep +0.6 · Oct +0.4 · Nov +0.7) were read from the decompressed PDF's chart text;
+their order is consistent, within later revisions, with the 11-17 close-out's September and October values, not re-derived
+from a table. Next release **January 15, 2027** (matches the calendar entry
+[`retail-sales-2027-01-15`](retail-sales-2027-01-15.md)).
+
+### Forward tests, scored
+
+| Test | Bar | Printed | Verdict |
+|---|---|---|---|
+| `FT-retail-sales-2026-12-16-1` (gasoline defeats its seasonal) | Nov EIA avg at-or-above Oct | **−11.4%** (3.820 vs 4.3095) | **kill** — scored 12-02, unchanged |
+| `FT-retail-sales-2026-12-16-2` (no Cyber-Monday-in-November lift) | headline m/m ≤ +0.50% | **+0.0%\*** | **pass** — cell filled in the fragment; limits stated there |
+
+### Stance versus the tape
+
+- **"Stop pricing a Cyber-Monday-in-November lift into this print": SUPPORTED, weakly.** The headline was
+  flat, 0.5pp under the bar. But the pump fell ~11% across the reference month, so gasoline dragged the
+  headline, and the clean read is the +0.7% ex-auto-and-gas — which is a *firm* consumer, not a lifted
+  one by placement alone (September was +0.6%). One observation; the placement story was neither shown
+  nor excluded, only not visible in the headline.
+- **"Read the control group, not the headline": SUPPORTED.** The headline said "flat"; the line without
+  autos and gas said "+0.7%". A reader on the headline alone would have misread the month — the call the
+  doc was built to prevent.
+- **"Plan for this release not existing on 12-16": RETIRED** (since the 12-14 row). The stopgap cleared
+  the Senate 82-14 and was signed 12-12 (secondary sources); the release landed on schedule.
+- **"Never initiate on this print; stand aside": HELD.** No tape reading this run (see below), so no
+  reaction is scored; nothing here is a trade and `symbols: []`.
+- **Blocked sources, recorded not substituted:** Yahoo daily bars (HTTP 429), stooq (JS challenge) and
+  FRED CSV (timeouts) all failed on 2026-12-17, so the tape reaction (VIX, SPY, XRT) is **not** assessed
+  here, and the probe-ref VIX below is the 12-16 screen's reading carried forward, not a fresh one.
+
+### What stayed manual (loop census)
+
+*Sense:* no free street consensus for a Census print, again. *Act:* decompressing Census's PDF by hand,
+and its tables are graphics, so the gasoline and nonstore lines needed a second source that was
+unreachable today; a committed MARTS parser (Census's time-series API) would close both. *Remember:*
+the FT-2 cell was filled by hand. *Verify:* three market-data sources failed in one run, so a close-out's
+tape section has no fallback.
+
+**Last assessed:** 2026-12-17
+<!-- probe-ref: {"symbols":{},"vix":25.4,"daysBand":"high:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","cr-expiry-2026-12-11","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","russell-reconstitution-2026-12-11","sp-quarterly-rebalance-effective-2026-12-21","sp-rebalance-reference-close-2026-12-11","tic-monthly-2026-12-15","treasury-coupon-announcement-2026-12-17","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18"],"screenStreak":0} -->
