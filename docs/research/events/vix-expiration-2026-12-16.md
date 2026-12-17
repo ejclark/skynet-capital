@@ -84,3 +84,43 @@
 
 **Last assessed:** 2026-12-15
 <!-- probe-ref: {"symbols":{},"vix":24.61,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","cr-expiry-2026-12-11","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-quarterly-rebalance-effective-2026-12-21","sp-rebalance-reference-close-2026-12-11","tic-monthly-2026-12-15","treasury-coupon-announcement-2026-12-17","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":1} -->
+
+## Outcome
+
+**Close-out (2026-12-17, D+1, inside `closeOutWithinDays`).** Scored from data re-fetched today, not from memory of the
+tape: Cboe's settlement CSV (`?dt=2026-12-15` and `?dt=2026-12-16`), `VRO_History.csv` and `VIX_History.csv`
+(`cdn.cboe.com/api/global/us_indices/daily_prices/`, HTTP 200) and Yahoo `^VIX`/`^GSPC` daily bars. `symbols: []`, so no
+earnings-cycle or intraday-edges instrument applies; the instrument cache was cleared anyway. Nothing was traded.
+
+**Verdict: the settlement was ordinary mechanics, the guard was right, and both registered tests passed.** The
+December contract settled to a VRO of **24.58** (`VRO_History.csv` row 12/16/2026; `VX,VX/Z6,2026-12-16,24.58` on the
+settlement CSV), so the confirmed date held to the end and the date kill switch never fired. The VIX opened **24.42**,
+so the auction and the open agree to **0.16** (`FT-vix-expiration-2026-12-16-1`, pass). Intraday VIX ran **23.23 to
+25.36** and closed **23.77**, so the print was 3.2% below the 12-15 close of **25.40** (`FT-vix-expiration-2026-12-16-2`,
+pass, one December toward the pre-stated three) and 3.4% above the day's close; nobody who sat out the auction missed a
+clean level.
+
+**What was around it.** `VX/Z6` settled **24.7431** on 12-15, so the final print came in 0.16 under it. The curve after
+expiry: `VX/F7` 22.8234, `VX/G7` 22.8999, `VX/H7` 22.9691 on 12-16, against F7 23.7489 and G7 23.5444 the day before.
+The front is now the January contract the window priced. VIX path into the date: 21.96 (11-30) to 23.26 (12-07), 26.23
+(12-10), 23.25 (12-11), 24.61 (12-14), 25.40 (12-15), 23.77. SPX closed **6,984.58** (12-14) and **6,893.46** (12-15),
+down from 7,344.73 on 11-30; the 12-16 SPX bar was not yet published when read, so no 12-16 index move is claimed.
+`retail-sales-2026-12-16` printed at 08:30 ET, an hour before the auction as the stance said; its value was not read, no
+move is attributed to it, and the collision cell stays untested (FRED release dates were blocked on 12-01). The cause of
+the 12-10 VIX spike (26.23 close, 26.53 high) is not established here.
+
+**Kill switches.** Date change: no. `VX/Z6` below `VX/F7` by more than 1.0 before 12-16: no (checked 12-07, 0.22 under).
+VRO more than 1.0 from the open: no (0.16). Retail sales off its slot or an unscheduled Fed statement: not observed.
+FRED reachable: not tried this run. House vol/opex instrument built: no. The auction-equals-open line is now 2 for 2
+on realized prints across the 11-18 and 12-16 settlements, which is what the guard needed and nothing more.
+
+**Conviction claims.** `conviction-proposals.mjs` and `intents.mjs` both print `[]` for this event.
+
+**The loop stage a person still had to do:** read the VIX open, since `VIX_History.csv` lags a session and a second
+source (Yahoo) had to be fetched by hand, the same gap the 11-18 close-out named. A scored VIX open gap should read one
+fetch.
+
+The assessment is closed; `scripts/event-scan.mjs` will not surface this event again.
+
+**Last assessed:** 2026-12-17 (close-out, the scanner goes quiet on this event from here)
+<!-- probe-ref: {"symbols":{},"vix":23.77,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","cr-expiry-2026-12-11","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","government-funding-deadline-2026-12-11","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-quarterly-rebalance-effective-2026-12-21","sp-rebalance-reference-close-2026-12-11","tic-monthly-2026-12-15","treasury-coupon-announcement-2026-12-17","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-gdp-monthly-2026-12-11","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0} -->
