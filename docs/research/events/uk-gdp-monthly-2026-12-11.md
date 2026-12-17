@@ -190,6 +190,7 @@ a publication or the Committee's wording and none licenses an action: `symbols: 
 | 2026-11-26 | D-15 | **Initial research** (`never-assessed`); canonical `src/domain/market-events/uk-gdp-monthly-2026-12-11.json` written from `proposals/…from-uk-gdp-monthly-2027-01-15.json`, read in full first. ONS release page + September and Q3 bulletins (2026-11-12) + `ECY2` series + BoE dates and November minutes fetched direct, HTTP 200; ONS 4dp workbook **429** (recorded in `blocked`), BoE November PDF unreadable. **Banked:** Sep **+0.2%** m/m, Aug revised 0.1→**0.0%**, Jul +0.4%, Q3 **+0.7%** q/q; flat-October Q4 carry-over ≈ **+0.19%** q/q (Oct −0.2% ≈ 0). **October dispersion:** 1dp, n=11, mean +0.13, sd 0.43, **6 of 11 outside ±0.40pp** vs the sibling's "2 of 11" — unresolved, flagged; 10 of 11 inside ±0.60pp; corr(Q3, Oct) +0.25. **BoE:** Bank Rate **4%** (+25bp 2026-11-05, 8–1), growth judged "likely to fall back"; decision 2026-12-17, no MPR. VIX **28.29** (2026-11-25). Every adjacent UK event already on the calendar, so nothing proposed; no conviction proposals and no declared intents name this event (both scripts printed `[]`). | **Opened: stand aside** at Today / This week / This month (high), **watch** at This quarter (medium). FT-1, FT-2, FT-3 registered | 2026-12-03 (`low:0+`, 7-day interval) |
 | 2026-12-03 | D-8 | **Headline: no stance change; date and band hold, VIX regime fell.** Re-read direct (HTTP 200): ONS release page still "Release date: 11 December 2026 7:00am" / "not yet published" (42,152 bytes, unchanged); September bulletin still "Next release: 11 December 2026" (FT-2 premise intact); BoE dates page still lists 17 December. ONS 4dp workbook URL now returns **404** (was 429 on 11-26), so the 6-vs-2 October-dispersion gap stays unresolved and FT-1 keeps the wide ±0.60pp band; recorded in `blocked`. **BoE read-across** (from the boe-decision-2026-12-17 ledger row of 12-01, press-relayed, not re-fetched here): hike-favoured, 84-90% for +25bp on 17 Dec, Oxford Economics calls it a coin flip. **VIX 18.38** (12-02 close; 28.29 at last row, -9.9pt) - options-shaped plays are cheaper, none is on the table. Peers/geopolitics: no UK-listed or sterling-keyed name or playbook leg found; no new UK events (all already calendared); nothing proposed. No conviction proposals or declared intents name this event (both scripts printed `[]`). Band now `low:0+` (7-day). FT-1/2/3 open, none due. | — (pulse; stance unchanged: stand aside, watch the quarter) | 2026-12-10 (`low:0+`, 7-day interval) |
 | 2026-12-10 | D-1 | **Headline: no stance change; the print is tomorrow, the premises hold, and nothing is expressible here.** Re-read direct (HTTP 200): ONS release page unchanged (42,152 bytes, 11 December 7:00am, "not yet published"); September bulletin still "Next release: 11 December 2026" (FT-2 premise intact). October consensus: one search, none found (not sought further; `symbols: []`). The flat-October arithmetic stands: Oct 0.0% ≈ Q4 +0.19% q/q, about −0.2% ≈ Q4 zero; FT-1 band ±0.60pp unchanged. **Macro:** FOMC 12-09 hiked 25bp to 4.00–4.25%, 12–0 (fomc ledger close-out, not re-fetched); US CPI is today, unread. BoE 12-17 hike strip ~83% (boe-decision ledger row of 12-10, secondary); this is the last UK GDP read before it. **VIX 20.73** (12-09 bar close, repo price source; 18.38 at last row, +2.4pt, inside the 3pt bar). Peers: AVGO printed 12-09 (new strong adjacent; US-listed, no UK path). Geopolitics nothing new. Proposed none (UK run, ECB and BoE already calendared); nothing past horizon. No conviction proposals or declared intents name this event (scripts printed `[]`). FT-1/2 score tomorrow, FT-3 12-17. | — (pulse; stance unchanged: stand aside, watch the quarter) | 2026-12-11 (print day; FT-1/FT-2 due, close-out follows) |
+| 2026-12-17 | D+6 | **Close-out.** Bulletin read direct (HTTP 200): October m/m **0.0%** (Sep +0.2%, Aug 0.0%), 3m/3m +0.6%; FT-1 pass, FT-2 pass, FT-3 left open (BoE minutes 12:00 London today). Detail in `## Outcome`. | — (stance held and scored) | — (closed; FT-3 re-opens as `forward-test-due`) |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -209,3 +210,67 @@ registered forward test whose `Score by` has arrived (`forward-test-due`).
 
 **Last assessed:** 2026-12-10
 <!-- probe-ref: {"symbols":{},"vix":20.73,"daysBand":"low:0+","adjacentIds":["avgo-2026-12-09-print","boj-tankan-2026-12-14","cpi-2026-12-10","cr-expiry-2026-12-11","ecb-quiet-period-start-2026-12-09","eia-steo-2026-12-08","empire-state-mfg-2026-12-15","ercot-data-center-audit-filing-2026-12-10","eroc-lockup-expiry-2026-12-06","existing-home-sales-2026-12-09","fomc-2026-12-09","g20-miami-2026-12-14","g20-sherpa-iv-miami-2026-12-10","government-funding-deadline-2026-12-11","industrial-production-2026-12-16","intl-trade-full-report-2026-12-08","japan-balance-of-payments-2026-12-08","japan-cgpi-2026-12-10","japan-gdp-q3-second-2026-12-08","jgb-30y-auction-2026-12-08","lennar-q4-fy2026-2026-12-16","livingston-survey-2026-12-11","msft-annual-meeting-2026-12-08","mtis-2026-12-16","mts-november-2026-12-10","mu-2026-12-16-print","nahb-hmi-2026-12-16","ndx-annual-reconstitution-announcement-2026-12-11","pbls-lockup-expiry-2026-12-06","pjm-capacity-auction-2026-12","ppi-2026-12-15","productivity-costs-q3-revised-2026-12-08","qss-q3-2026-12-10","retail-sales-2026-12-16","russell-reconstitution-2026-12-11","sp-global-investment-manager-index-2026-12-15","sp-rebalance-reference-close-2026-12-11","spcx-lockup-expiry-2026-12-08","tic-monthly-2026-12-15","toll-brothers-q4-fy2026-2026-12-07","treasury-10y-note-2026-12-08","treasury-30y-bond-2026-12-10","treasury-3y-note-2026-12-07","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","vix-expiration-2026-12-16","wholesale-trade-2026-12-09"],"adjacentStrongIds":["avgo-2026-12-09-print","cpi-2026-12-10","fomc-2026-12-09","retail-sales-2026-12-16","spcx-lockup-expiry-2026-12-08"],"screenStreak":0,"blocked":[{"url":"https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX","status":"429","at":"2026-12-10"}]} -->
+
+## Outcome
+
+**Close-out (2026-12-17, D+6 — inside the `closeOutWithinDays` window).** Macro-event mode with
+`symbols: []` runs no `earnings-cycle` / `intraday-edges` instrument, so the mandated cache bust
+(`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`) was performed and
+had no target. Every number below was fetched **today**: the ONS bulletin and `ECY2` series direct
+(HTTP 200), Yahoo 5-minute bars (HTTP 200). No consensus was sought (`symbols: []`, one search on
+12-10 found none), so the surprise is measured against this ledger's flat-October arithmetic only.
+
+**What happened.** ONS published *"GDP monthly estimate, UK: October 2026"* on **2026-12-11** (the date
+held; the entry stays `estimate` on the taxonomy gap, not on doubt). Quoted: *"Monthly GDP saw no growth
+in October 2026; this follows a 0.2% growth in September 2026 and no growth in August 2026."* Production
+**+0.3%** and construction **+0.7%** were offset by services **−0.1%**. Three months to October against
+three months to July: **+0.6%** (10th consecutive rise), after +0.7% to September. On the year, October
+is **2.2%** above October 2025. Header: *"Next release: 15 January 2027"*. The bulletin carries a
+construction-output data-error notice (series revised back to January 2025); ONS says it has no impact
+on GDP growth to one decimal place, and earlier months wait for the 22 December Quarterly National Accounts.
+
+**Score against the stance (date `estimate`; stand aside, no position taken).**
+
+| Call | Result |
+|---|---|
+| FT-uk-gdp-monthly-2026-12-11-1: October m/m inside ±0.60pp | **Pass.** 0.0%, dead centre; the wide band was the right one, though a 0.0 print would also have sat inside the narrower ±0.40pp, so this one print does not settle the 6-vs-2 dispersion gap against the sibling ledger |
+| FT-uk-gdp-monthly-2026-12-11-2: date, title, "Next release: 15 January 2027" | **Pass.** All three read off the bulletin; the 2027-01-15 ledger's placement premise holds one rung earlier |
+| FT-uk-gdp-monthly-2026-12-11-3: December minutes cite October GDP | **Not scoreable yet, left open.** The BoE page (fetched 00:33 UTC 12-17) still reads "to be published at 12pm" on 17 December; scoring before the text exists would be falsification |
+| Kill 1 (transmission path appears) | **Not triggered.** No UK-listed or sterling-keyed name or gilt/GBP playbook leg added |
+| Kill 2 (placement moves) | **Not triggered** (FT-2) |
+| Kill 3 (October a genuine outlier) | **Not triggered** (FT-1): a flat October is the arithmetic base case |
+| Kill 4 (Committee reads it) | **Open**, rides FT-3 |
+| Kill 5 (tape attributes a US move to it) | **Not triggered**, see below |
+
+**Q4 arithmetic, re-run.** `ECY2` 1dp index: Jul 103.0, Aug 103.0, Sep 103.3, Oct 103.3. A flat November
+and December leaves Q4 about **+0.19% q/q** (103.3 against the Q3 mean 103.1), the leg-2 figure. October
+printed the "one number" at exactly 0.0%, so the quarter call stays **watch** with Q4 carrying about +0.2%
+and the 15 January print (November) the next rung.
+
+**Channel check (judgment, not a registered test).** ONS printed at **07:00Z (02:00 ET)**. GBPUSD
+**1.2915** at 06:55Z and 07:05Z (no move at the print), **1.2968** by 09:00Z (+0.4%, after the open of
+European hours). IGLT.L has no bar overnight (last 9.565 at 16:25Z on 12-10; 9.590 at 09:00Z, +0.3%, with
+the US CPI of 12-10 in between). Tracked names: NVDA 124.70 (12-10 23:55Z) to 123.66 at 09:00Z (−0.8%),
+AVGO 317.52 to 316.38 (−0.4%); both moved later on the US session (AVGO closed 350.60 on 12-11, +10.4%
+on the day, its 12-09 report fell the day before; the move came in the US session, not at 07:00Z). Daily NVDA 124.70 to 127.89,
+**VIX** 26.25 (12-10 close) to 23.25 (12-11). Nothing moved at 07:00Z. Limit: extended-hours 5-minute
+bars are sparse and cannot separate the US items of that day (CR expiry, Russell reconstitution) from a
+UK effect, only show no step at the print.
+
+**Verdict.** Stance held and scored: stand aside was right (no UK-keyed instrument, no price channel
+seen), and the base case landed on the number. Nothing is proposed: the UK Quarterly National Accounts
+(22 December), the 12-15 labour market, 12-16 CPI and the 17 December BoE decision are already on the
+calendar, the next monthly print (2027-01-15) has its own ledger.
+`node scripts/conviction-proposals.mjs --event=uk-gdp-monthly-2026-12-11` and
+`node scripts/intents.mjs --event=uk-gdp-monthly-2026-12-11` both printed `[]`. `npm run research:claims`
+could not run in this runner (`tsx: not found`), so no claim file was written.
+
+**Loop census (stage a person still had to do).** *Sense* — the bulletin headline and the intraday window
+were read by hand; no script checks a macro print against a ledger's stated base case. *Verify* — FT-3
+needs a text search of a page that did not exist at dispatch time; the scanner dispatched this close-out
+the same day the test fell due, ahead of the minutes' 12:00 London publication, so the lane could only
+leave the row open and wait for `forward-test-due`.
+
+
+**Last assessed:** 2026-12-17
+<!-- probe-ref: {"symbols":{},"vix":23.77,"daysBand":"low:0+","adjacentIds":["boj-tankan-2026-12-14","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","industrial-production-2026-12-16","mtis-2026-12-16","nahb-hmi-2026-12-16","ppi-2026-12-15","retail-sales-2026-12-16","tic-monthly-2026-12-15","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","vix-expiration-2026-12-16"],"adjacentStrongIds":["retail-sales-2026-12-16"],"screenStreak":0,"blocked":[]} -->
