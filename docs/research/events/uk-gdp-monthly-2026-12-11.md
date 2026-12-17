@@ -272,5 +272,10 @@ the same day the test fell due, ahead of the minutes' 12:00 London publication, 
 leave the row open and wait for `forward-test-due`.
 
 
+**Forward-test note (2026-12-17, `forward-test-due`).** FT-3 was dispatched at 00:56Z, eleven hours before the
+MPC summary and minutes publish (12:00 London). The BoE December page, fetched direct (HTTP 200), still carries only
+"will be published on 17 December 2026", so FT-3 is recorded `unscoreable` with the page named as where the text will
+be; no verdict is written on the event and nothing else in this ledger changed. Kill 4 stays open until someone reads it.
+
 **Last assessed:** 2026-12-17
 <!-- probe-ref: {"symbols":{},"vix":23.77,"daysBand":"low:0+","adjacentIds":["boj-tankan-2026-12-14","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","industrial-production-2026-12-16","mtis-2026-12-16","nahb-hmi-2026-12-16","ppi-2026-12-15","retail-sales-2026-12-16","tic-monthly-2026-12-15","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","vix-expiration-2026-12-16"],"adjacentStrongIds":["retail-sales-2026-12-16"],"screenStreak":0,"blocked":[]} -->
