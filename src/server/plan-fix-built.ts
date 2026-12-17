@@ -74,13 +74,13 @@ interface TimelineEvent extends TimelineRow {
 
 /** When the issue closed, or undefined when GitHub's `closed_at` is missing or unreadable — a
  *  built plan with no close time tells no member it was fixed since they asked (#8423). */
-export function closedAtOf(issue: unknown): string | undefined {
+function closedAtOf(issue: unknown): string | undefined {
   const at = (issue as { closed_at?: unknown } | null)?.closed_at;
   return typeof at === "string" && !Number.isNaN(Date.parse(at)) ? at : undefined;
 }
 
 /** The cheap half: what the issue itself says, before any timeline is read. */
-export function closedAsBuilt(issue: unknown): boolean {
+function closedAsBuilt(issue: unknown): boolean {
   const { state, state_reason } = (issue ?? {}) as { state?: unknown; state_reason?: unknown };
   if (state !== "closed" || state_reason !== "completed") return false;
   const labels = labelNamesOf(issue);
@@ -92,7 +92,7 @@ export function closedAsBuilt(issue: unknown): boolean {
  *  `marked_as_duplicate` is deliberately NOT read (#8216): GitHub writes it on the issue another
  *  was closed as a duplicate OF, so it says nothing about this plan's own close. The duplicate
  *  itself carries a `closed` event with `state_reason: duplicate`, which the check below catches. */
-export function timelineSaysBuilt(timeline: readonly TimelineEvent[]): boolean {
+function timelineSaysBuilt(timeline: readonly TimelineEvent[]): boolean {
   const lastReopen = timeline.findLastIndex((e) => e?.event === "reopened");
   return !timeline.slice(lastReopen + 1).some((e) => {
     if (e?.event === "closed") return UNBUILT_REASONS.has(String(e.state_reason));
@@ -109,7 +109,7 @@ function subIssueTotal(issue: unknown): number {
 
 /** The slices half, for a plan with sub-issues: the close lane's rule over the sub-issues and the
  *  plan's whole timeline — a slice shipped before a reopen still shipped (#9177). */
-export function slicesSayBuilt(
+function slicesSayBuilt(
   plan: number,
   subIssues: readonly unknown[],
   timeline: readonly TimelineEvent[],
