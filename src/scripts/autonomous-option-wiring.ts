@@ -4,14 +4,18 @@
  * is each bot's options approval level, read at boot and again on a credential rotation.
  */
 import { parseOptionsLevel } from "../adapters/alpaca-option-preflight.js";
+import { EdgarFilings } from "../adapters/edgar-filings.js";
 import type { AlpacaAccount } from "../alpaca/alpaca-trading-client.js";
 import type { AlpacaCredentials } from "../alpaca/credentials.js";
 import type { AutonomousTraderConfig } from "../autonomous/autonomous-trader.js";
 import type { DecisionDb } from "../autonomous/decision-db.js";
+import { createGuidanceSuggester } from "../autonomous/guidance-suggester.js";
+import { suggestionLine } from "../autonomous/guidance-suggestion.js";
 import type { Bot } from "../bots/bot.js";
 import { botTradingClient } from "../bots/bot-broker.js";
 import type { SwappableBotBroker } from "../bots/swappable-bot-broker.js";
 import type { RiskConfig } from "../engine/guards.js";
+import type { Persona } from "../personas/persona.js";
 import {
   claimOptionUnderlyings,
   onePerPlaybook,
@@ -19,6 +23,7 @@ import {
 } from "../playbooks/option-ownership.js";
 import type { EnabledPlaybook } from "../playbooks/playbook.js";
 import { armSweepClock, OPTION_LIFECYCLE_SWEEP_MS } from "../runtime/sweep-clock.js";
+import { readGuidanceMarket } from "../server/guidance-market-read.js";
 import { parseLifecycleActivity } from "../trading/option-lifecycle.js";
 
 /** One option attempt per underlying per 10 minutes — approved or refused, observe or live. */
@@ -148,6 +153,40 @@ export function optionTraderConfig(
   broker: SwappableBotBroker,
 ): Pick<AutonomousTraderConfig, "optionMarket" | "optionOrders" | "optionCooldownMs"> {
   return { optionMarket: broker, optionOrders: broker, optionCooldownMs: OPTION_COOLDOWN_MS };
+}
+
+/**
+ * The Banker's step-1 suggestions (#3798 slice 2): a persona that names a `guidanceBook` gets a
+ * suggester reading the market on its OWN account's clients — quotes, chains and the clock, never
+ * an order path — and each suggestion is logged and recorded, placing nothing. Any other persona
+ * gets nothing, so this wiring is inert for every bot but the one whose thesis names the plays.
+ */
+export function guidanceTraderConfig(
+  persona: Persona,
+  broker: Pick<SwappableBotBroker, "readClients">,
+  edgar: Pick<EdgarFilings, "eightKs"> = new EdgarFilings(),
+): Pick<AutonomousTraderConfig, "suggest" | "onSuggestionError"> {
+  const book = persona.guidanceBook;
+  if (!book?.length) return {};
+  const suggest = createGuidanceSuggester({
+    book,
+    read: (symbol) =>
+      readGuidanceMarket(
+        { ...broker.readClients(), edgar, now: () => new Date().toISOString() },
+        symbol,
+      ),
+    onError: (symbol, error) =>
+      console.warn(`[guidance] ${persona.id}: ${symbol} read failed — ${String(error)}`),
+  });
+  return {
+    suggest: async (portfolio) => {
+      const found = await suggest(portfolio);
+      for (const s of found) console.log(`[guidance] ${persona.id}: ${suggestionLine(s)}`);
+      return found;
+    },
+    onSuggestionError: (personaId, error) =>
+      console.warn(`[guidance] ${personaId}: suggestions failed, none recorded — ${String(error)}`),
+  };
 }
 
 /** A failed option quote read, as a log line — the read itself fails soft. */

@@ -4,6 +4,7 @@ import type { OptionOrderTiming } from "../adapters/alpaca-option-order-flow.js"
 import { PendingOptionOrders } from "../adapters/pending-option-orders.js";
 import { PendingShareOrders } from "../adapters/pending-share-orders.js";
 import type { AlpacaOptionsClient } from "../alpaca/alpaca-options-client.js";
+import type { AlpacaTradingClient } from "../alpaca/alpaca-trading-client.js";
 import type { AlpacaCredentials } from "../alpaca/credentials.js";
 import type { UnsettledOrder } from "../autonomous/decision-db-settlements.js";
 import type { OrderSettlement } from "../domain/order-settlement.js";
@@ -17,7 +18,7 @@ import type {
 import type { BrokerPort, OpenShareOrder } from "../ports/broker.js";
 import type { OptionMarketPort, OptionOrderTracker } from "../ports/option-market.js";
 import type { Bot } from "./bot.js";
-import { botOptionsClient, createBotBroker } from "./bot-broker.js";
+import { botOptionsClient, botTradingClient, createBotBroker } from "./bot-broker.js";
 
 /** Passed straight through to `createBotBroker` on every (re)build — see there and
  *  `alpaca-broker-adapter.ts` for what fires and when (#1211 slice 2). */
@@ -133,6 +134,15 @@ export class SwappableBotBroker implements BrokerPort, OptionMarketPort, OptionO
 
   /** The broker's newest option expiry/assignment reports for this bot's account, read with the
    *  credentials in force now — a rotation onto another account reads that account's. */
+  /** Read-only clients on the credentials in force now — what position guidance's market read
+   *  runs on (#3798 step 1). Quotes, chains, bars and the clock; they place nothing. */
+  readClients(): { readonly options: AlpacaOptionsClient; readonly trading: AlpacaTradingClient } {
+    return {
+      options: botOptionsClient(this.credentials),
+      trading: botTradingClient(this.credentials),
+    };
+  }
+
   readOptionLifecycle(): ReturnType<AlpacaOptionsClient["readOptionLifecycleActivities"]> {
     return botOptionsClient(this.credentials).readOptionLifecycleActivities();
   }

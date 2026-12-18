@@ -1,6 +1,7 @@
 import type { PlaybookObservation } from "../domain/playbook-observation.js";
 import type { MarketContext, OrderIntent, OrderResult, PlaybookVerdict } from "../domain/types.js";
 import type { GuardRefusal } from "../engine/guards.js";
+import type { GuidanceSuggestion } from "./guidance-suggestion.js";
 
 /**
  * The autonomy audit trail (Phase 0 of `docs/AUTONOMY-PLAN.md`). Every autonomous decision cycle —
@@ -70,6 +71,12 @@ export interface DecisionRecord {
    * written before this existed have none.
    */
   readonly playbookObservations?: readonly PlaybookObservation[];
+  /**
+   * The option writes the persona's position guidance would make this pass, placing nothing
+   * (#3798 step 1, #4322) — in a type that is not an order, kept so slice 3 can score each at
+   * expiry. Absent when none was due. Optional for the usual reason.
+   */
+  readonly guidanceSuggestions?: readonly GuidanceSuggestion[];
 }
 
 /** A place to persist decision records. Implementations must never throw on the write path. */

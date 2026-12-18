@@ -8,6 +8,8 @@ import { planForceFlatten } from "../risk/force-flatten.js";
 import type { RiskTier } from "../risk/risk-ladder.js";
 import { clientOrderIdFor } from "./client-order-id.js";
 import type { DecisionRecord, IntentOutcome } from "./decision-record.js";
+import type { GuidanceSuggester } from "./guidance-suggester.js";
+import type { GuidanceSuggestion } from "./guidance-suggestion.js";
 import { actionFor, DEFAULT_OPTION_COOLDOWN_MS, readCycleOptions } from "./option-cycle.js";
 
 /** How the trader acts on its decisions. `observe` decides + logs but places NO orders. */
@@ -92,6 +94,11 @@ export interface AutonomousTraderConfig {
   /** Called when a dark playbook's observation throws (#5489). The cycle goes on with none: a
    *  recording must never cost a decision. */
   readonly onObservationError?: (personaId: string, error: unknown) => void;
+  /** The persona's position-guidance suggestions (#3798 step 1): read after the cycle's orders,
+   *  recorded on its decision, never submitted — the suggester has no broker. A throw costs the
+   *  record its suggestions and the cycle nothing. */
+  readonly suggest?: GuidanceSuggester;
+  readonly onSuggestionError?: (personaId: string, error: unknown) => void;
 }
 
 const DEFAULT_COOLDOWN_MS = 5 * 60 * 1000;
@@ -330,6 +337,7 @@ export class AutonomousTrader {
         cooling.add(underlying);
       }
     }
+    const suggested = await this.suggestionsOf(persona.id, decidedOn);
 
     this.config.onDecision?.({
       at: now,
@@ -351,8 +359,25 @@ export class AutonomousTrader {
       // roll call must stop here rather than skip back to a pass from before the pause.
       playbookVerdicts,
       ...(playbookObservations.length > 0 ? { playbookObservations } : {}),
+      ...suggested,
     });
     return results;
+  }
+
+  /** What the persona's position guidance would sell (#3798 step 1) — on the portfolio it decided
+   *  on, after this cycle's orders, and never submitted. The record's field, or nothing when none
+   *  was due. */
+  private async suggestionsOf(
+    personaId: string,
+    portfolio: Portfolio,
+  ): Promise<{ readonly guidanceSuggestions?: readonly GuidanceSuggestion[] }> {
+    try {
+      const found = (await this.config.suggest?.(portfolio)) ?? [];
+      return found.length > 0 ? { guidanceSuggestions: found } : {};
+    } catch (error) {
+      this.config.onSuggestionError?.(personaId, error);
+      return {};
+    }
   }
 
   /** What the persona decides, or — at the ladder's bottom rung — the sells that close its shares

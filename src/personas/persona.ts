@@ -40,6 +40,9 @@ export interface Persona {
   /** PURE: the option quotes this cycle needs, once the listed expirations are known. Present only
    *  on a persona whose option plays (or expiry hygiene) may need a quote. */
   optionDemand?(asOfIso: string, portfolio: Portfolio, listed: ListedExpirations): OptionDemand;
+  /** The names this persona runs the members' position guidance on, suggesting option writes it
+   *  never places (#3798 step 1). Present only on a persona whose thesis names those plays. */
+  readonly guidanceBook?: readonly string[];
 }
 
 /** Read a symbol's momentum signal, defaulting to flat when absent. */

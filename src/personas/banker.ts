@@ -39,10 +39,14 @@ export class BankerPersona extends ConfiguredPersona<BankerConfig> {
   readonly thesis = "The house's income engine; underwrites calm markets, banks gains on schedule.";
 
   private readonly book: Set<string>;
+  /** Step 1 of the earned steps (#3798 slice 2): the bank's book is where it suggests covered calls
+   *  and cash-secured puts — logged, never placed, until Eric grants step 3. */
+  readonly guidanceBook: readonly string[];
 
   constructor(config: BankerConfig = DEFAULT_BANKER_CONFIG) {
     super(config);
     this.book = new Set(config.book);
+    this.guidanceBook = config.book;
   }
 
   // biome-ignore lint/complexity/noExcessiveCognitiveComplexity: grandfathered (21) — decompose target, do not grow

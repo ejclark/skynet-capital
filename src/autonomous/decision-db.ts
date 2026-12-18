@@ -22,6 +22,7 @@ import {
   type SettledIntent,
   type UnsettledOrder,
 } from "./decision-db-settlements.js";
+import { openSuggestionTables, type StoredSuggestion } from "./decision-db-suggestions.js";
 import { openVerdictRunReads, type VerdictRunStart } from "./decision-db-verdict-run.js";
 import { type CheckWeekRows, openCheckWeekReads } from "./decision-db-week.js";
 import type { DecisionFunnel } from "./decision-funnel.js";
@@ -186,6 +187,14 @@ export interface DecisionDb {
     playbookId: string,
     opts?: { readonly fromSession?: string },
   ): PlaybookObservation[];
+  /** What one bot's position guidance would have sold (#3798 step 1), oldest session first, from
+   *  `fromSession` on: one row per contract per session, the first sighting's premium kept. Written
+   *  by `record()` from a decision's `guidanceSuggestions`; what slice 3 scores at expiry. Local to
+   *  the store that recorded them, like the observations above. */
+  guidanceSuggestions(
+    personaId: string,
+    opts?: { readonly fromSession?: string },
+  ): StoredSuggestion[];
   close(): void;
 }
 
@@ -224,6 +233,7 @@ export function openDecisionDb(path: string): DecisionDb {
   db.exec(SETTLEMENTS_SQL);
   const optionTables = openOptionTables(db);
   const observations = openObservationTables(db);
+  const suggestions = openSuggestionTables(db);
   const results = openIntentResults(db);
   const week = openCheckWeekReads(db);
   const verdictRun = openVerdictRunReads(db);
@@ -409,6 +419,21 @@ export function openDecisionDb(path: string): DecisionDb {
     }
   }
 
+  /** What rides beside a decision rather than in it — written before `recordOne`'s early return:
+   *  idempotent by primary key, so a re-run fills in what a crashed first attempt never reached. */
+  function recordSides(decisionId: number, entry: DecisionRecord): void {
+    for (const v of entry.playbookVerdicts ?? []) {
+      insertVerdict.run(decisionId, v.playbookId, v.mode, v.state);
+    }
+    if (entry.playbookVerdicts?.length === 0) insertVerdictless.run(decisionId);
+    // Merged by key, so a re-say moves an outcome on.
+    if (entry.playbookObservations?.length)
+      observations.write(entry.at, entry.playbookObservations);
+    // Upserted by (persona, contract, session): a re-say counts, the first premium stays.
+    if (entry.guidanceSuggestions?.length)
+      suggestions.write(entry.personaId, entry.at, entry.guidanceSuggestions);
+  }
+
   function recordOne(entry: DecisionRecord): void {
     const contextJson = entry.context ? JSON.stringify(entry.context) : null;
     insertDecision.run(entry.at, entry.personaId, entry.mode, entry.halted ?? null, contextJson);
@@ -419,15 +444,7 @@ export function openDecisionDb(path: string): DecisionDb {
     // call inserted the decision row but crashed before its intents finished).
     if (!decisionRow) return;
     const decisionId = decisionRow.id;
-    // Before the early return below: idempotent by primary key, so a re-run fills in verdicts a
-    // crashed first attempt never reached.
-    for (const v of entry.playbookVerdicts ?? []) {
-      insertVerdict.run(decisionId, v.playbookId, v.mode, v.state);
-    }
-    if (entry.playbookVerdicts?.length === 0) insertVerdictless.run(decisionId);
-    // Also before the early return, and merged by key, so a re-say moves an outcome on.
-    if (entry.playbookObservations?.length)
-      observations.write(entry.at, entry.playbookObservations);
+    recordSides(decisionId, entry);
     if (hasIntents.get(decisionId)) return;
 
     insertIntents(decisionId, entry);
@@ -684,6 +701,8 @@ export function openDecisionDb(path: string): DecisionDb {
     spreadLegMark: () => optionTables.legMark(),
 
     playbookObservations: (playbookId, opts) => observations.list(playbookId, opts),
+
+    guidanceSuggestions: (personaId, opts) => suggestions.list(personaId, opts),
 
     close() {
       db.close();
