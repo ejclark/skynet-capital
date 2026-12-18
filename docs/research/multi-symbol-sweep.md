@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"Neither the 2026-09-17 nor the 2026-12-17 MPC document contains any UK producer-price reference, from the six search terms (FT-uk-ppi-2026-12-16-1)"** — added 2026-12-18 from the
+  [uk-ppi-2026-12-16 close-out](events/uk-ppi-2026-12-16.md). The 12-17 document's paragraph 14 reads *"food input and output producer prices indices had begun to pick up"*, so the registered terms occurred; no figure, no *PPI*, no UK qualifier, and the 07:00 headline print is not cited.
+  Do not register a zero-occurrence search-term test on an MPC document: a pipeline-pressure clause names a producer-price index in passing even when the headline print is ignored. Test the headline figure's citation instead; one document, and the kill is on the wording, not on "the MPC does not read this print".
+
 - **"QNT's lock-up day 0..+2 volume stays under 1.5x its pre-window 30-session mean (FT-qnt-lockup-expiry-2026-11-30-3)"** — added 2026-12-17 from the
   [qnt-lockup-expiry-2026-11-30 forward-test scoring](events/qnt-lockup-expiry-2026-11-30.md). 12-01..12-03 averaged **6.20M** against 2.38M (**2.60x**), 12.2M of it on 12-03, a +27.6% day.
   Do not carry "a sponsor-gated Up-C unlock trades quietly because Rule 144 caps unregistered sales" forward as a volume call; one name, and the run-up and the 12-04 S-1 share the same days, so it says the window was traded, not that supply drove it.
