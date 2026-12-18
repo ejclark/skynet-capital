@@ -14,9 +14,9 @@ import type { AlpacaTradingTransport } from "../trading-transport.js";
 import { type CheckId, ORDER_PREFIX } from "./catalog.js";
 import type { MarketFacts } from "./windows.js";
 
-export type AttemptResult = "accepted" | "refused" | "error" | "dry run";
+type AttemptResult = "accepted" | "refused" | "error" | "dry run";
 
-export interface LegStatus {
+interface LegStatus {
   readonly side?: string;
   readonly type?: string;
   readonly status?: string;
@@ -67,12 +67,12 @@ export interface Desk {
 }
 
 /** The client order id prefix every order of this run carries. */
-export const runPrefix = (runId: string): string => `${ORDER_PREFIX}${runId}-`;
+const runPrefix = (runId: string): string => `${ORDER_PREFIX}${runId}-`;
 
 export type Json = Record<string, unknown>;
 /** Read untrusted broker JSON: an object or `{}`, a string or undefined. */
 export const asObject = (v: unknown): Json => (v && typeof v === "object" ? (v as Json) : {});
-export const str = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
+const str = (v: unknown): string | undefined => (typeof v === "string" ? v : undefined);
 
 function legsOf(body: Json): LegStatus[] | undefined {
   if (!Array.isArray(body.legs)) return undefined;
