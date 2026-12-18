@@ -469,3 +469,52 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-17
 <!-- probe-ref: {"symbols":{},"vix":23.77,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","opex-2026-12-18","pending-home-sales-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":1} -->
+
+## Outcome
+
+**Close-out (2026-12-18, D+1, inside the `closeOutWithinDays` window).** Macro-print mode carries no
+`earnings-cycle` / `intraday-edges` instrument (`symbols: []` by design); the cache-bust command was run
+regardless and held nothing. "Re-run instrument data" here is the Philadelphia Fed's own file and release
+page, both fetched direct this session (HTTP 200): `bos_history.csv` (582,111 bytes, **704 rows**, May-68 →
+Dec-26) and `mbos-2026-12` (39,250 bytes). Date label: `FRB:` primary, `confirmed`. Declared intents and
+conviction proposals: `intents.mjs --event` and `conviction-proposals.mjs --event` both printed `[]`.
+
+**The verdict: the stand-aside stance was right and cost nothing. `FT-…-2` passed; `FT-…-1` passed its
+unconditional half and its conditional half is void because no lapse was live.** No level was ever
+registered, so no level call can have missed.
+
+| Reading | Nov-26 | Dec-26 | Read against the ledger |
+|---|---|---|---|
+| Headline (`gacdfsa`) | 6.3 | **2.3** (−4.0) | Fourth straight decline; positive but near zero. The Aug-based AR(1) central was 26.7 (se 16.67), so the print sits about 24 points under it yet inside the 90% band −0.7 → 54.1; context only, no level was registered |
+| \|Δ headline\| vs 22.3 line | — | **4.0** | 33.4th percentile of 703 monthly changes, so kill switch 3 (change above 22.3 on a live lapse) did not fire, and there was no lapse either |
+| Prices paid (`ppcdfsa`) | 58.2 | **51.3** (−6.9) | Inside the AR(1) band 13.5 → 62.1 (central 37.8); falling and under the ~55 line |
+| New orders (`nocdfsa`) | −0.4 | **21.5** | Jumped 21.9 points after four declines; shipments 26.7, employment 5.3 (lowest since May) |
+| Prices received (`prcdfsa`) | 47.0 | **23.2** | Dropped by more than half |
+
+- **Published on schedule:** the report ends *"Released: December 17, 2026, at 8:30 a.m. ET"*, so the `FT-…-1`
+  date held and the file's unbroken record is **704 of 704**. The minute of publication is not readable from
+  any primary; the pass rests on the bank's printed release line.
+- **Collection window held:** *"Survey responses were collected from December 7 to December 14."*, exactly the
+  rule's prediction (`FT-…-2` **pass**). The one post-cliff business day, Monday 12-14, was the closing day.
+- **The funding branch did not fire, so the morning never inverted.** The stopgap cleared the Senate late 12-11,
+  was signed 12-12 and OPM read Open for 12-14, per the [cr-expiry-2026-12-11](cr-expiry-2026-12-11.md)
+  close-out (secondary sources; congress.gov 403s from this runner). Leg 4's inversion, with this survey as
+  the only 8:30 print of a lapse morning, never arose, so `FT-…-1`'s conditional half is **void** and nothing
+  is claimed about housing starts or import/export prices on 12-17 (their own ledgers score them).
+- **Kill switches:** none fired. 1 (window opening on or after 12-11, or before 12-07): no, it opened 12-07.
+  2 (not published): no. 3 (|Δ| above 22.3 on a live lapse): |Δ| was 4.0 and no lapse was live. 4 (Census or
+  BLS publishing during a live lapse): no lapse, so not testable. 5 (full-year bill or second stopgap before
+  12-11): no, the stopgap was enacted 12-12, after the date. 6 (November outside ±22.3 of October): no,
+  settled at the 11-19 close-out (14.6). 7 (prices paid above ~55 with a headline above 40): needs both
+  legs, and the headline was 2.3. 8 is a governance note, not a test.
+- **Tape context, not a read-through:** VIX closed **20.38** on 12-17 against 23.77 on 12-16 (Yahoo chart, fetched
+  direct). A sub-state survey never earned a position, and the permanent stand-aside stands.
+- **Consensus was never primary-sourced:** no consensus figure for the December headline was found, so the
+  surprise is not scored.
+
+**Loop census (docs/process/LEARNING-LOOP.md):** sense, decide and verify all ran from the bank's own file and
+page. The stage a person or a better source still has to supply is the signing and publication timestamps:
+the 12-12 signing hour and the 08:30 go-live minute both rest on secondary or printed lines, not a primary stamp.
+
+**Last assessed:** 2026-12-18
+<!-- probe-ref: {"symbols":{},"vix":20.38,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","opex-2026-12-18","pending-home-sales-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[]} -->
