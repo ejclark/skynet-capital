@@ -454,3 +454,14 @@ rate path."*
 bank, so there is no honest prefix to flip to. The date is not in doubt; the label is about the
 taxonomy, and it belongs to whoever owns that file — not to this lane. This document now goes
 quiet.
+
+### Addendum — 2026-12-18 (forward-test-due score; the assessment stays closed)
+
+**FT-ecb-decision-2026-09-10-2 — KILLED.** It predicted the deposit rate would stand at 2.50% or
+below after the 2026-12-17 decision. The ECB's decisions release of that date (`ecb.mp261217~97b834c192`,
+ecb.europa.eu, re-fetched today) raised the three key rates by 25bp to **2.75% / 2.90% / 3.15%**
+(deposit / main refinancing / marginal lending), effective **23 December 2026**. The futures strip,
+which this row bet against, had priced P(≤2.50%) at ~37.6% on 09-04 and ~5.9% on 12-16; the poll it
+sided with lost. This note scores the row and writes no second verdict on the event; the full record
+is in the row's Outcome cell and the kill list in `docs/research/multi-symbol-sweep.md`. Date label
+stays `estimate`, as above. `symbols: []`, no position, nothing licensed.
