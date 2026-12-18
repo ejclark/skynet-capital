@@ -10,8 +10,10 @@ import type { GuidanceSuggestion } from "./guidance-suggestion.js";
  *
  * One row per persona, contract and ET session. The FIRST sighting's body is kept — the premium the
  * bot would have taken when it first said so is the one a scorer must hold it to; a later pass that
- * says the same contract the same day only moves `last_at` and counts `seen`. A new day is a new
- * row: the suggestion was made again, on new prices.
+ * says the same contract the same day only moves `last_at` and counts `seen` — only for a newer
+ * pass, so a replayed record (a migration re-run, a retried batch) counts nothing twice. A new
+ * session is a new row: the suggestion was made again, on new prices. Suggestions are only made in
+ * session (`guidance-suggester.ts`), so the ET date is the trading day.
  *
  * Local to the store that recorded them, like the dark playbooks' observations: they do not ride
  * the replication wire yet. Never throws on the write path — a suggestion is a recording, and
@@ -67,7 +69,8 @@ export function openSuggestionTables(db: DatabaseSync): SuggestionTables {
        (persona_id, occ, session, symbol, lever, expiration, first_at, last_at, seen, body_json)
      VALUES (?, ?, ?, ?, ?, ?, ?, ?, 1, ?)
      ON CONFLICT (persona_id, occ, session)
-       DO UPDATE SET last_at = MAX(last_at, excluded.last_at), seen = seen + 1`,
+       DO UPDATE SET seen = seen + (excluded.last_at > last_at),
+                     last_at = MAX(last_at, excluded.last_at)`,
   );
   const selectFor = db.prepare(
     "SELECT persona_id, session, first_at, last_at, seen, body_json FROM guidance_suggestions WHERE persona_id = ? AND session >= ? ORDER BY session ASC, first_at ASC, occ ASC",

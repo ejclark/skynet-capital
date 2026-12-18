@@ -8,7 +8,6 @@ import { planForceFlatten } from "../risk/force-flatten.js";
 import type { RiskTier } from "../risk/risk-ladder.js";
 import { clientOrderIdFor } from "./client-order-id.js";
 import type { DecisionRecord, IntentOutcome } from "./decision-record.js";
-import type { GuidanceSuggester } from "./guidance-suggester.js";
 import type { GuidanceSuggestion } from "./guidance-suggestion.js";
 import { actionFor, DEFAULT_OPTION_COOLDOWN_MS, readCycleOptions } from "./option-cycle.js";
 
@@ -94,10 +93,11 @@ export interface AutonomousTraderConfig {
   /** Called when a dark playbook's observation throws (#5489). The cycle goes on with none: a
    *  recording must never cost a decision. */
   readonly onObservationError?: (personaId: string, error: unknown) => void;
-  /** The persona's position-guidance suggestions (#3798 step 1): read after the cycle's orders,
-   *  recorded on its decision, never submitted — the suggester has no broker. A throw costs the
-   *  record its suggestions and the cycle nothing. */
-  readonly suggest?: GuidanceSuggester;
+  /** The persona's position-guidance suggestions (#3798 step 1): asked once per cycle, after its
+   *  orders, recorded on its decision, never submitted — the suggester has no broker. It must not
+   *  wait (`GuidanceSuggester.take`): the fleet's cycle runs bots one after another. A throw costs
+   *  the record its suggestions and the cycle nothing. */
+  readonly suggest?: (portfolio: Portfolio) => readonly GuidanceSuggestion[];
   readonly onSuggestionError?: (personaId: string, error: unknown) => void;
 }
 
@@ -337,7 +337,7 @@ export class AutonomousTrader {
         cooling.add(underlying);
       }
     }
-    const suggested = await this.suggestionsOf(persona.id, decidedOn);
+    const suggested = this.suggestionsOf(persona.id, decidedOn, guardedIntents);
 
     this.config.onDecision?.({
       at: now,
@@ -364,15 +364,25 @@ export class AutonomousTrader {
     return results;
   }
 
-  /** What the persona's position guidance would sell (#3798 step 1) — on the portfolio it decided
-   *  on, after this cycle's orders, and never submitted. The record's field, or nothing when none
-   *  was due. */
-  private async suggestionsOf(
+  /** What the persona's position guidance would sell (#3798 step 1), never submitted — on the
+   *  portfolio it decided on, less any name this cycle is selling shares of, so a harvest or a
+   *  protect never leaves a covered call suggested on shares just sold. The record's field, or
+   *  nothing when none was ready. */
+  private suggestionsOf(
     personaId: string,
-    portfolio: Portfolio,
-  ): Promise<{ readonly guidanceSuggestions?: readonly GuidanceSuggestion[] }> {
+    decidedOn: Portfolio,
+    guarded: readonly OrderIntent[],
+  ): { readonly guidanceSuggestions?: readonly GuidanceSuggestion[] } {
+    if (!this.config.suggest) return {};
+    const selling = new Set(
+      guarded.filter((i) => i.side === "sell" && !i.option).map((i) => i.symbol),
+    );
+    const portfolio = {
+      ...decidedOn,
+      positions: decidedOn.positions.filter((p) => !selling.has(p.symbol)),
+    };
     try {
-      const found = (await this.config.suggest?.(portfolio)) ?? [];
+      const found = this.config.suggest(portfolio);
       return found.length > 0 ? { guidanceSuggestions: found } : {};
     } catch (error) {
       this.config.onSuggestionError?.(personaId, error);

@@ -75,6 +75,20 @@ describe("the stake a bot's own account makes", () => {
     );
     expect(stake?.callsSold).toBe(2);
   });
+
+  it("leaves out the cash already securing the account's short puts", () => {
+    const stake = stakeFor(
+      book(
+        [
+          { symbol: "CRWV", quantity: 100, avgPrice: 70 },
+          { symbol: "SPY261120P00500000", quantity: -1, avgPrice: 400 },
+        ],
+        60_000,
+      ),
+      "CRWV",
+    );
+    expect(stake?.cash).toBe(10_000);
+  });
 });
 
 describe("a guidance read, as suggestions", () => {
@@ -114,13 +128,13 @@ describe("a guidance read, as suggestions", () => {
   });
 });
 
-describe("the suggester reads on the bot's own clients, sparingly", () => {
+describe("the suggester reads on the bot's own clients, sparingly, off the cycle's path", () => {
   const holding = book([{ symbol: "CRWV", quantity: 400, avgPrice: 70 }]);
 
-  it("reads only book names held 100+, at most once per interval, and suggests what the engine writes", async () => {
+  it("reads only book names held 100+, at most once per interval, and hands back what the engine writes", async () => {
     let now = 0;
     const reads: string[] = [];
-    const suggest = createGuidanceSuggester({
+    const suggester = createGuidanceSuggester({
       book: ["CRWV", "SPY"],
       read: (symbol) => {
         reads.push(symbol);
@@ -130,39 +144,62 @@ describe("the suggester reads on the bot's own clients, sparingly", () => {
       now: () => now,
     });
 
-    const first = await suggest(holding);
+    expect(suggester.take(holding)).toEqual([]); // never waits: the pass runs in the background
+    await suggester.idle();
     expect(reads).toEqual(["CRWV"]); // SPY is in the book but not held
+    const first = suggester.take(holding);
     expect(first.length).toBeGreaterThan(0);
     expect(first.every((s) => s.symbol === "CRWV")).toBe(true);
+    expect(suggester.take(holding)).toEqual([]); // taken once
 
     now = 30_000;
-    expect(await suggest(holding)).toEqual([]);
+    suggester.take(holding);
+    await suggester.idle();
     expect(reads).toEqual(["CRWV"]);
 
     now = 60_000;
-    await suggest(holding);
+    suggester.take(holding);
+    await suggester.idle();
     expect(reads).toEqual(["CRWV", "CRWV"]);
   });
 
-  it("a miss or a throw suggests nothing for that name and the pass goes on", async () => {
+  it("a hung read never holds the caller, and is cut off so the next pass can run", async () => {
+    let now = 0;
+    const suggester = createGuidanceSuggester({
+      book: ["CRWV"],
+      read: () => new Promise(() => undefined),
+      readTimeoutMs: 5,
+      intervalMs: 1,
+      now: () => now,
+      onError: () => undefined,
+    });
+    expect(suggester.take(holding)).toEqual([]);
+    await suggester.idle();
+    now = 10;
+    expect(suggester.take(holding)).toEqual([]);
+    await suggester.idle();
+  });
+
+  it("a closed market, a miss or a throw suggests nothing for that name and the pass goes on", async () => {
     const errors: string[] = [];
-    const suggest = createGuidanceSuggester({
-      book: ["CRWV", "MSFT", "AAPL"],
+    const suggester = createGuidanceSuggester({
+      book: ["CRWV", "MSFT", "QQQ", "AAPL"],
       read: (symbol) => {
         if (symbol === "CRWV") return Promise.reject(new Error("boom"));
         if (symbol === "MSFT") return Promise.resolve({ reason: "failed", note: "no quote" });
+        if (symbol === "QQQ") return Promise.resolve({ ...market(symbol), sessionOpen: false });
         return Promise.resolve(market(symbol));
       },
       onError: (symbol) => errors.push(symbol),
     });
-    const found = await suggest(
-      book([
-        { symbol: "CRWV", quantity: 100, avgPrice: 70 },
-        { symbol: "MSFT", quantity: 100, avgPrice: 70 },
-        { symbol: "AAPL", quantity: 100, avgPrice: 70 },
-      ]),
+    const four = book(
+      ["CRWV", "MSFT", "QQQ", "AAPL"].map((symbol) => ({ symbol, quantity: 100, avgPrice: 70 })),
     );
+    suggester.take(four);
+    await suggester.idle();
+    const found = suggester.take(four);
     expect(errors).toEqual(["CRWV"]);
+    expect(found.length).toBeGreaterThan(0);
     expect(found.every((s) => s.symbol === "AAPL")).toBe(true);
   });
 });
@@ -205,25 +242,49 @@ describe("the Banker's cycle records suggestions and submits no option order", (
     const { broker, submitted } = await bankerBroker();
     const banker = new BankerPersona();
     const records: DecisionRecord[] = [];
+    const suggester = createGuidanceSuggester({
+      book: banker.guidanceBook,
+      read: (symbol) => Promise.resolve(market(symbol)),
+    });
     const trader = new AutonomousTrader({
       persona: banker,
       broker,
       mode: "live",
-      suggest: createGuidanceSuggester({
-        book: banker.guidanceBook,
-        read: async (symbol) => market(symbol),
-      }),
+      suggest: (p) => suggester.take(p),
       onDecision: (r) => records.push(r),
     });
 
-    await trader.evaluate(context);
+    await trader.evaluate(context); // starts the read
+    await suggester.idle();
+    await trader.evaluate(context); // records what it found
 
-    const suggestions = records[0]?.guidanceSuggestions ?? [];
+    expect(records[0]?.guidanceSuggestions).toBeUndefined();
+    const suggestions = records[1]?.guidanceSuggestions ?? [];
     expect(suggestions.length).toBeGreaterThan(0);
     expect(suggestions.every((s) => s.symbol === "SPY" && s.contracts === 1)).toBe(true);
     expect(submitted.filter((o) => o.option !== undefined)).toEqual([]);
-    const intents = [...(records[0]?.rawIntents ?? []), ...(records[0]?.guardedIntents ?? [])];
+    const intents = records.flatMap((r) => [...r.rawIntents, ...r.guardedIntents]);
     expect(intents.filter((i) => i.option !== undefined)).toEqual([]);
+  });
+
+  it("a name the cycle is selling is not offered to the suggester", async () => {
+    const { broker } = await bankerBroker();
+    const offered: string[][] = [];
+    const trader = new AutonomousTrader({
+      persona: new BankerPersona(),
+      broker,
+      mode: "live",
+      suggest: (p) => {
+        offered.push(p.positions.map((x) => x.symbol));
+        return [];
+      },
+    });
+    // SPY bought at 80, now 84: the Banker harvests the whole position this cycle.
+    await trader.evaluate({
+      ...context,
+      quotes: { SPY: { symbol: "SPY", bid: 84, ask: 84, last: 84, asOf: "t" } },
+    });
+    expect(offered).toEqual([[]]);
   });
 
   it("a suggester that throws costs the record its suggestions and the cycle nothing", async () => {
@@ -233,7 +294,9 @@ describe("the Banker's cycle records suggestions and submits no option order", (
     const trader = new AutonomousTrader({
       persona: new BankerPersona(),
       broker,
-      suggest: () => Promise.reject(new Error("boom")),
+      suggest: () => {
+        throw new Error("boom");
+      },
       onSuggestionError: (id) => errors.push(id),
       onDecision: (r) => records.push(r),
     });

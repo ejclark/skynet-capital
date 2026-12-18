@@ -132,8 +132,6 @@ export class SwappableBotBroker implements BrokerPort, OptionMarketPort, OptionO
     return this.current.sweepOrphanOptionOrders();
   }
 
-  /** The broker's newest option expiry/assignment reports for this bot's account, read with the
-   *  credentials in force now — a rotation onto another account reads that account's. */
   /** Read-only clients on the credentials in force now — what position guidance's market read
    *  runs on (#3798 step 1). Quotes, chains, bars and the clock; they place nothing. */
   readClients(): { readonly options: AlpacaOptionsClient; readonly trading: AlpacaTradingClient } {
@@ -143,6 +141,8 @@ export class SwappableBotBroker implements BrokerPort, OptionMarketPort, OptionO
     };
   }
 
+  /** The broker's newest option expiry/assignment reports for this bot's account, read with the
+   *  credentials in force now — a rotation onto another account reads that account's. */
   readOptionLifecycle(): ReturnType<AlpacaOptionsClient["readOptionLifecycleActivities"]> {
     return botOptionsClient(this.credentials).readOptionLifecycleActivities();
   }

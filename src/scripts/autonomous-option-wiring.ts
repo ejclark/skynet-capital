@@ -23,6 +23,7 @@ import {
 } from "../playbooks/option-ownership.js";
 import type { EnabledPlaybook } from "../playbooks/playbook.js";
 import { armSweepClock, OPTION_LIFECYCLE_SWEEP_MS } from "../runtime/sweep-clock.js";
+import { marketOpen } from "../server/desk-gate.js";
 import { readGuidanceMarket } from "../server/guidance-market-read.js";
 import { parseLifecycleActivity } from "../trading/option-lifecycle.js";
 
@@ -168,19 +169,20 @@ export function guidanceTraderConfig(
 ): Pick<AutonomousTraderConfig, "suggest" | "onSuggestionError"> {
   const book = persona.guidanceBook;
   if (!book?.length) return {};
-  const suggest = createGuidanceSuggester({
+  const suggester = createGuidanceSuggester({
     book,
-    read: (symbol) =>
-      readGuidanceMarket(
-        { ...broker.readClients(), edgar, now: () => new Date().toISOString() },
-        symbol,
-      ),
+    // The broker's clock first: a closed market suggests nothing, so it is not worth a chain read.
+    read: async (symbol) => {
+      const clients = broker.readClients();
+      if ((await marketOpen(clients.trading)) === false) return { reason: "market closed" };
+      return readGuidanceMarket({ ...clients, edgar, now: () => new Date().toISOString() }, symbol);
+    },
     onError: (symbol, error) =>
       console.warn(`[guidance] ${persona.id}: ${symbol} read failed — ${String(error)}`),
   });
   return {
-    suggest: async (portfolio) => {
-      const found = await suggest(portfolio);
+    suggest: (portfolio) => {
+      const found = suggester.take(portfolio);
       for (const s of found) console.log(`[guidance] ${persona.id}: ${suggestionLine(s)}`);
       return found;
     },

@@ -1,11 +1,12 @@
 import type { Portfolio } from "../domain/types.js";
+import { accountStake } from "../options/account-stake.js";
 import { headlineRow } from "../options/position-guidance-ladder.js";
 import type {
   Confidence,
   GuidanceStake,
   PositionGuidance,
 } from "../options/position-guidance-types.js";
-import { buildOccSymbol, parseOccSymbol } from "../trading/option-symbols.js";
+import { buildOccSymbol, OPTION_MULTIPLIER, parseOccSymbol } from "../trading/option-symbols.js";
 
 /**
  * THE BANKER SUGGESTS, PLACING NOTHING (#3798 slice 2, #4322) — step 1 of the earned-steps ladder.
@@ -59,38 +60,36 @@ export interface GuidanceSuggestion {
   readonly asOf: string;
 }
 
-/** Short calls already open against `symbol` in this account, in contracts — lots spoken for. */
-function callsSoldOn(portfolio: Portfolio, symbol: string): number {
-  let sold = 0;
+/** Cash already securing the account's short puts — any underlying — is not cash a new put can use. */
+function putCollateral(portfolio: Portfolio): number {
+  let held = 0;
   for (const p of portfolio.positions) {
     const parts = parseOccSymbol(p.symbol);
-    if (parts?.underlying === symbol && parts.type === "call" && p.quantity < 0) {
-      sold += -p.quantity;
-    }
+    if (parts?.type === "put" && p.quantity < 0)
+      held += parts.strike * OPTION_MULTIPLIER * -p.quantity;
   }
-  return sold;
+  return held;
 }
 
 /**
  * The stake one name in the bot's own account makes, goal income — or undefined under 100 shares
  * (the plan's EARS: the engine runs only WHEN it holds 100+ shares of the name). Built from the
- * account the broker reported, never from a typed-in or stored stake, so it cannot be forged.
+ * account the broker reported, never from a typed-in or stored stake, so it cannot be forged: the
+ * account facts come from `accountStake`, the same reader the members' quests use (calls already
+ * sold count as lots spoken for), and the cash a put could use is what the short puts leave free.
  */
 export function stakeFor(portfolio: Portfolio, symbol: string): GuidanceStake | undefined {
-  const held = portfolio.positions.find((p) => p.symbol === symbol);
-  if (!held || held.quantity < SUGGEST_MIN_SHARES) return undefined;
+  const account = accountStake(portfolio.positions, symbol, new Map());
+  if ((account.shares ?? 0) < SUGGEST_MIN_SHARES) return undefined;
   const portfolioValue = portfolio.positions.reduce(
     (sum, p) => sum + (p.marketValue ?? p.quantity * p.avgPrice),
     portfolio.cash,
   );
-  const callsSold = callsSoldOn(portfolio, symbol);
   return {
-    shares: held.quantity,
-    ...(held.avgPrice > 0 ? { costBasis: held.avgPrice } : {}),
-    cash: Math.max(0, portfolio.cash),
+    ...account,
+    cash: Math.max(0, portfolio.cash - putCollateral(portfolio)),
     goal: "income",
     ...(portfolioValue > 0 ? { portfolioValue } : {}),
-    ...(callsSold > 0 ? { callsSold } : {}),
   };
 }
 
