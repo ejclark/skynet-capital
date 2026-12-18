@@ -108,10 +108,29 @@ describe("judgeAdopt — a PR held only because its path is protected boards the
     expect(
       judgeAdopt({ pr: held(), files: settingsFiles, isProtected, checkRuns: running }).reason,
     ).toContain("still in_progress");
-    const conflicted = held({ labels: [{ name: "hold-merge" }, { name: "conflict-flagged" }] });
+    const conflicted = held({ mergeable: false });
     expect(
       judgeAdopt({ pr: conflicted, files: settingsFiles, isProtected, checkRuns: green }).reason,
     ).toContain("own branch");
+    const flaggedUnknown = held({
+      labels: [{ name: "hold-merge" }, { name: "conflict-flagged" }],
+      mergeable: null,
+    });
+    expect(
+      judgeAdopt({ pr: flaggedUnknown, files: settingsFiles, isProtected, checkRuns: green })
+        .reason,
+    ).toContain("own branch");
+  });
+
+  it("adopts a held PR a merge commit already repaired: the old flag is memory, not a conflict", () => {
+    const repaired = held({
+      labels: [{ name: "hold-merge" }, { name: "conflict-flagged" }],
+      mergeable: true,
+      mergeable_state: "clean",
+    });
+    expect(
+      judgeAdopt({ pr: repaired, files: settingsFiles, isProtected, checkRuns: green }).adopt,
+    ).toBe(true);
   });
 
   it("refuses drafts, other bases, forks and the platter itself", () => {
@@ -230,20 +249,39 @@ describe("judgeRebuild and openPlatter — the one platter stays mergeable", () 
     ...over,
   });
 
-  it("rebuilds #7424: labelled conflict-flagged, even once GitHub calls it mergeable", () => {
+  const flagged = [{ name: "hold-merge" }, { name: "conflict-flagged" }];
+
+  // #9671, 2026-12-18: platter #8954, repaired by merge commit ea7e8bf on 12-07, still labelled.
+  it("leaves #8954 alone: labelled conflict-flagged, but GitHub reports it mergeable and clean", () => {
     const v = judgeRebuild(
-      platter({ labels: [{ name: "hold-merge" }, { name: "conflict-flagged" }] }),
+      platter({
+        number: 8954,
+        head: { ref: "platter/2026-12-07" },
+        labels: flagged,
+        mergeable: true,
+        mergeable_state: "clean",
+      }),
     );
+    expect(v.rebuild).toBe(false);
+    expect(v.reason).toBe("");
+    expect(v.note).toContain("conflict-flagged");
+  });
+
+  it("lets the label decide only while GitHub has not computed mergeability", () => {
+    const v = judgeRebuild(platter({ labels: flagged, mergeable: null }));
     expect(v.rebuild).toBe(true);
     expect(v.reason).toContain("conflict-flagged");
+    expect(judgeRebuild(platter({ mergeable: null })).rebuild).toBe(false);
   });
 
   it("rebuilds a platter GitHub reports dirty, and leaves a clean one alone", () => {
     expect(judgeRebuild(platter({ mergeable: false, mergeable_state: "dirty" })).reason).toContain(
       "conflicts with main",
     );
-    expect(judgeRebuild(platter()).rebuild).toBe(false);
-    expect(judgeRebuild(platter({ mergeable: null })).rebuild).toBe(false);
+    expect(judgeRebuild(platter({ labels: flagged, mergeable: false })).rebuild).toBe(true);
+    const clean = judgeRebuild(platter());
+    expect(clean.rebuild).toBe(false);
+    expect(clean.note).toBeUndefined();
   });
 
   it("names the newest open platter, and never offers a platter for adoption", () => {

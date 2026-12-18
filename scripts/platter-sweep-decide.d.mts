@@ -42,6 +42,8 @@ export interface RebuildVerdict {
   branch?: string;
   rebuild: boolean;
   reason: string;
+  /** Set when a mergeable platter still carries `conflict-flagged` from an earlier repair (#9671). */
+  note?: string;
 }
 
 export function isPlatterBranch(ref: unknown): boolean;
@@ -55,6 +57,7 @@ export function judgeAdopt(args: {
   isProtected: (path: string) => boolean;
   checkRuns?: CheckRun[];
 }): AdoptVerdict;
+export function conflictReason(pr: PrFacts): string;
 export function judgeRebuild(pr: PrFacts): RebuildVerdict;
 export function openPlatter(openPrs?: PrFacts[]): PrFacts | null;
 export function adoptCandidates(openPrs?: PrFacts[]): PrFacts[];
