@@ -368,6 +368,18 @@ robust, alpha fragile — is the finding.
   [boe-decision-2026-11-05 close-out](events/boe-decision-2026-11-05.md). All **nine** voted to raise (8 for +25bp, Mann for +50bp). Do not carry a bloc size across a meeting where the committee's
   own projection reset; three consecutive meetings of growth plus two hold-side speeches (09-24) were the trend, and the registration called it the weakest test.
 
+- **"No 2026 hike: a strip at 94.6% is wrong against the Bank's own survey and a 64-economist poll" (FT-boe-decision-2026-12-17-1)** — added 2026-12-18 from the
+  [boe-decision-2026-12-17 close-out](events/boe-decision-2026-12-17.md). Bank Rate was 4.00% after 12-17 (one hike, 11-05). Same lesson as the 11-05 sibling: surveys that close before the bank
+  resets its own projection are stale against the strip; register the test after the reset or not at all.
+
+- **"UK services CPI prints at or below 3.4% in the November data, so the disinflation premise holds into the vote" (FT-boe-decision-2026-12-17-3)** — added 2026-12-18 from the
+  [boe-decision-2026-12-17 close-out](events/boe-decision-2026-12-17.md). ONS read **3.7%**, unchanged from October, above the 3.6% kill line. Do not register a three-month-ahead call for a services decline
+  on a sticky series with a live energy shock behind it; a flat print was the base case (registered at 3.4%, it rose to 3.7% by October and stayed).
+
+- **"A second hike is delivered on 12-17 because the strip is two-thirds to three-quarters priced" (FT-boe-decision-2026-12-17-4)** — added 2026-12-18 from the
+  [boe-decision-2026-12-17 close-out](events/boe-decision-2026-12-17.md). The MPC held 5–4 (four for +25bp). Do not read a 75% hike strip as a majority: it priced a four-vote minority as a five-vote
+  one, and press-relayed "February" commentary named the miss branch weeks early. A vote-count test needs the count of members who have said so, not the strip alone.
+
 - **"The Construction Spending headline carries Census's not-significant asterisk because 27 of 29 editions did" (FT-construction-spending-2026-11-02-3)** — added 2026-11-06 from the
   [construction-spending-2026-11-02 close-out](events/construction-spending-2026-11-02.md). Census CB26-176 (September 2026) read **-1.9% (±0.7%)**, no asterisk: 2.7x its own margin of error,
   driven by residential (-5.5% ±1.3%). Do not register a significance call on a series-level base rate when the reference month's own components are already moving (housing starts printed

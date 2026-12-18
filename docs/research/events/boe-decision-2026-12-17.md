@@ -398,3 +398,54 @@ which this doc goes quiet.
 
 **Last assessed:** 2026-12-16
 <!-- probe-ref: {"symbols":{},"vix":25.4,"daysBand":"medium:0+","adjacentIds":["boj-decision-2026-12-18","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2026-12-18, D+1 — inside the `closeOutWithinDays` deadline).** Macro-print mode has no
+`earnings-cycle` / `intraday-edges` mode (`symbols: []` by design); the instrument cache was busted
+first per the lane's rule, though nothing here reads it. "Re-run instrument data" means re-fetching
+every cited source direct on 2026-12-18: the Bank's own December 2026 Monetary Policy Summary page, the
+ONS November 2026 CPI bulletin, and Yahoo 5-minute and daily bars for the tracked names, `^VIX`,
+GBP/USD and MU. The Summary page gave no time of day, so the 12:00 London clock stays the Bank's own
+words from the 09-09 fetch, unre-verified here.
+
+**The headline verdict: the MPC held Bank Rate at 4.00%, 5–4, and this ledger's lean toward a second
+hike (Low–Medium, no position) missed by one vote.** The Summary reads "voted by a majority of 5-4 to
+maintain Bank Rate at 4%". Four members (Greene, Lombardelli, Mann, Pill) voted for +25bp to 4.25%;
+Bailey, Breeden, Dhingra, Ramsden and Taylor voted to hold; nobody voted to cut. Mann, who wanted
++50bp on 11-05, moved to +25bp. So the 11-17 lean got the direction of the committee's pull right and
+the outcome wrong, and the 09-09 "strong under" was wrong for the whole of 2026 (one hike, to 4.00%).
+The 12-16 row's "risk skewed to a hold" was the better read of the final eve.
+
+**Scoreboard.** FT-…-1 **kill** (already dead on 11-05) · FT-…-2 **VOID** (Nov hike, by its own clause)
+· FT-…-3 **kill** (services CPI **3.7%**, unchanged, above the 3.6% line; headline **3.6%**, ONS) ·
+FT-…-4 **kill** (4.00% against a 4.25% prediction), each with its evidence in
+[its own fragment](../forward-tests/boe-decision-2026-12-17.md). The three kills are on the sweep doc's
+kill list. `conviction-proposals` and `intents` for this event: none.
+
+**What the vote says about the strip.** centralbank.watch read 75.3% hike on 12-14 (fetched; implied
+4.19%), down from 85.8% on 11-27, and the 12-15 labour print (unemployment 4.7%, regular pay 3.4%,
+press-relayed) leaned dovish after that reading. A strip near three-quarters for a hike resolved to
+four of nine votes for it: the market was right that the committee leaned hawkish and wrong that the
+lean became a majority. One meeting, one central bank; it licenses no rule about strips.
+
+**Channel kill: not fired.** On the first 5-minute bar of 12-17 (09:35 ET) against the 12-16 close,
+five of eight tracked names were above +2%: AAPL **−0.3%**, AMZN **+1.7%**, AVGO **+3.4%**, CRWV
+**+9.1%**, GOOG **+2.1%**, META **+1.7%**, MRVL **+4.6%**, MSFT **+3.0%**. The condition's second half
+("a way the tape attributes to the BoE") is not met: every move was up (a decision that held would
+not obviously lift them), GBP/USD was flat (**1.2770** at the 12-16 close, **1.2786** at the last bar),
+VIX fell **23.75 → 20.38**, and MU, whose own print is on this calendar for 12-16, closed **+7.2%**
+(801.79 → 859.81) after **+7.9%** the day before, with the chip names (CRWV, MRVL, AVGO) moving most.
+That attribution to the MU print is an inference from sizes and ordering; a web search found no
+12-17 coverage, so no news item is cited. The gilt tape was not fetched. The "no price channel"
+premise holds on what was read. Day closes: AVGO **+8.2%**, MRVL **+11.0%**, CRWV **+9.5%**, MSFT
+**+4.1%**, GOOG **+5.1%**, META **+3.8%**, AMZN **+3.7%**, AAPL **+0.7%**.
+
+**What a person still had to do (loop census).** *Sense* was manual again: the ONS bulletin and the
+BoE Summary were read through a fetch tool, and the 12:00 London publication time and the gilt reaction
+were not obtainable. No committed fetcher exists for the Bank's Summary vote table; the same gap the
+11-05 close-out named. Not built here (a close-out ships one ledger).
+
+
+**Last assessed:** 2026-12-18
+<!-- probe-ref: {"symbols":{},"vix":20.38,"daysBand":"medium:0+","adjacentIds":["boj-decision-2026-12-18","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0} -->
