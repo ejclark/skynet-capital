@@ -8,6 +8,7 @@ import { planForceFlatten } from "../risk/force-flatten.js";
 import type { RiskTier } from "../risk/risk-ladder.js";
 import { clientOrderIdFor } from "./client-order-id.js";
 import type { DecisionRecord, IntentOutcome } from "./decision-record.js";
+import type { GuidanceSuggestion } from "./guidance-suggestion.js";
 import { actionFor, DEFAULT_OPTION_COOLDOWN_MS, readCycleOptions } from "./option-cycle.js";
 
 /** How the trader acts on its decisions. `observe` decides + logs but places NO orders. */
@@ -92,6 +93,12 @@ export interface AutonomousTraderConfig {
   /** Called when a dark playbook's observation throws (#5489). The cycle goes on with none: a
    *  recording must never cost a decision. */
   readonly onObservationError?: (personaId: string, error: unknown) => void;
+  /** The persona's position-guidance suggestions (#3798 step 1): asked once per cycle, after its
+   *  orders, recorded on its decision, never submitted — the suggester has no broker. It must not
+   *  wait (`GuidanceSuggester.take`): the fleet's cycle runs bots one after another. A throw costs
+   *  the record its suggestions and the cycle nothing. */
+  readonly suggest?: (portfolio: Portfolio) => readonly GuidanceSuggestion[];
+  readonly onSuggestionError?: (personaId: string, error: unknown) => void;
 }
 
 const DEFAULT_COOLDOWN_MS = 5 * 60 * 1000;
@@ -330,6 +337,7 @@ export class AutonomousTrader {
         cooling.add(underlying);
       }
     }
+    const suggested = this.suggestionsOf(persona.id, decidedOn, guardedIntents);
 
     this.config.onDecision?.({
       at: now,
@@ -351,8 +359,35 @@ export class AutonomousTrader {
       // roll call must stop here rather than skip back to a pass from before the pause.
       playbookVerdicts,
       ...(playbookObservations.length > 0 ? { playbookObservations } : {}),
+      ...suggested,
     });
     return results;
+  }
+
+  /** What the persona's position guidance would sell (#3798 step 1), never submitted — on the
+   *  portfolio it decided on, less any name this cycle is selling shares of, so a harvest or a
+   *  protect never leaves a covered call suggested on shares just sold. The record's field, or
+   *  nothing when none was ready. */
+  private suggestionsOf(
+    personaId: string,
+    decidedOn: Portfolio,
+    guarded: readonly OrderIntent[],
+  ): { readonly guidanceSuggestions?: readonly GuidanceSuggestion[] } {
+    if (!this.config.suggest) return {};
+    const selling = new Set(
+      guarded.filter((i) => i.side === "sell" && !i.option).map((i) => i.symbol),
+    );
+    const portfolio = {
+      ...decidedOn,
+      positions: decidedOn.positions.filter((p) => !selling.has(p.symbol)),
+    };
+    try {
+      const found = this.config.suggest(portfolio);
+      return found.length > 0 ? { guidanceSuggestions: found } : {};
+    } catch (error) {
+      this.config.onSuggestionError?.(personaId, error);
+      return {};
+    }
   }
 
   /** What the persona decides, or — at the ladder's bottom rung — the sells that close its shares

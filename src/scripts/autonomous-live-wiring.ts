@@ -64,6 +64,7 @@ import {
 } from "../subscriptions/subscription-roster.js";
 import { buildTuning, gateBuild, HARDCORE_COOLDOWN_MS } from "./autonomous-hardcore-live.js";
 import {
+  guidanceTraderConfig,
   optionReadWarn,
   optionTraderConfig,
   ownedRoster,
@@ -652,6 +653,9 @@ export function buildLiveBot(
       persona: opts.trading.persona,
       broker,
       ...optionTraderConfig(broker),
+      // The Banker's position-guidance suggestions (#3798 step 1) — recorded, never placed. Keyed
+      // on the bot's own persona, not the roster's wrapper, which may not carry the field.
+      ...guidanceTraderConfig(bot.persona, broker),
       risk: opts.trading.risk,
       // The mode the gate allows, and (hardcore) 90s between orders in a symbol instead of 5m.
       mode: tuning.mode,
