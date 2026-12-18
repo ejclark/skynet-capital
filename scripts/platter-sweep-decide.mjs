@@ -150,7 +150,7 @@ export function judgeAdopt({ pr, files = [], isProtected, checkRuns = [] }) {
   if (taste) return refuse(`a taste hold: ${taste}`);
   const bump = dependabot ? bumpRefusal(pr.title) : null;
   if (bump) return refuse(bump);
-  if (labels.includes(CONFLICT_LABEL) || pr.mergeable === false)
+  if (conflictReason(pr))
     return refuse("it conflicts with main: catch it up on its own branch first");
   const { green, why } = checksGreen(checkRuns);
   if (!green) return refuse(`not green: ${why}`);
@@ -164,23 +164,42 @@ export function judgeAdopt({ pr, files = [], isProtected, checkRuns = [] }) {
 }
 
 /**
+ * Does this PR conflict with main right now? The reason in one line, or "" when it does not.
+ *
+ * GitHub's own reading decides whenever it has one. `conflict-flagged` is NOT a state label: it is
+ * Moneypenny's dedupe memory that a repair was dispatched once (audit.mjs keys re-flags on the head
+ * sha), and the repair lane is told never to remove it (moneypenny-conflict-repair.md). So it stays
+ * on every PR a merge commit repaired, for good. Reading it as "conflicts now" deadlocked the
+ * platter step (#9671, 2026-12-18): platter #8954 was resolved by `ea7e8bf` on 12-07 and reported
+ * `mergeable_state: clean`, yet the sweep asked for a rebuild that could re-board nothing (its one
+ * item conflicts again when re-squashed onto fresh main), and `adopt` refused #9153 behind it for
+ * four days. `mergeable: null` means GitHub has not computed it yet, which is no evidence either
+ * way, so the label decides then (a re-read a minute later settles it).
+ */
+export function conflictReason(pr) {
+  if (pr.mergeable === false || pr.mergeable_state === "dirty")
+    return "GitHub reports it conflicts with main";
+  if (pr.mergeable === true) return "";
+  return labelNames(pr).includes(CONFLICT_LABEL)
+    ? `labelled \`${CONFLICT_LABEL}\` and GitHub has not computed mergeability yet`
+    : "";
+}
+
+/**
  * Does this open platter need a rebuild? `pr` is the single-PR read (it alone carries `mergeable`).
- * `mergeable: null` means GitHub has not computed it yet, which is no evidence either way, so the
- * label decides then. A stale `conflict-flagged` on a platter GitHub calls mergeable still rebuilds:
- * the label's owner (moneypenny's repair lane) resolves conflicts by MERGING on the branch, which is
- * development on the platter (ship.sh rule 2) — the rebuild replaces that merge with clean items.
+ * Only a platter that conflicts NOW rebuilds (conflictReason above). A platter the repair lane fixed
+ * with a merge commit and GitHub calls mergeable stays: the rebuild would re-squash the items onto
+ * fresh main, where the repaired one conflicts again, so it re-boards nothing and replaces nothing
+ * (#9671). Its `note` says it carries the old flag, so the routine's report still shows the merge.
  */
 export function judgeRebuild(pr) {
   if (!isPlatterBranch(pr.head?.ref))
     return { number: pr.number, rebuild: false, reason: "not a platter" };
-  const flagged = labelNames(pr).includes(CONFLICT_LABEL);
-  const dirty = pr.mergeable === false || pr.mergeable_state === "dirty";
-  const reason = dirty
-    ? "GitHub reports it conflicts with main"
-    : flagged
-      ? `labelled \`${CONFLICT_LABEL}\``
-      : "";
-  return { number: pr.number, branch: pr.head.ref, rebuild: Boolean(reason), reason };
+  const reason = conflictReason(pr);
+  const verdict = { number: pr.number, branch: pr.head.ref, rebuild: Boolean(reason), reason };
+  if (!reason && labelNames(pr).includes(CONFLICT_LABEL))
+    verdict.note = `carries \`${CONFLICT_LABEL}\` from an earlier repair; GitHub reports it mergeable`;
+  return verdict;
 }
 
 /** The open platter items board onto: the newest open platter PR, or null. */
