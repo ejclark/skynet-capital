@@ -37,6 +37,7 @@ import {
 } from "./edition.js";
 import { formatDateTime } from "./intl-format.js";
 import { isSession, nextSession } from "./market-calendar.js";
+import { shiftDate } from "./market-clock.js";
 import { marketDayKey } from "./market-day.js";
 import type { MarketEvent } from "./market-events-types.js";
 import { sessionBounds } from "./market-session.js";
@@ -106,12 +107,6 @@ const moveOf = (change: number): EditionFact["move"] => {
 
 /** "the AI buildout" from "The AI buildout", for use mid-sentence. */
 const inText = (title: string): string => title.replace(/^The /, "the ");
-
-const shift = (date: string, days: number): string => {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
 
 /** The `n`th session after `date`. */
 function sessionsAfter(date: string, n: number): string {
@@ -391,9 +386,10 @@ export function writeEdition(input: WriterInput): Edition {
     aheadStory(input, ahead),
     newsStory(input, ahead),
   ].filter((s): s is EditionStory => s !== undefined);
-  const next = mostBearing(datedFor(input, input.date, shift(input.date, NEXT_DAYS)), MAX_NEXT).map(
-    (d) => d.item,
-  );
+  const next = mostBearing(
+    datedFor(input, input.date, shiftDate(input.date, NEXT_DAYS)),
+    MAX_NEXT,
+  ).map((d) => d.item);
   const news = input.newsSource ?? "no news collected on this run";
   return {
     date: input.date,

@@ -1,5 +1,6 @@
 import type { OptionChainRow } from "../alpaca/alpaca-options-client.js";
 import type { EarningsPrint } from "../domain/earnings-calendar.js";
+import { shiftDate } from "../domain/market-clock.js";
 import type { EarningsWindow, GuidanceQuote } from "../options/position-guidance-types.js";
 import { impliedVolatility } from "../options/pricing.js";
 import { ivReading } from "../research/iv-rank.js";
@@ -101,12 +102,6 @@ export function toGuidanceQuote(
 /** Days either side of an unbounded ESTIMATE the guidance treats as the print's window. */
 const ESTIMATE_WINDOW_DAYS = 7;
 
-const shift = (date: string, days: number): string => {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
-
 /**
  * The print as a window. A confirmed date is the day itself through the reaction day; an estimate
  * uses the research's own bounded window when it has one, else ±`ESTIMATE_WINDOW_DAYS` — wide on
@@ -118,14 +113,14 @@ export function earningsWindowOf(print: EarningsPrint | undefined): EarningsWind
   if (print.status === "confirmed") {
     return {
       start: print.date,
-      end: shift(print.date, 1),
+      end: shiftDate(print.date, 1),
       status: "confirmed",
       source: print.source,
     };
   }
   const window = print.window ?? {
-    start: shift(print.date, -ESTIMATE_WINDOW_DAYS),
-    end: shift(print.date, ESTIMATE_WINDOW_DAYS),
+    start: shiftDate(print.date, -ESTIMATE_WINDOW_DAYS),
+    end: shiftDate(print.date, ESTIMATE_WINDOW_DAYS),
   };
   return {
     ...window,
@@ -168,7 +163,7 @@ export function reportedIn(
   window: EarningsWindow,
   filings: readonly { readonly date: string; readonly items: string }[],
 ): boolean {
-  const from = shift(window.start, -EARLY_REPORT_DAYS);
+  const from = shiftDate(window.start, -EARLY_REPORT_DAYS);
   return filings.some(
     (f) =>
       f.date >= from &&

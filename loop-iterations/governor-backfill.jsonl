@@ -21,3 +21,4 @@
 {"date":"2026-12-15","loop":"governor-backfill","before":35,"after":34,"tokensM":0.92,"usd":null,"changed":"behavioral specs for the industrials ticker-directory slice"}
 {"date":"2026-12-16","loop":"governor-backfill","before":34,"after":33,"tokensM":0.95,"usd":null,"changed":"behavioral specs for the crypto ticker-directory slice (src/domain/ticker-directory/crypto.ts)"}
 {"date":"2026-12-17","loop":"governor-backfill","before":33,"after":32,"tokensM":0.79,"usd":null,"changed":"backfilled behavioral specs for src/storage/in-memory-keyed-store.ts (spec-gap debt 33 to 32)"}
+{"date":"2026-12-18","loop":"governor-backfill","before":33,"after":32,"tokensM":1.04,"usd":null,"changed":"behavioral specs for src/autonomous/decision-db-suggestions.ts (10 specs)"}
