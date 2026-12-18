@@ -171,6 +171,7 @@ printed `[]` (nothing to register or decline); `node scripts/intents.mjs --event
 | 2026-12-02 | D-15 | Initial research banked (above); canonical `src/domain/market-events/jgb-20y-auction-2026-12-17.json` written from the 11-18 pulse's proposal, now shadowed. *Terms:* MOF `2612e.htm` direct — no 20-year announcement link yet (due ~12-10, est); 12-01 notice puts 12-08 30-year at ¥600bn, reopening of the October issue. *Print history:* 11-18 re-read on MOF's result page, cover **3.640x**, tail **2.6bp**; weak-print base rate **34%** since 2023 (**FT-1**, **FT-2** registered). *Adjacency:* VIX **19.26** (Yahoo, 12-01) vs 26.4 on the 11-25 screen; USD/JPY **160.81**; MOF 20Y par **3.625%** (3.787 on 11-17). Peer prints, CPI/FOMC surprises and geopolitics: none that touches a tracked name; BoJ December pricing not established (searches returned 2025 coverage only). *Proposed in this PR:* `jgb-30y-auction-2026-12-08` (the DiD control leg, MOF notice 12-01). *Named, not filed:* 10Y 12-03, 5Y 12-10, LE 5-11y 12-15, LE 11-39y 12-22, 2Y 12-24 — same-family, no pair role. Intents and conviction proposals: none. | Initial stance: stand aside | 2026-12-17 |
 | 2026-12-09 | D-8 | Pulse. *Terms:* MOF `2612e.htm` direct (HTTP 200, 24,504 B) — the 12-17 20-year row still has no announcement link (due ~12-10, est); **FT-1** stays open to 12-11. *Sibling print:* 30Y 12-08 (MOF `eresul20261208.htm`) cover **4.43x** (2,051.3/462.8), tail **1.3bp** — a clean 30Y print, no read-through to the 20Y. *Curve (MOF par, 12-07):* 20Y **3.701%** (3.625 on 12-01), 20s30s **+31.8bp**, 10Y 2.771%. *Vol:* VIX **21.83** (12-08 close, the scan's reading; 23.26 on 12-07 per Cboe) vs 19.26 at 12-02, +2.6, under the 3-pt line. Yahoo returned 429 for USD/JPY; not re-read (160.33 per the 30Y ledger). *Macro/geo:* FOMC 12-09 and CPI 12-10 not yet printed; BoJ December pricing still not established (search returned 2025 coverage only). Peer prints, geopolitics: none touching a tracked name. *Beyond horizon:* none. Proposed: none. Intents and conviction proposals: `[]`. | — (stance holds: stand aside) | 2026-12-17 |
 | 2026-12-16 | D-1 | Pulse. *Terms (primary):* MOF notice `auct20261210e.htm`, direct HTTP 200 — auction 12-17, issue 12-18, maturity **2046-09-20**, **about ¥700bn**, "a reopening issue of the October 2026 issue"; the `2612e.htm` 12-17 row now links it. **FT-1 scores pass** (Outcome cell filled); date and size stay `estimate` (no confirmed-prefix slot for a foreign debt office). *Sibling prints (MOF result pages, direct):* 10Y 12-03 cover **3.30x** (6,606.0/1,999.8), tail **1.8bp**; 5Y 12-10 cover **3.41x** (6,464.8/1,896.3), tail **1.4bp**. *Curve (MOF par, 12-15):* 20Y **3.535%** vs 3.701 on 12-07 (**−16.6bp**), 20s30s **+34.4bp**, 10Y 2.621%. *Vol:* VIX **25.40** (12-15 close, Yahoo) vs 21.83 at the last row, **+3.6**, over the 3-pt line (26.23 on 12-10, the CPI-day equity rout per the CPI ledger). USD/JPY **161.81** (12-16). *Macro/geo:* Tankan 12-14 large-mfg DI **+27** vs +21 forecast (Tankan ledger); BoJ December pricing still not established. No tracked name moved on a JGB or yen headline, so kill 1 has not fired. FT-2 stays open to 12-18 on the unchanged 3.0x / 2.0bp line. Beyond horizon: none. Proposed: none. Intents and conviction proposals: `[]`. | — (stance holds: stand aside) | 2026-12-18 (close-out) |
+| 2026-12-18 | D+1 | **Close-out** (see `## Outcome`). MOF result page `eresul20261217.htm`, direct HTTP 200: cover **3.731x** (1,984.0/531.7), tail **1.9bp** (3.525 − 3.506), total issued ¥699.4bn. **FT-2 scores pass** by 0.1bp on the tail leg. Strong-print line missed on both legs. *Adjacency:* MOF 20Y par **3.593%** (3.514 on 12-16, +7.9bp); US 20Y **5.41%** (5.33, +8bp), US 2Y +10bp the same day; VIX **20.38** (12-17 close, Yahoo) vs 25.40 at the last row, −5.0; USD/JPY **162.14** (12-17), 161.58 (12-18 intraday). BoJ decision 12-18 not read. Beyond horizon: none. Proposed: none. Intents and conviction proposals: `[]`. | — (closed out; stance held: stand aside) | — (closed) |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -187,3 +188,87 @@ busted first), never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-16
 <!-- probe-ref: {"symbols":{},"vix":25.4,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+**Close-out (2026-12-18, D+1, inside `closeOutWithinDays`).** Rates mode runs no `earnings-cycle` /
+`intraday-edges` instrument (`symbols: []` by design), so "re-run instrument data" means every number
+below was re-fetched from a primary this session, after the mandated cache bust (`rm -rf
+node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`): MOF's result page, MOF's
+Auction Results workbook (494,592 B, re-downloaded and re-parsed; it ends 2026-10-20, so the 11-18 row
+is the sibling's hand-added one and 12-17 is added from its result page), MOF's December par-yield CSV
+and Treasury's daily par curve. VIX, USD/JPY and the four tracked names come from Yahoo's chart
+endpoint and are secondary. No fetch of a cited source failed (`probe-ref.blocked` is empty). Date and
+size stay `estimate` on this lane's no-self-confirm limit.
+
+**The verdict: stand-aside was right and cost nothing; FT-2 passes, by 0.1bp.** The auction cleared
+on the right side of the weak-print line on both legs: cover **3.73x** against 3.0x, tail **1.9bp**
+against 2.0bp. The tail was one tick from the line, so this is a pass by the letter and not a
+comfortable one. The persistence call is not reopened: the 12-17 tail is not a second consecutive
+tail at or above 2.0bp.
+
+### What Japan sold, MOF's own result page
+
+`policy/jgbs/auction/calendar/eresul/eresul20261217.htm`, fetched direct 2026-12-18 (HTTP 200, 18,861
+bytes; the `...e.htm` spelling used in FT-2's text is a 404, the page has no trailing `e`):
+
+| Field | Value |
+|---|---|
+| Security · issue · coupon · maturity | 20-Year · **198** · **3.8%** · **9/20/2046** |
+| Auction / issue date | **12/17/2026** / **12/18/2026** |
+| Competitive bids · accepted | **¥1,984.0bn** · **¥531.7bn** |
+| **Bid-to-cover** | **3.731x** (1,984.0 / 531.7), 72nd percentile of 347 prior prints (11-18 included) |
+| Lowest accepted price · **yield** | 103.20 · **3.525%** |
+| Weighted average price · **yield** | 103.42 · **3.506%** |
+| **Tail** | **1.9bp** (3.525 − 3.506; my arithmetic, MOF prints the two yields) |
+| Allotment at the low | **98.5915%** (64.9193% on 11-18) |
+| Non-price-competitive Ⅰ | **¥167.7bn** (Ⅱ: none) |
+| **Total issued** | **¥699.4bn**, the announced "about ¥700bn" |
+
+**Weak-print and strong-print tests, stated exactly.** Weak was cover under 3.0x *or* tail at or above
+2.0bp: neither leg fired (3.73x; 1.9bp). Strong was cover at or above 4.2x with a tail under 0.6bp:
+both legs missed. The tail is **40 of 347** prior prints or worse (88th percentile), against a median of
+0.6bp; the median cover is 3.32x. So this was a middling, slightly-above-median bid with a tail well
+inside the regime's norm. The 98.6% allotment at the low is descriptive only: nearly every bid at the
+lowest accepted price was filled, and no prediction here rests on it. Siblings: 10Y 12-03 1.8bp, 5Y
+12-10 1.4bp, 30Y 12-08 1.3bp, so a 20Y tail of 1.9bp is in line with the month's tails across the curve.
+
+### Scores
+
+| Row | Verdict | Receipt |
+|---|---|---|
+| FT-jgb-20y-auction-2026-12-17-1 | **pass** (scored 2026-12-16) | MOF's own notice `auct20261210e.htm`; the result page now agrees: issue 198, 9/20/2046, ¥699.4bn issued |
+| FT-jgb-20y-auction-2026-12-17-2 | **pass** (scored 2026-12-18) | cover 3.731x ≥ 3.0x **and** tail 1.9bp < 2.0bp, MOF `eresul20261217.htm`. Nothing for the kill list. |
+
+Base-rate honesty: the registered read was a calibration check at roughly 2 in 3, not an edge, and one
+passing draw does not move it. Since 2023 the weak-print line is now crossed on 16 of 48 auctions (33%).
+
+### Did anything transmit, and did a kill switch fire?
+
+- **Kill 1 (no price channel): not shown to fire, but not cleanly cleared.** The tracked names moved
+  more than 2% on many sessions between 12-02 and 12-17 (NVDA −7.8% on 12-04, −5.5% on 12-10, +11.8% on
+  12-17; AVGO −7.8% on 12-04 and +7.9% on 12-17; MRVL +11.0% and CRWV +9.4% on 12-17; Yahoo daily bars).
+  I found no JGB or yen headline attached to any of them in the repo's own ledgers or the notes I read,
+  and I did not establish what drove 12-17. That is absence of attribution, not attribution to
+  something else, so the kill stands un-fired on the evidence in hand and no further.
+- **Rates, coincident not causal.** MOF's 20Y par yield rose to **3.593%** on 12-17 from 3.514% (+7.9bp)
+  and the US 20Y rose to **5.41%** from 5.33% (+8bp), with the US 2Y up 10bp (4.71 → 4.81) the same day.
+  A 10bp front-end move is not something a 20-year JGB sale explains, so I read it as one global move and
+  re-ran no transmission test (the sibling's 279-auction match is the standing read). A single day cannot
+  separate the two.
+- **Kill 2 and kill 3: did not fire.** MOF's notice matched on terms (FT-1) and the tail stayed under 2.0bp.
+
+### Honest limits
+
+The workbook stops at 2026-10-20, so the 11-18 and 12-17 rows are entered by hand from result pages and
+every percentile above carries two manual rows. MOF's par yields and an auction's accepted yields are
+different measures, so the +7.9bp par move on 12-17 is not the auction's own yield change. Yahoo's VIX,
+FX and equity bars are secondary, and the 12-18 USD/JPY bar was intraday. I did not read the BoJ
+decision of 12-18 (its ledger owns it). Cover is bids over accepted, the convention the sibling used.
+
+**What a person still had to do (loop census).** Nothing in the scoring. The one manual stage was
+adding the post-workbook auction rows by hand; the workbook lags a month, so the percentile is
+re-derivable only after MOF refreshes it.
+
+**Last assessed:** 2026-12-18
+<!-- probe-ref: {"symbols":{},"vix":20.38,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[]} -->
