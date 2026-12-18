@@ -978,6 +978,17 @@ robust, alpha fragile — is the finding.
   March-2026 precedent), so the energy spike sat **outside** the assumptions and the staff marked
   inflation up anyway — the bad premise made the lane's inference too *dovish*, not too hawkish.
 
+- **"The economists beat the strip — 2.50% is the ECB's peak" (FT-ecb-decision-2026-09-10-2)** — added
+  2026-12-18 from the forward-test-due scoring of the
+  [ecb-decision-2026-09-10 ledger](events/ecb-decision-2026-09-10.md). It predicted the deposit rate
+  standing at **2.50% or below** after the 12-17 decision; the ECB's own release of 17 December 2026
+  **raised it 25bp to 2.75%** (effective 23 December; MRO 2.90%, MLF 3.15%), after a 10-29 hold at
+  2.50%, so the row is killed as written. The pause lasted one meeting. The 12-17 ledger had that
+  hike at **94.1%** priced on 12-16, so the strip, not the 91%-of-economists camp that registration
+  sided with, was right on this step. Do not re-propose a "peak rate" call on a central bank that
+  is still *"not pre-committing to a particular rate path"* and whose staff path sat above target
+  through 2027 (FT-3's pass already said so); what stays untested is the strip's 3.00% leg.
+
 - **A channel kill written as an absolute percent move on a high-beta name
   (the ECB "tracked name moves >2% in the 08:15–09:30 ET window" test)** — added 2026-09-15 from the
   same close-out, and this one is a **method** kill with no forward-test id because it never had a
