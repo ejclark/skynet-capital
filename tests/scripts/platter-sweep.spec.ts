@@ -39,7 +39,12 @@ const runs = {
 const page = (path: string, n = 1) =>
   `${path}${path.includes("?") ? "&" : "?"}per_page=100&page=${n}`;
 
-const platter = { ...pr(7424, "platter/2026-11-11", ["hold-merge", "conflict-flagged"]) };
+// #7424 as the single-PR read returned it that day: flagged, and GitHub reporting it dirty.
+const platter = {
+  ...pr(7424, "platter/2026-11-11", ["hold-merge", "conflict-flagged"]),
+  mergeable: false,
+  mergeable_state: "dirty",
+};
 const settings = pr(7737, "ccr-31486dd4-vizc66", ["hold-merge"]);
 const ui = pr(7672, "claude/trading-ui-scenarios-07042p", ["hold-merge"]);
 const routes: Routes = {
@@ -71,6 +76,21 @@ describe("platter-sweep — the adoptable list and the platter to rebuild", () =
     const out = sweep({ exec, isProtected, only: 7737 });
     expect(out.verdict?.adopt).toBe(true);
     expect(out.platter?.rebuild).toBe(true);
+  });
+
+  // #9671: platter #8954 kept `conflict-flagged` after a merge commit repaired it, so every daily
+  // run asked for a rebuild that re-boarded nothing, and `ship platter adopt` (which reads this
+  // verdict's `platter.rebuild`) refused #9153 behind it for four days.
+  it("names no rebuild for a flagged platter GitHub calls clean, so adopt boards onto it", () => {
+    const clean = { ...platter, mergeable: true, mergeable_state: "clean" };
+    const { exec } = stub({ ...routes, "pulls/7424": clean });
+    const out = sweep({ exec, isProtected });
+    expect(out.rebuild).toBeNull();
+    expect(out.platter?.rebuild).toBe(false);
+    expect(out.platter?.note).toContain("conflict-flagged");
+    const one = sweep({ exec, isProtected, only: 7737 });
+    expect(one.verdict?.adopt).toBe(true);
+    expect(one.platter?.rebuild).toBe(false);
   });
 
   it("reads by page number and never asks gh to follow Link headers", () => {
