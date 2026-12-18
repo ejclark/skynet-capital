@@ -292,3 +292,55 @@ Sources: [ERCOT — PUCT meeting calendar](https://www.ercot.com/committees/puct
 
 **Last assessed:** 2026-12-17
 <!-- probe-ref: {"symbols":{},"vix":23.77,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2026-12-18, D+1; inside `closeOutWithinDays`).** Scope first: `symbols: []`, so there is no
+instrument cell to re-run (earnings-cycle and intraday-edges caches busted per the doc; nothing keyed to this
+event), and no forward test was ever registered, so there is nothing to score and no conviction claim reads
+this event. **The one thing this close-out cannot read is what the commissioners did in the room.** No PUCT
+minutes, order or recording, no post-meeting ERCOT market notice (archive newest 12-17 is M-B121726-01, an
+unrelated Lobo Substation action plan) and no press account of the meeting itself was reachable on 2026-12-18;
+PUC Interchange's 59142 filing list ends at item 108 (12-16). That gap is recorded, not filled.
+Calendar entry untouched; it stays `estimate` (no state-commission source prefix).
+
+**The agenda leg: settled by a PUCT primary.** `121726Final.pdf`
+(`ftp.puc.texas.gov/public/puct-info/agency/om/`), re-read 2026-12-18: **item 20, Project No. 59142,
+"Review of ERCOT's Interconnection Process for Large Loads. (Discussion and possible action)"**. The 09-02
+worry (one newsletter, wrong docket) is closed: the item existed, under 59142 as the ledger predicted.
+
+**What ERCOT put in front of the commission** (Interchange item 108, filed 2026-12-16, Seely's cover letter plus
+the deck for the 12-17 meeting; read direct). Verification results match the 12-10 report: **344 loads / 180,072 MW
+qualified, 18 / 11,237 MW disqualified** (12 base, 6 studied); qualified split **208 base (72,776 MW)** and **136
+studied (107,296 MW)**. Disqualified loads "may seek inclusion in a future batch study."
+
+**Stance vs outcome.** Stance was watch-only, `low`, stand aside; nothing was held, so no P/L and no guard tripped.
+Against the stance's specific calls:
+
+- **"The tell: does the filing request relief?" Partly, and later.** The deck proposes a replacement timeline
+  (study cases posted Jan 15-22, studies **Apr-Oct 2027**, study report **2027-10-08**, final transmission plan
+  **2028-03-06**, Board action Apr 2028) against the abandoned **2027-04-09** deadline, and flags a **January 2027
+  good-cause exception** that "may move the Planning Guide's April 9 deadline." So the relief request is
+  announced for January, not made on 12-17. A decision-shaped item on a `low` event; the tier held.
+- **"The pause persists into 2027": wrong at the edges.** The deck says the energization process **resumes now**
+  for Base Load loads that meet the Planning Guide 9.6 conditions and finish the energization checklist. The slide
+  names only Base Load for resumed approvals. The stance read the pause as one block; ERCOT split it.
+- **The "Fall 2027 final plan" leg slipped.** ERCOT's 06-18 release said Fall 2027; the 12-16 deck says
+  **2028-03-06**, about five months later. It assumes contested cases resolve by **2027-03-31**, "anticipated PUC
+  decisions"; unresolved ones "will likely impact" the schedule.
+- **Dated tells to carry forward** (named here, not proposed: all past the horizon or already tracked): withdrawals
+  and reductions deadline **2027-01-29**, 5 p.m. CT, no extensions; start-case posting **Jan 15-22**; contested-case
+  decisions **2027-03-31**; fallback PUCT meeting **2027-01-14**.
+
+**Context tape, not attribution** (Yahoo daily closes, 12-16 to 12-17): VIX 23.77 to **20.38**; VST 130.27 to
+**135.50**; NRG 103.80 to **106.11**; CRWV 47.16 to **51.61**; XLU 41.96 to **42.72**. The meeting opened mid-session
+with the ECB, BoE, housing starts and the MU print (12-16) all in the same window, so none of it is
+attributable to this event; the evaluation rests on the documents above, as the stance said it would.
+
+**What a person still had to do (loop census).** *Sense* the meeting's outcome: nobody publishes it in a
+machine-readable place within 24 hours, so a person must re-read PUCT minutes or ERCOT's next notice. The
+cheapest closing of that stage is to let this event's next re-read ride the 59142 Interchange list (a free,
+scriptable page) once item 109 or later lands; no new actor is added by this note.
+
+**Last assessed:** 2026-12-18
+<!-- probe-ref: {"symbols":{},"vix":20.38,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0} -->
