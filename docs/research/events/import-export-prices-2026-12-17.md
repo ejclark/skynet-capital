@@ -313,6 +313,7 @@ Registered as **FT-27** in [`forward-tests.md`](../forward-tests.md): the no-abs
 | 2026-12-03 | D-14 | **Pulse (band `low:15+`→`low:0+`, VIX −4.5pt); stance holds.** *Date:* BLS `ximpim.htm` re-read via WebFetch, "November 2026 \| Dec. 17, 2026 \| 08:30 AM", no change notice (`BLS:`, confirmed). *Last print (11-17 release, scored in the 11-18 close-out):* Oct nonfuel **+0.8% m/m**, China **+1.4%** (largest since the index began, Jan-2004); no 12-month headline (dash). Nov-2025 base exists, so this print should carry one; flat Nov nonfuel ≈ **+6.1%** y/y (arithmetic, estimate). *Existence:* funding runs to **12-11**; press (to 11-20) shows no deal, Republicans expect a CR into Feb/Mar. Nov collection ends before 12-12, so the risk is a delayed release, not a suppressed month. *Policy:* no Section 301 excess-capacity determination found; statutory deadline reported as **2027-03-11** (`NEWS:`, secondary). *Macro:* PPI Oct **+6.5% y/y** (`NEWS:`); FOMC 12-09 hike was the base case in October coverage (stale, not re-priced here). *Tape (Yahoo):* VIX **18.38** (22.91), NDX 27,368 (+0.6%), 10Y 5.08%, WTI ~87.4 (84.94), DXY ~104.9 (103.5; stronger dollar = headwind to import prices). *Adjacency:* `--on-date=2026-12-17` lists 9 entries incl. this, nothing new and dated inside the horizon to propose; conviction proposals and declared intents: none. FT-27 stays open (scores 12-18). | — (no stance change) | 2026-12-10 (low, 0+d band: every 7d) |
 | 2026-12-10 | D-7 | **Deterministic screen (no Claude session).** Readings — VIX 20.7 (+2.4pt since last), band unchanged (low:0+), 39 adjacent event(s) tracked, new in corridor since last pulse: `lennar-q4-fy2026-2026-12-16` (recorded, not assessed). Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-17 |
 | 2026-12-17 | D-0 | **Pulse, event day, pre-print (00:56 UTC; release 08:30 ET); stance holds.** *Date:* BLS `ximpim.htm` re-read via WebFetch, "November 2026 \| Dec. 17, 2026 \| 08:30 AM", no change or postponement notice (`BLS:`, confirmed). *Existence branch retired:* the 12-11 funding cliff was averted, Senate 82-14 on 12-11, signed 12-12, funds most agencies to **03-19** (`NEWS:`), so no delay risk remains for this print. *Last print (10-16 release):* Oct imports **+1.1% m/m** vs 0.7% consensus (`NEWS:`); no November consensus found, none assumed. *Macro:* FOMC 12-09 hiked 25bp, 12-0, two more hikes signaled for 2027 (`NEWS:`, secondary). *Tape (Yahoo, 12-16 close):* VIX **23.77** (20.73 at last pulse), NDX 26,253 (+1.0% vs 12-10), 10Y 4.895%, WTI ~78.7 (was ~87), DXY not re-read. *Adjacency:* `--on-date=2026-12-17` lists 10 entries, all already tracked, nothing new to propose; a result suggested a combined Oct-Nov CPI on 12-18, unverified and not proposed. Conviction proposals and declared intents: none. FT-27 stays open (scores 12-18, after today's print). | — (no stance change) | close-out 2026-12-18 |
+| 2026-12-18 | D+1 (close-out) | **Close-out — scored from the BLS release, API re-run and Yahoo bars; no instrument run (`symbols: []`), cache busted anyway.** Release USDL-26-1861 (08:30 ET 12-17, on date; `BLS:`, confirmed): all imports **+0.8% m/m / +9.7% y/y**, nonfuel **+0.9% / +6.8%**, fuel −0.2% / +46.9%, exports −0.7% / +11.9%; the 12-month rates **printed** (no dashes). China **+0.4% m/m, +4.9% y/y**. Full detail in [`## Outcome`](#outcome). **FT-27 scored PASS** (China locality index 101.9 vs 98.9 in July; Aug–Nov m/m +0.9/+0.5/+1.1/+0.4, no month ≤0.0). Tape (Yahoo, 12-17): NDX **27,406 (+4.4%)**, VIX 23.77 → 20.38, 10Y 4.895 → 4.971; `mu-2026-12-16-print` (critical) and a 10-entry day sit on the same date, so no part is attributable to this release. Conviction proposals and declared intents: none. | — (closed) | — |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -333,3 +334,59 @@ never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-17
 <!-- probe-ref: {"symbols":{},"vix":23.77,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","housing-starts-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","nahb-hmi-2026-12-16","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0} -->
+
+**Last assessed:** 2026-12-18
+<!-- probe-ref: {"symbols":{},"vix":20.38,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","housing-starts-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","nahb-hmi-2026-12-16","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2026-12-18, D+1).** Macro-print mode runs no `earnings-cycle` / `intraday-edges` instrument
+(`symbols: []` by design); the cache was busted first and nothing here reads it. The *print* is scored from
+the BLS release text (`bls.gov/news.release/ximpim.nr0.htm`, WebFetch, "8:30 a.m. (ET) Thursday, December 17,
+2026", USDL-26-1861), Table 7 (`ximpim.t07.htm`), and a BLS public-API re-run (`EIUIR`, `EIUIREXFUELS`,
+`EIUIQ`, `EIUIR10`) that reconciles to the release on every headline; the *tape* from Yahoo daily bars pulled
+today. Date label: **confirmed** (`BLS:`), as in the header. No trade was spent: the standing call was stand aside.
+
+| Measure (Nov 2026) | Printed | Registered expectation | Result |
+|---|---|---|---|
+| All imports m/m · 12-month | **+0.8%** · **+9.7%** (API 154.9 vs 153.7, 141.2) | none registered | 12-month **printed**, as the base-exists note predicted |
+| Nonfuel imports m/m · 12-month | **+0.9%** · **+6.8%** (139.4 vs 138.2, 130.5) | flat-Nov arithmetic +6.1% (estimate) | **above** the flat arithmetic and above the +6.5% top of the October range |
+| Fuel imports m/m · 12-month | **−0.2%** · **+46.9%** (EIUIR10 359.8 vs 360.4) | none | oil fell ~10% into the print; fuel still barely moved |
+| All exports m/m · 12-month | **−0.7%** · **+11.9%** (172.0 vs 173.2) | none | — |
+| China imports m/m · 12-month | **+0.4%** · **+4.9%**; index **101.9** (Oct 101.5) | FT-27: above the July level, no two months ≤0.0% | **FT-27 pass** |
+| Oct revisions | all imports 153.8 → **153.7**; nonfuel 138.5 → **138.2**; China +1.4% → **+1.1%** | — | small, downward |
+
+**Stance: scored — stand aside was right, and the incidence read held.** `symbols: []`, `low` tier, no
+macro-keyed house playbook, nothing to trade. The deployable content was the corridor guard (PPI 12-15 → this
+print → triple witching 12-18) and the reading rule *read nonfuel and the China cut, not the headline*: nonfuel
++0.9% m/m and China +0.4% say exporters kept raising pre-duty prices into the fourth full month under the
+07-24 Section 301 structure, and the monthly China record since the changeover is +0.9 / +0.5 / +1.1 / +0.4
+(Table 7, revised). The record rise slowed at the margin: +0.4% is the smallest of the four.
+
+**Forward tests scored (terminal verdicts, none left `_open_`).**
+
+- **FT-27 → pass** ([legacy](../forward-tests/legacy.md), the import-export row): China locality index **101.9
+  in Nov** vs **98.9 in Jul** as first printed (about 99.0 backed out of the revised m/m), higher by about 3%;
+  no month at or below 0.0%. Not void: DXY peaked **106.62** on 12-16 against the +5% line of **106.89** on the
+  95.55–101.80 range, inside by 0.3 index points, so FX never took over by the record's own rule. One
+  observation on a contaminated gauge (the reallocation caveat, Leg 5, still binds), never a template.
+- **No other test** named this event: its own fragment does not exist, and the legacy file carries no
+  other row for it.
+
+**Kill switches, final state.**
+
+- **Date/source, existence** — not fired; the print came on date, the 12-11 funding cliff was averted.
+- **The no-absorption read** — not fired (no month ≤0.0%, nonfuel far above ~0.2%/month).
+- **Incidence framing** — no duty-treatment change in the release text (the MXP notices page was not
+  re-fetched this session); no court action found unwinding Section 301 in the sweep.
+- **The "no reaction" read** — **not fired, not countable.** NDX closed **27,406.30 vs 26,252.68 (+4.4%)**, VIX
+  **23.77 → 20.38**, 10Y (^TNX) **4.895 → 4.971 (+7.6bp)**, all past the registered thresholds, but the same
+  date carries `mu-2026-12-16-print` (critical), housing starts, Philly Fed and the BoE and ECB decisions, and
+  no coverage of the session was findable to say which drove it. Attributing a +4.4% NDX day to a duty-exclusive,
+  low-tier release would be the post-hoc story this test forbids. `low` stays `low`.
+- **Corridor guard** — held as a calendar fact; the 12-15 and 12-18 dates did not move.
+
+**What the tape taught (reading habits, not positions).** With a dollar near 106 (DXY 106.03 close, the
+strongest of this record) a firm foreign-currency price is the harder thing to explain, which is why nonfuel
++0.9% is informative about foreign pricing rather than FX. Next in this series: December data on
+**2027-01-15** (BLS schedule, `ximpim.htm` as read 2026-11-17).
