@@ -341,6 +341,7 @@ hours. Registering either again would double-count one observation.
 | 2026-12-12 | D-5 | **Deterministic screen (no Claude session).** Readings — VIX 23.3 (+2.5pt since last), band unchanged (medium:0+), 39 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-14 |
 | 2026-12-14 | D-3 | **Deterministic screen (no Claude session).** Readings — VIX 23.3 (+0.0pt since last), band unchanged (medium:0+), 39 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-16 |
 | 2026-12-16 | D-1 | **Pulse (band medium:0+ unchanged; screen-streak 2 and ECB event eve, so a full session).** Path re-read (`centralbank.watch`, HTTP 200, "Last updated: December 14, 2026"), deposit rate **2.50%**; 12-17 row: mean **+23.5bp**, modal **+25bp (= 2.75%) at 94.1%**, sd **5.9bp**, implied **2.7352%** (1wk +22.7/91.0%/7.2; 4wk +23.0/92.1%/6.7). Re-solve over {0,+25,+50}: **2.50% ~5.9% · 2.75% 94.1% · 3.00% ~0%**, implied sd **5.89** vs published **5.9** (0.01bp miss; informational, FT-2's 09-26 date passed unscored). **P(deposit ≤2.50% after 12-17) ≈ 5.9%** (9.4% on 12-08): FT-ecb-decision-2026-09-10-2 now priced ~6% to pass. Kill checks: pricing band 2.55–2.82% holds (2.7352); structural/date kills clear — ecb.europa.eu meeting calendar still 16/12 Day 1, 17/12 Day 2 + presser, and HICP calendar still full Nov at 17/12/2026 12:00 CET (both fetched today). Clock kill not re-checkable (14:15/14:45 CET is convention, not on the calendar page). **FT-1 (2029 cell) horizon:** NEWS: MUFG 12-11 preview — "The forecast horizon will also be extended to 2029, by which point inflation is likely to be projected back at target" (a second, non-ECB source for the leg-3 inference; 2027 HICP seen revised up to 3.0% from 2.5% on energy and a weaker euro). NEWS: Reuters poll of 71 economists, all see 2.75%; derivatives ~93% (search snippet; Malay Mail fetch 403). Lagarde expected data-dependent, no path (MUFG); this is her penultimate meeting. Adjacency — peers none; **VIX 25.40** (12-15; 23.25 at last row; 20.73 on 12-09, 26.23 on 12-10); Brent **81.75** (12-16 partial; 88.20 on 12-10), EUR/USD **1.076** (1.0889). **Macro swept:** Fed hiked 25bp to 4.00–4.25% on 12-09, unanimous 12-0 (federalreserve.gov, via search); Nov CPI 12-10 headline −0.1% m/m, 3.7% y/y, core +0.2% m/m, 2.9% y/y, headline below forecast (BLS/press via search, not fetched). Energy easing into the date is the dovish lean. `--on-date` 12-16 and 12-17: all on calendar, nothing to propose. Beyond horizon: next ECB 2027-02-04, already a proposal. Conviction proposals and declared intents: none printed. | — (stand aside holds; no position either way) | 2026-12-18 (close-out; FT-1 and FT-09-10-2 score 12-18) |
+| 2026-12-18 | D+1 | **Close-out.** ECB primaries (`ecb.mp261217~97b834c192`, `ecb.is261217~6ec8abb070`, HTTP 200): deposit rate **2.50% → 2.75%** (MRO 2.90, MLF 3.15, from 23 Dec), the +25bp the strip priced at 94.1% on 12-16; HICP path 3.1/3.1/2.3/**2.0** for 2026–29. **FT-1 pass** (2029 cell 2.0%, not above); **FT-2 unscoreable** (09-26 pulse never ran). Details in `## Outcome`. | — (stand aside held; ledger closed) | none — close-out |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -373,3 +374,77 @@ never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-16
 <!-- probe-ref: {"symbols":{},"vix":25.4,"daysBand":"medium:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[{"url":"https://www.malaymail.com/news/money/2026/12/14/ecb-set-to-close-tumultuous-year-with-third-rate-hike/247044","status":403,"at":"2026-12-16"}]} -->
+
+## Outcome
+
+*Close-out, **2026-12-18** (D+1, inside `closeOutWithinDays`). Every ECB figure is from a primary
+fetched today (decisions release `ecb.mp261217~97b834c192`, press-conference statement and Q&A
+`ecb.is261217~6ec8abb070`, both HTTP 200), not from the 12-16 row or memory of the tape. Instrument
+caches were busted first (`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`),
+but this event has `symbols: []` and registered no price-channel test, so there are no bars to re-run:
+the market lines below are Yahoo daily closes fetched today, context only. Date stays `estimate`: the
+confirmed-prefix taxonomy still has no slot for a non-Fed central bank.*
+
+**Verdict: the strip was right, the stand-aside was right, and the 2029 cell landed exactly on the
+mandate line.** One test passes, one cannot be scored as registered. Nothing here licenses a
+position: no tracked name has a euro-rates channel and no house playbook is rates-keyed.
+
+### 1. What the ECB did (primary)
+
+- **Hike, deposit rate 2.50% → 2.75%**, main refinancing 2.90%, marginal lending 3.15%, effective
+  **23 December 2026**. The release opens *"decided to raise the three key ECB interest rates by 25
+  basis points"* and the Q&A carries *"We are not pre-committing to a particular rate path."* The
+  12-16 row had priced +25bp at **94.1%** (implied 2.7352%, inside the 2.55–2.82% pricing band), so
+  this was the modal outcome, not a surprise. The statement does not report a vote count.
+- **Staff projections (headline HICP):** 3.1% in 2026, 3.1% in 2027, 2.3% in 2028, **2.0% in 2029**.
+  Ex-energy-and-food: 2.4 / 2.8 / 2.4 / 2.3. GDP 1.1% in 2026, then 1.4% in 2027–2029. The release
+  says the path *"has been revised up compared with the September projections"* on higher energy
+  prices. The Q&A adds that 2028–2029 *"embeds an upward effect from the introduction of the EU
+  Emissions Trading System 2 (ETS2)"*, so the 2.0% is reached with a policy-driven push inside it.
+- **Risk language moved toward balance:** growth risks *"still to the downside"*; inflation risks
+  *"still to the upside, they have become more balanced."* Lagarde on the horizon question: *"a very
+  strong sense of how much uncertainty we are facing"*; a *"measured approach remains appropriate"*;
+  first-quarter 2027 data will cross-check the staff's second-round assumptions.
+- **Inputs:** November HICP **3.7%** (October 4.0%), ex-energy-and-food **2.4%**, services **3.1%**
+  (October 3.3%), compensation per employee **3.3%** (unchanged). The supply-side kill (a turn
+  back up from 3.5%) did not fire here; the services leg was already adjudicated in the 10-29 ledger.
+- **Clock and calendar kills clear:** the release states the press conference starts **14:45 CET**
+  (= 08:45 ET, leg 8's conversion holds); the meeting ran on 17 December. The 14:15 CET decision
+  slot is still convention, not printed. Lagarde referred to *"my successor"* Pablo Hernández de
+  Cos (the February 2027 hand-over was named in the 10-29 ledger; past the horizon, no proposal).
+- **Market context, daily closes only (Yahoo, fetched 2026-12-18; no news report found to
+  attribute them):** VIX **23.77 → 20.38** (12-16 → 12-17); EUR/USD **1.0760 → 1.0672 → 1.0730**
+  (12-16, 12-17, 12-18); Brent **86.18** (12-16) → **87.30** (12-18; no 12-17 bar returned). A
+  weaker euro on a hike day is the opposite of the textbook move, but the Bank of England also
+  decided on 12-17 and a daily close cannot separate them, so this is recorded and not explained.
+
+### 2. FT-ecb-decision-2026-12-17-1 — PASS
+
+Predicted: the December staff round publishes a 2029 HICP cell **at or below 2.0%**. Observed:
+**2.0%** (release and statement above), on the extended horizon the registration inferred from
+earlier rounds' year ranges, published on 12-17 as scheduled, so no void condition applies. It is a
+pass at the boundary, on a rounded figure, and the Q&A's ETS2 note shows the cell carries an
+upward policy effect. The kill (above 2.0%) did not fire, and the "insurance hike, then done" frame
+survives its fresh-horizon test, while the ECB declined to pre-commit to further moves. One
+observation about one projection cell, not a claim about euro policy.
+
+### 3. FT-ecb-decision-2026-12-17-2 — UNSCOREABLE
+
+Registered to be scored at the **2026-09-26** pulse; no row exists between 09-05 and 11-17, so no
+pulse ran and the re-solve was never done on the date. Later re-solves of the identical procedure
+on the same page missed the published `stdDevBps` by **0.13bp (11-17), 0.03 (11-24), 0.02 (12-01),
+0.01 (12-10) and 0.01bp (12-16)**, all inside ±1.0bp, but they are informational ledger rows, not
+a score on the registered date. Moving the date would be the falsification pressure the process
+forbids, so the row is closed as unscoreable and the pointer is those ledger rows.
+
+### 4. What this means elsewhere
+
+- **FT-ecb-decision-2026-09-10-2** is a sibling's row (score by 12-18) and is scored by its own
+  matrix leg. The primary facts it needs are above: deposit rate 2.75% after 12-17.
+- **Beyond the horizon:** next ECB decision 2027-02-04 (already a proposal). No new proposals filed.
+- **Loop census (docs/process/LEARNING-LOOP.md):** the stage a person still had to do was *remember*
+  a registered re-check (FT-2's 09-26 date passed with no pulse to run it); a score-by that falls
+  between pulses needs a scheduled trigger, not a pulse that happens to land.
+
+**Last assessed:** 2026-12-18
+<!-- probe-ref: {"symbols":{},"vix":20.38,"daysBand":"medium:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","housing-starts-2026-12-17","import-export-prices-2026-12-17","jgb-20y-auction-2026-12-17","opex-2026-12-18","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","treasury-coupon-announcement-2026-12-17","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","uk-consumer-confidence-2026-12-18","uk-retail-sales-2026-12-18","dpc-lockup-expiry-2026-12-21","sp-quarterly-rebalance-effective-2026-12-21","consumer-confidence-2026-12-22"],"adjacentStrongIds":["opex-2026-12-18"],"screenStreak":0} -->
