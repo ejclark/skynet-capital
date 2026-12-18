@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"Neither the 2026-09-17 nor the 2026-12-17 MPC document contains any UK producer-price reference, from the six search terms (FT-uk-ppi-2026-12-16-1)"** — added 2026-12-18 from the
+  [uk-ppi-2026-12-16 close-out](events/uk-ppi-2026-12-16.md). The 12-17 document's paragraph 14 reads *"food input and output producer prices indices had begun to pick up"*, so the registered terms occurred; no figure, no *PPI*, no UK qualifier, and the 07:00 headline print is not cited.
+  Do not register a zero-occurrence search-term test on an MPC document: a pipeline-pressure clause names a producer-price index in passing even when the headline print is ignored. Test the headline figure's citation instead; one document, and the kill is on the wording, not on "the MPC does not read this print".
+
 - **"QNT's lock-up day 0..+2 volume stays under 1.5x its pre-window 30-session mean (FT-qnt-lockup-expiry-2026-11-30-3)"** — added 2026-12-17 from the
   [qnt-lockup-expiry-2026-11-30 forward-test scoring](events/qnt-lockup-expiry-2026-11-30.md). 12-01..12-03 averaged **6.20M** against 2.38M (**2.60x**), 12.2M of it on 12-03, a +27.6% day.
   Do not carry "a sponsor-gated Up-C unlock trades quietly because Rule 144 caps unregistered sales" forward as a volume call; one name, and the run-up and the 12-04 S-1 share the same days, so it says the window was traded, not that supply drove it.
@@ -367,6 +371,18 @@ robust, alpha fragile — is the finding.
 - **"The hawkish dissent is a stable minority of three or fewer through a forecast round" (FT-boe-decision-2026-11-05-3)** — added 2026-11-06 from the
   [boe-decision-2026-11-05 close-out](events/boe-decision-2026-11-05.md). All **nine** voted to raise (8 for +25bp, Mann for +50bp). Do not carry a bloc size across a meeting where the committee's
   own projection reset; three consecutive meetings of growth plus two hold-side speeches (09-24) were the trend, and the registration called it the weakest test.
+
+- **"No 2026 hike: a strip at 94.6% is wrong against the Bank's own survey and a 64-economist poll" (FT-boe-decision-2026-12-17-1)** — added 2026-12-18 from the
+  [boe-decision-2026-12-17 close-out](events/boe-decision-2026-12-17.md). Bank Rate was 4.00% after 12-17 (one hike, 11-05). Same lesson as the 11-05 sibling: surveys that close before the bank
+  resets its own projection are stale against the strip; register the test after the reset or not at all.
+
+- **"UK services CPI prints at or below 3.4% in the November data, so the disinflation premise holds into the vote" (FT-boe-decision-2026-12-17-3)** — added 2026-12-18 from the
+  [boe-decision-2026-12-17 close-out](events/boe-decision-2026-12-17.md). ONS read **3.7%**, unchanged from October, above the 3.6% kill line. Do not register a three-month-ahead call for a services decline
+  on a sticky series with a live energy shock behind it; a flat print was the base case (registered at 3.4%, it rose to 3.7% by October and stayed).
+
+- **"A second hike is delivered on 12-17 because the strip is two-thirds to three-quarters priced" (FT-boe-decision-2026-12-17-4)** — added 2026-12-18 from the
+  [boe-decision-2026-12-17 close-out](events/boe-decision-2026-12-17.md). The MPC held 5–4 (four for +25bp). Do not read a 75% hike strip as a majority: it priced a four-vote minority as a five-vote
+  one, and press-relayed "February" commentary named the miss branch weeks early. A vote-count test needs the count of members who have said so, not the strip alone.
 
 - **"The Construction Spending headline carries Census's not-significant asterisk because 27 of 29 editions did" (FT-construction-spending-2026-11-02-3)** — added 2026-11-06 from the
   [construction-spending-2026-11-02 close-out](events/construction-spending-2026-11-02.md). Census CB26-176 (September 2026) read **-1.9% (±0.7%)**, no asterisk: 2.7x its own margin of error,
@@ -962,6 +978,17 @@ robust, alpha fragile — is the finding.
   March-2026 precedent), so the energy spike sat **outside** the assumptions and the staff marked
   inflation up anyway — the bad premise made the lane's inference too *dovish*, not too hawkish.
 
+- **"The economists beat the strip — 2.50% is the ECB's peak" (FT-ecb-decision-2026-09-10-2)** — added
+  2026-12-18 from the forward-test-due scoring of the
+  [ecb-decision-2026-09-10 ledger](events/ecb-decision-2026-09-10.md). It predicted the deposit rate
+  standing at **2.50% or below** after the 12-17 decision; the ECB's own release of 17 December 2026
+  **raised it 25bp to 2.75%** (effective 23 December; MRO 2.90%, MLF 3.15%), after a 10-29 hold at
+  2.50%, so the row is killed as written. The pause lasted one meeting. The 12-17 ledger had that
+  hike at **94.1%** priced on 12-16, so the strip, not the 91%-of-economists camp that registration
+  sided with, was right on this step. Do not re-propose a "peak rate" call on a central bank that
+  is still *"not pre-committing to a particular rate path"* and whose staff path sat above target
+  through 2027 (FT-3's pass already said so); what stays untested is the strip's 3.00% leg.
+
 - **A channel kill written as an absolute percent move on a high-beta name
   (the ECB "tracked name moves >2% in the 08:15–09:30 ET window" test)** — added 2026-09-15 from the
   same close-out, and this one is a **method** kill with no forward-test id because it never had a
@@ -1450,6 +1477,10 @@ robust, alpha fragile — is the finding.
   [qnt-lockup-expiry-2026-11-30 ledger](events/qnt-lockup-expiry-2026-11-30.md). Quantinuum filed an S-1 on 2026-12-04 registering up to 124.6M Honeywell-entity shares (2.9x its Class A float) for resale, three sessions after the unlock.
   The registration read a depressed price as the reason a holder would wait; QNT then ran +52% in four sessions to $56.15, 6.4% under the $60 IPO price, and the filing followed. Do not register "no registered sale" off the
   price level on the registration date: a holder's resale decision is conditional on price, and a +50% run inside the window moves the premise the bet rests on.
+
+- **"A company that missed two lines of its own last guide meets the floors of its next one: Lennar's Q4 new orders ≥19,500 and gross margin ≥15.5% (FT-lennar-q4-fy2026-2026-12-16-1)"** — added 2026-12-18 from the
+  [lennar-q4-fy2026-2026-12-16 close-out](events/lennar-q4-fy2026-2026-12-16.md). The release (SEC 8-K ex. 99.1) printed new orders **15,954** (18.2% under the floor) and gross margin **12.2%** (14.4% before impairments, still under), with deliveries **19,448** against 22,000–23,000 and a Q1 guide of ~16,000 orders at ~11% margin. The company named the cause itself: mortgage rates rose through the quarter after the guide was set on 2026-09-16.
+  Do not register "the next guide's floor holds" for a quarter whose input rate path is moving against the guide; a guide issued 91 days earlier is a ceiling in a deteriorating market, and one near-miss (Q3, 121 homes on orders) was the warning, not a base rate. Register a distance-to-floor band, or a test of the direction of the next guide, instead.
 
 ## Portfolio-level critique — what no single-symbol view sees
 

@@ -454,3 +454,23 @@ rate path."*
 bank, so there is no honest prefix to flip to. The date is not in doubt; the label is about the
 taxonomy, and it belongs to whoever owns that file — not to this lane. This document now goes
 quiet.
+
+### Forward-test scoring, 2026-12-18 (forward-test-due; `## Outcome` above is not re-opened)
+
+- **FT-ecb-decision-2026-09-10-2 — KILLED.** ECB primaries re-fetched today (HTTP 200): the
+  17 December 2026 decisions release *"decided to raise the three key ECB interest rates by 25 basis
+  points"*, deposit **2.50% → 2.75%** (MRO 2.90%, MLF 3.15%) effective **23 December 2026**; the
+  29 October release held all three at **2.50% / 2.65% / 2.90%**. The row predicted no hike at
+  either meeting and a deposit rate at or below 2.50% after 12-17, so it is killed as written. The
+  effective date does not rescue it: the claim was that no hike is *delivered* on 12-17. The 12-17
+  ledger (D-1 row) had the +25bp at 94.1% priced, so the strip beat the poll on this step; the strip's
+  3.00% terminal leg is untested. Banked on the sweep doc's kill list.
+- **Adjacency (one pass, today):** peers none (`symbols: []`); macro — BoE also decided 12-17 (see
+  its ledger); VIX **23.77 → 20.38** (12-16 → 12-17 close, Yahoo, fetched; 12-18 bar not yet out);
+  geopolitics — Middle East energy leg still the live input per the 12-17 release. Nothing dated
+  inside the horizon found; the next ECB decision (2027-02-04) already stands as a proposal.
+- **Conviction proposals / declared intents:** `conviction-proposals.mjs` and `intents.mjs` print
+  `[]` for this event.
+
+**Last assessed:** 2026-12-18
+<!-- probe-ref: {"symbols":{},"vix":20.38,"daysBand":"medium:0+","adjacentIds":["aapl-iphone-18-launch-2026-09-09","buyback-blackout-start-2026-09-12","canada-counter-tariffs-effective-2026-09-08","cpi-2026-09-11","eia-steo-2026-09-09","empire-state-mfg-2026-09-15","existing-home-sales-2026-09-10","fomc-blackout-start-2026-09-05","g20-energy-abundance-ministerial-houston-2026-09-14","gastech-2026-09-14","iea-omr-2026-09-11","jgb-20y-auction-2026-09-15","jgb-liquidity-enhancement-1-5y-2026-09-10","labor-day-market-closure-2026-09-07","missouri-map-ballot-deadline-2026-09-08","mts-august-2026-09-11","opec-momr-2026-09-10","opec-plus-meeting-2026-09-06","ppi-2026-09-10","qss-q2-2026-09-09","sp-global-investment-manager-index-2026-09-15","sp-rebalance-proforma-capped-2026-09-11","treasury-10y-note-2026-09-09","treasury-20y-bond-2026-09-15","treasury-30y-bond-2026-09-10","treasury-3y-note-2026-09-08","treasury-buyback-10y20y-2026-09-10","treasury-buyback-cash-mgmt-2026-09-09","treasury-buyback-increase-2026-09-09","treasury-buyback-tips-10y30y-2026-09-15","treasury-coupon-announcement-2026-09-10","uk-labour-market-2026-09-15","umich-sentiment-prelim-2026-09-11"],"adjacentStrongIds":["cpi-2026-09-11","treasury-10y-note-2026-09-09","treasury-20y-bond-2026-09-15","treasury-30y-bond-2026-09-10"],"screenStreak":0} -->
