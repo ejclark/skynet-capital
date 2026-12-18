@@ -5,6 +5,7 @@ import {
   printSpan,
 } from "../domain/earnings-calendar.js";
 import { isSession, nextSession } from "../domain/market-calendar.js";
+import { shiftDate } from "../domain/market-clock.js";
 
 /**
  * Keeping the earnings calendar current (#4479): the pure half of `confirm-print-dates`.
@@ -156,12 +157,6 @@ const FILL_WINDOW = { before: 7, after: 14 } as const;
 const FILL_DEDUPE_DAYS = 21;
 /** A fetch that has not answered in this long is a failure, not a wait (the 2026-10-02 run sat ~3 minutes). */
 const FETCH_TIMEOUT_MS = 15_000;
-
-const shift = (date: string, days: number): string => {
-  const d = new Date(`${date}T00:00:00Z`);
-  d.setUTCDate(d.getUTCDate() + days);
-  return d.toISOString().slice(0, 10);
-};
 
 const at = (today: string): string => `${today}T00:00:00Z`;
 
@@ -485,17 +480,17 @@ export function cadenceFills(
     if (covered || !base) continue;
     const anchor = cadenceAnchor(base);
 
-    let cadence = shift(anchor, CADENCE_DAYS);
+    let cadence = shiftDate(anchor, CADENCE_DAYS);
     // Step on past only while the estimate's whole window is behind today: a date just gone by with
     // its window still open may not have printed yet (AVGO, 2026-12-07: stepping by the date alone
     // jumped 12-02 to 03-03 and dropped the ~Dec 10 print from its option blackout).
-    while (daysUntil(at(today), shift(cadence, FILL_WINDOW.after)) < 0)
-      cadence = shift(cadence, CADENCE_DAYS);
+    while (daysUntil(at(today), shiftDate(cadence, FILL_WINDOW.after)) < 0)
+      cadence = shiftDate(cadence, CADENCE_DAYS);
     // A company reports on a session: 13 weeks from MRVL's 08-27 lands on Thanksgiving (#8252).
     if (!isSession(cadence)) cadence = nextSession(cadence);
     const window = {
-      start: shift(cadence, -FILL_WINDOW.before),
-      end: shift(cadence, FILL_WINDOW.after),
+      start: shiftDate(cadence, -FILL_WINDOW.before),
+      end: shiftDate(cadence, FILL_WINDOW.after),
     };
     // NEVER BORN PAST-DATED (#8987). A cadence date already behind today, its window still open, is
     // a print the table does not know happened. Every reader keyed on `date` would take it as one

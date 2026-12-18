@@ -18,6 +18,7 @@
  * Pure: markdown in, markdown out. All filesystem and calendar reading is src/scripts/week-study.ts.
  */
 
+import { shiftDate } from "../domain/market-clock.js";
 import { DAY_MS } from "../domain/time.js";
 import type { HorizonRow } from "../server/research-event-calls.js";
 
@@ -62,8 +63,6 @@ export interface WeekStudyInput {
 
 const utc = (iso: string): Date => new Date(`${iso}T00:00:00Z`);
 const isoOf = (d: Date): string => d.toISOString().slice(0, 10);
-const shift = (iso: string, days: number): string =>
-  isoOf(new Date(utc(iso).getTime() + days * DAY_MS));
 
 /** The ISO-8601 week label of a date — Thursday decides the year, as the standard defines it. */
 export function isoWeekLabel(iso: string): string {
@@ -85,7 +84,7 @@ export function rangeOfIsoWeek(isoWeek: string): WeekRange {
   const jan4 = new Date(Date.UTC(year, 0, 4));
   const mondayOfWeek1 = new Date(jan4.getTime() - ((jan4.getUTCDay() || 7) - 1) * DAY_MS);
   const start = isoOf(new Date(mondayOfWeek1.getTime() + (week - 1) * 7 * DAY_MS));
-  return { isoWeek, start, end: shift(start, 6) };
+  return { isoWeek, start, end: shiftDate(start, 6) };
 }
 
 /**
@@ -95,7 +94,7 @@ export function rangeOfIsoWeek(isoWeek: string): WeekRange {
  */
 export function marketWeekOf(asOfIso: string): WeekRange {
   const isSunday = (utc(asOfIso).getUTCDay() || 7) === 7;
-  return rangeOfIsoWeek(isoWeekLabel(isSunday ? shift(asOfIso, 1) : asOfIso));
+  return rangeOfIsoWeek(isoWeekLabel(isSunday ? shiftDate(asOfIso, 1) : asOfIso));
 }
 
 /** True when the week has closed — an closed week's file is append-only (the brief's constraint). */
