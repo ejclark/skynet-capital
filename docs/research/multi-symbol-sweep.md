@@ -1451,6 +1451,10 @@ robust, alpha fragile — is the finding.
   The registration read a depressed price as the reason a holder would wait; QNT then ran +52% in four sessions to $56.15, 6.4% under the $60 IPO price, and the filing followed. Do not register "no registered sale" off the
   price level on the registration date: a holder's resale decision is conditional on price, and a +50% run inside the window moves the premise the bet rests on.
 
+- **"A company that missed two lines of its own last guide meets the floors of its next one: Lennar's Q4 new orders ≥19,500 and gross margin ≥15.5% (FT-lennar-q4-fy2026-2026-12-16-1)"** — added 2026-12-18 from the
+  [lennar-q4-fy2026-2026-12-16 close-out](events/lennar-q4-fy2026-2026-12-16.md). The release (SEC 8-K ex. 99.1) printed new orders **15,954** (18.2% under the floor) and gross margin **12.2%** (14.4% before impairments, still under), with deliveries **19,448** against 22,000–23,000 and a Q1 guide of ~16,000 orders at ~11% margin. The company named the cause itself: mortgage rates rose through the quarter after the guide was set on 2026-09-16.
+  Do not register "the next guide's floor holds" for a quarter whose input rate path is moving against the guide; a guide issued 91 days earlier is a ceiling in a deteriorating market, and one near-miss (Q3, 121 homes on orders) was the warning, not a base rate. Register a distance-to-floor band, or a test of the direction of the next guide, instead.
+
 ## Portfolio-level critique — what no single-symbol view sees
 
 1. **Multiple testing.** ~40–70 statistical looks across eight tickers; the family-corrected bar
