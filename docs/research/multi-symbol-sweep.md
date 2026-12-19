@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The national November core CPI prints at or below October's, because November 2025 was the index's calendar-year peak (FT-japan-cpi-2026-12-18-1)"** — added 2026-12-19 from the
+  [japan-cpi-2026-12-18 close-out](events/japan-cpi-2026-12-18.md). Core printed **+2.6%** against October's **+2.2%** (+0.4pp), with core-core flat at 2.2% and the SA m/m at **+0.7%**: an energy and fresh-food move that swamped a +0.28pp seasonal base.
+  Do not register a seasonal-base deceleration call on a Japanese CPI print without netting 2026's own energy m/m; one observation, and the base arithmetic itself (core-core excess +0.01pp) was not refuted.
+
 - **"Neither the 2026-09-17 nor the 2026-12-17 MPC document contains any UK producer-price reference, from the six search terms (FT-uk-ppi-2026-12-16-1)"** — added 2026-12-18 from the
   [uk-ppi-2026-12-16 close-out](events/uk-ppi-2026-12-16.md). The 12-17 document's paragraph 14 reads *"food input and output producer prices indices had begun to pick up"*, so the registered terms occurred; no figure, no *PPI*, no UK qualifier, and the 07:00 headline print is not cited.
   Do not register a zero-occurrence search-term test on an MPC document: a pipeline-pressure clause names a producer-price index in passing even when the headline print is ignored. Test the headline figure's citation instead; one document, and the kill is on the wording, not on "the MPC does not read this print".
