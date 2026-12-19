@@ -151,4 +151,22 @@ describe(".releaserc.json", () => {
     };
     expect(plugins.at(-1)).toBe("./scripts/release-lease-tags.mjs");
   });
+
+  // #9712: the "included in version x.y.z" comment landed on ~31 merged PRs a day, each a notice in
+  // Eric's inbox, and the version is already in the changelog and the release. The condition form,
+  // not `successComment: false`: plugin 13.x logs that one as deprecated, slated for removal, and a
+  // removed option would silently bring the comments back. Failure issues stay on.
+  it("posts no release comment on merged PRs or issues, and still reports a failed release", () => {
+    const { plugins } = JSON.parse(readFileSync(".releaserc.json", "utf8")) as {
+      plugins: (string | [string, Record<string, unknown>])[];
+    };
+    const github = plugins.find((p) => Array.isArray(p) && p[0] === "@semantic-release/github");
+    expect(github).toBeDefined();
+    const options = (github as [string, Record<string, unknown>])[1];
+    expect(options.successCommentCondition).toBe(false);
+    expect(options).not.toHaveProperty("successComment");
+    expect(options).not.toHaveProperty("failComment");
+    expect(options).not.toHaveProperty("failCommentCondition");
+    expect(options).not.toHaveProperty("failTitle");
+  });
 });
