@@ -383,3 +383,50 @@ data (cache busted first), never from memory — after which this doc goes quiet
 
 **Last assessed:** 2026-12-18
 <!-- probe-ref: {"symbols":{},"vix":20.38,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+**Close-out (2026-12-19, D+1).** Macro-print mode carries no instrument (`symbols: []`); the cache-bust
+command ran regardless and found nothing. "Re-run data" is the ONS *Retail sales, Great Britain: November
+2026* bulletin, fetched direct 2026-12-19 (HTTP 200), plus Yahoo daily bars for the tape. The release
+published on 2026-12-18 as scheduled; the date label stays `estimate` (taxonomy gap, no ONS source prefix).
+Consensus was never found (searched again today, nothing for this print), so no surprise is scored.
+
+### What printed
+
+| Item | Registered | Printed (ONS, primary) |
+|---|---|---|
+| November reporting period | **1–28 November**, Black Friday 27 Nov inside (FT-1) | **1–28 November 2026**; Black Friday 27 Nov "within our November reporting period" |
+| November volume m/m (SA) | no number; lean "soft" (12-11, 12-18 rows) | **+0.3%** (October revised +0.7% → **+0.6%**, September −0.6% → **−0.7%**) |
+| November volume y/y | none | **+2.7%** |
+| Three months to Nov vs three months to Aug | none | **+0.1%** (ex-fuel **−0.1%**); +1.5% y/y |
+| November NSA volume m/m | Nov-2025 was +11.9% | **+12.4%** (October +5.8%); "second highest over the latest six years" |
+| Online values | none | **+2.1%** m/m, **+11.6%** y/y; online share 29.8% (Oct 29.2%) |
+
+### Scored against the stance
+
+- **Stance held: stand aside.** `symbols: []`; nothing tracked moved on a channel from this print. `^GSPC`
+  opened 7,199.26 against a 7,196.60 prior close on 2026-12-18, a **+0.037%** gap on a quad-witching
+  Friday, a second out-of-sample draw for Leg 3 (the first, +0.254%, is FT-2); closed 7,301.33. VIX
+  closed **17.39** (20.38 the day before). GBP/USD 1.2760 → 1.2792 close to close, on a BoJ day too, so
+  not attributed. No kill switch fired.
+- **Leg 4 (comparability) confirmed by the publisher itself.** The raw swing was +12.4% NSA against
+  +11.9% in the base year, and the adjustment turned it into **+0.3%** SA, the quiet-month pattern
+  Leg 2 described. ONS's own text calls it a stronger-than-usual Black Friday effect, which is a
+  statement about the NSA move, not about comparability.
+- **The pre-print lean was wrong on direction.** The 12-11 and 12-18 rows leaned soft from BRC
+  (+0.6% y/y, non-food −1.1%) and footfall (−9.9% on Black Friday). ONS volume printed a rise, +2.7% y/y.
+  BRC is a value measure on its own calendar and survey; the lesson is that a BRC read does not
+  carry to ONS volume, which the ledger said as "direction only, no number" and still got the
+  sign wrong. Recorded as a miss, not a revision. ONS also reports food fell back after October's
+  emergency-goods buying and non-food rose 1.1%, the opposite of BRC's split.
+- **FT-1 passes** (cell filled in the fragment). FT-2 and FT-3 were already scored. No scored kill, so
+  nothing moves to the sweep doc's kill list.
+- **Taxonomy gap unchanged:** ONS still has no confirmed source prefix.
+
+**Loop census (docs/process/LEARNING-LOOP.md).** The stage a person still would have done: reading the ONS
+bulletin by hand and hunting a consensus that no free source carries. A scripted ONS bulletin reader
+(period string plus J5EC) would sense and verify this class of print for free.
+
+**Last assessed:** 2026-12-19
+<!-- probe-ref: {"symbols":{},"vix":17.39,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[]} -->
