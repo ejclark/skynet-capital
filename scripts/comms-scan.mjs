@@ -79,7 +79,7 @@ const VISIBLE_TYPE = /^(feat|fix|perf)(\(|!|:)/;
 
 export function pictureState(body, subject = "") {
   const section = pictureSection(body);
-  if (!/^## The picture$/m.test(body) && !VISIBLE_TYPE.test(subject)) {
+  if (!(/^## The picture$/m.test(body) || VISIBLE_TYPE.test(subject))) {
     return { picture: "waived", waiver: "section left out" };
   }
   if (!section.trim()) return { picture: "missing", waiver: null };

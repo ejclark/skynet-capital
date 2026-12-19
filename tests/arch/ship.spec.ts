@@ -418,10 +418,7 @@ describe("ship checkbody — the picture/format contract", () => {
 
   it("refuses Summary bullets over 120 chars — one short line each (Eric, 2026-08-19)", () => {
     const long = `- ${"narrates every mechanical step ".repeat(5)}`;
-    const { code, stderr } = run([
-      "checkbody",
-      body(`## Summary\n\n${long}\n`),
-    ]);
+    const { code, stderr } = run(["checkbody", body(`## Summary\n\n${long}\n`)]);
     expect(code).toBe(1);
     expect(stderr).toContain("120");
   });
