@@ -1,4 +1,4 @@
-import { readFileSync } from "node:fs";
+import { readdirSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "@rstest/core";
 import { cardEchoes, memberCard, rolesPacket } from "../../scripts/study/packets.mjs";
@@ -7,6 +7,7 @@ import { serverRead } from "../../scripts/study/server-reads.mjs";
 import { buildBook, derivedFields } from "../../scripts/study/worlds/book.mjs";
 import { WORLDS } from "../../scripts/study/worlds/index.mjs";
 import { loadInput } from "../../scripts/study/worlds/inputs.mjs";
+import { DEFAULT_INSTANT, pinProcessClock } from "../../scripts/study/worlds/instant.mjs";
 import { marketClient, modelMarks } from "../../scripts/study/worlds/market.mjs";
 import { serverConfig, sessionFor } from "../../scripts/study/worlds/server-config.mjs";
 import { createBoardChannel } from "../../src/server/board-patch-routes.js";
@@ -131,8 +132,36 @@ describe("the trade page's stores, as production wires them", () => {
   });
 
   it("quotes every chain strike from the feed, so the chain never reads as unquoted", async () => {
-    const chain = await read("/api/trade/chain?symbol=AAPL&type=call");
-    expect((chain.quotes as { source: string }).source).toBe("indicative");
+    // The chain route lists expirations on or after the wall clock's date, as compose's pinned
+    // child does at the world's instant. Unpinned, this read went dark the day the calendar passed
+    // the input's last listed expiry (2026-12-19, #9715): `no-options`, no `quotes` block.
+    const unpin = pinProcessClock();
+    try {
+      const chain = await read("/api/trade/chain?symbol=AAPL&type=call");
+      expect((chain.quotes as { source: string }).source).toBe("indicative");
+    } finally {
+      unpin();
+    }
+  });
+});
+
+// A world stands on its own instant (instant.mjs), and its expirations are absolute market dates,
+// so a world whose instant has passed every expiry it lists serves an empty chain on every read
+// that asks for "today onward". Caught here by name, never as an undefined read downstream (#9715).
+describe("every study world lists an expiry on or after the day it stands on", () => {
+  const names = readdirSync(join(import.meta.dirname, "../../scripts/study/worlds/inputs"))
+    .filter((f) => f.endsWith(".json"))
+    .map((f) => f.replace(/\.json$/, ""));
+
+  it.each(names)("%s", (name) => {
+    const input = loadInput(name) as { instant?: string; market?: { expirations?: string[] } };
+    const day = (input.instant ?? DEFAULT_INSTANT).slice(0, 10);
+    const listed = input.market?.expirations ?? [];
+    const ahead = listed.filter((e) => e >= day);
+    expect(
+      ahead,
+      `${name} stands on ${day} but lists expirations only through ${listed.at(-1) ?? "none"}`,
+    ).not.toEqual([]);
   });
 });
 
