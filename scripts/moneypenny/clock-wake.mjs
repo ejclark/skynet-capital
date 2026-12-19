@@ -39,6 +39,7 @@ import { isMain } from "../is-main.mjs";
 import { dueForResearch } from "./events.mjs";
 import { ghRest, sh } from "./gh.mjs";
 import { peekNext } from "./index.mjs";
+import { researchPassNow } from "./research-window.mjs";
 import { dispatchScan, EVENTS_WORKFLOW } from "./wake.mjs";
 import { readWorkMode } from "./work-mode.mjs";
 
@@ -58,8 +59,12 @@ export function hoursSinceNewestRun(runs, nowMs) {
 }
 
 /** The due research the route job would dispatch: event-scan's list filtered against open
- *  research PR heads, capped at the dial's research number, exactly as the route job does it. */
-export function readDue(mode, { run = sh, rest = ghRest } = {}) {
+ *  research PR heads, capped at the dial's research number, exactly as the route job does it.
+ *  The daily pass gates it first (#9709, research-window.mjs): outside the window, or once the
+ *  day's pass ran, the route job would dispatch nothing, so a wake for research would be a scan run
+ *  for nothing. Inside the window this is what still runs a quiet evening's pass. */
+export function readDue(mode, { run = sh, rest = ghRest, pass = () => researchPassNow() } = {}) {
+  if (!pass().open) return [];
   const due = JSON.parse(run("node", ["scripts/event-scan.mjs", "--due"]) || "[]");
   if (!Array.isArray(due) || due.length === 0) return [];
   const heads = (rest("pulls?state=open&per_page=100") ?? [])

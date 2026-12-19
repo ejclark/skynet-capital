@@ -16,7 +16,12 @@ export interface WakeDial {
 
 export function readDue(
   mode: Pick<WakeDial, "caps"> | null | undefined,
-  opts?: { run?: (cmd: string, args: string[]) => string; rest?: (path: string) => unknown },
+  opts?: {
+    run?: (cmd: string, args: string[]) => string;
+    rest?: (path: string) => unknown;
+    /** The daily research pass (#9709, research-window.mjs); closed means nothing is read. */
+    pass?: () => { readonly open: boolean };
+  },
 ): unknown[];
 
 export function clockWake(opts?: {

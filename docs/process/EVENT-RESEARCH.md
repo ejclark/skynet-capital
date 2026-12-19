@@ -7,7 +7,11 @@ frequency that ramps with impact × time-to-event (`assessment-cadence.json`) �
 event passes and gets one closing outcome assessment. `scripts/event-scan.mjs` decides *when*;
 this doc defines *what* each assessment does. The event router's event-research lane
 (`.github/workflows/moneypenny-events.yml`, ticked by every merge to main — registered in docs/ROUTINES.md)
-executes it; a human session following this doc by hand is equally valid.
+executes it; a human session following this doc by hand is equally valid. Since #9709 (a one-week
+test from 2026-12-19) the lane dispatches sessions in **one pass a day**: the first tick after
+21:00Z (the window runs to 05:00Z) sends at most 5 at `normal`, and every other tick sends none
+(`scripts/moneypenny/research-window.mjs`). What is due but not sent rolls to the next pass in the
+same priority order.
 
 **Adding an event is the trigger — above the floor.** Ship it as an ordinary PR; the scanner's
 `never-assessed` rule makes it due on the next cycle (and `.github/workflows/moneypenny-events.yml`
@@ -344,9 +348,9 @@ in that file's header):
 |---|---|---|
 | Underlying price move | ≥ 5% since the last recorded price, per tracked symbol | past ordinary daily noise for this calendar's names; peers are NOT probed (v1 simplification — a full session's adjacency sweep still checks them by hand) |
 | VIX regime | ≥ 3 points absolute since the last recorded reading | this calendar's own ledgers already treat a few-point VIX move as regime-relevant |
-| Cadence band transition | any change in the matched `assessment-cadence.json` band | a tightening/loosening interval is itself information worth a real look |
+| Cadence band transition | entering the event's **final** `assessment-cadence.json` band only (#9709) | that is where the pre-event read is set, so no event reaches its print on screens alone. Any other crossing is time passing, not a number moving: the screen row names it (`band a -> b`), and it buys no session |
 | New adjacent event | a **confirmed, high/critical-impact** calendar entry within 5 days of this event's date not seen in the last pulse's `adjacentStrongIds` | the same "corridor" framing the adjacency sweep already uses by hand — filtered (#2946): at 446 events a corridor averages ~30 adjacents but ~3 strong ones, so the unfiltered rule tripped on the calendar's own churn (5 screens in 13 days). Weaker adjacents are **named in the screen row** (recorded, not assessed), not paid for |
-| Staleness ceiling | every 3rd consecutive screen is forced material regardless of readings | an event can never coast on screens forever; a real session re-establishes the baseline at least that often |
+| Staleness ceiling | **recorded, not paid for** (#9709): from the 3rd screen in a row, the row names the streak | it used to force every 3rd pulse to a session whatever the readings, and those sessions came back "stance holds" (the Dec 18 digest: 13 of 30 research PRs, no stance change). The final-band trip above is the floor that stops an event coasting to its print |
 | No reference block | always material (`no-reference-baseline`) | nothing to diff against — the safe default, never a guess |
 | Conviction proposal | an unanswered proposal naming this event is material (`conviction-proposal:<token>`), whatever the tape did | only a session can register or decline it; a screen would leave it unread (AI-dip's six rows sat unread for 11 days through screens and full sessions alike, #5482) |
 | Declared intent | an active record naming this event that its ledger does not cite is material (`declared-intent:<slug>`), whatever the tape did; it stops after 2 sessions land without citing it, and the screen row says so | a screen cannot read a record's Check, so the first pulse after he declares gets a session and the citation quiets later pulses; the cap keeps a lane that ignores this from buying sessions |

@@ -196,14 +196,35 @@ describe("readDue — the route job's own filter, at the dial's research cap", (
         { id: "c", impact: "high", date: "2026-11-05", status: "confirmed" },
       ]);
     const rest = () => [{ head: { ref: "research/a" } }, { head: { ref: "feedback/1" } }];
-    const out = readDue({ caps: { researchPerTick: 1 } }, { run, rest });
+    const out = readDue(
+      { caps: { researchPerTick: 1 } },
+      { run, rest, pass: () => ({ open: true }) },
+    );
     expect(out).toHaveLength(1);
     expect(out.map((e) => (e as { id: string }).id)).not.toContain("a");
+  });
+
+  it("reads nothing at all while the daily research pass is closed (#9709)", () => {
+    let reads = 0;
+    const out = readDue(mode("normal"), {
+      pass: () => ({ open: false }),
+      run: () => {
+        reads += 1;
+        return "[]";
+      },
+      rest: () => {
+        reads += 1;
+        return [];
+      },
+    });
+    expect(out).toEqual([]);
+    expect(reads).toBe(0);
   });
 
   it("reads no PRs at all when nothing is due", () => {
     let prReads = 0;
     const out = readDue(mode("normal"), {
+      pass: () => ({ open: true }),
       run: () => "[]",
       rest: () => {
         prReads += 1;

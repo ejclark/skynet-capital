@@ -291,7 +291,11 @@ describe("the research ceiling follows the work spigot's dial", () => {
     expect(researchCapFor({ position: "conserve" } as WorkMode, 6)).toBe(0);
   });
 
-  it("announces the position and the override on stderr, and stays quiet at normal", () => {
+  // The daily pass (#9709) rides researchCapNow's third parameter; an open pass here keeps these
+  // specs about the dial. tests/scripts/moneypenny/research-window.spec.ts pins the closed side.
+  const openPass = () => ({ open: true });
+
+  it("announces the position and the override on stderr, and holds normal to the daily pass", () => {
     const seen: string[] = [];
     // biome-ignore lint/suspicious/noConsole: capturing the stderr notices under test
     const original = console.error;
@@ -299,17 +303,18 @@ describe("the research ceiling follows the work spigot's dial", () => {
     let conserve: number;
     let normal: number;
     try {
-      conserve = researchCapNow(() => mode("conserve", 2), 6);
-      normal = researchCapNow(() => mode("normal", 6), 6);
+      conserve = researchCapNow(() => mode("conserve", 2), 6, openPass);
+      normal = researchCapNow(() => mode("normal", 6), 6, openPass);
     } finally {
       console.error = original;
     }
-    expect([conserve, normal]).toEqual([2, 6]);
+    expect([conserve, normal]).toEqual([2, 5]);
     expect(seen.filter((l) => l.includes("::notice::work-mode="))).toHaveLength(2);
     const overrides = seen.filter((l) => l.includes("::notice::work spigot"));
-    expect(overrides).toHaveLength(1);
+    expect(overrides).toHaveLength(2);
     expect(overrides[0]).toContain("conserve");
     expect(overrides[0]).toContain("is 2, not research-dispatch-budget.json's 6");
+    expect(overrides[1]).toContain("is 5, not research-dispatch-budget.json's 6");
   });
 
   it("still refuses when the budget file is gone, dial or no dial", () => {
