@@ -107,3 +107,54 @@ registered forward test whose `Score by` has arrived (`forward-test-due`).
 
 **Last assessed:** 2026-12-17
 <!-- probe-ref: {"symbols":{},"vix":23.77,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+**Close-out (2026-12-19, D+1 — inside `closeOutWithinDays`; all three fragment rows carry a 2026-12-19
+score-by, arrived).** Macro-print mode runs no symbol-keyed instrument (`symbols: []`); both instrument
+caches were busted per the lane's standing instruction though nothing here reads them. Scored from NIQ's
+own December 2026 release (`nielseniq.com/global/en/news-center/2026/consumer-confidence-unchanged-at-22-in-december/`,
+found on NIQ's 2026 news index and fetched direct 2026-12-19 through a summarising fetcher), with the
+11-20 ledger and this ledger's 12-17 row for the consensus (Trading Economics, −21, not re-read today).
+
+**The release.** Headline **−22, unchanged** from November. n=**2,036** (16+, UK). Sub-measures (change
+on November): personal finances past-12m **−8** (+3), next-12m **−2** (+3); general economy past-12m
+**−46** (−1), next-12m **−35** (−3); major purchase index **−19** (−2, eight lower than Dec 2025);
+savings **+22** (−5, outside the headline). The stated window is **"November 30th and December 11th
+2026"**, a real December-edition window, not the stale template November carried. The page lists the
+next dates as **"January 22nd, February 26th and March 25th"**.
+
+**FT-…-1 (fieldwork closes before CPI 12-16 and the BoE vote 12-17) — PASS.** The window ended
+**Dec 11**, five days before the CPI print and six before the decision, so this edition could not
+contain the December vote. One detail of the prediction missed: it said the window would open Dec 1–4
+and it opened **Nov 30**, a day earlier, immediately after Cyber Monday. The kill line (a December window
+ending Dec 16 or later) never came near firing.
+
+**FT-…-2 (headline −22 or better) — PASS, by the letter only.** −22 is exactly the bar ("unchanged counts
+as held") but **one point below the −21 consensus** (Trading Economics, 12-17), so "held" was the
+market's call and the print undershot it slightly. The stated reason missed: the lean rested on major
+purchases carrying the headline, and major purchases **fell two** while personal finances rose three on
+both horizons. Right headline, wrong driver; a low-confidence lean (55–60%) that hit once is one
+observation, not a model.
+
+**FT-…-3 (publication date) — PASS.** NIQ published on **2026-12-18** (the release's own date), the
+third list date in a row honoured (Oct 23, Nov 20, Dec 18). The `estimate` label stays: the taxonomy has
+no GfK/NIQ slot, which this lane may not fix by self-confirming. The list for 2027 now reads January
+22nd, February 26th and March 25th.
+
+**Stand-aside held, untested by construction.** `symbols: []`; zero capital was keyed to this date. VIX
+closed **17.39** on 2026-12-18 (20.38 on 12-17, 23.77 on 12-16; Yahoo chart endpoint, secondary), a
+three-point fall into the print, US-led and unattributable to a UK survey that printed at about 00:01
+London. No tracked name's move is attributable to it, so kill switch 1 did not fire. The BoE decision
+and the UK retail-sales print (same morning) were not re-read at close-out.
+
+**The call, scored against the tape.** Three of three registered predictions passed. The structural
+call (fieldwork ends before the vote) carried the information; the direction call hit on the letter with
+the wrong mechanism. Nothing here licensed, or would have rewarded, a position.
+
+**Adjacency at close-out.** `--on-date=2026-12-18` lists seven entries, all other lanes'. The
+**January 22** edition is D+34 from today, past `allImpactsWithinDays: 30` for a low-impact event, so it
+is named here and not filed. No conviction proposal and no declared intent names this event.
+
+**Last assessed:** 2026-12-19 (close-out — this event goes quiet; all three registered forward tests scored)
+<!-- probe-ref: {"symbols":{},"vix":17.39,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[]} -->
