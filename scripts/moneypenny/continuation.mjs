@@ -386,7 +386,10 @@ export function executeStopContinuation(
     }
     const body = live.body ?? "";
     const ask = `Resume this plan, or say what to fix first? — ${intent.reason}`;
-    const stated = withLaneAsk(body, ask, undefined, STOP_ASK);
+    // What waiting costs, dated, so the ask opens with it on the card and the page (#9714).
+    const day = new Date().toISOString().slice(0, 10);
+    const cost = `the plan's next slice stays unbuilt; this lane stopped it on ${day}`;
+    const stated = withLaneAsk(body, ask, undefined, { ...STOP_ASK, cost });
     if (stated !== body) writeIssueBody(n, stated, { run, retry });
     retry(() => run("gh", ["issue", "edit", String(n), "--add-label", NEEDS_ERIC]));
     (assign ?? executeAssignments)(

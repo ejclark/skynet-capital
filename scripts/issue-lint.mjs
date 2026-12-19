@@ -268,6 +268,9 @@ function noteCardGaps(text, labels, notes) {
     "a question": "question",
     "a prediction": "prediction",
     "a silence line": "`On silence:` line",
+    "a cost of waiting":
+      "`Cost of waiting:` line (what stays broken while he waits, and since when)",
+    "a date on its cost of waiting": "date on its `Cost of waiting:` line (12-07, Dec 7)",
   };
   const missing = missingParts(parseAsk(text)).map((m) => BARE[m] ?? m);
   if (!missing.length) return;

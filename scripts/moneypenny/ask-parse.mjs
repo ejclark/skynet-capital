@@ -11,7 +11,21 @@ import { aboveFold } from "../issue-fold.mjs";
 
 const CONFIDENCE = /\b(medium-high|high|medium|low)\b/i;
 const OPTION = /^[-*]?\s*\**([A-F]\d?)\**\s*(?:\(([^)]*)\))?\s*(?::|—|–|\s-\s)\s*(.+)$/;
-const SUBLINE = (name) => new RegExp(`^[-*]?\\s*\\**${name}\\**\\s*:\\s*(.+)$`, "i");
+// `:(?:\\*\\*)?` takes the bold closing AFTER the colon too (`**On silence:** x`, the CI-repair
+// template's own shape), so the value never starts with a stray `**`.
+const SUBLINE = (name) => new RegExp(`^[-*]?\\s*\\**${name}\\**\\s*:(?:\\*\\*)?\\s*(.+)$`, "i");
+/** `- Cost of waiting:` (or `- If you wait:`): what stays broken while he says nothing (#9714). */
+const COST = SUBLINE("(?:cost of waiting|if you wait)");
+// A date he can count from: 2026-12-07, 12-07, Dec 7, 7 Dec. "Soon" and "a while" are not dates —
+// #8954's ask said "green 266h" and nothing that told him deploys had been broken since 12-07.
+const MONTH = "(?:jan|feb|mar|apr|may|jun|jul|aug|sep|sept|oct|nov|dec)[a-z]*\\.?";
+const DATED = new RegExp(
+  `\\b(?:\\d{4}-\\d{1,2}-\\d{1,2}|\\d{1,2}-\\d{1,2}|${MONTH}\\s+\\d{1,2}|\\d{1,2}\\s+${MONTH})\\b`,
+  "i",
+);
+
+/** Does a cost-of-waiting line carry a date he can count from? Pure. */
+export const hasDate = (text) => DATED.test(String(text ?? ""));
 
 /**
  * The lines of the `> [!IMPORTANT]` / `Needs from you` callout above the fold, after its heading,
@@ -66,7 +80,7 @@ function proseForecast(body, n) {
  *
  * @returns {{ question: string, options: {key: string, text: string, predicted: boolean}[],
  *   predicted: string|null, confidence: string|null, forecast: string|null,
- *   onSilence: string|null, unblocks: string|null, cls: string|null }[]}
+ *   onSilence: string|null, unblocks: string|null, cls: string|null, cost: string|null }[]}
  */
 export function parseAsk(body = "") {
   const lines = calloutLines(body) ?? [];
@@ -83,6 +97,7 @@ export function parseAsk(body = "") {
       onSilence: null,
       unblocks: null,
       cls: null,
+      cost: null,
     };
     items.push(cur);
   };
@@ -97,12 +112,14 @@ export function parseAsk(body = "") {
       open(l.replace(/^[-*]\s+/, ""));
       continue;
     }
+    const cost = COST.exec(l);
     const silence = SUBLINE("on silence").exec(l);
     const unblocks = SUBLINE("unblocks").exec(l);
     const cls = SUBLINE("class").exec(l);
     const predicted = SUBLINE("predicted").exec(l);
     const option = OPTION.exec(l);
-    if (silence) cur.onSilence = silence[1].trim();
+    if (cost) cur.cost = cost[1].trim();
+    else if (silence) cur.onSilence = silence[1].trim();
     else if (unblocks) cur.unblocks = unblocks[1].trim();
     else if (cls) cur.cls = cls[1].replace(/\*+/g, "").trim().toLowerCase();
     else if (predicted) {
@@ -128,14 +145,35 @@ export function parseAsk(body = "") {
   return items;
 }
 
-/** What a callout leaves out of the card, per item: the digest lists these under "callout incomplete". */
+/**
+ * What a callout leaves out of the card, per item: the digest lists these under "callout
+ * incomplete". The cost of waiting is the one part he reads first (#9714): without it a stalled fix
+ * for broken deploys read as "green 266h" for 12 days and nobody said deploys were broken.
+ */
 export function missingParts(items = []) {
   const gaps = new Set();
   if (!items.length) gaps.add("a question");
   for (const it of items) {
+    if (!it.cost) gaps.add("a cost of waiting");
+    else if (!hasDate(it.cost)) gaps.add("a date on its cost of waiting");
     if (!it.options.length) gaps.add("options");
     if (!it.forecast) gaps.add("a prediction");
     if (!it.onSilence) gaps.add("a silence line");
   }
   return [...gaps];
+}
+
+/** The cost of waiting an ask states: the first item's that names one, else `null`. Pure. */
+export const costOf = (items = []) => items.find((it) => it.cost)?.cost ?? null;
+
+/**
+ * The `Cost of waiting:` line anywhere in a text that has no callout — a held PR's body — else
+ * `null`. Quote marks, bullets and bold are stripped, so `> - **Cost of waiting:** x` reads `x`. Pure.
+ */
+export function costFromText(text = "") {
+  for (const raw of String(text ?? "").split("\n")) {
+    const m = COST.exec(raw.replace(/^>\s?/, "").trim());
+    if (m) return m[1].replace(/^\*+\s*/, "").trim() || null;
+  }
+  return null;
 }

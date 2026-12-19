@@ -19,8 +19,8 @@ export interface PageState {
   retired: { n: number; issue: number; since: number; until: number }[];
   pinged: number[];
   pingedAt: number;
-  /** Held PRs pinged, and when: a day's memory, so a restarted check never earns a second ping. */
-  heldPinged: { n: number; at: number }[];
+  /** Held PRs pinged, and when: kept while held, and a day after it leaves (`gone`) (#9714). */
+  heldPinged: { n: number; at: number; gone?: number }[];
 }
 export interface PageIssue {
   number: number;
@@ -45,6 +45,8 @@ export interface NeedsYouRow {
   blocks?: HeldBlock[];
   /** Its check runs could not be read: the page and the ping say "checks unknown" (#8212). */
   unknown?: boolean;
+  /** The PR body's `Cost of waiting:` line, when it states one (#9714). */
+  cost?: string;
 }
 /** A held PR as the page lists it: a criterion-4 row, or a merge ask with only its link. */
 export interface HeldRow {
@@ -55,6 +57,8 @@ export interface HeldRow {
   blocks?: HeldBlock[];
   /** Its check runs could not be read: the page and the ping say "checks unknown" (#8212). */
   unknown?: boolean;
+  /** The PR body's `Cost of waiting:` line, when it states one (#9714). */
+  cost?: string;
 }
 export interface ReadbackIntent {
   kind: "readback-eric";
@@ -99,6 +103,7 @@ export function renderPage(input: {
   asks: Map<number, { issue: number; title: string; items: AskItem[]; rank: number }>;
   held?: readonly HeldRow[];
   answered?: ReadonlySet<number>;
+  now?: number;
 }): string;
 export function receiptedIds(comments?: readonly ReplyComment[]): Set<number>;
 export function isDecisionsReply(payload: unknown): boolean;
@@ -113,5 +118,6 @@ export function planDecisions(input: {
 export function pingComment(
   newcomers: readonly { n: number; issue: number }[],
   newHeld?: readonly HeldRow[],
+  opts?: { now?: number; costs?: ReadonlyMap<number, string | null> },
 ): string;
 export function clip(s: unknown, n: number): string;

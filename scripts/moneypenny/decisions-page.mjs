@@ -28,7 +28,7 @@
 import { blocksPhrase } from "../held-pr.mjs";
 import { ledgerRows, readbackComment } from "./answer-readback.mjs";
 import { askRank, cardTwin } from "./ask-card.mjs";
-import { parseAsk } from "./ask-parse.mjs";
+import { costOf, parseAsk } from "./ask-parse.mjs";
 import { batchStart } from "./assignments.mjs";
 import { ERIC } from "./decision-callout.mjs";
 import { readDecisionsReply, saidOf } from "./decisions-reply.mjs";
@@ -46,7 +46,12 @@ const PING_MARKER = "<!-- moneypenny:decisions-ping -->";
 export const KEEP_RETIRED_MS = 7 * 864e5;
 /** How long a freed number waits before another ask may take it. */
 export const REUSE_AFTER_MS = 864e5;
-/** A held PR he was pinged about is not pinged again inside this (#7317: no repeat inside a day). */
+/**
+ * A held PR he was pinged about is never pinged again while it stays held (#9714: "#8954 (green
+ * 266h, blocks #8951)" went out every day for 12 days and said the same thing each time). This is
+ * how long one that LEFT the list is still remembered, so a push that restarts its checks never
+ * earns it a second ping (#7317).
+ */
 export const HELD_PING_MS = 864e5;
 
 const EMPTY = () => ({ entries: [], retired: [], pinged: [], pingedAt: 0, heldPinged: [] });
@@ -113,7 +118,15 @@ export function nextState(prior, asks, now) {
 /** One ask's lines on the page: number, issue, question, letters with the prediction marked. */
 function entryLines(e, ask) {
   const many = ask.items.length > 1;
-  const out = [`**${e.n} · #${e.issue}** ${clip(ask.title, 110)}`];
+  // What waiting costs goes first (#9714): the first thing he reads is what breaks if he does
+  // nothing, never the issue's title. An ask that states none says so, plainly, in the same place.
+  const cost = costOf(ask.items);
+  const out = cost
+    ? [`**${e.n} · #${e.issue} · If you wait:** ${clip(cost, 200)}`, clip(ask.title, 110)]
+    : [
+        `**${e.n} · #${e.issue}** ${clip(ask.title, 110)}`,
+        "_If you wait: this ask does not say what waiting costs._",
+      ];
   for (const [i, it] of ask.items.entries()) {
     out.push(`${many ? `${i + 1}) ` : ""}${clip(it.question, 240)}`);
     for (const o of it.options) {
@@ -136,7 +149,7 @@ function entryLines(e, ask) {
 
 /** The page body, from the state and the asks it numbers. `held` is the held PRs; `answered` the
  *  asks his reply answered this tick, kept in the state but left off the list (#7957). Pure. */
-export function renderPage({ state, asks, held = [], answered = new Set() }) {
+export function renderPage({ state, asks, held = [], answered = new Set(), now = Date.now() }) {
   const listed = state.entries.filter((e) => !answered.has(e.issue));
   const n = listed.length;
   const out = [PAGE_MARKER];
@@ -157,7 +170,7 @@ export function renderPage({ state, asks, held = [], answered = new Set() }) {
     );
     for (const e of listed) out.push("", ...entryLines(e, asks.get(e.issue)));
   }
-  if (held.length) out.push("", ...heldLines(held));
+  if (held.length) out.push("", ...heldLines(held, now));
   out.push(
     "",
     "<details><summary>How this page works</summary>",
@@ -180,7 +193,7 @@ export function renderPage({ state, asks, held = [], answered = new Set() }) {
  * are not green), what it blocks, and what his silence does. A merge ask filed as an issue carries
  * none of those facts and stays a bare link. Pure.
  */
-function heldLines(held) {
+function heldLines(held, now) {
   const out = [
     `**Held for your merge: ${held.length}.** Merging stays your click on the PR; no reply here is read as a merge.`,
   ];
@@ -190,16 +203,28 @@ function heldLines(held) {
       out.push(`- #${p.number}${title}`);
       continue;
     }
-    const h = Math.floor(p.hours);
-    const clock = p.green ? `green ${h}h` : `open ${h}h, ${checksWord(p)}`;
+    const clock = heldClock(p, now);
     const what = blocksPhrase(p.blocks);
     const silence = what
       ? `On silence: it stays open, and ${what} keeps waiting.`
       : "On silence: it stays open.";
-    out.push(`- #${p.number}${title} — ${clock}${what ? ` · blocks ${what}` : ""} · _${silence}_`);
+    const cost = p.cost ? ` **If you wait:** ${clip(p.cost, 160)} ·` : "";
+    out.push(
+      `- #${p.number}${cost}${title} — ${clock}${what ? ` · blocks ${what}` : ""} · _${silence}_`,
+    );
   }
   out.push("_No lane merges a held PR; each moves only on your click._");
   return out;
+}
+
+/** "12-07", the day `hours` ago — a date he can count from, where "266h" made him do the sum. Pure. */
+const dayOf = (now, hours) => new Date(now - hours * 36e5).toISOString().slice(5, 10);
+
+/** "green for 12 days since 12-07", or "for 26h" inside two days; "open for …" when not green. Pure. */
+function heldClock(p, now) {
+  const h = Math.floor(p.hours);
+  const span = `for ${h < 48 ? `${h}h` : `${Math.floor(h / 24)} days`} since ${dayOf(now, p.hours)}`;
+  return p.green ? `green ${span}` : `open ${span}, ${checksWord(p)}`;
 }
 
 /** What a held PR that is not green says about its checks: "unknown" when nobody could read them,
@@ -368,7 +393,7 @@ export function planDecisions({
   const assign = hasAsks && !ericOn;
   const unassign = Boolean(page) && !hasAsks && ericOn;
   const ping = pingFor({ state, prior, shown, held, askMap, assign, now });
-  const body = renderPage({ state, asks: askMap, held, answered });
+  const body = renderPage({ state, asks: askMap, held, answered, now });
   if (!page) {
     if (hasAsks)
       intents.push({
@@ -395,15 +420,21 @@ export function planDecisions({
 /**
  * Who hears what this tick: updates `state`'s ping memory and returns the ping comment, or null.
  * The assignment is itself the push, so an `assign` tick records everything as told and posts no
- * ping. Otherwise only what is new — asks never pinged, held PRs not pinged inside a day — and only
- * once per batch window, unless an ask stops bots or production.
+ * ping. Otherwise only what is new — asks never pinged, held PRs never pinged — and only once per
+ * batch window, unless an ask stops bots or production. A page with nothing new on it posts nothing
+ * (#9714): the same list again is noise he learns to skip, and then he skips the one that matters.
  *
  * A held PR due his merge is as much his as a lettered ask (#7317): it keeps him on the page, and a
- * new one is pinged with the next batch. It is remembered a day by PR, not only while listed, so a
- * push that restarts its checks never earns it a second ping the same day.
+ * new one is pinged with the next batch. It is remembered for as long as it is held, and for a day
+ * after it leaves (`gone`), so a push that restarts its checks never earns it a second ping. `gone`
+ * is written once, when it leaves, so the state does not change on every tick.
  */
 function pingFor({ state, prior, shown, held, askMap, assign, now }) {
-  const heldPinged = prior.heldPinged.filter((h) => now - (Number(h.at) || 0) < HELD_PING_MS);
+  const listed = new Set(held.map((p) => p.number));
+  // Forget first, then mark: one gone for a day is forgotten even if it is back on the list now.
+  const heldPinged = prior.heldPinged
+    .filter((h) => !(Number(h.gone) && now - Number(h.gone) >= HELD_PING_MS))
+    .map(({ gone, ...h }) => (listed.has(h.n) ? h : { ...h, gone: Number(gone) || now }));
   const newHeld = held.filter((p) => !heldPinged.some((h) => h.n === p.number));
   const newcomers = shown.filter((e) => !state.pinged.includes(e.issue));
   state.heldPinged = heldPinged;
@@ -414,32 +445,39 @@ function pingFor({ state, prior, shown, held, askMap, assign, now }) {
   state.pinged = state.entries.map((e) => e.issue);
   heldPinged.push(...newHeld.map((p) => ({ n: p.number, at: now })));
   state.pingedAt = now;
-  return assign ? null : pingComment(newcomers, newHeld);
+  const costs = new Map(newcomers.map((e) => [e.issue, costOf(askMap.get(e.issue)?.items)]));
+  return assign ? null : pingComment(newcomers, newHeld, { now, costs });
 }
 
-/** "#7030 (green 26h, blocks plan #6871)" — a held PR as the ping names it. */
-function heldPingItem(p) {
+/** "#7030 (if you wait: …; green for 26h since 11-21, blocks plan #6871)" — a held PR as the ping
+ *  names it, what waiting costs first when the PR states it. */
+function heldPingItem(p, now) {
   if (typeof p.hours !== "number") return `#${p.number}`;
-  const facts = [
-    p.green ? `green ${Math.floor(p.hours)}h` : `open ${Math.floor(p.hours)}h, ${checksWord(p)}`,
-  ];
+  const facts = [heldClock(p, now)];
   const what = blocksPhrase(p.blocks);
   if (what) facts.push(`blocks ${what}`);
-  return `#${p.number} (${facts.join(", ")})`;
+  const cost = p.cost ? `if you wait: ${clip(p.cost, 120)}; ` : "";
+  return `#${p.number} (${cost}${facts.join(", ")})`;
 }
 
+/** "1 · #9714", or "1 · #9714 (if you wait: …)" when the ask says what waiting costs. */
+const newcomerItem = (e, costs) => {
+  const cost = costs.get(e.issue);
+  return `${e.n} · #${e.issue}${cost ? ` (if you wait: ${clip(cost, 120)})` : ""}`;
+};
+
 /** The once-per-window nudge: only the asks and held PRs he has not been pinged about. */
-export function pingComment(newcomers, newHeld = []) {
+export function pingComment(newcomers, newHeld = [], { now = Date.now(), costs = new Map() } = {}) {
   const k = newcomers.length;
   const lines = [];
   if (k) {
-    const list = newcomers.map((e) => `${e.n} · #${e.issue}`).join(", ");
+    const list = newcomers.map((e) => newcomerItem(e, costs)).join(", ");
     lines.push(
       `@${ERIC} — ${k} new decision${k === 1 ? "" : "s"} on this page: ${list}. One reply answers every ask above.`,
     );
   }
   if (newHeld.length) {
-    const list = newHeld.map(heldPingItem).join("; ");
+    const list = newHeld.map((p) => heldPingItem(p, now)).join("; ");
     const lead = k ? "And" : `@${ERIC} —`;
     // "Ready" is a claim about checks: only when no PR in the list is known red or unread (#8212).
     const state = newHeld.some((p) => p.green === false) ? "waiting on" : "ready for";
