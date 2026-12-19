@@ -279,18 +279,32 @@ reverify_held() {
 # The 2026-08-20 hat-team research finding this encodes: format compliance tracks enforcement,
 # never willingness (fridge rule adopted by 4/126 bodies while comment-only; every machine-gated
 # format in the repo thrives). Existence and honesty are gated; TASTE is not — that lives in
-# docs/PICTURES.md. The waiver line keeps trivial PRs cheap and skips visible:
-#   Picture: waived — <reason>
+# docs/PICTURES.md.
+#
+# A waived picture is LEFT OUT, not written (#9711): 161 of 185 merged PRs opened their preview
+# with "## The picture / Picture: waived — …", two lines that said nothing. With nothing to look
+# at, the body opens with its Summary; comms-scan still counts the omission as a waiver, so the
+# skip rate stays on the meter. `--visible` marks a change members can see (`visible_change`):
+# there the picture stays required and only media passes — no waiver, no omission.
 cmd_checkbody() {
-  local f="${1:-}"
+  local f="${1:-}" visible=0
+  [ "${2:-}" = "--visible" ] && visible=1
   [ -n "$f" ] && [ -s "$f" ] || { echo "ship checkbody: a non-empty body file is required" >&2; exit 1; }
   local fails=0
   fail() { echo "ship checkbody: $1" >&2; fails=$((fails+1)); }
+  local seen="a feat/fix/perf touching app/ or src/ is a change members can see"
 
-  # 1. The picture — section present, holding media OR an explicit waiver (never presence-only:
-  #    a decorative mermaid on a typo fix is worse than an honest skip).
+  # 1. The picture — media with a caption, or no section at all (never presence-only: a
+  #    decorative mermaid on a typo fix is worse than an honest skip).
   if ! grep -q '^## The picture' "$f"; then
-    fail "missing '## The picture' — the fridge rule is section one. Trivial PR? Waive it explicitly: 'Picture: waived — <reason>' (docs/PICTURES.md)."
+    if [ "$visible" = 1 ]; then
+      fail "missing '## The picture' — $seen: add a screenshot, diagram or table with a caption (docs/PICTURES.md)."
+    else
+      # The section is left out, so the first line is the preview: it must say what changed.
+      local first; first="$(body_first_line "$f")"
+      grep -qE '^#' <<<"$first" && ! grep -qE '^## Summary' <<<"$first" \
+        && fail "with no picture, the body opens with what changed — lead with '## Summary' or a plain line, not '$first'."
+    fi
   else
     local pic; pic="$(awk '/^## The picture/{flag=1;next}/^## /{flag=0}flag' "$f")"
     # A GFM table counts as media: docs/PICTURES.md prescribes exactly that for a config or
@@ -305,8 +319,12 @@ cmd_checkbody() {
       # media present → a FILLED caption is required (the template placeholder '_Caption —_' fails)
       grep -qE '^_?Caption( —|:) .{3,}' <<<"$pic" \
         || fail "picture has no filled caption — one plain-language line: what it shows + where it came from (docs/PICTURES.md → honesty rules)."
-    elif ! grep -qE '^Picture: waived — .+' <<<"$pic"; then
-      fail "'## The picture' has neither media nor a waiver — add a screenshot/mermaid, or the line 'Picture: waived — <reason>'."
+    elif [ "$visible" = 1 ]; then
+      fail "'## The picture' holds no screenshot, diagram or table — $seen, so it cannot be waived (docs/PICTURES.md)."
+    elif grep -qE '^Picture: waived' <<<"$pic"; then
+      fail "a waived picture is left out, not written (#9711) — delete '## The picture' and the waiver so the body opens with its Summary ('ship open' does this itself)."
+    else
+      fail "'## The picture' has no screenshot, diagram or table — add one, or delete the section when there is nothing to look at."
     fi
   fi
 
@@ -373,6 +391,40 @@ $pn"
     exit 1
   fi
   echo "ship checkbody: ✓ body passes the picture/format contract."
+}
+
+# body_first_line <bodyfile> — the first line a reader sees: blank lines and HTML comments skipped.
+body_first_line() {
+  awk '
+    c { if (index($0, "-->")) c = 0; next }
+    /^[[:space:]]*<!--/ { if (!index($0, "-->")) c = 1; next }
+    /[^[:space:]]/ { print; exit }' "$1"
+}
+
+# visible_change <title> <changed paths> — a change members can see (#9711): a feat/fix/perf
+# subject whose diff touches app/ or src/. The title type separates a refactor or chore in src/
+# (nothing to look at, waiver fine) from a new screen or a changed behaviour (picture required).
+visible_change() {
+  grep -qE '^(feat|fix|perf)(\(|!|:)' <<<"$1" && grep -qE '^(app|src)/' <<<"$2"
+}
+
+# dropwaiver <bodyfile> — print the body with a waiver-only '## The picture' section removed
+# (#9711). Writers that still emit 'Picture: waived — …' (the lane prompts, older scripts) keep
+# working through `ship open`, and the PR they open still leads with its Summary. A section with
+# anything besides the waiver (media, prose) is left alone for checkbody to judge. Pure.
+cmd_dropwaiver() {
+  python3 - "$1" <<'PY'
+import re, sys
+body = open(sys.argv[1]).read()
+m = re.search(r"^## The picture[ \t]*\n(.*?)(?=^## |\Z)", body, re.M | re.S)
+if m:
+    rest = re.sub(r"<!--.*?-->", "", m.group(1), flags=re.S)
+    # the template's unfilled caption placeholder is empty too
+    lines = [l for l in rest.splitlines() if l.strip() and l.strip() != "_Caption —_"]
+    if len(lines) == 1 and lines[0].startswith("Picture: waived"):
+        body = body[: m.start()] + body[m.end():]
+sys.stdout.write(body.lstrip("\n"))
+PY
 }
 
 # pinshots <bodyfile> <sha> — print the body with every docs/shots/ raw URL pinned to <sha>.
@@ -450,8 +502,19 @@ cmd_open() {
   cmd_pinshots "$bodyfile" "$(git rev-parse HEAD)" > "$pinned"
   bodyfile="$pinned"
 
-  # The picture/format contract — fail fast, before spending verify or a push.
-  cmd_checkbody "$bodyfile"
+  # The picture/format contract — fail fast, before spending verify or a push. A change members
+  # can see keeps its picture section for checkbody to judge; anything else loses a waiver-only
+  # section, so the PR opens with what changed (#9711).
+  local changed="" vis=""
+  git rev-parse --verify -q "origin/$base" >/dev/null && changed="$(git diff --name-only "origin/$base...HEAD")"
+  if visible_change "$title" "$changed"; then
+    vis="--visible"
+  else
+    local trimmed; trimmed="$(mktemp /tmp/ship-body-trimmed.XXXXXX)"
+    cmd_dropwaiver "$bodyfile" > "$trimmed"
+    bodyfile="$trimmed"
+  fi
+  cmd_checkbody "$bodyfile" $vis
   body_fits "the PR body" "shorten it, or move detail into a comment on the PR." < "$bodyfile" || exit 1
 
   # Screenshot weight is permanent git history (the one irreversible cost) — budget by construction.
@@ -2010,6 +2073,7 @@ case "${1:-}" in
   merge) shift; need_token; cmd_merge "$@" ;;
   automerge) shift; need_token; cmd_automerge "$@" ;;
   checkbody) shift; cmd_checkbody "$@" ;;
+  dropwaiver) shift; cmd_dropwaiver "$@" ;;
   pinshots) shift; cmd_pinshots "$@" ;;
   checkarm) shift; cmd_checkarm "$@" ;;
   checkverify) shift; cmd_checkverify "$@" ;;
@@ -2018,5 +2082,5 @@ case "${1:-}" in
   # `exit` inside the arm: rebuild and adopt check out another branch mid-run, which rewrites this
   # file on disk, and bash must not read on past `esac` from a file that changed under it.
   platter) shift; cmd_platter "$@"; exit ;;
-  *) echo "usage: scripts/ship.sh {open \"<title>\" [--body-file F] [--base B] [--no-verify] | merge <n> [--method squash] | automerge <n> | checkbody <body-file> | pinshots <body-file> <sha> | checkarm <path...> | checkverify < check-runs.json | verifyrow <verify-log> | push <branch> | platter {open|board|ledger|landed|revert} ...}" >&2; exit 1 ;;
+  *) echo "usage: scripts/ship.sh {open \"<title>\" [--body-file F] [--base B] [--no-verify] | merge <n> [--method squash] | automerge <n> | checkbody <body-file> [--visible] | dropwaiver <body-file> | pinshots <body-file> <sha> | checkarm <path...> | checkverify < check-runs.json | verifyrow <verify-log> | push <branch> | platter {open|board|ledger|landed|revert} ...}" >&2; exit 1 ;;
 esac

@@ -244,10 +244,6 @@ export function insertEntry(ledger, entry) {
 /** The PR body: ship.sh's checkbody shape, the entry quoted so the reviewer sees it unrendered. */
 export function prBody({ capsule, fix, covered }) {
   return [
-    "## The picture",
-    "",
-    "Picture: waived — an automated ledger draft; the entry itself is the diff.",
-    "",
     "## Summary",
     "",
     `- Drafts the LESSONS entry for repair capsule #${capsule.number}, closed${fix ? ` by #${fix.number}` : ""}.`,

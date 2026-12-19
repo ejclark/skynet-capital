@@ -301,8 +301,9 @@ picture grammar: [`PICTURES.md`](PICTURES.md); structure machine-checked by `scr
 
 1. **The picture** — the fridge rule: something judgeable by eye in ~10 seconds, before any prose.
    Chosen by change type (before/after screenshots for UI, a Mermaid picture that parses under GitHub's version (`npm run mermaid:lint`) for structure, a
-   table for config), captioned, SHA-pinned. Trivial change → an explicit `Picture: waived — <reason>`
-   line: the honest skip *is* the proportional form, and it stays visible for audit.
+   table for config), captioned, SHA-pinned. Trivial change → no picture section at all, so the
+   body opens with its Summary (#9711): the honest skip *is* the proportional form, and
+   `comms-scan` still counts it. A `feat`/`fix`/`perf` touching `app/` or `src/` cannot skip.
 2. **Summary** — 1–3 bullets, ≤120 chars each, plain language: what ships. A changed route earns a
    "Review live after deploy: /route" bullet — the live page is Eric's fastest review format.
 3. **`Needs from you` — only when a human decision gates this merge.** A `> [!IMPORTANT]` callout,
@@ -329,7 +330,7 @@ its place:
 - **Pictures tell the truth.** Every node/edge names something real in the diff; the picture states what
   changed, never how good it is; the caption carries provenance. Full honesty rules: `PICTURES.md`.
 
-Keep it proportional — a typo fix is a waiver line plus one bullet, not a populated template (don't tax
+Keep it proportional — a typo fix is one Summary bullet, not a populated template (don't tax
 flow with ceremony; see the interrupt-economics principle). The template is a layout to populate, not a
 checklist to satisfy.
 

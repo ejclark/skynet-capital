@@ -96,10 +96,6 @@ export function resultsPr({ readme, log, waiting, today }) {
   const title = `chore(research): alpaca paper-check answers (${today})`;
   const lines = runLines(log, PAPER_CHECKS);
   const body = [
-    "## The picture",
-    "",
-    "Picture: waived — a research record; the answers table below is the picture.",
-    "",
     "## Summary",
     "",
     `- A paper-check run on the dedicated test account wrote its answers to \`${RESULTS_DIR}/\`: ${scriptable - waiting.length} of ${scriptable} scriptable checks now carry the broker's own answer.`,

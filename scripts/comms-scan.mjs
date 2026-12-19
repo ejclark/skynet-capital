@@ -69,8 +69,19 @@ export function pictureSection(body) {
   return body.split(/^## The picture$/m)[1]?.split(/^## /m)[0] ?? "";
 }
 
-export function pictureState(body) {
+/**
+ * A body with no `## The picture` heading at all is the waiver's current form (#9711): a waived
+ * section is left out so the PR's preview opens with what changed. The squash log has no diff, so
+ * the subject's type stands in for "a member can see this": a `feat`/`fix`/`perf` with no section
+ * stays `missing` (worth a look), anything else counts as waived — the skip stays on the meter.
+ */
+const VISIBLE_TYPE = /^(feat|fix|perf)(\(|!|:)/;
+
+export function pictureState(body, subject = "") {
   const section = pictureSection(body);
+  if (!/^## The picture$/m.test(body) && !VISIBLE_TYPE.test(subject)) {
+    return { picture: "waived", waiver: "section left out" };
+  }
   if (!section.trim()) return { picture: "missing", waiver: null };
   const waiver = section.match(/^Picture: waived — (.+)$/m);
   if (waiver) return { picture: "waived", waiver: (waiver[1] ?? "").trim() };
@@ -114,7 +125,7 @@ export function parseLog(raw) {
         hoursToMerge: null,
         ericComments: null,
         reactions: null,
-        ...pictureState(body),
+        ...pictureState(body, subject),
         block: pictureSection(body).trim(),
       };
     })

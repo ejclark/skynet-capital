@@ -1,5 +1,5 @@
 import { execFileSync } from "node:child_process";
-import { gitSince, harvestPictures, unwrapRows } from "../../scripts/comms-scan.mjs";
+import { gitSince, harvestPictures, pictureState, unwrapRows } from "../../scripts/comms-scan.mjs";
 import {
   carryingPictureSlot,
   digestFiles,
@@ -90,6 +90,18 @@ describe("the landing meter — how a picture was answered", () => {
     // `ship.sh checkbody` should make this impossible, so a hit here means a PR bypassed /ship.
     expect(rowFor(604).picture).toBe("missing");
     expect(report().missing).toBe(1);
+  });
+
+  // #9711: a waived picture is now left out, so a body with no section is the waiver's new form.
+  // The log has no diff, so the subject's type stands in for "a member can see this".
+  it("counts a left-out section as a waiver, unless the subject is a feat, fix or perf", () => {
+    const body = "## Summary\n\n- a ledger row.";
+    expect(pictureState(body, "docs(research): a ledger row (#9)")).toEqual({
+      picture: "waived",
+      waiver: "section left out",
+    });
+    expect(pictureState(body, "feat(desk): a new column (#9)").picture).toBe("missing");
+    expect(pictureState(body, "fix!: a breaking fix (#9)").picture).toBe("missing");
   });
 
   it("splits waiver rates by lane, which is the comparison the meter exists for", () => {
