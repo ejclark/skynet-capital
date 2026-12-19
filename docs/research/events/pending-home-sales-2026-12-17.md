@@ -467,3 +467,65 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-17
 <!-- probe-ref: {"symbols":{},"vix":23.77,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","opex-2026-12-18","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2026-12-19, D+2 — inside `closeOutWithinDays`).** Macro-print, `symbols: []`: `earnings-cycle` and
+`intraday-edges` do not apply (caches busted regardless). "Re-run data" = NAR's own newsroom release and statistics page
+re-fetched direct (HTTP 200), SEC EDGAR submissions for the six builders, and Yahoo 5-minute and daily bars for ITB, XHB,
+SPY, LEN, ^VIX and ^TNX fetched direct 2026-12-19. The 12-17 pulse row was written before the print; everything below is
+after it.
+
+**Verdict: the stand-aside was right and all three registered tests passed. Nothing here licenses an entry** (`symbols: []`,
+no housing-keyed playbook, zero capital at any point).
+
+### What printed
+
+NAR (newsroom `pending-home-sales-decreased-0-6-percent-in-november-2026`, `<time>` 2026-12-17T09:00 CST = 10:00 ET, on its
+scheduled slot): November PHSI **62.7, −0.6% m/m, −18.8% y/y** — a **third straight record low** (October was −4.7% m/m, 63.0
+by a secondary read). Regions m/m: Northeast **+1.5%**, West **+1.1%**, Midwest −1.1%, South −2.0%; every region down y/y (West
+−25.4%, South −20.5%, Midwest −16.1%, Northeast −10.5%). Yun: affordability "a major obstacle", "recent declines in stock
+market wealth could also be hindering some buyers", and the Fed "will likely raise short-term interest rates through the spring
+of 2027" with longer rates already pricing that in. The 62.7 level and the October 63.0 come from a secondary summary and the
+release's own text; the release page itself carries the percentages. No consensus was found before the print and none is
+invented here.
+
+### Forward tests, scored
+
+| Test | Bar | Printed | Verdict |
+|---|---|---|---|
+| FT-…-1 (schedule governs) | NAR publishes Aug PHSI on 09-17, not 09-10 | Published **09-17** (09-17 sibling close-out; statistics page note since corrected) | **PASS** |
+| FT-…-2 (ordinary ITB hour) | ITB 10:00-11:00 share of session range < 47.3% | **21.7%** (0.46 of 2.14 pts; session 2.569%) | **PASS** |
+| FT-…-3 (builder 8-K in window) | ≥ 1 of six files Item 2.02 on 12-16…12-18 | **Lennar, 2026-12-16**, accession 0001628280-26-079770 | **PASS** |
+
+Horizon calls: **Today / this week — stand aside: right**, and free. **This month — no nowcast read: right**; the 12-17 08:30
+GDPNow vintage posted before the print as registered, and the housing-starts close-out reads that vintage's residential move
+at −0.10pp with no pending-sales variable anywhere. **This quarter — a wide 12-17 for homebuilders, none of it the print:
+right.** ITB's full session was 2.569% (the 12-17 gap was −1.9% on Lennar's after-close Q4, per the housing-starts close-out)
+while its 10:00 hour held 21.7%, well under the 35.3% baseline median: the width came around the hour, not in it. The continuity case (Leg 5) is moot: the stopgap was signed 12-12, so no federal print was exposed.
+
+### The tape, for the record
+
+ITB 84.93 → 84.96 (12-16 → 12-17 daily close; −10.2% from 94.55 on 12-09), XHB 95.50 → 96.02, **SPY 696.15 → 719.14 (+3.3%)**,
+VIX 23.77 → 20.38 (17.39 on 12-18), ^TNX 4.89 → 4.97 (4.98 on 12-18), LEN 69.93 → 66.09. A broad risk-on day, with the
+homebuilders' own 10:00 hour not part of it. This lane does not attribute the day's size to any single driver.
+
+### What this changes
+
+- **Date calendar for the next edition:** NAR's live schedule and its statistics page now read **Tue., Jan. 19, 2027** for the
+  December PHSI; the 12-03 pulse had read the .docx as Wed., Jan. 21. Both cannot be right; the live schedule governs by this
+  file's own FT-1 precedent, and the .docx twin was not re-fetched this session. It is 31 days out, past the cadence's
+  `allImpactsWithinDays` (30) for a low-impact event, so **no calendar proposal is filed**; the event is named here instead.
+- **FT-2's regime caveat stands:** the 11-18 PHSI day (prior VIX 25.46, at or above the 24 cut) killed the same shape
+  at 2.504%; 12-17 had a prior VIX of 23.77, just under that cut, and passed. One session each side of the line is not a
+  rule, so no change is proposed.
+- **FT-3's pass is weak evidence for slot geometry** (see its cell): Lennar's date was already published on 12-03.
+- **Conviction claims:** `npm run research:claims -- --event pending-home-sales-2026-12-17` → "nothing written". No conviction
+  proposals and no declared intents name this event (both scripts print `[]`).
+
+**Loop census.** Sense and verify were automatable here, and were: the schedule, EDGAR and the bars all came from fetch. The one
+stage a person would still do is **decide** the void call on FT-2 ("no unscheduled policy action in the hour") — a headline
+search with no mechanical test, and this lane skipped it and said so. Same gap the 11-18 close-out named; one more instance.
+
+**Last assessed:** 2026-12-19
+<!-- probe-ref: {"symbols":{},"vix":17.39,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","opex-2026-12-18","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[]} -->
