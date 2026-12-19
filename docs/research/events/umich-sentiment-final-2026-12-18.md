@@ -85,3 +85,83 @@ No consensus for the final was found (one search), so no surprise gap can be sco
 
 **Last assessed:** 2026-12-15
 <!-- probe-ref: {"symbols":{},"vix":24.61,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[{"url":"https://sca.isr.umich.edu/","status":"DNS_NXDOMAIN","at":"2026-12-15"}]} -->
+
+## Outcome
+
+**Close-out (2026-12-19, D+1).** Macro-print mode, `symbols: []`: no `earnings-cycle` / `intraday-edges`
+instrument attaches, so the mandated cache bust (`rm -rf node_modules/.cache/earnings-cycle
+node_modules/.cache/intraday-edges`) ran with no target. Every figure was fetched fresh today: the
+publisher's own results page and `tbmics.csv` (`www.sca.isr.umich.edu`, HTTP 200, 7,566 and 12,303 bytes)
+and Yahoo daily bars for `^GSPC` and `^VIX`. **No December consensus for the final was found** (one
+search, nothing for 2026), so beat or miss is unanswered, not assumed.
+
+### The print: a +0.7 revision, inflation expectations flat
+
+| Field | Dec final | Dec prelim (12-04) | Revision | Nov final |
+|---|---|---|---|---|
+| Index of Consumer Sentiment | **56.4** | 55.7 | **+0.7** | 51.5 |
+| Current Economic Conditions | 52.9 | 50.8 | +2.1 | 49.4 |
+| Index of Consumer Expectations | 58.7 | 58.8 | -0.1 | 52.9 |
+| Year-ahead inflation expectations | **3.5%** | 3.5% | **0.0** | 3.7% |
+| Long-run inflation expectations | 3.2% | 3.2% | 0.0 | 3.3% |
+
+Prelim figures are carried from this ledger's own 12-15 row, not re-fetched (the page now shows only the
+final). The publisher's text covers interviews **November 17 to December 14**, matching docid=79629 to the
+day. Director Hsu: sentiment "lifted for the second consecutive month", "tentative", and still below
+February 2026, before the Iran conflict. Buying conditions for durables rose "on the basis of favorable
+holiday pricing that many consumers do not expect to persist". For the fourth straight month at least
+65% expect interest rates to rise. Year-ahead inflation expectations "ticked down from 3.7% last month".
+
+**Market context (Yahoo, re-fetched 2026-12-19).** S&P (`^GSPC`) **7,196.60 to 7,301.33, +1.455%** on
+12-18, after +3.191% on 12-17 and +1.170% on 12-16, so the index was **+5.9%** off the 12-15 close of
+6,893.46. VIX **20.38 to 17.39** on 12-18 (25.40 on 12-15). The cause of the three-day rally was not
+attributed: one search returned nothing for 2026. No catalyst is asserted.
+
+### Scoring the three forward tests
+
+**FT-umich-sentiment-final-2026-12-18-1: `pass`.** The prediction was a final within **±1.0** of the 55.7
+prelim (54.7 to 56.7 inclusive). Actual **56.4, |Δ| = 0.7**, inside the band; the kill did not fire. The
+null survives its third test against a mechanism the register killed twice. Revision base rate, n=8 finals
+this regime: Mar -2.2 · Jun +0.6 · Jul +0.8 · Aug +0.7 · Sep +0.3 · Oct +1.7 · Nov +0.5 · **Dec +0.7**,
+so **6 of 8** inside ±1.0. Direction was never called, and the +0.7 is up.
+
+**FT-umich-sentiment-final-2026-12-18-2: `pass`, on the registered line only.** The prediction was an S&P
+|move| of **at least 0.790%** on 2026-12-18. Actual **1.455%**, 1.8x the line and 1.1x the trailing
+average of about 1.33% over the prior 19 sessions. The kill did not fire. **What the pass does not say:**
+it rejects the survey as the day's driver and nothing more. The move was the third up day of a +5.9%
+rebound, so "expiry mechanics" is not shown either; the opex ledger's own close-out owns that
+attribution. **Count on the three opex-and-final dates: 02-20 +0.694% (miss), 11-20 -3.699% (hit),
+12-18 +1.455% (hit), so 2 of 3, the pre-stated bar.** It is one rule applied to three observations, with a
+regime of rising realized vol behind two of them, not a promotion.
+
+**FT-umich-sentiment-final-2026-12-18-3: `pass`.** The prediction was a year-ahead inflation expectation
+of **3.5% or lower**. Actual **3.5%**, a tie with the prelim, which the registration said passes. The
+pump-transmission pattern now has three agreeing prints: Nov prelim 4.7 to 4.3, Dec prelim 3.7 to 3.5,
+and this final 3.5 to 3.5. It is the weakest of the three, because a tie is the least informative way to
+pass, and it is not a promotion.
+
+### The stance against the tape
+
+Stand aside held: `symbols: []`, `low` impact, never a trade on this print. **The base case landed:** a
+final within ±1.0 of the prelim, direction not called, year-ahead inflation at or below 3.5%. The
+refusal ("do not read the 12-18 tape as a sentiment reaction") held: the +1.455% day followed +3.191%
+the day before, and nothing found ties it to the survey. Of the channels this ledger named as pushing
+sentiment down (S&P -5.7% from 12-01 to 12-14, the hike), none showed in the headline: it rose. One
+reading, not tested here, is that the interview window closed 12-14, near the S&P's low, and the rebound
+came after. No kill switch fired.
+
+### Honest limits
+
+The 55.7 prelim and its sub-indices are carried from this ledger's own 12-15 row. No consensus was found, so
+no surprise gap is scored. The rally's cause is unattributed. The trailing average uses the 19 sessions
+the one-month Yahoo pull supplied. No `research:claims` score applies: no conviction reads this event's
+rows (`nothing written`).
+
+### What a person still had to do (loop census)
+
+Sense and score were mechanical. One stage stayed manual: **finding the published consensus**. No script
+reads a consensus for a UMich release, so "beat or miss" had to be searched by hand and came back empty,
+for the second month running.
+
+**Last assessed:** 2026-12-19
+<!-- probe-ref: {"symbols":{},"vix":17.39,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","boj-tankan-2026-12-14","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","empire-state-mfg-2026-12-15","g20-miami-2026-12-14","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","pjm-capacity-auction-2026-12","ppi-2026-12-15","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","tic-monthly-2026-12-15","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-labour-market-2026-12-15","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23","retail-sales-2026-12-16"],"screenStreak":0,"blocked":[{"url":"https://sca.isr.umich.edu/","status":"DNS_NXDOMAIN","at":"2026-12-15"}]} -->
