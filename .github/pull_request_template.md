@@ -3,15 +3,15 @@ A PR is a document, not a chore — it becomes the squash commit on `main`. TITL
 Commit subject, lowercase-led. Picture grammar & format guide: docs/PICTURES.md (read once; after
 that this template is enough). Structure is machine-checked: `scripts/ship.sh checkbody <file>`.
 
-FAST PATH (typo / chore / pure docs — no behavior change): keep `## The picture` but make its body
-the single line `Picture: waived — <reason>`, write 1–2 Summary bullets, delete everything else.
-Any other section is deletable when it doesn't apply; The picture is only ever WAIVED, never deleted.
+FAST PATH (typo / chore / pure docs — no behavior change): delete `## The picture` so the body
+opens with its Summary (#9711), write 1–2 Summary bullets, delete everything else. A feat/fix/perf
+touching app/ or src/ is a change members can see: its picture cannot be skipped.
 `Closes #N` goes in a Summary bullet — never line 1 (GitHub links it from anywhere).
 -->
 
 ## The picture
 
-<!-- REQUIRED & FIRST — the fridge rule (Eric, 2026-08-20): judgeable BY EYE in ~10 seconds,
+<!-- FIRST, whenever there is something to look at — the fridge rule (Eric, 2026-08-20): judgeable BY EYE in ~10 seconds,
 before any prose. Pick by change type (copy-paste examples: docs/PICTURES.md):
 UI → before/after screenshots (≤100KB JPEG under docs/shots/pr-<n>/; ship.sh SHA-pins the raw URL —
 never hand-write a branch URL, those 404 the moment the branch deletes at merge) ·

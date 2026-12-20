@@ -144,16 +144,18 @@ describe("held PRs as one ask (#7317)", () => {
     const { body } = heldOnly();
     expect(body).toContain("**2 held PRs wait on your merge.**");
     expect(body).toContain(
-      "- #7030 held 7030 — green 26h · blocks plan #6871 · _On silence: it stays open, and plan #6871 keeps waiting._",
+      "- #7030 held 7030 — green for 26h since 11-21 · blocks plan #6871 · _On silence: it stays open, and plan #6871 keeps waiting._",
     );
-    expect(body).toContain("- #7211 held 7211 — green 5h · _On silence: it stays open._");
+    expect(body).toContain(
+      "- #7211 held 7211 — green for 5h since 11-22 · _On silence: it stays open._",
+    );
     expect(body).not.toContain("Nothing waits on you");
   });
 
   it("says a held PR is not green when only the 12h backstop made it due", () => {
     const row = { number: 7080, criterion: 4, green: false, hours: 13 };
     expect(planDecisions({ needsYou: [row], now: NOW }).body).toContain(
-      "- #7080 — open 13h, checks not green",
+      "- #7080 — open for 13h since 11-22, checks not green",
     );
   });
 
@@ -168,7 +170,7 @@ describe("held PRs as one ask (#7317)", () => {
     const sync = intents[0] as Extract<DecisionsIntent, { kind: "decisions-sync" }>;
     expect(sync.assign).toBe(false);
     expect(sync.ping).toContain(
-      "2 held PRs ready for your merge: #7030 (green 26h, blocks plan #6871); #7211 (green 5h)",
+      "2 held PRs ready for your merge: #7030 (green for 26h since 11-21, blocks plan #6871); #7211 (green for 5h since 11-22)",
     );
   });
 

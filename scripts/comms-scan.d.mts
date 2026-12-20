@@ -7,6 +7,11 @@ export function gitSince(since: string): string;
 
 /** The text under a squash body's `## The picture` heading, up to the next `## `. */
 export function pictureSection(body: string): string;
+/** How a PR answered the picture rule; a left-out section on a non-feat/fix/perf counts as waived (#9711). */
+export function pictureState(
+  body: string,
+  subject?: string,
+): { picture: "waived" | "missing" | "shot" | "mermaid" | "table"; waiver: string | null };
 /** How many pictures the digest slot carries unless `--limit` says otherwise. */
 export const PICTURE_LIMIT: number;
 /** The digest's picture slot from parsed rows (newest first): waived and missing skipped, the

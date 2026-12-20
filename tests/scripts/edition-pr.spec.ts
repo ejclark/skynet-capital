@@ -37,7 +37,9 @@ describe("edition-pr: the body says what the edition leads with", () => {
     expect(body).toContain("Part of #8252");
   });
 
-  it("opens with the picture section the template requires, waived for a data file", () => {
-    expect(editionPr(edition).body.startsWith("## The picture\n\nPicture: waived")).toBe(true);
+  it("opens with its Summary: a data file has nothing to look at, so no picture section (#9711)", () => {
+    const { body } = editionPr(edition);
+    expect(body.startsWith("## Summary\n")).toBe(true);
+    expect(body).not.toContain("Picture: waived");
   });
 });

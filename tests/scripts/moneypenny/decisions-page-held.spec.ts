@@ -96,11 +96,11 @@ describe("a held PR he answered by unassigning stays answered (#8212)", () => {
       markers: new Set([7030]),
     });
     expect(kept.planned.needsYou.map((r) => r.number)).toEqual([7030]);
-    expect(kept.body).toContain("- #7030 feat: held for a taste fork — green 26h");
+    expect(kept.body).toContain("- #7030 feat: held for a taste fork — green for 26h since 11-21");
     const fresh = tick({ prs: [heldPr()] });
     expect(fresh.planned.needsYou.map((r) => r.number)).toEqual([7030]);
     expect(sync(fresh.intents)?.ping).toContain(
-      "1 held PR ready for your merge: #7030 (green 26h)",
+      "1 held PR ready for your merge: #7030 (green for 26h since 11-21)",
     );
   });
 });
@@ -112,13 +112,17 @@ describe("a held PR whose check runs could not be read says unknown (#8212)", ()
   it("the page says 'checks unknown', never 'checks not green'", () => {
     const { planned, body } = tick({ prs: [heldPr()], held: unread });
     expect(planned.needsYou[0]).toMatchObject({ number: 7030, green: false, unknown: true });
-    expect(body).toContain("- #7030 feat: held for a taste fork — open 30h, checks unknown");
+    expect(body).toContain(
+      "- #7030 feat: held for a taste fork — open for 30h since 11-21, checks unknown",
+    );
     expect(body).not.toContain("checks not green");
   });
 
   it("the ping says unknown, never 'ready for your merge'", () => {
     const ping = sync(tick({ prs: [heldPr()], held: unread }).intents)?.ping ?? "";
-    expect(ping).toContain("1 held PR waiting on your merge: #7030 (open 30h, checks unknown)");
+    expect(ping).toContain(
+      "1 held PR waiting on your merge: #7030 (open for 30h since 11-21, checks unknown)",
+    );
     expect(ping).not.toContain("ready for your merge");
     expect(ping).not.toContain("checks not green");
   });
@@ -126,9 +130,9 @@ describe("a held PR whose check runs could not be read says unknown (#8212)", ()
   it("a PR whose checks were read and are not green still says so", () => {
     const red = facts(null);
     const { body, intents } = tick({ prs: [heldPr()], held: red });
-    expect(body).toContain("open 30h, checks not green");
+    expect(body).toContain("open for 30h since 11-21, checks not green");
     expect(sync(intents)?.ping).toContain(
-      "waiting on your merge: #7030 (open 30h, checks not green)",
+      "waiting on your merge: #7030 (open for 30h since 11-21, checks not green)",
     );
   });
 });

@@ -23,6 +23,8 @@ export interface LaneAskDetail {
   unblocks?: string;
   /** The ask's class, written as the `- Class:` sub-line. */
   cls?: string;
+  /** What stays broken while he waits, with a date: the `- Cost of waiting:` sub-line (#9714). */
+  cost?: string;
 }
 export const LANE_RECOVERY: string;
 export function withLaneAsk(

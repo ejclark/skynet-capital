@@ -18,8 +18,13 @@ export interface AskItem {
   unblocks: string | null;
   /** The class the ask states for itself (`- Class:` sub-line), lower-cased, else null. */
   cls: string | null;
+  /** What stays broken while he says nothing, with a date (`- Cost of waiting:` sub-line, #9714). */
+  cost: string | null;
 }
 export function calloutLines(body?: string | null): string[] | null;
 export function decisionLine(body?: string | null): string | null;
 export function parseAsk(body?: string | null): AskItem[];
 export function missingParts(items?: AskItem[]): string[];
+export function hasDate(text?: string | null): boolean;
+export function costOf(items?: readonly AskItem[]): string | null;
+export function costFromText(text?: string | null): string | null;

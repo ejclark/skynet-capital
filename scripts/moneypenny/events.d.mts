@@ -32,10 +32,15 @@ export function loadDispatchCap(file?: string): number;
 export function researchCapFor(mode: WorkMode | null | undefined, budgetCap?: number): number;
 
 /**
- * Impure: read the dial and return this tick's ceiling, announcing the position (and any override
- * of the budget file's number) on stderr — stdout carries the matrix JSON.
+ * Impure: read the daily research pass (#9709) and the dial, and return this tick's ceiling — 0
+ * outside the window or once the day's pass ran, else the dial's number, held to the daily cap at
+ * `normal`. Announces the position and any override of the budget file's number on stderr.
  */
-export function researchCapNow(readMode?: () => WorkMode, budgetCap?: number): number;
+export function researchCapNow(
+  readMode?: () => WorkMode,
+  budgetCap?: number,
+  readPass?: () => { readonly open: boolean },
+): number;
 
 /**
  * Which due events actually get researched this run: drop anything whose `research/<id>` branch

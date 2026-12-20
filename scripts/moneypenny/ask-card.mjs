@@ -3,6 +3,7 @@
 // prediction, no rule for what silence does (call 3 — #6948's Q2 never reached him). This module
 // reads the whole callout and renders the card that rides the assignment:
 //
+//   If you wait: <cost, date>       what stays broken while he says nothing (#9714), first
 //   > <question> — <why>            every numbered item, up to CARD_ITEMS
 //   | Option | What happens |        each option, the predicted one marked
 //   On silence: <rule>              the callout's own line, else the one honest default
@@ -10,6 +11,7 @@
 //
 // THE GRAMMAR A CALLOUT SPEAKS (docs/ISSUES.md rule 8): under a numbered item, indented sub-lines:
 //   > 1. Keep the breaker latched until a session? — a bot safety rule
+//   >    - Cost of waiting: bots stay paused, since 11-20
 //   >    - A (predicted, medium): re-arm at the next session
 //   >    - B: stay latched until you say so
 //   >    - On silence: stays latched; nothing is decided for you
@@ -81,9 +83,13 @@ function silenceLines(items) {
   return rules.map((r, i) => `On silence, ${i + 1}: ${r}`);
 }
 
-/** One question on the card: the quote, its options as a table, and its prediction. */
+/** What waiting costs, the card's first words for each question (#9714); the gap is said, not hidden. */
+const costLine = (it, i, many) =>
+  `**If you wait${many ? ` (${i + 1})` : ""}:** ${it.cost ?? "this ask does not say what waiting costs."}`;
+
+/** One question on the card: what waiting costs, the quote, its options as a table, and its prediction. */
 function itemLines(it, i, many) {
-  const out = [`> ${many ? `${i + 1}. ` : ""}${it.question}`];
+  const out = [costLine(it, i, many), `> ${many ? `${i + 1}. ` : ""}${it.question}`];
   if (it.unblocks) out.push(`> Unblocks: ${it.unblocks}`);
   out.push("");
   if (it.options.length) {
@@ -145,6 +151,7 @@ const parseLoose = (decision) => ({
   onSilence: null,
   unblocks: null,
   cls: null,
+  cost: null,
 });
 
 /** One question as the card's machine twin carries it — the decisions page reads the same (#7939). */

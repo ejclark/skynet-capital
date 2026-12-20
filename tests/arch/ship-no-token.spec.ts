@@ -46,16 +46,14 @@ describe("ship with no token and no gh login", () => {
 
   describe("the commands that read only local files or stdin still run", () => {
     it("checkbody passes a good body", () => {
-      const good = bodyFile(
-        "## The picture\n\nPicture: waived — a one-word fix\n\n## Summary\n\n- a fix\n",
-      );
+      const good = bodyFile("## Summary\n\n- a fix\n");
       const r = ship(["checkbody", good]);
       expect(r.stderr).not.toContain(NO_TOKEN);
       expect(r.status).toBe(0);
     });
 
     it("checkbody reaches its own refusal on a bad one", () => {
-      const r = ship(["checkbody", bodyFile("no picture here\n")]);
+      const r = ship(["checkbody", bodyFile("## The picture\n\nPicture: waived — x\n")]);
       expect(r.status).not.toBe(0);
       expect(r.stderr).toContain("ship checkbody:");
       expect(r.stderr).not.toContain(NO_TOKEN);

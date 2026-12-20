@@ -35,9 +35,16 @@
 //     adjacentStrongIds (the id was never in the strong set); a legacy probe-ref without that key
 //     falls back to its old all-id list, which can suppress ONE flip trip per legacy ledger — the
 //     bounded, documented under-trip; the other direction (an extra session) is the safe failure.
-//   - STALENESS_CEILING     3  — every 3rd consecutive pulse is forced material regardless of the
-//     readings (the issue's own suggested default), so an event can never coast on screens forever;
-//     a real session re-establishes the baseline at least that often.
+//   - STALENESS_CEILING     3  — was: every 3rd consecutive pulse forced material regardless of the
+//     readings. Now RECORDED, NOT PAID FOR (#9709 slice 1, the one-week test Eric filed 2026-12-19:
+//     "research only what can change a call"). Neither the ceiling nor an ordinary cadence-band
+//     crossing is a tracked number moving, and the sessions they bought came back "stance holds":
+//     the Dec 18 digest counted 30 research PRs, 13 of them stance-holds, none a stance change. The
+//     screen row now names the streak once it reaches the ceiling, so the coast stays visible.
+//     The one crossing that still trips is the entry into the event's FINAL cadence band (the
+//     last-listed band in assessment-cadence.json, `minDaysOut: 0`), because that is where the
+//     pre-event read is set — so no event reaches its print on screens alone. Revert this with the
+//     slice-1 PR if the test's falsifier fires (a kill or stance change a day late, by Dec 27).
 // All four are constants, not config — same "tune here, on the record" doctrine as
 // digest-scan.mjs's COMMIT_THRESHOLD/HEARTBEAT_DAYS.
 //
@@ -89,11 +96,18 @@ export function bandFor(impact, daysOut, cadence) {
   }
   const b = bands.find((x) => daysOut >= x.minDaysOut);
   if (!b) throw new Error(`event-material-scan: no matching cadence band (daysOut=${daysOut})`);
-  return { label: `${impact}:${b.minDaysOut}+`, intervalDays: b.intervalDays };
+  // `final` is the band nearest the event (bands are listed far → near, as event-scan reads them).
+  return {
+    label: `${impact}:${b.minDaysOut}+`,
+    intervalDays: b.intervalDays,
+    final: b === bands.at(-1),
+  };
 }
 
+/** Only the entry into the FINAL band trips (#9709): the pre-event read. Any other crossing is
+ *  time passing, not a number moving, and the screen row already names it ("band a -> b"). */
 function daysBandReason(probeRef, band) {
-  return probeRef.daysBand !== band.label
+  return probeRef.daysBand !== band.label && band.final
     ? [`days-band-transition:${probeRef.daysBand ?? "none"}->${band.label}`]
     : [];
 }
@@ -128,20 +142,16 @@ function adjacencyReasons(probeRef, adjacentStrongIds) {
   return adjacentStrongIds.filter((id) => !prior.has(id)).map((id) => `new-adjacent-event:${id}`);
 }
 
-function stalenessReason(probeRef) {
-  return (probeRef.screenStreak ?? 0) >= STALENESS_CEILING - 1 ? ["staleness-ceiling"] : [];
-}
-
 /** Every threshold check against the prior probe-ref, in one pass. Pushes a short machine-readable
  *  reason string per trip; an empty return means nothing tracked moved. Each check is its own tiny
- *  function so this stays a flat concatenation, not a branch tree. */
+ *  function so this stays a flat concatenation, not a branch tree. The staleness ceiling is not
+ *  here any more (#9709, header): a quiet streak is named in the screen row, never paid for. */
 function tripReasons(event, probeRef, market, adjacentStrongIds, band) {
   return [
     ...daysBandReason(probeRef, band),
     ...priceMoveReasons(event.symbols ?? [], probeRef, market),
     ...vixReason(probeRef, market),
     ...adjacencyReasons(probeRef, adjacentStrongIds),
-    ...stalenessReason(probeRef),
   ];
 }
 
@@ -248,6 +258,16 @@ export function computeAdjacentIds(event, allEvents, windowDays = ADJACENCY_WIND
     .sort();
 }
 
+/** The staleness ceiling's other half (#9709): a long quiet streak no longer buys a session, so the
+ *  screen row says how long the coast has run instead. */
+function streakNote(screenStreak) {
+  return screenStreak >= STALENESS_CEILING
+    ? [
+        `${screenStreak} screens in a row (recorded; a quiet streak no longer buys a session on its own, #9709)`,
+      ]
+    : [];
+}
+
 function describeReadings(state, decision) {
   const prior = state.ledger?.probeRef;
   const bits = [];
@@ -289,6 +309,7 @@ function describeReadings(state, decision) {
     );
   }
   bits.push(
+    ...streakNote(decision.readings.screenStreak),
     ...decision.cappedIntents.map(
       (slug) =>
         `declared intent \`${slug}\` no longer trips (${INTENT_TRIP_CAP} sessions landed without citing it)`,

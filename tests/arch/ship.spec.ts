@@ -150,37 +150,88 @@ describe("ship checkbody — the picture/format contract", () => {
     expect(code).toBe(0);
   });
 
-  it("passes an explicit waiver — trivial PRs stay cheap, skips stay visible", () => {
-    const { code } = run([
-      "checkbody",
-      body(
-        "## The picture\n\nPicture: waived — pure docs, no behavior change\n\n## Summary\n\n- fixes a typo\n",
-      ),
-    ]);
-    expect(code).toBe(0);
+  // #9711: 161 of 185 merged PRs opened their preview with "## The picture / Picture: waived — …".
+  // WHEN a PR waives the picture, the body SHALL NOT carry the heading or the waiver line, and its
+  // first line SHALL say what changed. WHEN it is a change members can see, a picture is required.
+  describe("a waived picture is left out (#9711)", () => {
+    const WAIVER = "## The picture\n\nPicture: waived — pure docs, no behavior change\n\n";
+    const SUMMARY = "## Summary\n\n- fixes a typo\n";
+
+    it("passes a body with no picture section that opens with its Summary", () => {
+      expect(run(["checkbody", body(SUMMARY)]).code).toBe(0);
+    });
+
+    it("refuses a written waiver, pointing at the fix", () => {
+      const { code, stderr } = run(["checkbody", body(`${WAIVER}${SUMMARY}`)]);
+      expect(code).toBe(1);
+      expect(stderr).toContain("left out, not written");
+    });
+
+    it("refuses a picture-less body whose first line is another heading", () => {
+      const { code, stderr } = run(["checkbody", body("## Why\n\nbecause\n\n" + SUMMARY)]);
+      expect(code).toBe(1);
+      expect(stderr).toContain("opens with what changed");
+    });
+
+    it("skips the template's leading comment when finding the first line", () => {
+      expect(run(["checkbody", body(`<!--\nA PR is a document.\n-->\n\n${SUMMARY}`)]).code).toBe(0);
+    });
+
+    it("dropwaiver removes a waiver-only section, and the result passes", () => {
+      const { stdout, code } = run(["dropwaiver", body(`${WAIVER}${SUMMARY}`)]);
+      expect(code).toBe(0);
+      expect(stdout).toBe(SUMMARY);
+      expect(run(["checkbody", body(stdout)]).code).toBe(0);
+    });
+
+    it("dropwaiver also removes the template's comment and empty caption inside the section", () => {
+      const withComment = `## The picture\n\n<!-- FIRST\nmore -->\n\nPicture: waived — chore\n\n_Caption —_\n\n${SUMMARY}`;
+      expect(run(["dropwaiver", body(withComment)]).stdout).toBe(SUMMARY);
+    });
+
+    it("dropwaiver leaves a real picture alone", () => {
+      const pic = `${PIC_MERMAID}\n${SUMMARY}`;
+      expect(run(["dropwaiver", body(pic)]).stdout).toBe(pic);
+    });
+
+    describe("a change members can see (--visible)", () => {
+      it("refuses a body with no picture section", () => {
+        const { code, stderr } = run(["checkbody", body(SUMMARY), "--visible"]);
+        expect(code).toBe(1);
+        expect(stderr).toContain("change members can see");
+      });
+
+      it("refuses a waiver", () => {
+        const { code, stderr } = run(["checkbody", body(`${WAIVER}${SUMMARY}`), "--visible"]);
+        expect(code).toBe(1);
+        expect(stderr).toContain("cannot be waived");
+      });
+
+      it("passes a captioned picture", () => {
+        expect(run(["checkbody", body(`${PIC_MERMAID}\n${SUMMARY}`), "--visible"]).code).toBe(0);
+      });
+    });
   });
 
   // #4509: #4496's Follow-ups bullet "#4315 — … Closes #3811." described a later PR, and GitHub
   // closed live plan #3811 on merge — a keyword closes its issue wherever it sits in the body.
   describe("closing keywords (#4509)", () => {
-    const WAIVED = "## The picture\n\nPicture: waived — x\n\n";
-
     it("refuses a closing keyword below the fold, naming the line", () => {
       const { code, stderr } = run([
         "checkbody",
         body(
-          `${WAIVED}## Summary\n\n- Part of #3811 · Closes #4312\n\n<details>\n\n### Follow-ups\n\n- #4315 — the Coverage section. Closes #3811.\n</details>\n`,
+          `## Summary\n\n- Part of #3811 · Closes #4312\n\n<details>\n\n### Follow-ups\n\n- #4315 — the Coverage section. Closes #3811.\n</details>\n`,
         ),
       ]);
       expect(code).toBe(1);
       expect(stderr).toContain("closing keyword outside the Summary");
-      expect(stderr).toContain("line 13: - #4315");
+      expect(stderr).toContain("line 9: - #4315");
     });
 
     it("refuses an issue that is both `Part of` and closed", () => {
       const { code, stderr } = run([
         "checkbody",
-        body(`${WAIVED}## Summary\n\n- Part of #3811\n- fixes: #3811\n`),
+        body(`## Summary\n\n- Part of #3811\n- fixes: #3811\n`),
       ]);
       expect(code).toBe(1);
       expect(stderr).toContain("both 'Part of' and closed");
@@ -190,7 +241,7 @@ describe("ship checkbody — the picture/format contract", () => {
       const { code } = run([
         "checkbody",
         body(
-          `${WAIVED}## Summary\n\n- Closes #4509 · Part of #3811\n\n<details>\n\n- write \`Closes #N\` in a Summary bullet\n\n\`\`\`\nResolves #<n>\n\`\`\`\n</details>\n`,
+          `## Summary\n\n- Closes #4509 · Part of #3811\n\n<details>\n\n- write \`Closes #N\` in a Summary bullet\n\n\`\`\`\nResolves #<n>\n\`\`\`\n</details>\n`,
         ),
       ]);
       expect(code).toBe(0);
@@ -206,7 +257,7 @@ describe("ship checkbody — the picture/format contract", () => {
       const { code, stderr } = run([
         "checkbody",
         body(
-          `${WAIVED}## Summary\n\n- Part of #8256 (slice 1 of 2)\n\n<details>\n\n### Follow-ups\n\n${quoted}</details>\n`,
+          `## Summary\n\n- Part of #8256 (slice 1 of 2)\n\n<details>\n\n### Follow-ups\n\n${quoted}</details>\n`,
         ),
       ]);
       expect(code).toBe(1);
@@ -216,17 +267,11 @@ describe("ship checkbody — the picture/format contract", () => {
     it("refuses `Part of #n` beside a code-quoted `Closes #n` in the Summary (#8370)", () => {
       const { code, stderr } = run([
         "checkbody",
-        body(`${WAIVED}## Summary\n\n- Part of #8256 · writes \`Closes #8256\` later\n`),
+        body(`## Summary\n\n- Part of #8256 · writes \`Closes #8256\` later\n`),
       ]);
       expect(code).toBe(1);
       expect(stderr).toContain("both 'Part of' and closed");
     });
-  });
-
-  it("refuses a body with no '## The picture' section", () => {
-    const { code, stderr } = run(["checkbody", body("## Summary\n\n- does stuff\n")]);
-    expect(code).toBe(1);
-    expect(stderr).toContain("The picture");
   });
 
   it("accepts a captioned before/after table — the picture PICTURES.md prescribes for config", () => {
@@ -251,13 +296,13 @@ describe("ship checkbody — the picture/format contract", () => {
     expect(code).toBe(0);
   });
 
-  it("refuses a picture section with neither media nor waiver", () => {
+  it("refuses a picture section with no media in it", () => {
     const { code, stderr } = run([
       "checkbody",
       body("## The picture\n\nwords about a picture\n\n## Summary\n\n- does stuff\n"),
     ]);
     expect(code).toBe(1);
-    expect(stderr).toContain("waived");
+    expect(stderr).toContain("delete the section");
   });
 
   it("refuses media without a filled caption — the template placeholder does not count", () => {
@@ -373,10 +418,7 @@ describe("ship checkbody — the picture/format contract", () => {
 
   it("refuses Summary bullets over 120 chars — one short line each (Eric, 2026-08-19)", () => {
     const long = `- ${"narrates every mechanical step ".repeat(5)}`;
-    const { code, stderr } = run([
-      "checkbody",
-      body(`## The picture\n\nPicture: waived — chore\n\n## Summary\n\n${long}\n`),
-    ]);
+    const { code, stderr } = run(["checkbody", body(`## Summary\n\n${long}\n`)]);
     expect(code).toBe(1);
     expect(stderr).toContain("120");
   });
