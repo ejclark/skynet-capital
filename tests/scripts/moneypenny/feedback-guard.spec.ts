@@ -205,12 +205,13 @@ describe("stallGuardComment — the comment this guard posts", () => {
     expect(body).not.toContain("needs-eric");
   });
 
-  it("on a repeat stall, lists every silent run and names the lease-release command", () => {
+  it("on a repeat stall, lists every silent run and carries a diagnosis, never an ask (#9714)", () => {
     const body = stallGuardComment(1234, "https://example.com/run/2", [
       "https://example.com/run/1",
     ]);
-    expect(body).toContain("--release feedback-1234");
-    expect(body).toContain("needs-eric");
+    expect(body).toContain("**Diagnosis:**");
+    expect(body).not.toContain("needs-eric");
+    expect(body).not.toMatch(/retry or close/i);
     expect(body).toContain("1. https://example.com/run/1");
     expect(body).toContain("2. https://example.com/run/2");
     // The `Run:` line is what the next stall's count reads — present on both endings.
@@ -339,7 +340,17 @@ describe("priorStallRuns — the guard's memory of earlier stalls", () => {
   });
 });
 
-describe("guardFeedbackOutcome — a first stall retries, a second asks Eric", () => {
+// #9714 slice 3: a second stall reads the session's output, says why, then retries (a cause waiting
+// fixes) or hands off to a session. It never asks Eric "retry or close?".
+const result = (r: Record<string, unknown>) =>
+  JSON.stringify([{ type: "system" }, { type: "result", ...r }]);
+const QUIET = result({ subtype: "success", is_error: false, num_turns: 9, result: "Done." });
+const LIMIT = JSON.stringify([
+  { type: "rate_limit_event", rate_limit_info: { status: "rejected" } },
+  { type: "result", subtype: "success", is_error: true, num_turns: 25 },
+]);
+
+describe("guardFeedbackOutcome — a first stall retries, a second is diagnosed", () => {
   const github = (view: Record<string, unknown>) => {
     const calls: string[][] = [];
     const run = (cmd: string, args: readonly string[]) => {
@@ -356,19 +367,36 @@ describe("guardFeedbackOutcome — a first stall retries, a second asks Eric", (
     calls.filter((c) => c.includes("--add-label")).map((c) => c[c.length - 1]);
   const posted = (calls: string[][]) =>
     calls.filter((c) => c[2] === "comment").map((c) => c[c.length - 1]);
-
-  it("on a first stall: comments, adds no needs-eric, writes no ask, keeps ready", () => {
-    const { calls, run } = github({
-      state: "OPEN",
-      labels: [{ name: "feedback" }, { name: "ready" }, { name: "in-progress" }],
-      comments: [receipt],
-      body: "**Ask.**",
-    });
-    const out = guardFeedbackOutcome(7, "https://run/1", undefined, {
+  const secondStall = (extra: Record<string, unknown>[] = []) => ({
+    state: "OPEN",
+    labels: [{ name: "feedback" }, { name: "ready" }],
+    comments: [
+      receipt,
+      { author: GUARD, body: stallNote("https://run/1"), createdAt: T(15) },
+      ...extra,
+      retryReceipt,
+    ],
+  });
+  const guard = (view: Record<string, unknown>, execution: string, url = "https://run/2") => {
+    const { calls, run } = github(view);
+    const out = guardFeedbackOutcome(7, url, undefined, {
       run,
       ensure: () => undefined,
+      execution: () => execution,
     });
+    return { calls, out };
+  };
 
+  it("on a first stall: comments, adds no needs-eric, writes no ask, keeps ready", () => {
+    const { calls, out } = guard(
+      {
+        state: "OPEN",
+        labels: [{ name: "feedback" }, { name: "ready" }, { name: "in-progress" }],
+        comments: [receipt],
+      },
+      QUIET,
+      "https://run/1",
+    );
     expect(out).toMatchObject({ visible: false, retry: true, waitingOnMember: false });
     expect(added(calls)).toEqual([]);
     expect(calls.some((c) => c.includes("PATCH"))).toBe(false);
@@ -377,75 +405,68 @@ describe("guardFeedbackOutcome — a first stall retries, a second asks Eric", (
   });
 
   it("on a first stall where the session took ready off, puts it back once", () => {
-    const { calls, run } = github({
-      state: "OPEN",
-      labels: [{ name: "feedback" }],
-      comments: [receipt],
-      body: "",
-    });
-    guardFeedbackOutcome(7, "https://run/1", undefined, { run, ensure: () => undefined });
+    const { calls } = guard(
+      { state: "OPEN", labels: [{ name: "feedback" }], comments: [receipt] },
+      QUIET,
+      "https://run/1",
+    );
     expect(added(calls)).toEqual(["ready"]);
   });
 
-  it("on a second stall: asks Eric as before, with both run links", () => {
-    const { calls, run } = github({
-      state: "OPEN",
-      labels: [{ name: "feedback" }, { name: "ready" }],
-      comments: [
-        receipt,
-        { author: GUARD, body: stallNote("https://run/1"), createdAt: T(15) },
-        retryReceipt,
-      ],
-      body: "**Ask.**",
-    });
-    const out = guardFeedbackOutcome(7, "https://run/2", undefined, {
-      run,
-      ensure: () => undefined,
-    });
-
-    expect(out).toMatchObject({ visible: false, retry: false });
-    expect(added(calls)).toEqual(["needs-eric"]);
-    expect(calls.some((c) => c.includes("PATCH"))).toBe(true);
+  it("on a second stall that stopped quietly: diagnoses, hands to a session, never needs-eric", () => {
+    const { calls, out } = guard(secondStall(), QUIET);
+    expect(out).toMatchObject({ visible: false, retry: false, cause: "quiet" });
+    expect(added(calls)).toEqual(["needs-session"]);
+    expect(calls.some((c) => c.includes("PATCH"))).toBe(false);
     const note = posted(calls)[0] ?? "";
     expect(note).toContain("https://run/1");
     expect(note).toContain("https://run/2");
+    expect(note).toContain("**Diagnosis:**");
+    expect(note).toContain("Its last words: Done.");
   });
 
-  it("on a second stall with a hand-retry note between, still asks Eric (#9160)", () => {
-    const { calls, run } = github({
-      state: "OPEN",
-      labels: [{ name: "feedback" }, { name: "ready" }],
-      comments: [
-        receipt,
-        { author: GUARD, body: stallNote("https://run/1"), createdAt: T(15) },
-        { author: { login: "ejclark" }, body: "Retrying the build once.", createdAt: T(16) },
-        retryReceipt,
-      ],
-      body: "**Ask.**",
-    });
-    const out = guardFeedbackOutcome(7, "https://run/2", undefined, {
-      run,
-      ensure: () => undefined,
-    });
+  it("on a second stall from a usage limit: diagnoses and retries once more", () => {
+    const { calls, out } = guard(secondStall(), LIMIT);
+    expect(out).toMatchObject({ visible: false, retry: true });
+    expect(added(calls)).toEqual([]);
+    expect(posted(calls)[0]).toMatch(/usage limit/);
+    expect(posted(calls)[0]).toMatch(/Retrying once more/);
+  });
 
+  it("on a third stall, hands off even when the cause is one waiting fixes", () => {
+    const third = secondStall([
+      { author: GUARD, body: stallNote("https://run/2"), createdAt: T(16) },
+    ]);
+    const { calls, out } = guard(third, LIMIT, "https://run/3");
+    expect(out).toMatchObject({ retry: false, cause: "limit" });
+    expect(added(calls)).toEqual(["needs-session"]);
+  });
+
+  it("on a second stall with a hand-retry note between, still diagnoses it (#9160)", () => {
+    const note = {
+      author: { login: "ejclark" },
+      body: "Retrying the build once.",
+      createdAt: T(16),
+    };
+    const { calls, out } = guard(secondStall([note]), QUIET);
     expect(out).toMatchObject({ visible: false, retry: false });
-    expect(added(calls)).toEqual(["needs-eric"]);
-    const note = posted(calls)[0] ?? "";
-    expect(note).toContain("https://run/1");
-    expect(note).toContain("https://run/2");
+    expect(added(calls)).toEqual(["needs-session"]);
+  });
+
+  it("does not re-add needs-session when it is already on", () => {
+    const view = secondStall();
+    view.labels.push({ name: "needs-session" });
+    const { calls } = guard(view, QUIET);
+    expect(added(calls)).toEqual([]);
+    expect(posted(calls)).toHaveLength(1);
   });
 
   it("a visible build is still left alone, first stall or not", () => {
-    const { calls, run } = github({
-      state: "OPEN",
-      labels: [{ name: "next-slice" }],
-      comments: [receipt],
-      body: "",
-    });
-    const out = guardFeedbackOutcome(7, "https://run/1", undefined, {
-      run,
-      ensure: () => undefined,
-    });
+    const { calls, out } = guard(
+      { state: "OPEN", labels: [{ name: "next-slice" }], comments: [receipt] },
+      QUIET,
+      "https://run/1",
+    );
     expect(out.visible).toBe(true);
     expect(posted(calls)).toEqual([]);
   });

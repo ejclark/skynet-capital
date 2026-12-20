@@ -140,3 +140,9 @@ export function gatherContinuationDeps(opts?: {
   mode?: { caps?: Record<string, number> };
 }): { candidates: Candidate[]; caps: Record<string, number> };
 export function continuationContext(opts?: { now?: number }): ContinuationDeps;
+/** #9714 slice 3: a criterion-10 stop's ask, its resume pick rated from what stopped the plan. */
+export function stopAsk(reason?: string): {
+  options: Array<{ key: string; text: string; predicted?: boolean; confidence?: string }>;
+  onSilence: string;
+  cls: string;
+};
