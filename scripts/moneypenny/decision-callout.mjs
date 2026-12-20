@@ -65,14 +65,16 @@ const askItem = (ask) => {
 
 /**
  * The sub-lines a callout speaks so the assignment card can carry the whole ask (ask-card.mjs):
- * `options` ([{key, text, predicted?}]), `predicted` ("A (medium)" when no option is flagged),
+ * `cost` (what stays broken while he waits, with a date: written first, because it is what he
+ * reads first, #9714), `options` ([{key, text, predicted?}]), `predicted` ("A (medium)" when no option is flagged),
  * `onSilence`, `unblocks` and `cls` (the ask's class, which the ledger row and the graduation check
  * read over the keyword guess, #7939 follow-up a). Each is one short line under item 1; a field left
  * out is left out, and the card names the gap in the digest instead of refusing the ask.
  */
-function askDetail({ options = [], predicted, onSilence, unblocks, cls } = {}) {
+function askDetail({ options = [], predicted, onSilence, unblocks, cls, cost } = {}) {
   const one = (t) => askItem(t);
   return [
+    ...(cost ? [`>    - Cost of waiting: ${one(cost)}`] : []),
     ...options.map(
       (o) =>
         `>    - ${o.key}${o.predicted ? " (predicted" + (o.confidence ? `, ${o.confidence}` : "") + ")" : ""}: ${one(o.text)}`,

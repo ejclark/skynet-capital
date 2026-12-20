@@ -134,7 +134,7 @@ describe("assignmentComment: the card", () => {
 
 describe("missingParts and the digest's callout-incomplete line", () => {
   it("names what a callout leaves out", () => {
-    expect(missingParts(parseAsk(FULL))).toEqual(["a silence line"]);
+    expect(missingParts(parseAsk(FULL))).toEqual(["a cost of waiting", "a silence line"]);
     expect(missingParts([])).toEqual(["a question"]);
   });
 

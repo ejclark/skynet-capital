@@ -84,6 +84,8 @@ export interface NeedsYouRow {
   blocks?: HeldBlock[];
   /** Criterion 4 only: true when its check runs could not be read — "checks unknown" (#8212). */
   unknown?: boolean;
+  /** Criterion 4 only: the PR body's `Cost of waiting:` line, when it states one (#9714). */
+  cost?: string;
 }
 /** An ask his answer cannot complete yet, or a `needs-session` issue (#6953 slice 2). */
 export interface NeedsSessionRow {

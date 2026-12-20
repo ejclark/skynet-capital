@@ -300,7 +300,10 @@ export function guardFeedbackOutcome(
   const ask =
     "Retry this build, or close the issue? — it stalled silently again, after one automatic retry.";
   const body = view.body ?? "";
-  const stated = withLaneAsk(body, ask, undefined, STALL_ASK);
+  // What waiting costs, dated, so the ask opens with it on the card and the page (#9714).
+  const day = new Date().toISOString().slice(0, 10);
+  const cost = `the member's ask stays unbuilt; it stalled silently twice, the second time on ${day}`;
+  const stated = withLaneAsk(body, ask, undefined, { ...STALL_ASK, cost });
   // This step runs once per build, so the alarm below must land even when the body write does not:
   // the label then draws the gap comment, which is the smaller failure.
   try {

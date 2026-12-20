@@ -344,8 +344,25 @@ describe("issue lint — the 'Needs from you' decision callout", () => {
     expect(note).toContain("- A (predicted, medium)");
   });
 
+  it("names a callout with no cost of waiting, and one whose cost has no date (#9714)", () => {
+    const none = lintWithLabels(ask("A (predicted, medium): sans", "B: serif"), "needs-eric");
+    expect(none.notes.join("\n")).toContain("`Cost of waiting:` line");
+    const undated = ask(
+      "Cost of waiting: diagrams keep the old face",
+      "A (predicted, medium): sans",
+    );
+    expect(lintWithLabels(undated, "needs-eric").notes.join("\n")).toContain(
+      "date on its `Cost of waiting:` line",
+    );
+  });
+
   it("is silent on a lettered callout the card reads whole", () => {
-    const lettered = ask("A (predicted, medium): sans", "B: serif", "C: block");
+    const lettered = ask(
+      "Cost of waiting: diagrams keep the old face, since 12-01",
+      "A (predicted, medium): sans",
+      "B: serif",
+      "C: block",
+    );
     const { notes } = lintWithLabels(lettered, "needs-eric");
     expect(notes.join("\n")).not.toContain("the card can read");
   });

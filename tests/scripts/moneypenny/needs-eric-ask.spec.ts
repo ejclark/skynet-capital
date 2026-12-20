@@ -4,7 +4,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it } from "@rstest/core";
 import { admitBuild, waitingPlans } from "../../../scripts/moneypenny/admission.mjs";
-import { parseAsk } from "../../../scripts/moneypenny/ask-parse.mjs";
+import { hasDate, parseAsk } from "../../../scripts/moneypenny/ask-parse.mjs";
 import {
   ASSIGN_MARKER,
   askOnce,
@@ -669,6 +669,8 @@ describe("a lane-written ask is answerable by letter", () => {
     expect(item?.options.map((o) => o.key)).toEqual(["A", "B"]);
     expect(item).toMatchObject({ predicted: "A", confidence: "medium", cls: "lane recovery" });
     expect(item?.onSilence).toBeTruthy();
+    // #9714: what waiting costs, with a date, so the card and the page lead with it.
+    expect(hasDate(item?.cost)).toBe(true);
   };
 
   it("when the plan lane stops continuing a plan", () => {

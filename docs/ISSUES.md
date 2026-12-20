@@ -125,7 +125,10 @@ Rules that make it work, in priority order:
    is the asymptote, so its distance is measured).
    **The callout speaks one more grammar, so the assignment card can carry the whole ask**
    (`scripts/moneypenny/ask-card.mjs`, #6953 slice 3). Under a numbered item, indented sub-lines:
-   `- A (predicted, medium): <what happens>`, `- B: <what happens>`, `- On silence: <what the lane
+   `- Cost of waiting: <what stays broken while he says nothing>, <a date>` (#9714: #8954 held the
+   only fix for broken bots deploys for 12 days while every ask said "green 266h, blocks #8951" and
+   none said deploys were broken; the card, the Decisions page and the ping now lead with this line,
+   and say so plainly when an ask has none), `- A (predicted, medium): <what happens>`, `- B: <what happens>`, `- On silence: <what the lane
    will actually do>`, `- Unblocks: <what moves>`. Add `- Class: <class>` (a name from
    `CLASS_MAP` in `scripts/alignment-graduation.mjs`, e.g. `screen design (taste)`) so the ledger row and
    the graduation check use the class you state, not a keyword guess that leaves most asks
@@ -136,6 +139,9 @@ Rules that make it work, in priority order:
    scored ledger row (`answer-readback.mjs`). A callout without them still assigns, and the digest
    lists it under "callout incomplete"; `issue-lint` adds a note, never a refusal. An `On silence:`
    line must name something that will really happen — the card quotes it to him as a promise.
+   A held PR has no callout, so it states the same `Cost of waiting:` line in its body; the
+   Decisions page and its ping lead its row with it, and date its clock ("green for 11 days since
+   12-08", never "266h"). The page pings a held PR once, never again while it stays held.
 9. **A multi-slice plan's Slicing sketch names which slice closes it.** #928 and #885 both shipped
    their final slice without a `Closes #N`, so GitHub never auto-closed them and the issue sat open
    describing already-superseded state (found in the 2026-08-30 `/work-issues` pass). Mark the
@@ -471,6 +477,7 @@ Plus the `Needs from you` callout in rule 8's grammar, so the assignment card ca
 > [!IMPORTANT]
 > **Needs from you**
 > 1. <the ask as a closed question> — <why, trailing>
+>    - Cost of waiting: <what the free path leaves undone>, since <date>
 >    - A (predicted, <confidence>): approve for <period>
 >    - B: try the free alternative first
 >    - Class: spend limits
