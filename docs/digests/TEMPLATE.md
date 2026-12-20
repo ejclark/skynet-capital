@@ -5,7 +5,11 @@
 <!-- The secretary's three tiers (.claude/skills/secretary). Filename is the date: YYYY-MM-DD.md.
      Every claim traceable to a diff/log; no surprises — anything Eric should have heard in real
      time is a retro, not a digest line. Shipped digests are never rewritten; corrections go in
-     the next one. Delete comments when instantiating. -->
+     the next one. Delete comments when instantiating.
+     SHIPPING IT (#9713): the PR title is `node scripts/digest-title.mjs docs/digests/<date>.md`
+     and the PR body's first line is the same command with `--lead`, never hand-written. They
+     read the numbered items below and the FIRST Headlines bullet, so rank the top headline
+     first. `scripts/ship.sh open` refuses a `docs(digest):` PR whose title or first line differs. -->
 
 ## Needs you
 
