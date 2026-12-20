@@ -40,10 +40,6 @@ export function editionPr(edition) {
     return `- **${s.id}**: ${s.line}${lead ? ` (${lead.label} ${lead.value})` : ""}`;
   });
   const body = [
-    "## The picture",
-    "",
-    "Picture: waived — a data file; the landing page renders it through `/api/edition`.",
-    "",
     "## Summary",
     "",
     `- The weekday run wrote the ${edition.date} edition: ${edition.stories.length} stories, ${edition.next.length} dated next.`,

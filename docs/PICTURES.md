@@ -44,10 +44,16 @@ full card per type.
 | Layers or regions where position means something | `block-beta` | columns; the region a change touches |
 | Config / constants | table: key · before · after · why | scannable left edge (a GFM table counts as media — 2026-08-22) |
 | Risk / irreversible touch | `> [!WARNING]` top-level | pre-attentive; see the caution budget |
-| Trivial (typo / chore / pure docs) | `Picture: waived — <reason>` | an honest skip beats a decorative diagram |
+| Trivial (typo / chore / pure docs / a ledger row) | no picture section: the body opens with `## Summary` | an honest skip beats a decorative diagram |
 
 The waiver is a first-class move, not a loophole: a 3-node flowchart on a typo fix burns the
-glance it claims to save and trains the reader to skip the slot. Skips stay visible and auditable.
+glance it claims to save and trains the reader to skip the slot. **A waived picture is left out,
+not written** (#9711): 161 of 185 merged PRs opened with "## The picture / Picture: waived — …",
+so the preview every notification shows said nothing. With nothing to look at, the body opens with
+its Summary; `ship open` drops a waiver-only section itself (`ship.sh dropwaiver`), and
+`comms-scan` counts the omission as a waiver, so skips stay auditable on the meter. **A change
+members can see keeps its picture, with no waiver**: a `feat`/`fix`/`perf` whose diff touches
+`app/` or `src/` fails `checkbody` without a screenshot, diagram or table.
 
 **The vocabulary card** — the words that turn "make it richer" into a precise request:
 *sequence with before/after notes · state diagram · gitGraph · delta flowchart · xychart · quadrant
@@ -463,8 +469,8 @@ flowchart TD
   ceiling, so fix size problems there, not by hand-recompressing.
 - **A new `/app/*` surface needs a script, not a waiver.** Copy an existing one
   (`scripts/shoot/feedback.mjs`, ~115 lines), swap the stubs and the frames, add its `shoot:<name>`
-  npm script. A surface with no script ships its PR with "Picture: waived" — the cost this harness
-  exists to remove (#1327).
+  npm script. A surface with no script ships its PR with no picture — the cost this harness
+  exists to remove (#1327), and since #9711 `ship open` refuses it for a `feat`/`fix` in `app/`.
 - **"Did this change any pixels?": `npm run shoot:steady -- scripts/shoot/<name>.mjs <outdir>`, then
   `npm run shoot:diff -- <before> <after> --baseline <before-again>`.** A plain shoot can't answer it,
   because passes of one clean build differ on their own. Shoot the before build at least twice, since
@@ -516,8 +522,8 @@ that reads as a media file gets neutralized in flight — the `!` sometimes drop
 backticks — for BOTH `raw.githubusercontent.com` and `github.com/.../blob/...` hosts, verified via
 direct REST probes (a bare-text mention of the same URL, no markdown link syntax, survives
 untouched). This is outside repo control — don't try to out-clever it (URL tricks, alternate syntax).
-When an embed comes back mangled after a re-fetch: use the waiver line instead
-(`Picture: waived — <reason>`), name the committed `docs/shots/...` path in prose so a reader can
+When an embed comes back mangled after a re-fetch: keep the section and replace the embed with a
+plain-text link (`[the shot](…)`, which survives) under its caption, name the committed `docs/shots/...` path in prose so a reader can
 open it from the PR's own Files-changed tab (a native diff render, unaffected by this), and send the
 image directly to the user in-session (`SendUserFile`) so the fridge rule is still met live, even
 though the PR body itself can't carry it.

@@ -234,9 +234,9 @@ describe("lesson draft — landing it", () => {
     expect(out).toContain("- **SHA:** 362d028\n\n---\n\n### The newest existing entry");
   });
 
-  it("opens with the picture waiver and never names the capsule beside a closing keyword", () => {
+  it("opens with its Summary (no picture to waive, #9711) and never names the capsule beside a closing keyword", () => {
     const body = prBody({ capsule, fix, covered: ["ffa1cc2", "1b2ec2e"] });
-    expect(body.startsWith("## The picture\n\nPicture: waived — ")).toBe(true);
+    expect(body.startsWith("## Summary\n")).toBe(true);
     expect(body).not.toMatch(/(close[sd]?|fix(e[sd])?|resolve[sd]?)\s+#4658/i);
   });
 });

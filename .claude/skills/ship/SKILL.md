@@ -17,8 +17,10 @@ The mechanics live in `scripts/ship.sh` (a one-time build cost, ~free per run). 
 
 Before writing the body: the picture grammar is `docs/PICTURES.md`, drawing it is `/mermaid`, and who reads it is `docs/READERS.md`.
 
-The body has to pass `checkbody`, so write to it from the first draft: `## The picture` holds media
-or the line `Picture: waived — <reason>`, media gets a filled caption line, Summary bullets stay
+The body has to pass `checkbody`, so write to it from the first draft: `## The picture` holds media,
+or, with nothing to look at, is left out so the body opens with `## Summary` (#9711; `ship open`
+drops a waiver-only section itself). A `feat`/`fix`/`perf` touching `app/` or `src/` must carry a
+picture. Media gets a filled caption line, Summary bullets stay
 within 120 characters, `raw.githubusercontent.com` URLs pin a commit, every mermaid block renders,
 and closing keywords sit only in Summary bullets. Check a draft with `scripts/ship.sh checkbody
 <file>`, which needs no network. These limits put what every reader pays for on top and the rest
