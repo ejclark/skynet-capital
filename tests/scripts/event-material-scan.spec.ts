@@ -143,16 +143,34 @@ describe("event-material-scan decide()", () => {
     expect(out.reasons).toContain("vix-regime-change:+3.1pt");
   });
 
-  it("a cadence days-band transition is material even with flat readings", () => {
+  // #9709: a band crossing is time passing, not a number moving. Only the entry into the event's
+  // final band (the pre-event read) still buys a session; any other crossing screens and the row
+  // names it.
+  it("a crossing into a non-final cadence band screens when the readings are flat (#9709)", () => {
     const { verdict, out } = explain({
-      today: "2026-08-25", // D-17 -> the 8-20 band, vs. the probe-ref's recorded 0+ band
+      today: "2026-08-25", // D-17 -> the 8-20 band, vs. the probe-ref's recorded 21+ band
       ledger: {
         lastAssessed: "2026-09-01",
-        probeRef: { ...quietProbeRef, daysBand: "critical:0+" },
+        probeRef: { ...quietProbeRef, daysBand: "critical:21+" },
+      },
+      ledgerText: LEDGER_TEXT,
+    });
+    expect(verdict).toBe(0);
+    expect(out.reasons).toEqual([]);
+    expect(out.readings.daysBand).toBe("critical:8+");
+    expect(out.ledgerText).toContain("band critical:21+ -> critical:8+");
+  });
+
+  it("the entry into the event's final cadence band is still material (#9709)", () => {
+    const { verdict, out } = explain({
+      today: "2026-09-04", // D-7 -> the 0-7 band, the last one listed
+      ledger: {
+        lastAssessed: "2026-09-01",
+        probeRef: { ...quietProbeRef, daysBand: "critical:8+" },
       },
     });
     expect(verdict).toBe(1);
-    expect(out.reasons.some((r) => r.startsWith("days-band-transition:"))).toBe(true);
+    expect(out.reasons).toEqual(["days-band-transition:critical:8+->critical:0+"]);
   });
 
   it("a new STRONG adjacent (confirmed, high/critical) since the last row is material", () => {
@@ -198,18 +216,25 @@ describe("event-material-scan decide()", () => {
     expect(out.reasons).toContain("new-adjacent-event:cpi-2026-09-11");
   });
 
-  it("the staleness ceiling forces a session on the 3rd consecutive pulse, quiet or not", () => {
+  // #9709: the staleness ceiling is recorded, not paid for. A 3rd quiet pulse screens, and the
+  // row names the streak so the coast stays visible to the next real session.
+  it("a 3rd consecutive quiet pulse screens and names the streak in the row (#9709)", () => {
     const { verdict, out } = explain({
       ledger: { lastAssessed: "2026-09-01", probeRef: { ...quietProbeRef, screenStreak: 2 } },
+      ledgerText: LEDGER_TEXT,
     });
-    expect(verdict).toBe(1);
-    expect(out.reasons).toContain("staleness-ceiling");
+    expect(verdict).toBe(0);
+    expect(out.reasons).not.toContain("staleness-ceiling");
+    expect(out.readings.screenStreak).toBe(3);
+    expect(out.ledgerText).toContain("3 screens in a row (recorded;");
   });
 
   it("a material verdict resets the streak to 0 for the next pulse", () => {
     const { out } = explain({
       ledger: { lastAssessed: "2026-09-01", probeRef: { ...quietProbeRef, screenStreak: 2 } },
+      market: { symbols: { NVDA: 182.43 }, vix: 19.2 },
     });
+    expect(out.verdict).toBe("material");
     expect(out.readings.screenStreak).toBe(0);
   });
 

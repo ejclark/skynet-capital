@@ -10,6 +10,7 @@ import { routeDecisions } from "./decisions-run.mjs";
 import { FOOTER, LABELS } from "./labels.mjs";
 import { routePlanClose } from "./plan-close.mjs";
 import { routeRelay } from "./relay.mjs";
+import { dailyPassCap, researchPassNow } from "./research-window.mjs";
 import { routeShipped } from "./shipped.mjs";
 import { noticeLine, readWorkMode } from "./work-mode.mjs";
 
@@ -137,18 +138,30 @@ export function researchCapFor(mode, budgetCap = loadDispatchCap()) {
   return Number.isInteger(n) && n >= 0 ? n : 0;
 }
 
-/** Impure: read the dial (one `gh issue view`) and return this tick's ceiling, announcing both the
- *  position and any override on stderr — stdout carries the matrix JSON the workflow hands to
- *  `fromJSON()`, so a line there would corrupt it. `readMode` is injectable for specs. */
-export function researchCapNow(readMode = readWorkMode, budgetCap = loadDispatchCap()) {
+/** Impure: read the daily pass and the dial (one `gh issue view`) and return this tick's ceiling,
+ *  announcing the position and any override on stderr — stdout carries the matrix JSON the workflow
+ *  hands to `fromJSON()`, so a line there would corrupt it. `readMode` and `readPass` are injectable
+ *  for specs.
+ *
+ *  THE DAILY PASS RIDES HERE (#9709), the same way the dial does: the production call site passes no
+ *  `cap`, so this default IS the production path, and every spec that hands `dueForResearch` a
+ *  number stays pure. Outside the window, or once the day's pass ran, the ceiling is 0 and the dial
+ *  is never read. Inside it, `normal` is held to DAILY_PASS_AT_NORMAL (research-window.mjs). */
+export function researchCapNow(
+  readMode = readWorkMode,
+  budgetCap = loadDispatchCap(),
+  readPass = researchPassNow,
+) {
+  if (!readPass().open) return 0;
   const mode = readMode();
   console.error(noticeLine(mode));
   if (mode.warning) console.error(`::warning::${mode.warning}`);
-  const cap = researchCapFor(mode, budgetCap);
+  const cap = dailyPassCap(mode, researchCapFor(mode, budgetCap));
   if (cap !== budgetCap)
     console.error(
-      `::notice::work spigot — the dial reads ${mode.position}, so this tick's research ceiling ` +
-        `is ${cap}, not research-dispatch-budget.json's ${budgetCap} (#3960).`,
+      `::notice::work spigot — the dial reads ${mode.position}, so this pass's research ceiling ` +
+        `is ${cap}, not research-dispatch-budget.json's ${budgetCap} (#3960; the daily pass ` +
+        "at normal, #9709).",
     );
   return cap;
 }
@@ -315,10 +328,16 @@ function receiptCloseBody(r) {
  * Then the dispatch ceiling (#2946): rank what survived the dedupe and hand the matrix at most
  * `cap` of them. Deferral is not dropping — the remainder stays due and rides the next tick in the
  * same order — and the deferred count goes to stderr as a `::notice::` so it is never silent.
- * `cap` is injectable so specs can pin it; production reads the work spigot's number for whatever
- * position the dial is on, which is the budget file's `maxPerTick` at `normal` (`researchCapNow`).
+ * `cap` is injectable so specs can pin it; production reads the daily pass and the work spigot's
+ * number for whatever position the dial is on (`researchCapNow`): 0 outside the daily window or once
+ * the day's pass ran, else at most DAILY_PASS_AT_NORMAL at `normal` (#9709).
+ *
+ * A ZERO CEILING RETURNS AT ONCE, with no stuck-due warnings. Most ticks now land outside the window,
+ * and the warnings would repeat on every one of them; the tick that dispatches the pass still says
+ * them, once a day, which is when someone can act on them.
  */
 export function dueForResearch(dueEvents = [], openPrHeads = [], cap = researchCapNow()) {
+  if (cap === 0) return [];
   const inFlight = new Set(openPrHeads);
   const eligible = dueEvents
     .filter((e) => !inFlight.has(`research/${e.id}`))
