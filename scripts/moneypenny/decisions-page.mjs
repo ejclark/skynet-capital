@@ -28,7 +28,7 @@
 import { blocksPhrase } from "../held-pr.mjs";
 import { ledgerRows, readbackComment } from "./answer-readback.mjs";
 import { askRank, cardTwin } from "./ask-card.mjs";
-import { costOf, parseAsk } from "./ask-parse.mjs";
+import { costOf, flatConfidence, parseAsk } from "./ask-parse.mjs";
 import { batchStart } from "./assignments.mjs";
 import { ERIC } from "./decision-callout.mjs";
 import { readDecisionsReply, saidOf } from "./decisions-reply.mjs";
@@ -168,6 +168,13 @@ export function renderPage({ state, asks, held = [], answered = new Set(), now =
       "",
       `Reply with the number and your letter, like \`1A 2B 3 not now\`, or by issue, like \`${first.issue} A\`. Anything I can't read unambiguously is echoed back, never guessed.`,
     );
+    // A rating that never varies tells him nothing; the page says so instead of looking sure (#9714).
+    const flat = flatConfidence(listed.map((e) => asks.get(e.issue)));
+    if (flat)
+      out.push(
+        "",
+        `_Every predicted pick below reads **${flat}**, so the ratings say nothing about which to check first._`,
+      );
     for (const e of listed) out.push("", ...entryLines(e, asks.get(e.issue)));
   }
   if (held.length) out.push("", ...heldLines(held, now));

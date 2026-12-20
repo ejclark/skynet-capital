@@ -366,53 +366,33 @@ describe("a lane that comments and labels gets its ask lifted into the body", ()
   });
 });
 
-describe("the stall guard states what it parks", () => {
-  it("writes the ask before it labels", () => {
+// #9714 slice 3: a repeat stall is diagnosed from the session's output and handed to a session or
+// retried; it no longer writes a "retry or close?" ask or labels needs-eric.
+const QUIET_RUN = () =>
+  JSON.stringify([{ type: "result", subtype: "success", is_error: false, result: "Done." }]);
+
+describe("the stall guard asks Eric nothing on a repeat stall", () => {
+  it("writes no ask and no needs-eric, and hands the issue to a session", () => {
     const calls: string[][] = [];
     const run = (cmd: string, args: readonly string[]) => {
       calls.push([cmd, ...args]);
       if (args[0] === "issue" && args[1] === "view") {
-        return JSON.stringify({
-          state: "OPEN",
-          labels: [],
-          comments: STALLED_ONCE,
-          body: "**Ask.**",
-        });
+        return JSON.stringify({ state: "OPEN", labels: [], comments: STALLED_ONCE });
       }
       if (args[0] === "pr") return "[]";
       return "";
     };
-    const out = guardFeedbackOutcome(9, "https://run/1", undefined, { run, ensure: noop });
+    const out = guardFeedbackOutcome(9, "https://run/1", undefined, {
+      run,
+      ensure: noop,
+      execution: QUIET_RUN,
+    });
 
     expect(out.visible).toBe(false);
-    const patch = calls.findIndex((c) => c.includes("PATCH"));
-    const label = calls.findIndex((c) => c.includes("--add-label"));
-    expect(patch).toBeGreaterThanOrEqual(0);
-    expect(patch).toBeLessThan(label);
-    expect(stated(bodyWrites(calls)[0] as string)).toBe(true);
-  });
-});
-
-describe("the stall guard's alarm survives a failed body write", () => {
-  it("still comments and labels", () => {
-    const calls: string[][] = [];
-    const run = (cmd: string, args: readonly string[]) => {
-      if (args.includes("PATCH")) throw new Error("403");
-      calls.push([cmd, ...args]);
-      if (args[0] === "issue" && args[1] === "view") {
-        return JSON.stringify({
-          state: "OPEN",
-          labels: [],
-          comments: STALLED_ONCE,
-          body: "**Ask.**",
-        });
-      }
-      if (args[0] === "pr") return "[]";
-      return "";
-    };
-    guardFeedbackOutcome(9, "https://run/1", undefined, { run, ensure: noop });
-    expect(calls.some((c) => c.includes("comment"))).toBe(true);
-    expect(calls.some((c) => c.includes("--add-label"))).toBe(true);
+    expect(calls.some((c) => c.includes("PATCH"))).toBe(false);
+    expect(bodyWrites(calls)).toEqual([]);
+    const labels = calls.filter((c) => c.includes("--add-label")).map((c) => c.at(-1));
+    expect(labels).toEqual(["needs-session"]);
   });
 });
 
@@ -677,25 +657,6 @@ describe("a lane-written ask is answerable by letter", () => {
     const { calls, run, retry } = stubGithub();
     const live = { ...parkedPlan(1), labels: [{ name: "plan" }, { name: "ready" }] };
     executeStopContinuation(STOP, { run, retry, read: () => live, assign: () => "assigned" });
-    complete(bodyWrites(calls)[0] as string);
-  });
-
-  it("when the stall guard catches a silent feedback build", () => {
-    const calls: string[][] = [];
-    const run = (cmd: string, args: readonly string[]) => {
-      calls.push([cmd, ...args]);
-      if (args[0] === "issue" && args[1] === "view") {
-        return JSON.stringify({
-          state: "OPEN",
-          labels: [],
-          comments: STALLED_ONCE,
-          body: "**Ask.**",
-        });
-      }
-      if (args[0] === "pr") return "[]";
-      return "";
-    };
-    guardFeedbackOutcome(9, "https://run/1", undefined, { run, ensure: noop });
     complete(bodyWrites(calls)[0] as string);
   });
 });

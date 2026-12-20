@@ -234,6 +234,23 @@ export function missingParts(items = []) {
 /** The cost of waiting an ask states: the first item's that names one, else `null`. Pure. */
 export const costOf = (items = []) => items.find((it) => it.cost)?.cost ?? null;
 
+/** Fewer predicted picks than this cannot read as "all the same" by accident of a short page. */
+export const FLAT_MIN = 3;
+
+/**
+ * The one confidence every predicted pick on a page shares, or `null` when they vary (#9714 slice
+ * 3). On #7944 every pick read "medium": a rating that never moves carries no evidence, and the
+ * page should say so rather than look sure. `asks` is the page's parsed asks (`[{ items }]`); only
+ * items with a prediction count, an unrated one breaks the run, and under `FLAT_MIN` rated picks
+ * nothing is flagged. Pure.
+ */
+export function flatConfidence(asks = []) {
+  const picks = [...asks].flatMap((a) => (a?.items ?? []).filter((it) => it.forecast));
+  if (picks.length < FLAT_MIN) return null;
+  const first = picks[0].confidence;
+  return first && picks.every((it) => it.confidence === first) ? first : null;
+}
+
 /**
  * The `Cost of waiting:` line anywhere in a text that has no callout — a held PR's body — else
  * `null`. Quote marks, bullets and bold are stripped, so `> - **Cost of waiting:** x` reads `x`. Pure.

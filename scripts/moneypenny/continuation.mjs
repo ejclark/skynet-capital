@@ -349,15 +349,31 @@ export function pickContinuation(deps = {}) {
  * The stop's ask, answerable by letter on the Decisions page (#7939): born incomplete, every one
  * landed under the digest's "callout incomplete" until a session lettered it by hand. Resume is the
  * prediction because a stop is a guard against a loop, not a verdict on the plan (criterion 10).
+ *
+ * HOW SURE, FROM WHAT STOPPED IT (#9714 slice 3). The pick was a fixed "medium", so every stop on
+ * the page read the same and the rating told him nothing. The stop's reason is the evidence: a
+ * cancelled run is usually a runner or a hand, and resuming works; a run that never reported is
+ * most often a lost runner; a failed run is a coin toss; a run that succeeded and left the state
+ * block unchanged did no work, so resuming it likely repeats that.
  */
-export const STOP_ASK = {
-  options: [
-    { key: "A", text: "resume: build the next slice", predicted: true, confidence: "medium" },
-    { key: "B", text: "park it: take `ready` off until you say what to fix" },
-  ],
-  onSilence: "nothing resumes; the plan stays parked and assigned to you.",
-  cls: LANE_RECOVERY,
-};
+export function stopAsk(reason = "") {
+  const r = String(reason);
+  const confidence = /state block unchanged/.test(r)
+    ? "low"
+    : /concluded `cancelled`/.test(r)
+      ? "high"
+      : /has not reported/.test(r)
+        ? "medium-high"
+        : "medium";
+  return {
+    options: [
+      { key: "A", text: "resume: build the next slice", predicted: true, confidence },
+      { key: "B", text: "park it: take `ready` off until you say what to fix" },
+    ],
+    onSilence: "nothing resumes; the plan stays parked and assigned to you.",
+    cls: LANE_RECOVERY,
+  };
+}
 
 /** Carry out one criterion-10 stop: state the ask, park the plan, then assign and say why.
  *
@@ -389,7 +405,7 @@ export function executeStopContinuation(
     // What waiting costs, dated, so the ask opens with it on the card and the page (#9714).
     const day = new Date().toISOString().slice(0, 10);
     const cost = `the plan's next slice stays unbuilt; this lane stopped it on ${day}`;
-    const stated = withLaneAsk(body, ask, undefined, { ...STOP_ASK, cost });
+    const stated = withLaneAsk(body, ask, undefined, { ...stopAsk(intent.reason), cost });
     if (stated !== body) writeIssueBody(n, stated, { run, retry });
     retry(() => run("gh", ["issue", "edit", String(n), "--add-label", NEEDS_ERIC]));
     (assign ?? executeAssignments)(
