@@ -139,6 +139,14 @@ Rules that make it work, in priority order:
    scored ledger row (`answer-readback.mjs`). A callout without them still assigns, and the digest
    lists it under "callout incomplete"; `issue-lint` adds a note, never a refusal. An `On silence:`
    line must name something that will really happen — the card quotes it to him as a promise.
+   **A silence line can be a default that acts** (#9714 slice 2, `scripts/moneypenny/silence-default.mjs`):
+   name the option and the day, `- On silence: B applies on 12-27`. On that day, if his own words
+   are not the newest on the issue, the push sweep applies it as his answer would: `needs-eric`
+   off, a comment saying what applied and how to reverse it, `ready` on a feedback or plan issue,
+   and a `decided on his behalf (silence default, <date>)` ledger row. It acts only for a stated
+   class `CLASS_MAP` calls `reversible`, and never when the ask's words, the option or the silence
+   line name a rule-4 act (merge, spend, credentials, access, Routines, bot safety): those say
+   `nothing moves` and need no date. `issue-lint` notes a silence line that is neither.
    A held PR has no callout, so it states the same `Cost of waiting:` line in its body; the
    Decisions page and its ping lead its row with it, and date its clock ("green for 11 days since
    12-08", never "266h"). The page pings a held PR once, never again while it stays held.

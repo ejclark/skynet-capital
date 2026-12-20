@@ -1791,7 +1791,7 @@ function executeSweepIntent(i) {
     console.log(`::notice::${line}`);
     return line;
   }
-  if (i.kind === "assign-eric" || i.kind === "unassign-eric" || i.kind === "readback-eric") {
+  if (ASK_KINDS.has(i.kind)) {
     // The two writes live in assignments.mjs so its own `--apply` CLI reuses them without importing
     // this router — the same cycle-avoidance as the relay below.
     const line = askOnce(i, { lease: ASK_LEASE });
@@ -1821,6 +1821,9 @@ function executeSweepIntent(i) {
   }
   return undefined;
 }
+
+/** The intents `askOnce` carries out under the issue's ask lease (assignments.mjs). */
+const ASK_KINDS = new Set(["assign-eric", "unassign-eric", "readback-eric", "silence-eric"]);
 
 /**
  * The intents that are one call and a receipt line, as a table rather than as more branches in

@@ -27,6 +27,71 @@ const DATED = new RegExp(
 /** Does a cost-of-waiting line carry a date he can count from? Pure. */
 export const hasDate = (text) => DATED.test(String(text ?? ""));
 
+// THE SILENCE DATE (#9714 slice 2) is stricter than DATED, because an act hangs on it: "keep 3-5
+// shapes" must never read as March 5. ISO, a two-digit `MM-DD`, or a month name with a day.
+const MONTHS = ["jan", "feb", "mar", "apr", "may", "jun", "jul", "aug", "sep", "oct", "nov", "dec"];
+const SILENCE_DATE = new RegExp(
+  `\\b(?:(\\d{4})-(\\d{1,2})-(\\d{1,2})|(\\d{2})-(\\d{2})|(${MONTH})\\s+(\\d{1,2})|(\\d{1,2})\\s+(${MONTH}))\\b`,
+  "i",
+);
+const monthOf = (word) => MONTHS.indexOf(String(word).slice(0, 3).toLowerCase()) + 1;
+const validDay = (y, m, d) => {
+  const t = Date.UTC(y, m - 1, d);
+  return m >= 1 && m <= 12 && new Date(t).getUTCDate() === d ? t : null;
+};
+
+/**
+ * The date a silence line names, as UTC midnight in ms, else `null`. A date with no year takes the
+ * year that puts it nearest `now`, so "01-04" written on 12-28 is next week, not last January. Pure.
+ */
+export function silenceDate(text, now = Date.now()) {
+  const m = SILENCE_DATE.exec(String(text ?? ""));
+  if (!m) return null;
+  if (m[1]) return validDay(Number(m[1]), Number(m[2]), Number(m[3]));
+  const [month, day] = m[4]
+    ? [Number(m[4]), Number(m[5])]
+    : m[6]
+      ? [monthOf(m[6]), Number(m[7])]
+      : [monthOf(m[9]), Number(m[8])];
+  const year = new Date(now).getUTCFullYear();
+  const near = [year - 1, year, year + 1]
+    .map((y) => validDay(y, month, day))
+    .filter((t) => t !== null)
+    .sort((a, b) => Math.abs(a - now) - Math.abs(b - now));
+  return near[0] ?? null;
+}
+
+/**
+ * A silence line that promises nothing happens, the honest line for the irreversible class, in the
+ * words open asks use: "nothing proceeds", "nothing builds; it waits on you", "stays latched". Read
+ * only when the line names no option (`silenceKey`), so "B applies on 12-27; the old one stays as a
+ * fallback" is still a default that acts. Pure.
+ */
+export const nothingMoves = (text) =>
+  /^\W*nothing\b|\bnothing (?:is|gets) (?:decided|done|spent|merged|applied)\b|\bstays\b|\bwaits? (?:on|for) (?:you|eric|his)\b|\bno change\b/i.test(
+    String(text ?? ""),
+  );
+
+/**
+ * The option a silence line says applies, if it names one that is on offer: `B applies on 12-27`,
+ * `option B`, `the predicted pick (B)`, or "the predicted answer" alone. `null` for prose the lane
+ * cannot carry out as a letter, so it is never applied. Pure.
+ */
+export function silenceKey(item) {
+  const text = String(item?.onSilence ?? "");
+  const keys = new Set((item?.options ?? []).map((o) => o.key));
+  const named =
+    // A bare leading letter only when punctuation or a verb of applying follows: "A session
+    // decides" opens with the article, not option A.
+    /^\**([A-F]\d?)\**(?=\s*(?:[:,.—–(-]|$)|\s+(?:applies|apply|stands|goes ahead|ships|wins|is applied|takes effect)\b)/.exec(
+      text,
+    )?.[1] ??
+    /\b(?:option|pick|answer|letter)\s+\**([A-F]\d?)\b/i.exec(text)?.[1] ??
+    /\(\**([A-F]\d?)\**\)/.exec(text)?.[1] ??
+    (/\bpredict(?:ed|ion)\b/i.test(text) ? item?.predicted : null);
+  return named && keys.has(named) ? named : null;
+}
+
 /**
  * The lines of the `> [!IMPORTANT]` / `Needs from you` callout above the fold, after its heading,
  * blanks dropped — or `null` when there is none. Pure.
@@ -159,6 +224,9 @@ export function missingParts(items = []) {
     if (!it.options.length) gaps.add("options");
     if (!it.forecast) gaps.add("a prediction");
     if (!it.onSilence) gaps.add("a silence line");
+    // A default that acts needs a day to act on (#9714 slice 2); "nothing moves" needs none.
+    else if (silenceDate(it.onSilence) === null && (silenceKey(it) || !nothingMoves(it.onSilence)))
+      gaps.add("a date on its silence line");
   }
   return [...gaps];
 }

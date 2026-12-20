@@ -48,6 +48,12 @@ export function readbackFor(
   comments: readonly ReplyComment[],
 ): Readback | null;
 export function classOf(text?: string): string;
+/** His own words: `ejclark` with no lane footer. */
+export function fromEric(c: ReplyComment | null | undefined): boolean;
+/** A trusted comment carrying the lane footer. */
+export function fromLane(c: ReplyComment | null | undefined): boolean;
+/** The read-back, unassign and ledger markers that end a comment clearing an ask. */
+export function ledgerMarkers(rows: readonly LedgerRow[]): string[];
 export function ledgerRows(input: {
   number: number;
   title?: string;

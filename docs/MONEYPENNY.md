@@ -264,6 +264,10 @@ the source of truth, and held PRs keep their card, since merges are slice 1's pl
 - **Each answer goes through `answer-readback.mjs`.** The issue gets its "Read as:" comment and
   ledger row, `needs-eric` comes off, and a feedback or plan issue answered with a letter or a yes
   also gets `ready`, as his reply on the issue would have.
+- **Silence can answer, for a reversible class only** (#9714 slice 2). An ask whose silence line
+  names an option and a day (`B applies on 12-27`) has it applied on that day through the same
+  read-back path, with a "decided on his behalf" ledger row (`silence-default.mjs`); a rule-4 ask
+  never does, and a reply of his that no lane has answered always wins over the default.
 - **Merges are never read from text.** Held PRs, and an ask whose question is a merge, are listed as
   links; the click on the PR is the only merge.
 - **No workflow edit.** His reply is read on its own `issue_comment` event (the existing "Run

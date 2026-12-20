@@ -340,6 +340,23 @@ export function notPullableReason(issue, opts) {
 }
 
 /**
+ * Does an answer that clears an ask also put `ready` on, as his reply on the issue would have
+ * (reply-resume.mjs's unpark)? Only for a feedback or plan issue, only for a letter or a yes, and
+ * only if nothing else would still park it; "no" and "not now" never start a build. One rule for
+ * the Decisions page's answers (#7939 slice 2) and a silence default applied on its date (#9714
+ * slice 2), so the two can never disagree about what wakes a build. Pure.
+ */
+export function readiesFor(issue, answer) {
+  const names = labelNames(issue?.labels);
+  if (!names.some((n) => n === LABELS.feedback.name || n === LABELS.plan.name)) return false;
+  if (!(answer?.kind === "option" || answer?.kind === "yes")) return false;
+  const after = names.filter((n) => n !== LABELS.needsEric.name && n !== LABELS.inProgress.name);
+  return (
+    notPullableReason({ ...issue, labels: [...new Set([...after, LABELS.ready.name])] }) === null
+  );
+}
+
+/**
  * The same rule with its reason CODED (#6871 slice 3), so the board's "Waiting on" field can say
  * who acts next without parsing the sentence: `{code, text}` for the first rule that fails, or null
  * when the issue may be pulled. `notPullableReason` is this rule's `text`; the two cannot disagree.
