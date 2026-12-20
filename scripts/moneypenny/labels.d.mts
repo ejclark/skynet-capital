@@ -35,6 +35,11 @@ export function notPullableReason(
   issue: PullableIssue | null | undefined,
   opts?: PullOptions,
 ): string | null;
+/** Does an answer that clears an ask also put `ready` on (#7939 slice 2, #9714 slice 2)? */
+export function readiesFor(
+  issue: PullableIssue | null | undefined,
+  answer: { kind: string } | null | undefined,
+): boolean;
 /** `notPullableReason`'s rule with the reason coded, for the board's "Waiting on" field (#6871). */
 export type NotPullableCode =
   | "no-issue"

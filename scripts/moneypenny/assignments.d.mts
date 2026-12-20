@@ -1,6 +1,7 @@
 import type { HeldBlock, HeldFacts } from "../held-pr.mjs";
 import type { Readback } from "./answer-readback.mjs";
 import type { AskItem } from "./ask-card.mjs";
+import type { SilenceFacts, SilenceIntent } from "./silence-default.mjs";
 // Type surface for scripts/moneypenny/assignments.mjs (see index.d.mts for why scripts/ ships
 // hand-written declarations instead of `allowJs`).
 export const ASSIGN_MARKER: string;
@@ -46,7 +47,7 @@ export interface QueueRow {
   ageDays: number;
 }
 export interface PlannedAction {
-  kind: "assign" | "unassign" | "readback";
+  kind: "assign" | "unassign" | "readback" | "silence";
   criterion: 1 | 2 | 4;
   number: number;
   title?: string;
@@ -59,9 +60,11 @@ export interface PlannedAction {
   rank?: 1 | 2 | 3 | 4;
   heldPr?: boolean;
   readback?: Readback;
+  /** A `silence` action's intent, built by silence-default.mjs (#9714 slice 2). */
+  intent?: SilenceIntent;
 }
 export interface AssignIntent {
-  kind: "assign-eric" | "unassign-eric" | "readback-eric";
+  kind: "assign-eric" | "unassign-eric" | "readback-eric" | "silence-eric";
   number: number;
   title?: string;
   criterion: 1 | 2 | 4;
@@ -69,6 +72,8 @@ export interface AssignIntent {
   body?: string;
   /** A read-back's first line, for the run log. */
   said?: string;
+  /** A read-back or silence default that also puts `ready` on (feedback and plan issues). */
+  ready?: boolean;
 }
 export interface NeedsYouRow {
   number: number;
@@ -125,6 +130,8 @@ export interface PlanInput {
   graduated?: string[];
   /** `readHeldFacts`'s map: each held PR's green time and what it blocks (#7317). */
   held?: Map<number, HeldFacts>;
+  /** Per issue, what its comments say about silence (`silenceFacts`, #9714 slice 2). */
+  silence?: Map<number, SilenceFacts>;
   now?: number;
 }
 /** The graduated class an ask belongs to, else null (#7939 slice 3). */
@@ -174,6 +181,7 @@ export function gather(opts?: {
     | "lastAskAt"
     | "graduated"
     | "held"
+    | "silence"
   >
 >;
 export function routeAssignments(deps?: {
@@ -188,6 +196,7 @@ export function routeAssignments(deps?: {
     | "lastAskAt"
     | "graduated"
     | "held"
+    | "silence"
   > | null;
   now?: number;
   /** #7939 slice 2: criterion-1 cards are off by default; the decisions page carries those asks. */

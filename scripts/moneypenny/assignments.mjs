@@ -68,6 +68,7 @@ import { calloutLines, costFromText, decisionLine, missingParts, parseAsk } from
 import { ERIC, NEEDS_ERIC, withoutLaneAsk, writeIssueBody } from "./decision-callout.mjs";
 import { ghRest, ghRestAll, sh, trustedComment, withRetry } from "./gh.mjs";
 import { FOOTER, LABELS } from "./labels.mjs";
+import { executeSilence, silenceDefault, silenceFacts, silenceIntent } from "./silence-default.mjs";
 
 // The card and its markers moved to ask-card.mjs (#6953 slice 3); callers keep importing them here.
 export {
@@ -192,6 +193,7 @@ export function plan({
   replies = [],
   graduated = [],
   held = new Map(),
+  silence = new Map(),
   now = Date.now(),
 } = {}) {
   const queue = [];
@@ -243,6 +245,25 @@ export function plan({
       title: r.title,
       why: "his reply under the ask",
       readback: r,
+    });
+  }
+  // #9714 slice 2: an ask whose stated silence default is due is decided, not asked again. It
+  // leaves every list he reads this tick, so the Decisions page drops it in the same run.
+  for (const issue of issues) {
+    if (reading.has(issue.number)) continue;
+    const found = silenceDefault(issue, { now, facts: silence.get(issue.number) });
+    if (!found?.applies) continue;
+    for (const list of [needsYou, incomplete])
+      list.splice(0, list.length, ...list.filter((r) => r.number !== issue.number));
+    holding.delete(issue.number);
+    actions.splice(0, actions.length, ...actions.filter((a) => a.number !== issue.number));
+    actions.push({
+      kind: "silence",
+      criterion: 1,
+      number: issue.number,
+      title: issue.title,
+      why: "his silence past the date the ask's default names",
+      intent: silenceIntent(issue, found, now),
     });
   }
   for (const pr of prs)
@@ -567,6 +588,8 @@ export function routeAssignments(deps = {}) {
   const { actions, holding } = plan({ ...assignments, now });
   const removals = actions.filter((a) => a.kind === "unassign");
   const readbacks = actions.filter((a) => a.kind === "readback");
+  // Silence defaults act, so they share the asks' bound on a wrong read: three per tick.
+  const silences = actions.filter((a) => a.kind === "silence").slice(0, ASSIGN_CAP);
   const asks = actions
     .filter(
       (a) =>
@@ -589,8 +612,9 @@ export function routeAssignments(deps = {}) {
         `tick (cap ${ASSIGN_CAP}, ${holding} open of ${OPEN_CAP}, ${windowOpen ? "batch window open" : "next batch later"}).`,
     );
   }
-  const intents = [...removals, ...readbacks, ...batch].map((a) => {
+  const intents = [...removals, ...readbacks, ...silences, ...batch].map((a) => {
     if (a.kind === "readback") return readbackIntent(a);
+    if (a.kind === "silence") return a.intent;
     return {
       kind: a.kind === "assign" ? "assign-eric" : "unassign-eric",
       number: a.number,
@@ -719,6 +743,9 @@ export function askOnce(
 ) {
   const n = intent.number;
   return withAskLease(n, lease, () => {
+    // A silence default needs no marker (since #7939 an issue ask is on the page, not carded); it
+    // re-reads the issue and its comments itself, so a reply posted since the plan wins.
+    if (intent.kind === "silence-eric") return executeSilence(intent, { run, retry, read, rest });
     const asking = intent.kind === "assign-eric";
     if (markedByComments(rest(`issues/${n}/comments`)) === asking) {
       return `· #${n} — another sweep already ${asking ? "asked" : "cleared this"}`;
@@ -764,6 +791,7 @@ export function gather({
     if (heldDue(pr, { greenAt: held.get(pr.number)?.greenAt, now })) candidates.add(pr.number);
   const markers = new Set();
   const replies = [];
+  const silence = new Map();
   let lastAskAt = 0;
   const byNumber = new Map(issues.map((i) => [i.number, i]));
   for (const n of candidates) {
@@ -772,6 +800,7 @@ export function gather({
     lastAskAt = Math.max(lastAskAt, lastAskedAt(comments));
     const found = byNumber.has(n) ? readbackFor(byNumber.get(n), comments) : null;
     if (found) replies.push(found);
+    silence.set(n, silenceFacts(comments));
   }
   // Patch-only reads (`artifactGap`): the held PRs above, any PR that is itself an ask, and any
   // open PR an ask names — a handful of file lists, never one per open PR.
@@ -804,6 +833,7 @@ export function gather({
     lastAskAt,
     graduated: graduated(),
     held,
+    silence,
   };
 }
 

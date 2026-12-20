@@ -65,6 +65,13 @@ from the issue's callout as it stands when he answers, and a feedback or plan is
 letter or a yes also gets `ready`, as his reply on that issue would have. A merge ask never takes a
 letter there; it is listed as a link, and the merge stays his click.
 
+**A silence default is a decided call** (#9714 slice 2). An ask whose callout says `- On silence: B
+applies on 12-27`, states a reversible class, and names no rule-4 act has `B` applied on that day if
+he has not answered (`scripts/moneypenny/silence-default.mjs`, on the push sweep). Its row lands on
+the issue the same way, scored `decided on his behalf (silence default, <date>)`, so rule 5 reads
+it: a reversal of his is `miss (reversed)` and counts toward returning the class to asking. The
+irreversible class never gets a default that acts; its silence line stays "nothing moves".
+
 `node scripts/moneypenny/answer-readback.mjs --ledger [--apply]` collects the last week's rows into
 the table below, once each, with the row's key in a hidden comment. The daily loops Routine runs it
 (`docs/process/LOOPS-ROUTINE.md`, step 5, #7939 slice 3), then the graduation check below.

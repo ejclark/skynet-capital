@@ -33,7 +33,7 @@ import { batchStart } from "./assignments.mjs";
 import { ERIC } from "./decision-callout.mjs";
 import { readDecisionsReply, saidOf } from "./decisions-reply.mjs";
 import { trustedComment } from "./gh.mjs";
-import { FOOTER, LABELS, labelNames, notPullableReason } from "./labels.mjs";
+import { FOOTER, LABELS, labelNames, readiesFor } from "./labels.mjs";
 import { isClaudeComment } from "./plan-claim.mjs";
 
 export const PAGE_MARKER = "<!-- moneypenny:decisions-page -->";
@@ -251,19 +251,6 @@ export function receiptedIds(comments = []) {
       ids.add(Number(m[1]));
   }
   return ids;
-}
-
-/** Does an answer from the page also do what his reply on the issue would — put `ready` on? Only
- *  for a feedback or plan issue (reply-resume.mjs's lanes), only for a letter or a yes, and only if
- *  nothing else would still park it. "no" and "not now" never start a build. */
-function readiesFor(issue, answer) {
-  const names = labelNames(issue.labels);
-  if (!names.some((n) => n === LABELS.feedback.name || n === LABELS.plan.name)) return false;
-  if (!(answer.kind === "option" || answer.kind === "yes")) return false;
-  const after = names.filter((n) => n !== LABELS.needsEric.name && n !== LABELS.inProgress.name);
-  return (
-    notPullableReason({ ...issue, labels: [...new Set([...after, LABELS.ready.name])] }) === null
-  );
 }
 
 /** The answers in one of his replies, as read-back intents plus what was not read. */

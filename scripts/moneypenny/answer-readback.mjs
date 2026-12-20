@@ -35,8 +35,12 @@ const LANE_FOOTER = /Generated (?:by|with) \[Claude Code\]/;
 const OTHER_REPLY_LANES = [LABELS.plan.name, LABELS.feedback.name];
 
 const names = (labels = []) => labels.map((l) => (typeof l === "string" ? l : l?.name));
-const isHis = (c) =>
+/** His own words: a comment by `ejclark` with no lane footer (sessions post under his login too). */
+export const fromEric = (c) =>
   String(c?.user?.login ?? "").toLowerCase() === ERIC && !LANE_FOOTER.test(c?.body ?? "");
+/** A lane's comment: a trusted one carrying the Claude Code footer. */
+export const fromLane = (c) => trustedComment(c) && LANE_FOOTER.test(c?.body ?? "");
+const isHis = fromEric;
 
 /** The first line, markdown furniture and a leading "reply"/"answer" word stripped. */
 function firstLine(text = "") {
@@ -200,12 +204,23 @@ export function readbackComment({ answer, rows, via = null }) {
         `- Alignment ledger: ${r.score}${r.predicted.startsWith("—") ? "" : ` (predicted ${r.predicted})`}`,
     ),
     "",
-    READ_MARKER,
-    UNASSIGN_MARKER,
-    `${LEDGER_OPEN}${JSON.stringify(rows).replaceAll("<", "\\u003c").replaceAll(">", "\\u003e")} -->`,
+    ...ledgerMarkers(rows),
     "",
     FOOTER,
   ].join("\n");
+}
+
+/**
+ * The machine half of a comment that clears an ask: the read-back marker (so `rowsFromComments`
+ * collects its rows into ALIGNMENT.md), the unassign marker, and the rows. A silence default
+ * applied on its date (#9714 slice 2, silence-default.mjs) ends with the same lines. Pure.
+ */
+export function ledgerMarkers(rows) {
+  return [
+    READ_MARKER,
+    UNASSIGN_MARKER,
+    `${LEDGER_OPEN}${JSON.stringify(rows).replaceAll("<", "\\u003c").replaceAll(">", "\\u003e")} -->`,
+  ];
 }
 
 /**
