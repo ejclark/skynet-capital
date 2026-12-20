@@ -515,6 +515,12 @@ cmd_open() {
     bodyfile="$trimmed"
   fi
   cmd_checkbody "$bodyfile" $vis
+  # A digest PR's title and first body line are generated from the digest it adds (#9713): the
+  # one PR Eric merges daily, often from a phone notification, read only its date before this.
+  if [[ "$title" == "docs(digest):"* ]]; then
+    local digest; digest="$(git diff --name-only --diff-filter=A "origin/$base...HEAD" -- 'docs/digests/2*.md' 2>/dev/null | sort | tail -1)"
+    [ -z "$digest" ] || node scripts/digest-title.mjs --check "$title" --body-file "$bodyfile" "$digest" || exit 1
+  fi
   body_fits "the PR body" "shorten it, or move detail into a comment on the PR." < "$bodyfile" || exit 1
 
   # Screenshot weight is permanent git history (the one irreversible cost) — budget by construction.
