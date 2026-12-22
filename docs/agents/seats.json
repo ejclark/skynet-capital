@@ -1170,13 +1170,13 @@
       "name": "Dependency PR reviewer (dep-warden)",
       "kind": "agent",
       "job": "Reads changelogs on dependabot PRs, verifies, merges patch/minor on green, escalates majors",
-      "wakesOn": "dependabot opening a PR",
-      "speaksOn": "auto-merge via ship.sh automerge, or escalation",
-      "cadence": "27 PRs since 2026-10-01",
-      "invoker": "event",
+      "wakesOn": "'review this dependency PR'",
+      "speaksOn": "findings returned to the session, or an escalation comment",
+      "cadence": "on request; its CI job was removed 2026-12-22 (#9709)",
+      "invoker": "session",
       "status": "hired",
-      "codeRoots": [".claude/agents/dep-warden.md", ".github/workflows/moneypenny-events.yml"],
-      "cite": ".github/workflows/moneypenny-events.yml:140-141; docs/COACHES.md:534"
+      "codeRoots": [".claude/agents/dep-warden.md"],
+      "cite": "docs/COACHES.md:552"
     },
     {
       "id": "reviewer",
