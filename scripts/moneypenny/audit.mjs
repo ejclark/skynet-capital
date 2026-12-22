@@ -25,6 +25,19 @@ import { endedDialTidy, workModeRetitle } from "./work-mode-title.mjs";
  */
 export const CONFLICT_REPAIR_CAP = 3;
 
+/**
+ * Pure: the open PRs whose merge conflict earns a repair session. Dependabot's are left out: it
+ * rebases its own branch whenever `main` moves, so the session has nothing to do. All seven sent to
+ * dependabot PRs from 2026-12-08 to 12-22 ended "already rebased, nothing pushed", at about $0.60
+ * each. `gh pr list` names it `app/dependabot`; the REST name is `dependabot[bot]`.
+ * @param {{ number: number, title: string, headRefOid?: string, mergeable?: string, author?: { login?: string } }[]} prs
+ */
+export const conflictsToRepair = (prs) =>
+  prs
+    .filter((p) => p.mergeable === "CONFLICTING")
+    .filter((p) => !["app/dependabot", "dependabot[bot]"].includes(p.author?.login ?? ""))
+    .map((p) => ({ title: p.title, number: p.number, headRefOid: p.headRefOid }));
+
 /** The hidden memory `commentAndFlagConflict` embeds in every conflict comment it posts — the sha
  *  and attempt number a re-dispatch decision was made at (see `audit()`'s conflict loop below). */
 export const CONFLICT_MARKER = /<!-- moneypenny:conflict sha=(\S+) attempt=(\d+) -->/;
@@ -642,7 +655,7 @@ export function gatherAuditDeps(nowMs, hourly = {}) {
     "--limit",
     "100",
     "--json",
-    "number,title,mergeable,labels,headRefOid",
+    "number,title,mergeable,labels,headRefOid,author",
   ]);
   const stillConflicting = new Set(
     prs.filter((p) => p.mergeable === "CONFLICTING").map((p) => p.number),
@@ -655,9 +668,7 @@ export function gatherAuditDeps(nowMs, hourly = {}) {
     .filter((p) => (p.labels ?? []).some((l) => l.name === LABELS.conflictFlagged.name))
     .filter((p) => stillConflicting.has(p.number))
     .map((p) => ({ number: p.number, ...lastConflictMarker(p.number) }));
-  const conflictedPRs = prs
-    .filter((p) => p.mergeable === "CONFLICTING")
-    .map((p) => ({ title: p.title, number: p.number, headRefOid: p.headRefOid }));
+  const conflictedPRs = conflictsToRepair(prs);
 
   return {
     unclaimedIssues,

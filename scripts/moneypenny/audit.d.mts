@@ -121,6 +121,16 @@ export interface AuditIntent {
 export const CONFLICT_REPAIR_CAP: number;
 /** The `<!-- moneypenny:conflict sha=… attempt=… -->` marker a conflict-flag comment embeds. */
 export const CONFLICT_MARKER: RegExp;
+/** The open PRs whose conflict earns a repair session: dependabot's rebase themselves. */
+export function conflictsToRepair(
+  prs: {
+    number: number;
+    title: string;
+    headRefOid?: string;
+    mergeable?: string;
+    author?: { login?: string };
+  }[],
+): ConflictedPR[];
 
 /** Did this issue get an ANSWER — closed, or linked to a PR? */
 export function answered(issue?: AuditIssue): boolean;
