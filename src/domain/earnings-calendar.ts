@@ -287,6 +287,14 @@ export const UPCOMING_PRINTS: readonly EarningsPrint[] = [
       "EST: auto cadence — 13 weeks after the 2026-12-09 print (confirm-print-dates, 2026-12-14); unconfirmed",
     window: { start: "2027-03-03", end: "2027-03-24" },
   },
+  {
+    symbol: "MU",
+    date: "2027-03-18",
+    status: "estimate",
+    source:
+      "EST: auto cadence — 13 weeks after the 2026-12-17 print (confirm-print-dates, 2026-12-24); unconfirmed",
+    window: { start: "2027-03-11", end: "2027-04-01" },
+  },
 ];
 
 /** ET wall-clock "HH:MM" for an ISO timestamp — the whole market day is anchored on ET. */
