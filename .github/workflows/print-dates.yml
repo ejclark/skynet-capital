@@ -20,6 +20,9 @@
 # A SECOND JOB, `edition` (#8252), rides this clock: the day's edition for the landing page, written
 # by code after the close. It is independent of `refresh` and documented above its own job below.
 #
+# A THIRD JOB, `digest`, rides it too: the daily digest, written by code when the secretary routine
+# has not already shipped one. Independent of the other two; documented above its own job.
+#
 # HOW IT READS: green with no PR = nothing changed. A `needs-ir` outcome is a warning on a green
 # run: a company date moved and stays an estimate until someone reads IR. RED means the source did
 # not answer — exit 2, every fetch failed, or exit 3, a playbook symbol's fetch failed — so a dead
@@ -179,3 +182,70 @@ jobs:
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
           git push --force origin "$BRANCH"
           node scripts/edition-pr.mjs "$BRANCH" "$FILE"
+
+  # THE DAY'S DIGEST, BY CODE. The secretary routine (docs/ROUTINES.md) writes the digest in a Claude
+  # session at 12:00 UTC and its PR opens by about 13:25. This job runs eight hours later, so while
+  # that routine is on, it finds the day's digest on main and stops at its first read. Once Eric
+  # pauses the routine, this is what writes the digest. It rides this file's clock: no new cron line.
+  #
+  # WHAT IT DOES: scripts/digest-write.mjs asks `digest-scan --due`, runs the scans the secretary
+  # skill names, and lays them out as docs/digests/TEMPLATE.md. No model, no Claude token. It files
+  # no issue, changes no label and boards nothing. A read that fails prints `unread` in its place.
+  # Red only when the due-check itself crashed or the PR would not open.
+  #
+  # WHAT IT DOES NOT DO: push to Eric's phone. That comes from the claude.ai routine. What is left
+  # without it is GitHub's own notice of a new PR, whose title carries the ask count (#9713).
+  digest:
+    runs-on: ubuntu-latest
+    # A full run read 2 minutes on 2026-12-25, most of it the thrash scan's ~300 REST reads.
+    timeout-minutes: 15
+    # Reads only: what the scans ask of issues, PRs, runs and their logs. The writes are the App's.
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0 # what landed since the last digest is read from git history
+          persist-credentials: false # pushes through the App token only — see `refresh` above (#4479)
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+
+      # No `npm ci`: the writer and every scan it runs use Node's own modules, git and gh.
+      - name: Write the digest if one is due
+        id: write
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/digest-write.mjs
+
+      - id: app-token
+        if: ${{ steps.write.outputs.outcome == 'written' }}
+        uses: ./.github/actions/app-token
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open or update the digest PR
+        if: ${{ steps.write.outputs.outcome == 'written' }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          FILE: ${{ steps.write.outputs.file }}
+        run: |
+          DATE=$(basename "$FILE" .md)
+          BRANCH="docs/digest-$DATE"
+          node scripts/digest-scan.mjs --validate
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git add "$FILE"
+          git commit -m "docs(digest): $DATE, written by code"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git push --force origin "$BRANCH"
+          node scripts/digest-pr.mjs "$BRANCH" "$FILE"
