@@ -95,6 +95,7 @@ import { wireLadderProgress } from "./dashboard-ladder-progress.js";
 import { wireOpsStatus } from "./dashboard-ops-status.js";
 import { wireOptionLifecycleSweep } from "./dashboard-option-lifecycle.js";
 import { bootTelemetry } from "./dashboard-telemetry.js";
+import { startDataCopy } from "./data-copy-wiring.js";
 import { startIvClock } from "./iv-clock-wiring.js";
 import { offlineClock } from "./offline-clocks.js";
 import { wirePracticeData } from "./practice-data-wiring.js";
@@ -220,6 +221,7 @@ async function main(): Promise<void> {
   // can exist a year from now (#3729). Host-configured credentials only — never a member's.
   const ivHistory = createIvHistoryStore(process.env);
   startIvClock(ivHistory, dataSource, envRoster);
+  startDataCopy(process.env, dataSource.mode);
   const spotChecks = createSpotChecks(process.env);
 
   // Autonomous decision audit trail (Phase 2.1) — the same JSONL the runner writes when
