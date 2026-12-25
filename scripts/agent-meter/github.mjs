@@ -81,8 +81,8 @@ export function defectIssues(rest, sinceMs) {
 
 /**
  * Every audit bug issue the newsletter's rework reads, each once (#8572): the `Introduced in`
- * issues above, plus the ones scripts/audit-file.mjs files, whose brief ends `### Found in PR #N`
- * and carries no Introduced in cell. Only rework reads them: the defects count still needs both
+ * issues above, plus the ones scripts/audit-file.mjs files, whose brief carries a
+ * `Found in PR #N` heading per defect and no Introduced in cell. Only rework reads them: the defects count still needs both
  * table fields, and a filer issue carries neither, so the extra issues change no count.
  */
 export function auditBugIssues(rest, sinceMs) {

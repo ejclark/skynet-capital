@@ -8,10 +8,13 @@
 // defects and one proposal by hand (#7305–#7310); this is that act as a script a spec pins, so the
 // audit can start from a due-check (scripts/audit-due.mjs) with nobody remembering the last step.
 //
-//   confirmed finding   → one `bug` + `feedback` issue, plus `fast-track` for a member, money or state
-//                         path (#6319: a 20-issue fast-track wave spent the App's REST limit, so
-//                         lane machinery goes through the clear-path flip instead, and at most
-//                         MAX_FAST_TRACK a run carry it)
+//   confirmed findings  → one `bug` + `feedback` issue per FILE, each finding its own defect in it
+//                         (scripts/audit-capsule.mjs says why), plus `fast-track` for a member, money
+//                         or state path (#6319: a 20-issue fast-track wave spent the App's REST
+//                         limit, so lane machinery goes through the clear-path flip instead, and at
+//                         most MAX_FAST_TRACK issues a run carry it)
+//   the file already    → the finding joins that issue, unless someone is building it or it is
+//   has an open one       parked: work in flight never changes under a builder
 //   prevention proposal → one `feedback` issue
 //   a duplicate         → a comment on the open issue that already says it, never a second issue
 //
@@ -22,8 +25,9 @@
 // "Found in PR" duplicate checks keep that from refiling what already landed).
 //
 // Every capsule is linted before the first write; one problem refuses the whole run, so a batch is
-// filed whole or not at all. Subagent text reaches a workflow result HTML-escaped, so it is unescaped
-// first, and an `@name` in it is defused: a public issue notifies whoever it names.
+// filed whole or not at all. A shared issue that would not lint is first split into one per finding.
+// Subagent text reaches a workflow result HTML-escaped, so it is unescaped first, and an `@name` in it
+// is defused: a public issue notifies whoever it names.
 //
 // Exit 0: filed (or nothing to file). Exit 1: refused or a write failed. Gate on the status, never
 // on `| tail`. Token: GH_TOKEN / GITHUB_TOKEN, else `gh auth token`. REST core bucket.
@@ -31,170 +35,39 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { recordAuditReceipt } from "./agent-meter/defects.mjs";
-import { unescapeHtml } from "./clear-path-post.mjs";
+import {
+  asItem,
+  BULLET_CAP,
+  bugCapsule,
+  bugsCapsule,
+  clean,
+  cut,
+  findExisting,
+  foldSame,
+  hostFor,
+  isHeld,
+  labelNames,
+  lowerLead,
+  MAX_DEFECTS,
+  oneLine,
+  TITLE_CAP,
+  titled,
+  withFindings,
+} from "./audit-capsule.mjs";
 import { isMain } from "./is-main.mjs";
 import { lintIssue } from "./issue-lint.mjs";
-import { findDuplicates, ghWrite, listIssues, withFooter } from "./issues.mjs";
-import { ensureGhToken } from "./moneypenny/gh.mjs";
+import { ghWrite, listIssues, withFooter } from "./issues.mjs";
+import { ensureGhToken, ghRestAll, restRead } from "./moneypenny/gh.mjs";
+import { derivePrIssues } from "./moneypenny/pr-issues.mjs";
 
-/** The fast-track ration per run (#6319). The rest are filed without it and go through the flip. */
+/** The fast-track ration per run (#6319), in issues. The rest are filed without it and go through the flip. */
 export const MAX_FAST_TRACK = 5;
-const TITLE_CAP = 110;
-const EVIDENCE_CAP = 1400;
-const BEFORE_CAP = 300;
-const BULLET_CAP = 110;
 /** Where a wrong line reaches a member, money or state: product code and the bot scripts. Everything
  *  else (workflows, scripts, tests, config, docs) is lane machinery, which the clear-path flip feeds. */
 const MEMBER_ROOTS = ["src/", "app/src/", "scripts/bots-"];
 
-const clean = (s) =>
-  unescapeHtml(s)
-    .replace(/<\/?details[^>]*>|<\/?summary[^>]*>/gi, "")
-    .replace(/(^|[^\w`@])@(?=[A-Za-z0-9_-])/g, "$1@​")
-    .replace(/\s+\n/g, "\n")
-    .trim();
-const oneLine = (s) => clean(s).replace(/\s+/g, " ");
-const cut = (s, n) => (s.length <= n ? s : `${s.slice(0, n - 1).trimEnd()}…`);
-const lowerLead = (s) => (/^[A-Z](?![A-Z])/.test(s) ? s[0].toLowerCase() + s.slice(1) : s);
-
-/** Where a clause ends: punctuation, a dash, a bracket, or a joining word. Not "when"/"if": cutting
- *  there drops the condition and leaves "the veto only fires", which says nothing. */
-const CLAUSE_BREAK =
-  /(?:[,;:] | [—–-] | \(| (?:so|so that|because|but|which|while|since|unless|whereas|instead of) )/g;
-/** A clause shorter than this reads as a fragment; take the word-boundary cut instead. */
-const MIN_CLAUSE = 40;
-/** A cut that ends on one of these leaves the clause hanging: `…sets \`x\`, so` (#8571). */
-const DANGLING =
-  /\s(?:so|so that|because|but|which|while|since|unless|whereas|instead of|and|or|nor|that|the|a|an|of|to|in|on|for|with|from|by|as)$/i;
-
-/**
- * Pure. Does `head` close everything it opened? A cut inside a quote, a bracket or a code span, or
- * right after a joining word, reads as a whole title while dropping the defect (#8571: 10 of 83
- * filed audit titles did). Straight `'` is skipped: it is an apostrophe far more often than a quote.
- */
-function closed(head) {
-  const n = (re) => head.match(re)?.length ?? 0;
-  return (
-    n(/"/g) % 2 === 0 &&
-    n(/`/g) % 2 === 0 &&
-    n(/“/g) === n(/”/g) &&
-    n(/\(/g) === n(/\)/g) &&
-    n(/\[/g) === n(/\]/g) &&
-    !DANGLING.test(head)
-  );
-}
-
-/**
- * Pure. `text` shortened to `max` characters the way a person would title it (#8063): the first
- * sentence when it fits, else the longest leading clause that fits, else a cut on a word boundary
- * marked `…`. Never mid-word. The full text belongs in the body; this is only the headline.
- * Before #8063 a plain slice cut 3 of 3 titles mid-clause: `…a word from RULE_FOUR_WORDS (merge|…`.
- */
-export function headline(text, max) {
-  const s = text.trim();
-  if (s.length <= max) return s;
-  const sentence = s.match(/^.+?[.!?](?=\s+[A-Z`"'(]|$)/)?.[0].replace(/[.!?]+$/, "");
-  if (sentence && sentence.length <= max && closed(sentence)) return sentence;
-  const clause = [...s.slice(0, max + 1).matchAll(CLAUSE_BREAK)]
-    .map((m) => s.slice(0, m.index).trimEnd())
-    .filter((h) => h.length >= MIN_CLAUSE && h.length <= max && closed(h))
-    .at(-1);
-  if (clause) return clause;
-  const room = s.slice(0, max);
-  const space = room.lastIndexOf(" ");
-  // a dangling "the…" or "of…" reads as a typo, so the cut backs off any trailing function word
-  const head = (space >= MIN_CLAUSE ? room.slice(0, space) : room.slice(0, max - 1))
-    .replace(/(?:[\s,;:(—–-]+|\s(?:the|a|an|of|to|or|and|in|on|for|with|from|by))+$/i, "")
-    .trimEnd();
-  return `${head}…`;
-}
-
-/** Pure. `prefix` + `text`, headlined so the whole title fits `max`. */
-const titled = (prefix, text, max) => `${prefix}${headline(text, max - prefix.length)}`;
-
 /** Pure. Does a defect at this path earn `fast-track`? Product code and the bot scripts do. */
 export const fastTrackable = (file) => MEMBER_ROOTS.some((r) => file.startsWith(r));
-
-/**
- * Pure. The conventional-commit scope a path reads as: `app/src/shell/x.ts` → `shell`. A lane's own
- * folder names the lane (#8063): `scripts/moneypenny/x.mjs` → `moneypenny`, `.claude/skills/…` →
- * `skills`. `scripts` alone said nothing about which lane broke.
- */
-export function scopeOf(file) {
-  const parts = file.replace(/^app\//, "").split("/");
-  const scope = (() => {
-    if (parts[0] === ".github") return "ci";
-    if (["src", "scripts", ".claude"].includes(parts[0]) && parts.length > 2) return parts[1];
-    if (parts[0] === ".claude") return "claude";
-    return parts[0] === "src" || parts.length < 2 ? "audit" : parts[0];
-  })();
-  return scope.toLowerCase().replace(/[^a-z0-9-]/g, "") || "audit";
-}
-
-const safePath = (file) => String(file).replace(/[`|\s]/g, "_");
-const where = (f) => `${safePath(f.file)}${Number.isInteger(f.line) ? `:${f.line}` : ""}`;
-/** A code fence one backtick longer than any run inside, so agent text cannot close it early. */
-function fenced(s) {
-  const text = cut(clean(s), EVIDENCE_CAP);
-  const fence = "`".repeat(Math.max(3, ...[...text.matchAll(/`+/g)].map((m) => m[0].length + 1)));
-  return `${fence}text\n${text}\n${fence}`;
-}
-
-/** Pure. One confirmed finding → the capsule that files it (docs/ISSUES.md grammar). */
-export function bugCapsule(f, { fastTrack }) {
-  const summary = oneLine(f.summary).replace(/[.\s]+$/, "");
-  const title = titled(`fix(${scopeOf(f.file)}): `, lowerLead(summary), TITLE_CAP);
-  const labels = ["bug", "feedback", ...(fastTrack ? ["fast-track"] : [])];
-  const proof = f.singleLens
-    ? "Confirmed on the trace alone: no spec could exercise it."
-    : "Confirmed by two refuters: a trace and a failing repro.";
-  // a lead cut on a word keeps its `…`: a period would claim a whole sentence (#8571)
-  const lead = headline(summary, 200);
-  const body = `**${lead.endsWith("…") ? lead : `${lead}.`}**
-
-| | |
-|---|---|
-| **Status** | Backlog · ${labels.filter((l) => l !== "feedback").join(", ")} |
-| **Surface** | \`${where(f)}\` |
-| **Size** | S · 1 PR |
-
-- Found by the post-merge audit in PR #${f.pr}, judged against main today.
-- ${proof}
-- ${fastTrack ? "Member, money or state path, so it is fast-tracked." : "Not fast-tracked: lane machinery or over the ration goes through the flip (#6319)."}
-
-**Before:** ${cut(oneLine(f.failure_scenario), BEFORE_CAP)}
-
-<details><summary><strong>The brief</strong> — acceptance criteria, trace, repro, constraints</summary>
-
-### Acceptance criteria (EARS)
-
-1. When the failure scenario under *Before* runs, the system shall give the correct result, not this: ${oneLine(f.summary)}
-2. A spec that reproduces that scenario shall be written and seen failing first, then passing after the fix.
-
-### Failure scenario
-
-${fenced(f.failure_scenario)}
-
-### Trace
-
-${fenced(f.trace ?? "none recorded")}
-
-### Repro
-
-${fenced(f.repro ?? "none recorded")}
-
-### Constraints & non-goals
-
-- No wider than the fix: change the cited path and its caller, nothing else the audit did not name.
-- Not in scope: other findings from the same audit; each has its own issue.
-
-### Found in PR #${f.pr}
-
-Severity ${f.severity}, ${f.tier ?? "standard"} review tier, ${f.lens ?? "correctness"} lens.
-
-</details>`;
-  return { kind: "bug", key: `${f.pr}:${f.file}`, pr: f.pr, file: f.file, title, body, labels };
-}
 
 /** Pure. One prevention proposal → the capsule that files it. */
 export function proposalCapsule(p) {
@@ -245,9 +118,41 @@ ${found.map((l) => `- ${l}`).join("\n") || "- none recorded"}
   return { kind: "proposal", key: cause, title, body, labels: ["feedback"] };
 }
 
+const RANK = { high: 0, medium: 1 };
+const rankOf = (f) => RANK[f.severity] ?? 2;
+
+/** The confirmed findings as the issues they become: by file, like ones folded, the worst first, and
+ *  never more than MAX_DEFECTS to an issue. Files keep the order the audit named them in. */
+function byFile(confirmed) {
+  const files = new Map();
+  for (const f of confirmed) files.set(f.file, [...(files.get(f.file) ?? []), f]);
+  return [...files.values()].flatMap((all) => {
+    const worstFirst = foldSame(all).sort((a, b) => rankOf(a) - rankOf(b));
+    const issues = [];
+    for (let i = 0; i < worstFirst.length; i += MAX_DEFECTS)
+      issues.push(worstFirst.slice(i, i + MAX_DEFECTS));
+    return issues;
+  });
+}
+
+/** GitHub refuses an issue body past 65,536 characters; the footer and later joins need the rest. */
+const MAX_BODY = 60_000;
+
+/** One group of findings as its shared issue, or as one issue each when the shared one would not lint
+ *  or is too long: sharing must never cost a run that separate issues would have filed. The ration
+ *  counted one issue, so only the worst of the split ones keeps `fast-track`. */
+function capsulesFor(group, fastTrack) {
+  const shared = bugsCapsule(group, { fastTrack });
+  const alone = group.flatMap(({ also = [], ...f }) => [f, ...also]);
+  if (alone.length === 1 || (shared.body.length <= MAX_BODY && !lintProblems(shared).length))
+    return [shared];
+  return alone.map((f, i) => bugCapsule(f, { fastTrack: fastTrack && i === 0 }));
+}
+
 /**
  * Pure. The audit result → the issues it authorizes. Throws on a result that is not the audit's
- * shape. `fast-track` goes to the most severe findings first, MAX_FAST_TRACK a run.
+ * shape. `fast-track` goes to the issues with the most severe findings first, MAX_FAST_TRACK a run;
+ * an issue counts once however many defects it holds.
  */
 export function planFilings(result, { maxFastTrack = MAX_FAST_TRACK } = {}) {
   if (!Array.isArray(result?.confirmed))
@@ -259,41 +164,18 @@ export function planFilings(result, { maxFastTrack = MAX_FAST_TRACK } = {}) {
     throw new Error(
       `${bad.length} confirmed finding(s) lack pr, file, summary or failure_scenario`,
     );
-  const rank = { high: 0, medium: 1 };
-  const order = result.confirmed
-    .map((f, i) => ({ f, i }))
-    .sort((a, b) => (rank[a.f.severity] ?? 2) - (rank[b.f.severity] ?? 2) || a.i - b.i);
-  let rationed = maxFastTrack;
-  const grants = new Set();
-  for (const { f, i } of order) {
-    if (rationed > 0 && fastTrackable(f.file)) {
-      grants.add(i);
-      rationed -= 1;
-    }
-  }
-  const bugs = result.confirmed.map((f, i) => bugCapsule(f, { fastTrack: grants.has(i) }));
+  const groups = byFile(result.confirmed);
+  const grants = new Set(
+    groups
+      .filter(([worst]) => fastTrackable(worst.file))
+      .sort(([a], [b]) => rankOf(a) - rankOf(b))
+      .slice(0, maxFastTrack),
+  );
+  const bugs = groups.flatMap((g) => capsulesFor(g, grants.has(g)));
   const proposals = (result.prevention?.proposals ?? [])
     .filter((p) => p?.cause && p.kind && p.target && p.line)
     .map(proposalCapsule);
   return [...bugs, ...proposals];
-}
-
-/**
- * Pure. An issue already saying this: a similar title, or (a bug) the same PR and file named AND
- * half the title's words shared. Naming the file alone is not enough: one PR's file can hold two
- * different defects (#7269's quest-score.ts held two), and each needs its own issue.
- */
-export function findExisting(item, open) {
-  const byTitle = findDuplicates(item.title, open)[0];
-  if (byTitle || item.kind !== "bug") return byTitle;
-  const foundIn = new RegExp(`Found in PR #${item.pr}(?!\\d)`);
-  const samePlace = open.filter(
-    (o) =>
-      (o.labels ?? []).some((l) => (l.name ?? l) === "bug") &&
-      foundIn.test(String(o.body ?? "")) &&
-      String(o.body ?? "").includes(safePath(item.file)),
-  );
-  return findDuplicates(item.title, samePlace, 0.5)[0];
 }
 
 /** Pure. What a duplicate gets in place of a second issue. */
@@ -302,30 +184,78 @@ export const seenAgain = (item) =>
 
 /** Every capsule linted before the first write; the problems, or []. */
 export function lintAll(items) {
-  return items.flatMap((item) =>
-    lintIssue({ title: item.title, body: withFooter(item.body), labels: item.labels }).problems.map(
-      (p) => `${item.title}: ${p}`,
-    ),
-  );
+  return items.flatMap((item) => lintProblems(item).map((p) => `${item.title}: ${p}`));
 }
 
+/** What the open issue is told when a finding joins it. */
+const joinedNote = (findings, n) =>
+  `The post-merge audit confirmed ${findings.length === 1 ? "another defect" : `${findings.length} more defects`} in this file, so it was added to the brief above rather than filed as a second issue. This issue now holds ${n}.\n\n${findings.map((f) => `- PR #${f.pr}: ${cut(oneLine(f.summary), 300)}`).join("\n")}\n`;
+
+const lintProblems = ({ title, body, labels }) =>
+  lintIssue({ title, body: withFooter(body), labels }).problems;
+
 /**
- * Files the plan through `io` ({open, create, comment}). Items filed here join `open`, so two
- * findings that read alike in one run comment on the first. Returns one report line per item.
+ * Adds `findings` to an open issue on the same file, when one can take them. The issue's number, or
+ * null when none can: every one is being built, parked or full, the result would not lint, or the
+ * issue changed since it was listed (`io.revise` says no).
  */
-export function fileAll(plan, io, report = []) {
-  const open = [...io.open];
-  for (const item of plan) {
+function joinOpenIssue(item, findings, open, io) {
+  const host = hostFor(item.file, findings.length, open, io.busy);
+  if (!(host && io.revise)) return null;
+  const next = withFindings(host, findings, { fastTrack: item.fastTrack });
+  if (next.body.length > MAX_BODY || lintProblems(next).length) return null;
+  if (!io.revise(host, next)) return null;
+  io.comment(host.number, joinedNote(findings, next.defects));
+  open[open.indexOf(host)] = { ...host, title: next.title, body: next.body, labels: next.labels };
+  return host.number;
+}
+
+/** Comments on whatever already says a finding; returns the findings nothing says yet. */
+function commentKnown(item, open, io, report) {
+  return item.findings.filter((f) => {
+    const existing = findExisting(asItem(f), open);
+    if (!existing) return true;
+    const again = bugCapsule(f, { fastTrack: item.fastTrack });
+    io.comment(existing.number, seenAgain(again));
+    report.push({ did: "commented", n: existing.number, title: again.title });
+    return false;
+  });
+}
+
+/** Files one item, or reports what it became instead: a comment, or a defect of an open issue. */
+function fileOne(item, open, io, report) {
+  let filing = item;
+  if (item.kind === "bug") {
+    const fresh = commentKnown(item, open, io, report);
+    if (!fresh.length) return;
+    if (fresh.length < item.findings.length)
+      filing = bugsCapsule(fresh, { fastTrack: item.fastTrack });
+    const joined = joinOpenIssue(filing, fresh, open, io);
+    if (joined) {
+      report.push({ did: "added", n: joined, title: filing.title });
+      return;
+    }
+  } else {
     const existing = findExisting(item, open);
     if (existing) {
       io.comment(existing.number, seenAgain(item));
       report.push({ did: "commented", n: existing.number, title: item.title });
-      continue;
+      return;
     }
-    const made = io.create(item);
-    open.push({ number: made.number, title: item.title, body: item.body, labels: item.labels });
-    report.push({ did: "filed", n: made.number, title: item.title, labels: item.labels });
   }
+  const { title, body, labels } = filing;
+  const made = io.create(filing);
+  open.push({ number: made.number, title, body, labels });
+  report.push({ did: "filed", n: made.number, title, labels });
+}
+
+/**
+ * Files the plan through `io` ({open, create, comment, revise, busy}). Items filed here join `open`,
+ * so two proposals that read alike in one run comment on the first. Returns one report line per write.
+ */
+export function fileAll(plan, io, report = []) {
+  const open = [...io.open];
+  for (const item of plan) fileOne(item, open, io, report);
   return report;
 }
 
@@ -358,6 +288,7 @@ const wouldRecord = (r) =>
 const reportLine = (r, dry) => {
   if (r.did === "filed")
     return `${dry ? "would file" : "filed"}${dry ? "" : ` #${r.n}`} [${r.labels}] ${r.title}`;
+  if (r.did === "added") return `${dry ? "would add" : "added"} to #${r.n}: ${r.title}`;
   return `${dry ? "would comment" : "commented"} on #${r.n}: ${r.title}`;
 };
 
@@ -369,7 +300,13 @@ const reportLine = (r, dry) => {
 function filedLines(plan, io, dry) {
   const live = io ?? defaultIo();
   const target = dry
-    ? { open: live.open, create: () => ({ number: 0 }), comment: () => undefined }
+    ? {
+        open: live.open,
+        busy: live.busy,
+        create: () => ({ number: 0 }),
+        comment: () => undefined,
+        revise: () => true,
+      }
     : live;
   const report = [];
   try {
@@ -414,10 +351,36 @@ export function main(
   return lines.join("\n");
 }
 
+/** The issue numbers an open PR names: a build is in flight on each, label or no label. */
+const inOpenPrs = () =>
+  new Set(
+    ghRestAll("pulls?state=open", { read: restRead }).flatMap((pr) =>
+      derivePrIssues({ title: pr.title, body: pr.body ?? "", headRef: pr.head?.ref }),
+    ),
+  );
+
+/**
+ * Writes findings into an open issue, unless it moved since it was listed: a claim, a park or another
+ * writer's edit in between means false, and the caller files a new issue instead. A builder reads the
+ * body once, at its start, so an edit after the claim would reach nobody.
+ *
+ * One request, the label with the body: were the label a second call and that call failed, the re-run
+ * would find the defect already there, only comment, and never ask for `fast-track` again.
+ */
+export function reviseIssue(host, next, { read = restRead, write = ghWrite } = {}) {
+  const now = read(`issues/${host.number}`);
+  if (isHeld(now) || now.body !== host.body) return false;
+  const labels = next.urgent ? { labels: [...labelNames(now), "fast-track"] } : {};
+  write("PATCH", `issues/${host.number}`, { title: next.title, body: next.body, ...labels });
+  return true;
+}
+
 function defaultIo() {
   ensureGhToken();
   return {
     open: listIssues("open"),
+    busy: inOpenPrs(),
+    revise: reviseIssue,
     create: (item) =>
       ghWrite("POST", "issues", {
         title: item.title,
