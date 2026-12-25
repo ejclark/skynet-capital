@@ -1,12 +1,15 @@
 import { describe, expect, it } from "@rstest/core";
-// @ts-expect-error plain .mjs script, no declarations
-import { MAX_DEFECTS } from "../../scripts/audit-capsule.mjs";
 import {
   bugCapsule,
-  fastTrackable,
-  fileAll,
   findExisting,
   headline,
+  MAX_DEFECTS,
+  scopeOf,
+  // @ts-expect-error plain .mjs script, no declarations
+} from "../../scripts/audit-capsule.mjs";
+import {
+  fastTrackable,
+  fileAll,
   lintAll,
   MAX_FAST_TRACK,
   main,
@@ -14,7 +17,6 @@ import {
   proposalCapsule,
   receiptFor,
   reviseIssue,
-  scopeOf,
   // @ts-expect-error plain .mjs script, no declarations
 } from "../../scripts/audit-file.mjs";
 import { type Reply, runWorkflow } from "../support/run-workflow";
@@ -525,7 +527,9 @@ describe("one issue per file", () => {
   });
 
   it("keeps every word of a report folded into another", () => {
-    const last = inFile(0, { summary: "The weekly summary drops the last row when the list is empty" });
+    const last = inFile(0, {
+      summary: "The weekly summary drops the last row when the list is empty",
+    });
     const first = inFile(1, {
       pr: 9200,
       line: 900,

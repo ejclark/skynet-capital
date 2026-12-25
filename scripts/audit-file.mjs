@@ -60,8 +60,6 @@ import { ghWrite, listIssues, withFooter } from "./issues.mjs";
 import { ensureGhToken, ghRestAll, restRead } from "./moneypenny/gh.mjs";
 import { derivePrIssues } from "./moneypenny/pr-issues.mjs";
 
-export { bugCapsule, findExisting, headline, scopeOf } from "./audit-capsule.mjs";
-
 /** The fast-track ration per run (#6319), in issues. The rest are filed without it and go through the flip. */
 export const MAX_FAST_TRACK = 5;
 /** Where a wrong line reaches a member, money or state: product code and the bot scripts. Everything

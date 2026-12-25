@@ -328,8 +328,7 @@ export const isHeld = (issue) =>
   issue.state === "closed" || labelNames(issue).some((l) => HELD.has(l) || l.startsWith("needs-"));
 
 /** Pure. How many defects an audit issue holds: one `Found in PR` heading each. */
-const defectCount = (body) =>
-  (String(body ?? "").match(/^#{1,6} Found in PR #\d/gm) ?? []).length;
+const defectCount = (body) => (String(body ?? "").match(/^#{1,6} Found in PR #\d/gm) ?? []).length;
 
 /** The file an audit issue is about, whichever way its Surface cell was written (with a line before
  *  2026-12-25), or null for an issue this script did not file. */

@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "@rstest/core";
 // @ts-expect-error plain .mjs script, no declarations
-import { bugCapsule } from "../../scripts/audit-file.mjs";
+import { bugCapsule } from "../../scripts/audit-capsule.mjs";
 import {
   backlogFlow,
   backlogStock,
@@ -326,9 +326,9 @@ describe("rework — a fix that closes an issue scripts/audit-file.mjs filed pai
       body: "#### Found in PR #8270\n\nAt `x.ts:1`.\n\n#### Found in PR #8277\n\nAt `x.ts:9`.\n",
     };
     const both = [pr(8270, "feat(journal): open the composer", "2026-11-24T06:00:00Z"), ...prs];
-    expect(reworkCandidates(both, W48, AS_OF_W48, [shared]).map((p) => p.decision)).toEqual([
-      8270, 8277,
-    ]);
+    expect(
+      reworkCandidates(both, W48, AS_OF_W48, [shared]).map((p: { decision: number }) => p.decision),
+    ).toEqual([8270, 8277]);
   });
 
   it("lets an Introduced in cell decide when a body has both: 'before #N' still blames no one", () => {
