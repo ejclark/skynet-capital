@@ -31,7 +31,7 @@
 //      worst time to meet one.
 //
 // FENCE MATCHING IS DELIBERATELY SIMPLE: the Surface cell, markdown stripped, lowercased,
-// whitespace-collapsed, compared exactly. Two issues describing one surface in different words do
+// whitespace-collapsed, a file's line number dropped, compared exactly. Two issues describing one surface in different words do
 // not collide (a missed fence costs a merge conflict, which the conflict sweep already catches); a
 // looser match would queue unrelated work (a false fence costs throughput, silently). Tighten it
 // only with measured misses in hand.
@@ -87,12 +87,19 @@ export const QUEUE_MARKER = "<!-- moneypenny:queued -->";
 /** Surface cells that name no surface — each would otherwise fence every other issue saying it. */
 const NO_SURFACE = new Set(["", "-", "—", "–", "n/a", "na", "none", "tbd", "?"]);
 
+/** `x.ts:264`, `x.ts:264-270`, `x.mjs:12:3`: a line inside a file. Only after a file extension, so
+ *  `localhost:3000` and `16:9` stay whole. */
+const FILE_LINE = /(\.[a-z][a-z0-9]{0,4}):\d+(?:[-:]\d+)*/g;
+
 const SURFACE_ROW = /^[ \t]*\|[ \t]*\**[ \t]*surface[ \t]*\**[ \t]*\|([^|\n]*)/im;
 
 /**
  * The capsule's `| **Surface** | … |` cell, normalised for the fence: markdown links reduced to
- * their text, backticks and bold stripped, whitespace collapsed, lowercased. Null when the body has
- * no Surface row or the cell names nothing (`—`, `n/a`, `tbd`).
+ * their text, backticks and bold stripped, whitespace collapsed, lowercased, line numbers dropped.
+ * Null when the body has no Surface row or the cell names nothing (`—`, `n/a`, `tbd`).
+ *
+ * WHY THE LINE GOES. The post-merge audit writes the cell as `file:line`, so two bugs in one file read
+ * as two surfaces and both built at once.
  */
 export function surfaceOf(body) {
   const m = SURFACE_ROW.exec(String(body ?? ""));
@@ -102,7 +109,8 @@ export function surfaceOf(body) {
     .replace(/[`*]/g, "")
     .replace(/\s+/g, " ")
     .trim()
-    .toLowerCase();
+    .toLowerCase()
+    .replace(FILE_LINE, "$1");
   return NO_SURFACE.has(text) ? null : text;
 }
 
