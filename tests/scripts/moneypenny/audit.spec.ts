@@ -2,6 +2,7 @@ import {
   audit,
   CONFLICT_MARKER,
   CONFLICT_REPAIR_CAP,
+  conflictsToRepair,
   owedAnswer,
   planStallFrom,
   readyPlanCandidate,
@@ -332,6 +333,25 @@ describe("audit() — the plan-stall threshold and memory", () => {
       alreadyFlaggedPRs: [{ number: 1373, sha: "sha-n", attempt: CONFLICT_REPAIR_CAP + 1 }],
     });
     expect(next).toHaveLength(0);
+  });
+
+  it("sends no repair session for a dependabot PR, which rebases its own branch", () => {
+    const pr = (number: number, login: string, mergeable = "CONFLICTING") => ({
+      number,
+      title: `pr ${number}`,
+      headRefOid: `sha-${number}`,
+      mergeable,
+      author: { login },
+    });
+    const prs = [
+      pr(9743, "app/dependabot"),
+      pr(9736, "dependabot[bot]"),
+      pr(9704, "app/skynet-envoy"),
+      pr(9700, "ejclark", "MERGEABLE"),
+    ];
+    expect(conflictsToRepair(prs)).toEqual([
+      { number: 9704, title: "pr 9704", headRefOid: "sha-9704" },
+    ]);
   });
 
   it("still flags a brand-new conflict once, exactly as before", () => {

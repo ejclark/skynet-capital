@@ -1,6 +1,7 @@
 # Mechanized dependency-staleness detection (audit P4). Dependabot opens one PR per package weekly;
-# the dep-warden reviews them (read changelogs, run the suite, merge patch/minor on green, escalate
-# majors). This is the eye; dep-warden is the drill. Config file, not a workflow — no approval gate.
+# CI is the gate: `pipeline.yml` merges a green one, majors included, and leaves a red one open. No
+# session reviews them; ask for the dep-warden by hand to have a changelog read. Config file, not a
+# workflow — no approval gate.
 #
 # Per-package PRs, not one bundled dev-dependencies group (#3315/#3366, 2026-09-20 — Eric: "this
 # provides more granular feedback should failures take place"). A bundled group's failure mode is
