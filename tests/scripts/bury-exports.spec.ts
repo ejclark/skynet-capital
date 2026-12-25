@@ -3,6 +3,8 @@ import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { delimiter, join, resolve } from "node:path";
 import { describe, expect, it } from "@rstest/core";
+// @ts-expect-error plain .mjs script, no declarations
+import { moduleName, namedElsewhere } from "../../scripts/bury/named.mjs";
 import {
   branchFor,
   buryNow,
@@ -15,8 +17,6 @@ import {
   reportLine,
   // @ts-expect-error plain .mjs script, no declarations
 } from "../../scripts/bury-exports.mjs";
-// @ts-expect-error plain .mjs script, no declarations
-import { moduleName, namedElsewhere } from "../../scripts/bury/named.mjs";
 
 // The dead-code coach's daily rep was a Claude agent that, 12 times in 13, took `export` off symbols
 // only their own file reads. This script does that part. WHEN knip flags a symbol its own file reads

@@ -226,8 +226,7 @@ const declaresHere = ({ before, after }) =>
 export function boundAgain(masked, name, spans) {
   const reassigned = spans.some((s) => s.kind === "let");
   return mentions(masked, name, spans).some(
-    (m) =>
-      declaresHere(m) || isPatternName(masked, m) || isMemberName(masked, m, name, reassigned),
+    (m) => declaresHere(m) || isPatternName(masked, m) || isMemberName(masked, m, name, reassigned),
   );
 }
 
