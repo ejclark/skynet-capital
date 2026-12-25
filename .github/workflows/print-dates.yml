@@ -121,6 +121,69 @@ jobs:
           echo "::error::confirm-print-dates exited ${{ steps.refresh.outputs.code }} (2 = every fetch failed, 3 = a playbook symbol went unchecked). Nothing about the unchecked prints is known."
           exit 1
 
+  # THE DEAD-EXPORT CLEAN-UP, BY CODE. `scripts/bury-exports.mjs` takes `export` off symbols only their
+  # own file reads: the job the dead-code coach's daily Claude rep did 12 times in 13 (18.3M tokens,
+  # 2026-12-07..18). It rides this file's clock: no new cron line. The script asks the dial first (`halt`
+  # does nothing), stops when a dead-code or governed-cycle PR is open, leaves a file an open PR
+  # touches alone, edits at most 12 files, and hands over one PR. No model, no Claude token.
+  #
+  # Typecheck and lint run HERE, before the push, because a wrong un-export is a compile error and a red
+  # PR would sit until a person or a session looked. The tests are left to the PR's own CI, which must
+  # pass before the PR merges, so they are not paid for twice.
+  bury:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    # Reads only: the dial's label and the open PRs. The two writes are the App's, below.
+    permissions:
+      contents: read
+      issues: read
+      pull-requests: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          persist-credentials: false # pushes through the App token only, see `refresh` above (#4479)
+
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version-file: .nvmrc
+
+      - name: Install dependencies
+        run: npm ci --no-audit && npm ci --no-audit --prefix app # knip and both typechecks read both
+
+      - name: Un-export what only its own file reads
+        id: bury
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/bury-exports.mjs --write
+
+      - name: Check it still compiles
+        if: ${{ steps.bury.outputs.outcome == 'buried' }}
+        run: npm run typecheck && npm run typecheck:app && npm run lint
+
+      - id: app-token
+        if: ${{ steps.bury.outputs.outcome == 'buried' }}
+        uses: ./.github/actions/app-token
+        with:
+          client-id: ${{ vars.APP_CLIENT_ID }}
+          private-key: ${{ secrets.APP_PRIVATE_KEY }}
+          permission-contents: write
+          permission-pull-requests: write
+
+      - name: Open the clean-up PR
+        if: ${{ steps.bury.outputs.outcome == 'buried' }}
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          BRANCH: ${{ steps.bury.outputs.branch }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -B "$BRANCH"
+          git commit -am "refactor: un-export symbols only their own files read"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git"
+          git push origin "$BRANCH"
+          gh api -X POST "repos/${{ github.repository }}/pulls" --input "$RUNNER_TEMP/bury-pr.json" --jq .html_url
+
   # THE DAY'S EDITION (#8252): the landing page's news, written by code after each close. It rides
   # this file's clock (no new cron line, docs/ROUTINES.md) and is independent of `refresh`, so one
   # failing never stops the other. `npm run edition:write` (src/scripts/edition-write.ts) makes its

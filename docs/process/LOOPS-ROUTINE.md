@@ -133,6 +133,9 @@ would have missed a loop.
      scripts/dupe-scan.mjs --candidate`, `node scripts/dead-scan.mjs --candidate` and `node
      scripts/spec-gap-scan.mjs --candidate`. All four `candidate` null (or absent) → keep `governor
      clean` and dispatch nothing.
+   - **Leave the dead-code rep out when a script does it.** `node scripts/bury-exports.mjs --next`:
+     `next: script` → drop the `bury` item from the roster. The evening job in `print-dates.yml` takes
+     that file for 0 tokens. `next: session` names a real judgment (a deletion), so the rep runs.
    - **Claim the cycle before dispatch.** Push the cycle branch now, before any rep starts (#9355).
      The guard above reads only pushed refs, and the first rep branch lands 10–35 minutes after
      dispatch (2026-12-07, -09 and -10), so an unclaimed cycle reads as "not running" for that
