@@ -1,4 +1,12 @@
 import { describe, expect, it } from "@rstest/core";
+import {
+  configLines,
+  foldRepeats,
+  pictureChannel,
+  step,
+  weekLine,
+  // @ts-expect-error plain .mjs script, no declarations
+} from "../../scripts/digest/render.mjs";
 import { digestTitle, needsYouItems } from "../../scripts/digest-title.mjs";
 import {
   isoWeek,
@@ -8,14 +16,6 @@ import {
   whyOf,
   // @ts-expect-error plain .mjs script, no declarations
 } from "../../scripts/digest-write.mjs";
-import {
-  configLines,
-  foldRepeats,
-  pictureChannel,
-  step,
-  weekLine,
-  // @ts-expect-error plain .mjs script, no declarations
-} from "../../scripts/digest/render.mjs";
 
 // The digest written by code: due first, every read soft, one digest a day, and it only ever reads.
 
@@ -155,7 +155,7 @@ describe("digest-write: what the digest holds", () => {
   it("carries the template's sections, the asks as numbered steps, and both markers", async () => {
     const io = fake();
     await write(io);
-    const text = io.written[FILE];
+    const text = io.written[FILE] ?? "";
     for (const h of ["## Needs you", "## Headlines", "## The picture", "## Noise absorbed"])
       expect(text.split(h)).toHaveLength(2);
     expect(needsYouItems(text)).toHaveLength(3);
@@ -180,7 +180,7 @@ describe("digest-write: what the digest holds", () => {
     const dead = () => Promise.reject(new Error("HTTP 403"));
     const io = fake(broken, { gh: dead, git: dead });
     expect((await write(io)).outcome).toBe("written");
-    const text = io.written[FILE];
+    const text = io.written[FILE] ?? "";
     expect(text).toContain("**Landed:** unread");
     for (const label of [
       "Dial",
@@ -197,7 +197,7 @@ describe("digest-write: what the digest holds", () => {
   it("counts an unreadable ask list as one ask, so the title never says nothing needs him", async () => {
     const io = fake({ "digest-scan --needs-you": new Error("HTTP 502") });
     await write(io);
-    expect(digestTitle(io.written[FILE], "2026-12-24")).toContain("1 ask needs you");
+    expect(digestTitle(io.written[FILE] ?? "", "2026-12-24")).toContain("1 ask needs you");
   });
 
   it("puts the restart step first on a quiet main, by the dial it is on", async () => {
@@ -244,7 +244,7 @@ describe("digest-write: what the digest holds", () => {
       );
     const io = fake({}, { gh, ghText });
     await write(io);
-    const text = io.written[FILE];
+    const text = io.written[FILE] ?? "";
     expect(text).toContain(
       "**Edition: the last 3 or more finished runs on main all failed or were stopped.**",
     );
