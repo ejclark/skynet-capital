@@ -71,7 +71,10 @@ jobs:
         run: |
           set -euo pipefail
           # The dial and the spend breaker, together. Anything but dispatch=true takes nothing.
-          GATE=$(node scripts/moneypenny/work-gate.mjs | sed '/^::notice::/d')
+          # Exit 3 is the gate's "refused", a normal answer; any other failure is a broken gate.
+          RC=0
+          GATE=$(node scripts/moneypenny/work-gate.mjs | sed '/^::notice::/d') || RC=$?
+          if [ "$RC" -ne 0 ] && [ "$RC" -ne 3 ]; then exit "$RC"; fi
           echo "::notice::work gate: $(echo "$GATE" | jq -c '{position, dispatch, reason}')"
           if ! echo "$GATE" | jq -e '.dispatch' > /dev/null; then
             echo "asks=[]" >> "$GITHUB_OUTPUT"
