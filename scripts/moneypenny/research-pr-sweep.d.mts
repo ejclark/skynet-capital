@@ -65,6 +65,13 @@ export function isSuperseded(x: {
   prAssessed: string | null;
   mainAssessed: string | null;
 }): boolean;
+/** How a close comment names what landed a PR's research. */
+export function successorText(s: ResearchSuccessor | null | undefined): string;
+/** The merge that last wrote `main`'s ledger for an event. */
+export function successorOf(
+  read: (path: string) => unknown,
+  eventId: string,
+): ResearchSuccessor | null;
 export function lastRedFlagSha(comments?: { body?: string }[]): string | null;
 export function researchSweepIntents(
   candidates?: ResearchPr[],

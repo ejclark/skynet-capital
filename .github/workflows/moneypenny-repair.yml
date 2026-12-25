@@ -157,6 +157,19 @@ jobs:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
 
+      # THE SCRIPT BEFORE THE SESSION. Of the 56 conflict sessions of 2026-12-06..20, 40 ended in an
+      # outcome code can reach: the conflict was already gone, `main` already had the research, or both
+      # sides had only added text. `conflict-first.mjs` settles those three and hands over the rest.
+      # It fails open: a crash leaves `session` unset, and only `false` skips the session below.
+      - id: conflict-first
+        if: github.event_name == 'workflow_dispatch' && github.event.inputs.pr_number != ''
+        name: Clear the conflict with a script when no judgment is needed
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ steps.app-token.outputs.token }}
+          PR_NUMBER: ${{ github.event.inputs.pr_number }}
+        run: node scripts/moneypenny/conflict-first.mjs "$PR_NUMBER"
+
       - id: gate
         uses: ./.github/actions/oauth-token-gate
         with:
@@ -205,7 +218,7 @@ jobs:
       # all, just a PR number. Same job, same gate, a different instruction set: mutually exclusive
       # with the other workflow_dispatch step by construction (`pr_number` vs `issue_number`, never
       # both on the same dispatch), so exactly one of the three steps here ever runs per invocation.
-      - if: steps.gate.outputs.armed == 'true' && github.event_name == 'workflow_dispatch' && github.event.inputs.pr_number != ''
+      - if: steps.gate.outputs.armed == 'true' && github.event_name == 'workflow_dispatch' && github.event.inputs.pr_number != '' && steps.conflict-first.outputs.session != 'false'
         uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c  # v1 tag, installs Claude Code 2.1.286 (first CLI to know both Opus 5.5 and Sonnet 5.5 is 2.1.284; floating v1 once broke native-binary install, see docs/LESSONS.md)
         env:
           # See the sibling step above (#3334) — this is the path that actually pushes conflict
