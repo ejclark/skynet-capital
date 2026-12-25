@@ -1,4 +1,6 @@
 import { describe, expect, it } from "@rstest/core";
+// @ts-expect-error plain .mjs script, no declarations
+import { MAX_DEFECTS } from "../../scripts/audit-capsule.mjs";
 import {
   bugCapsule,
   fastTrackable,
@@ -16,8 +18,8 @@ import {
 } from "../../scripts/audit-file.mjs";
 import { type Reply, runWorkflow } from "../support/run-workflow";
 
-// #7311 slice 2. WHEN an audit returns confirmed findings, each SHALL be filed as a `bug` + `feedback`
-// + `fast-track` capsule (duplicates commented, not refiled), and each prevention proposal as one
+// #7311 slice 2. WHEN an audit returns confirmed findings, they SHALL be filed as `bug` + `feedback`
+// + `fast-track` capsules, one per file (duplicates commented, not refiled), and each prevention proposal as one
 // `feedback` issue. And the marker moves last: only when everything filed and no PR came back unread.
 
 type Finding = Record<string, unknown>;
@@ -109,6 +111,8 @@ describe("the capsules", () => {
     );
     expect(bug.body).toContain("Found in PR #7284");
     expect(bug.body).toContain("`app/src/shell/position-thread.tsx:26`");
+    // the fence between builds compares this cell exactly, so it never carries the line
+    expect(bug.body).toContain("| **Surface** | `app/src/shell/position-thread.tsx` |");
     expect(prevent.labels).toEqual(["feedback"]);
     expect(prevent.body).toContain("No LESSONS.md entry named this");
   });
@@ -358,8 +362,230 @@ describe("duplicates are commented, not refiled", () => {
       },
       comment: (n: number) => made.push(`comment ${n}`),
     });
-    expect(made).toHaveLength(2);
-    expect(made[1]).toBe("comment 9001");
+    expect(made).toEqual([
+      "fix(shell): a position thread's link opens the member's default account, not the thread's",
+    ]);
+    // the second report is on record in the one issue, so its line is not lost
+    expect(planFilings(twice)[0].body).toContain(
+      "also reported at `app/src/shell/position-thread.tsx:40` in PR #7284",
+    );
+  });
+});
+
+// 2026-12-25. WHEN an audit confirms several defects in one file, they SHALL be one issue and so one
+// build, each keeping its own criterion, evidence and PR; and a defect in a file with an open,
+// untaken audit issue SHALL join it. Measured 2026-12-06..20: 90 audit bugs cost $202 of build
+// sessions, 48 of them in one file, and seven of its PRs still sit open on conflicts.
+describe("one issue per file", () => {
+  const FILE = "app/src/live/moneypenny-script.ts";
+  // real openings from that fortnight: different defects in one file
+  const summaries = [
+    "The label branch returns ASKS_AFTER_IT's verdict and never reads further",
+    "The verb-first branch accepts only I or we and omits made",
+    "A leading contraction counts as a word before the filing noun",
+    "The after-label pattern has no end anchor, so a later clause matches",
+    "The wish alternative keeps is a, an and about",
+    "The status-word list misses the nearest wordings of a status question",
+    "A curly apostrophe is not read as a straight one",
+    "The describing word before a filing opens a second filing",
+  ];
+  const heading = (i: number) => (summaries[i] ?? "").replace(/^[A-Z]/, (c) => c.toLowerCase());
+  const inFile = (i: number, over: Finding = {}) =>
+    finding({
+      pr: 9200 + i,
+      file: FILE,
+      line: 200 + i,
+      severity: "medium",
+      summary: summaries[i],
+      failure_scenario: `scenario ${i}: ${"the member types a question and it is filed ".repeat(3)}`,
+      trace: `trace ${i}: isStatusCheck returns the wrong verdict at line ${200 + i}`,
+      repro: `repro ${i}: expected true, received false`,
+      ...over,
+    });
+  const several = (n: number) => Array.from({ length: n }, (_, i) => inFile(i));
+  const plan = (confirmed: Finding[]) => planFilings(result({ confirmed }));
+
+  type Write = { did: string; n?: number; title?: string; body?: string; labels?: string[] };
+  type Open = { number: number; title: string; body: string; labels: string[] };
+  const recorder = (open: Open[], over: Finding = {}) => {
+    const writes: Write[] = [];
+    let next = 9500;
+    const io = {
+      open,
+      busy: new Set<number>(),
+      create: (i: Write) => {
+        next += 1;
+        writes.push({ did: "create", n: next, title: i.title, body: i.body });
+        return { number: next };
+      },
+      comment: (n: number, body: string) => writes.push({ did: "comment", n, body }),
+      revise: (host: Open, to: Write & { addLabels: string[] }) => {
+        const labels = to.addLabels;
+        writes.push({ did: "revise", n: host.number, title: to.title, body: to.body, labels });
+        return true;
+      },
+      ...over,
+    };
+    return { writes, io };
+  };
+  const asOpen = (item: { title: string; body: string; labels: string[] }, over = {}): Open => ({
+    number: 9300,
+    title: item.title,
+    body: item.body,
+    labels: item.labels,
+    ...over,
+  });
+
+  it("files several defects of one file as one issue, and another file as its own", () => {
+    const items = plan([...several(4), finding()]);
+    expect(items).toHaveLength(2);
+    const [shared] = items;
+    expect(shared.title).toBe(
+      "fix(live): 4 defects in moneypenny-script.ts: the label branch returns ASKS_AFTER_IT's verdict and never…",
+    );
+    expect(shared.body).toContain(`| **Surface** | \`${FILE}\` |`);
+    expect(shared.body).toContain("| **Size** | M · 1 PR |");
+    expect(lintAll(items)).toEqual([]);
+  });
+
+  it("keeps each defect's own criterion, evidence, line and PR (#7269)", () => {
+    const [{ body }] = plan(several(3));
+    for (const i of [0, 1, 2]) {
+      expect(body).toContain(`### Defect ${i + 1}: ${heading(i)}`);
+      expect(body).toContain(`shall give the correct result, not this: ${summaries[i]}`);
+      for (const own of [`scenario ${i}:`, `trace ${i}:`, `repro ${i}:`])
+        expect(body).toContain(own);
+      expect(body).toMatch(new RegExp(`^#### Found in PR #${9200 + i}$`, "m"));
+      expect(body).toContain(`${FILE}:${200 + i}`);
+    }
+    expect(body).toContain("| **Size** | S · 1 PR |");
+    expect(body.match(/<\/details>/g)).toHaveLength(1);
+  });
+
+  it("puts the worst defect first, and stops at MAX_DEFECTS to an issue", () => {
+    const items = plan(several(8).map((f, i) => (i === 7 ? { ...f, severity: "high" } : f)));
+    expect(items.map((i: { findings: unknown[] }) => i.findings.length)).toEqual([MAX_DEFECTS, 2]);
+    expect(items[0].body).toContain(`### Defect 1: ${heading(7)}`);
+    expect(lintAll(items)).toEqual([]);
+  });
+
+  it("spends one fast-track of the ration on a file, however many defects it holds", () => {
+    const others = Array.from({ length: MAX_FAST_TRACK - 1 }, (_, i) =>
+      finding({ file: `src/trading/f${i}.ts`, summary: `defect number ${i} of its own` }),
+    );
+    const items = plan([...several(5), ...others]);
+    expect(items).toHaveLength(MAX_FAST_TRACK);
+    expect(items.every((i: { labels: string[] }) => i.labels.includes("fast-track"))).toBe(true);
+  });
+
+  it("stays inside the lint limits with a full issue of long findings on a long path", () => {
+    const long = (w: string, i: number) => `${w}${i} `.repeat(400);
+    const file = `app/src/shell/${"deeply-nested-folder/".repeat(4)}component.tsx`;
+    const words = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot"];
+    const items = plan(
+      words.map((w, i) =>
+        inFile(i, { file, summary: long(w, i), failure_scenario: long(`s${w}`, i) }),
+      ),
+    );
+    expect(items).toHaveLength(1);
+    expect(lintAll(items)).toEqual([]);
+    expect(items[0].title.length).toBeLessThanOrEqual(120);
+    expect(items[0].body.length).toBeLessThan(60_000); // GitHub refuses a body past 65,536
+  });
+
+  it("points at evidence two defects share, which the lint would refuse said twice", () => {
+    const same = `the one trace both reviewers ran: ${"isStatusCheck > OWN_FILING ".repeat(5)}`;
+    const items = plan([inFile(0, { trace: same }), inFile(1, { trace: same })]);
+    expect(lintAll(items)).toEqual([]);
+    expect(items[0].body).toContain("Same as in an earlier defect of this issue.");
+  });
+
+  it("adds a defect to the file's open issue, and says so there", () => {
+    const [first] = plan([inFile(0)]);
+    const { writes, io } = recorder([asOpen(first)]);
+    const report = fileAll(plan([inFile(1), inFile(2)]), io);
+    expect(writes.map((w) => `${w.did} ${w.n}`)).toEqual(["revise 9300", "comment 9300"]);
+    expect(report).toEqual([expect.objectContaining({ did: "added", n: 9300 })]);
+    const [{ title, body = "" }] = writes as [Write];
+    expect(title).toContain("3 defects in moneypenny-script.ts: the label branch returns");
+    expect(body.match(/^#{1,6} Found in PR #\d+$/gm)).toHaveLength(3);
+    expect(body).toContain("### Defect 3: a leading contraction");
+    expect(body.trimEnd().endsWith("</details>")).toBe(true);
+    expect(writes[1]?.body).toContain("2 more defects");
+    expect(lintAll([{ title, body, labels: first.labels }])).toEqual([]);
+  });
+
+  it("keeps what others wrote into the body, and rewrites the rule older issues carry", () => {
+    const [first] = plan([inFile(0)]);
+    const old = first.body
+      .replace(`\`${FILE}\` |`, `\`${FILE}:200\` |`)
+      .replace(
+        /- One PR fixes every defect[\s\S]*?has its own issue\./,
+        "- Not in scope: other findings from the same audit; each has its own issue.",
+      );
+    expect(old).toContain("other findings from the same audit");
+    const body = `${old}\n\nA person's note below the brief.\n`;
+    const { writes, io } = recorder([asOpen(first, { body })]);
+    fileAll(plan([inFile(1)]), io);
+    expect(writes[0]?.did).toBe("revise");
+    expect(writes[0]?.body).toContain("A person's note below the brief.");
+    expect(writes[0]?.body).toContain("One PR fixes every defect in this issue");
+    expect(writes[0]?.body).not.toContain("other findings from the same audit");
+    expect(writes[0]?.body).toContain(`| **Surface** | \`${FILE}\` |`);
+  });
+
+  it("leaves an issue that is being built, parked, full or on another file alone", () => {
+    const [first] = plan([inFile(0)]);
+    const [full] = plan(several(MAX_DEFECTS));
+    const [elsewhere] = plan([inFile(0, { file: "app/src/live/moneypenny.ts" })]);
+    const tries: [string, Open, Finding][] = [
+      ["building", asOpen(first, { labels: [...first.labels, "in-progress"] }), {}],
+      ["held by a session", asOpen(first, { labels: [...first.labels, "session-held"] }), {}],
+      ["waiting on Eric", asOpen(first, { labels: [...first.labels, "needs-eric"] }), {}],
+      ["named by an open PR", asOpen(first), { busy: new Set([9300]) }],
+      ["changed since it was listed", asOpen(first), { revise: () => false }],
+      ["full", asOpen(full), {}],
+      ["another file", asOpen(elsewhere), {}],
+      ["not the audit's", asOpen(first, { body: `A person's bug in \`${FILE}\`` }), {}],
+    ];
+    for (const [why, open, over] of tries) {
+      const { writes, io } = recorder([open], over);
+      fileAll(plan([inFile(6)]), io);
+      expect({ why, did: writes.map((w) => w.did) }).toEqual({ why, did: ["create"] });
+    }
+  });
+
+  it("asks for fast-track on the issue it joins when the new defect earned it", () => {
+    const [first] = planFilings(result({ confirmed: [inFile(0)] }), { maxFastTrack: 0 });
+    expect(first.labels).not.toContain("fast-track");
+    const { writes, io } = recorder([asOpen(first)]);
+    fileAll(plan([inFile(1)]), io);
+    expect(writes[0]?.labels).toEqual(["fast-track"]);
+    expect(writes[0]?.body).toContain("| Backlog · bug, fast-track |");
+    expect(writes[0]?.body).not.toContain("Not fast-tracked");
+  });
+
+  it("comments on a defect a shared issue already holds, and files only the rest", () => {
+    const [shared] = plan(several(3));
+    const busy = new Set([9300]);
+    const { writes, io } = recorder([asOpen(shared)], { busy });
+    fileAll(plan([inFile(1, { pr: 9400 }), inFile(5)]), io);
+    expect(writes.map((w) => w.did)).toEqual(["comment", "create"]);
+    expect(writes[0]).toMatchObject({ n: 9300 });
+    expect(writes[1]?.title).toContain("status-word list");
+    expect(writes[1]?.title).not.toContain("defects in");
+  });
+
+  it("previews the join on a dry run and writes nothing", () => {
+    const [first] = plan([inFile(0)]);
+    const { writes, io } = recorder([asOpen(first)]);
+    const out = main(["r.json", "--dry-run"], {
+      read: () => JSON.stringify(result({ confirmed: [inFile(1)] })),
+      io,
+      record: () => "",
+    });
+    expect(out).toContain("would add to #9300");
+    expect(writes).toEqual([]);
   });
 });
 

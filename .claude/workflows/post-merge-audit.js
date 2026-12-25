@@ -26,8 +26,8 @@
 // `fast-track` (CLAUDE.md → A bug found mid-build is the next pull).
 //
 // FILING (#7311 slice 2) — `file: true` hands the result to scripts/audit-file.mjs through one small
-// worker, because a workflow script has no `gh`: each confirmed finding becomes a `bug` + `feedback`
-// issue (`fast-track` only for a member, money or state path, five a run: #6319), each prevention
+// worker, because a workflow script has no `gh`: the confirmed findings become `bug` + `feedback`
+// issues, one per file (`fast-track` only for a member, money or state path, five a run: #6319), each prevention
 // proposal a `feedback` issue, a duplicate a comment on the open issue. The same step records the
 // audit receipt, and `args.through` (the main commit scripts/audit-due.mjs listed up to) moves the
 // marker only when no PR came back unreviewed. The script, not the worker, decides all of that.
@@ -53,7 +53,7 @@
 export const meta = {
   name: 'post-merge-audit',
   description: 'Correctness-review merged PRs against current main, refute each high/medium finding twice, return the confirmed findings',
-  whenToUse: 'After a batch of PRs auto-merged (a surge wave, a governor cycle, a burn-down) and nobody read them for correctness first. Args: {prs: [number, ...], deep?: [number, ...], file?: true, through?: sha}. Money/state/auth/envelope PRs route to the deep tier automatically; docs-only PRs are skipped and listed. Read-only on GitHub; the reproduce refuter writes a throwaway spec in an isolated worktree. Returns {confirmed, refuted, low, reviewed, lenses, unreviewed, skipped, prevention, filing, deadAgents}. By default the run files nothing: file each confirmed finding as a bug + fast-track issue, and each row of prevention.proposals as one feedback issue through /issue, checking a row with a lesson against docs/LESSONS.md first. With file: true (and through: the sha scripts/audit-due.mjs printed) it files them and records the receipt itself, through scripts/audit-file.mjs.',
+  whenToUse: 'After a batch of PRs auto-merged (a surge wave, a governor cycle, a burn-down) and nobody read them for correctness first. Args: {prs: [number, ...], deep?: [number, ...], file?: true, through?: sha}. Money/state/auth/envelope PRs route to the deep tier automatically; docs-only PRs are skipped and listed. Read-only on GitHub; the reproduce refuter writes a throwaway spec in an isolated worktree. Returns {confirmed, refuted, low, reviewed, lenses, unreviewed, skipped, prevention, filing, deadAgents}. By default the run files nothing: file the confirmed findings as bug + fast-track issues, one issue per file, and each row of prevention.proposals as one feedback issue through /issue, checking a row with a lesson against docs/LESSONS.md first. With file: true (and through: the sha scripts/audit-due.mjs printed) it files them and records the receipt itself, through scripts/audit-file.mjs.',
   phases: [
     { title: 'Triage', detail: 'list each PR\'s files and envelope status; route deep / standard / skip by rule' },
     { title: 'Review', detail: 'one correctness-only reviewer per merged PR, judged against current main' },

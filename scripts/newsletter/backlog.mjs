@@ -107,14 +107,15 @@ const isDecision = (pr, w) => {
   return at >= w.sinceMs && at < w.untilMs && kind !== "dependabot" && kind !== "research";
 };
 
-/** The heading scripts/audit-file.mjs's bugCapsule closes its brief with: the PR the audit read. */
-const FOUND_IN = /^#{1,6}\s*Found in PR #(\d+)\b/m;
+/** The heading scripts/audit-capsule.mjs gives each defect: the PR the audit read. An issue holds one
+ *  per defect, so a shared issue names every PR it was found in. */
+const FOUND_IN = /^#{1,6}\s*Found in PR #(\d+)\b/gm;
 
 /**
  * The decisions an audit bug issue blames, by issue number (#8061). The lane's fix names only the
  * issue, so a fix naming #B reworks the PR #B blames. Two shapes say which PR (#8572): the hand-filed
  * issues of early November carry `| **Introduced in** | #A … |`, and every issue
- * scripts/audit-file.mjs files carries `### Found in PR #A` and no such cell. A cell wins when both
+ * scripts/audit-file.mjs files carries a `Found in PR #A` heading per defect and no such cell. A cell wins when both
  * are there, because "before #A" says the defect predates #A and so names no culprit at all.
  */
 function blamed(defects) {
@@ -122,10 +123,10 @@ function blamed(defects) {
   for (const issue of Array.isArray(defects) ? defects : []) {
     const body = issue.body ?? "";
     const introduced = introducedIn(body);
-    const found = introduced ? null : FOUND_IN.exec(body);
+    const found = introduced ? [] : [...body.matchAll(FOUND_IN)].map((m) => Number(m[1]));
     if (!issue.number) continue;
     if (introduced && !introduced.floor) by.set(issue.number, introduced.prs);
-    if (found) by.set(issue.number, [Number(found[1])]);
+    if (found.length) by.set(issue.number, [...new Set(found)]);
   }
   return by;
 }

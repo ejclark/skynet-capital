@@ -319,6 +319,18 @@ describe("rework — a fix that closes an issue scripts/audit-file.mjs filed pai
     expect(r.items).toEqual([{ number: 8277, kind: "code", how: "fix-forward", by: 8501 }]);
   });
 
+  // 2026-12-25: one issue holds every defect found in one file, so it can come from several PRs.
+  it("pairs a fix of a shared issue with every PR its defects were found in", () => {
+    const shared = {
+      ...audit,
+      body: "#### Found in PR #8270\n\nAt `x.ts:1`.\n\n#### Found in PR #8277\n\nAt `x.ts:9`.\n",
+    };
+    const both = [pr(8270, "feat(journal): open the composer", "2026-11-24T06:00:00Z"), ...prs];
+    expect(reworkCandidates(both, W48, AS_OF_W48, [shared]).map((p) => p.decision)).toEqual([
+      8270, 8277,
+    ]);
+  });
+
   it("lets an Introduced in cell decide when a body has both: 'before #N' still blames no one", () => {
     const both = {
       ...audit,
