@@ -37,6 +37,20 @@ describe("surfaceOf — the capsule's Surface cell", () => {
     expect(surfaceOf(`| | |\n|---|---|\n${row}\n`)).toBe(want);
   });
 
+  it.each([
+    ["one line", "`app/src/live/x.ts:264`", "app/src/live/x.ts"],
+    ["a range", "`src/a.ts:26-31`", "src/a.ts"],
+    ["line and column", "`scripts/ship.sh:12:3`", "scripts/ship.sh"],
+    ["two files", "`src/a.ts:26` · `src/b.mjs:9`", "src/a.ts · src/b.mjs"],
+  ])("drops a file's line number — %s", (_, cell, want) => {
+    expect(surfaceOf(capsule(cell))).toBe(want);
+  });
+
+  it("keeps a number that is not a line in a file", () => {
+    expect(surfaceOf(capsule("preview on localhost:3000"))).toBe("preview on localhost:3000");
+    expect(surfaceOf(capsule("the 16:9 frame"))).toBe("the 16:9 frame");
+  });
+
   it("is null with no table, no Surface row, or an empty/placeholder cell", () => {
     expect(surfaceOf("just prose")).toBeNull();
     expect(surfaceOf(undefined)).toBeNull();
