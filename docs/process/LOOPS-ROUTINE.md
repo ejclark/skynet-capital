@@ -133,6 +133,12 @@ would have missed a loop.
      scripts/dupe-scan.mjs --candidate`, `node scripts/dead-scan.mjs --candidate` and `node
      scripts/spec-gap-scan.mjs --candidate`. All four `candidate` null (or absent) → keep `governor
      clean` and dispatch nothing.
+   - **Leave the dead-code rep out when a script does it.** `node scripts/bury-exports.mjs --next`:
+     `next: script` → drop the `bury` item from the roster. The evening job in `print-dates.yml` takes
+     that file for 0 tokens. `next: none` → drop it too. `next: waiting` names an open PR a rep
+     would collide with → drop it and end the governor clause with `, dead code waits on #N`, every
+     day it is true, so a forgotten PR never stops the clean-up unseen. `next: session` names a real
+     judgment (a deletion), so the rep runs. No answer, or a failed command → the rep runs.
    - **Claim the cycle before dispatch.** Push the cycle branch now, before any rep starts (#9355).
      The guard above reads only pushed refs, and the first rep branch lands 10–35 minutes after
      dispatch (2026-12-07, -09 and -10), so an unclaimed cycle reads as "not running" for that
@@ -176,7 +182,7 @@ would have missed a loop.
      It is named in step 8 as `failed <drill>` and the next day's cycle starts from a fresh `main`.
      Nothing parks, and nothing asks Eric. A cycle where every rep skipped or failed opens no PR.
    - Keep `governor <clean|skipped (open #N)|skipped (running <branch>)|skipped (claim refused)|opened #N, R reps>[, failed <drill>, …][, deferred
-     <drill>, …]` for step 8.
+     <drill>, …][, dead code waits on #N]` for step 8.
 8. **Report in one line.** `loops: audit <due|not due>[, filed N bugs, M proposals] · flip <due|not
    due>[, readied N of M] · platter <clean|rebuilt #N → #M>[, adopted N][, skipped #N (<reason>); …] ·
    graduate <none|opened #N for <class>|PR open|sent back <class>>[, held unmapped <class>, …] · profile <clean|routed N> · governor <step 7's clause> · scorecard <n> open · <n> asks · <n> two-home · journeys
