@@ -8,10 +8,8 @@ export interface MergedFile {
 export type Superseded = {
   kind: "superseded";
   eventId: string;
-  prAssessed: string | null;
+  prAssessed: string;
   mainAssessed: string;
-  /** Files the PR adds that `main` does not have. */
-  lost: string[];
 };
 export type Decision =
   | { kind: "clean" }
@@ -21,6 +19,8 @@ export type Decision =
 type Sides = { head: string; main: string };
 type Stages = Partial<Record<1 | 2 | 3, { mode: string; oid: string }>>;
 type Pr = {
+  draft?: boolean;
+  user?: { type?: string } | null;
   body?: string | null;
   labels?: { name?: string }[];
   base?: { ref?: string; repo?: { full_name?: string } };
@@ -29,6 +29,8 @@ type Pr = {
 
 /** Does a workflow script compile? It is never run. */
 export function parses(source: string): boolean;
+/** The newest pulse a session logged between two readings of one ledger; a screen's row is not one. */
+export function newPulse(before: string | null, after: string | null): string | null;
 export function refusalFor(
   path: string,
   stages: Stages,
@@ -52,5 +54,6 @@ export function conflictFirst(
     run?: (cmd: string, args: string[]) => string;
     decide?: (opts: { cwd: string; branch: string } & Sides) => Decision;
     sides?: (number: number, run: (cmd: string, args: string[]) => string) => Sides;
+    merge?: typeof commitUnion;
   },
 ): { session: boolean; line: string };

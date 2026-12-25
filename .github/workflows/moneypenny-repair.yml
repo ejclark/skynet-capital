@@ -157,9 +157,9 @@ jobs:
           client-id: ${{ vars.APP_CLIENT_ID }}
           private-key: ${{ secrets.APP_PRIVATE_KEY }}
 
-      # THE SCRIPT BEFORE THE SESSION. Of the 56 conflict sessions of 2026-12-06..20, 40 ended in an
-      # outcome code can reach: the conflict was already gone, `main` already had the research, or both
-      # sides had only added text. `conflict-first.mjs` settles those three and hands over the rest.
+      # THE SCRIPT BEFORE THE SESSION. Of the 56 conflict sessions of 2026-12-06..20, 33 ended in an
+      # outcome code can reach safely: the conflict was already gone, `main` already had the research, or
+      # both sides had only added text. `conflict-first.mjs` settles those three and hands over the rest.
       # It fails open: a crash leaves `session` unset, and only `false` skips the session below.
       - id: conflict-first
         if: github.event_name == 'workflow_dispatch' && github.event.inputs.pr_number != ''

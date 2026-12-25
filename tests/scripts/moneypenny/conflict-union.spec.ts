@@ -55,7 +55,7 @@ describe("unionOf — two lists that each gained an entry", () => {
   });
 });
 
-describe("unionOf — words added inside one line", () => {
+describe("unionOf — sentences added inside one line", () => {
   const base = lines("Check the caller. Name every input.");
 
   it("keeps both sentences", () => {
@@ -78,10 +78,37 @@ describe("unionOf — words added inside one line", () => {
   });
 });
 
+describe("unionOf — what it cannot tell apart from a rewrite", () => {
+  it.each([
+    ["Research is on.", "Research is not on.", "Research is always on."],
+    ["Cap is 5 a day.", "Cap is 8, was 5 a day.", "Cap is 3, was 5 a day."],
+    ["Check it.", "Check it. and then", "Check it. Twice."],
+    ["Use e.g. a list.", "Use e.g. mostly a list.", "Use e.g. often a list."],
+  ])("refuses words added inside a sentence: %s", (base, ours, theirs) => {
+    const got = unionOf({ ours: lines(ours), base: lines(base), theirs: lines(theirs) });
+    expect(got.reason).toBe("both sides changed the same words");
+  });
+});
+
+describe("unionOf — a file it could corrupt", () => {
+  const add = (text: string, extra: string) => text.replace("a\n", `a\n${extra}\n`);
+
+  it.each([
+    ["mixed line endings", "a\nz\r\nq\n", "carriage"],
+    ["a bare \\n word", "a\nwrites \\n here\n", "\\n"],
+    ["a marker already in it", `a\n${"<".repeat(40)} ours\n`, "marker"],
+    ["a binary byte", "a\n\0\n", "not text"],
+  ])("refuses %s", (_, base, why) => {
+    expect(unionOf({ ours: add(base, "mine"), base, theirs: add(base, "yours") }).reason).toContain(
+      why,
+    );
+  });
+});
+
 describe("unionOf — a code file, where only its prose line may be merged", () => {
-  const prompt = `const prompt = "${"Look at the caller. ".repeat(30)}";`;
+  const prompt = `const prompt = "${"Look at the caller. ".repeat(30)}Say so.";`;
   const file = (line: string) => lines("a();", line, "b();");
-  const add = (words: string) => file(prompt.replace('";', `${words}";`));
+  const add = (words: string) => file(prompt.replace("Say so.", `${words}Say so.`));
 
   it("keeps two sentences added to the long prompt line", () => {
     const got = unionOf(
@@ -89,6 +116,18 @@ describe("unionOf — a code file, where only its prose line may be merged", () 
       { proseOnly: true },
     );
     expect(got.text).toBe(add("One more. And another. "));
+  });
+
+  it("refuses a line of code added under the prompt line both sides extended", () => {
+    const got = unionOf(
+      {
+        ours: add("One more. ").replace("b();", "mine();\nb();"),
+        base: file(prompt),
+        theirs: add("And another. ").replace("b();", "yours();\nb();"),
+      },
+      { proseOnly: true },
+    );
+    expect(got.reason).toContain("line of code");
   });
 
   it("refuses new lines of code, and an edited short line", () => {

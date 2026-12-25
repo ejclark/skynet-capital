@@ -12,21 +12,25 @@
 //   - 17 closed a research PR because `main` already held that event's newer assessment;
 //   - about 20 kept both sides, two entries added at one spot of a list, or two sentences added to
 //     the one long line that holds the audit's reviewer prompt.
-// Replayed over those 56, this script settles 40: 39 the way the session did, and one whose session
-// died at the start.
+// Replayed over those 56, this script settles 33, each the way the session did: 18 kept both sides,
+// 12 closed, 3 already gone. The other 23 go to a session, some that a looser rule would also have
+// got right: a wrong merge nobody watched costs more than a session, so doubt always goes that way.
 //
 // THE FOUR ANSWERS, in order (`decideConflict`, no network and no writes):
 //   clean      the PR merges into `main` as it stands, or is already closed. One comment.
-//   superseded a `research/<id>` PR whose event `main` assessed since the PR branched, dated on or
-//              after the PR's own, with the conflict in that event's files. Closed, naming what
-//              landed. Checked BEFORE the union: two runs of one pulse add two different rows at
-//              one spot, which reads as a clean addition and would log the pulse twice.
+//   superseded a `research/<id>` PR that logged a pulse, where `main` logged one for the same event
+//              since the PR branched, dated on or after it, and the PR holds nothing else `main`
+//              lacks. A screen's row (no session, "no assessment made") is not a pulse. Closed,
+//              naming what landed.
 //   union      `refusalFor` allows every conflicted file and both sides only added
 //              (conflict-union.mjs). Both kept, pushed as a merge commit.
 //   session    anything else, and anything this script could not read.
 //
+// WHOSE PRS. Only a bot's own, open, out of draft and not waiting on a person: a draft, a held or
+// `needs-*` PR, a stacked one and Eric's `platter/` batch all go to the session (`outOfScope`).
+//
 // WHAT IT NEVER DOES. No rebase, amend or force-push; no protected path (envelope.json, read from
-// `main`); no playbook, guard, trading or credential file; no code, except words added inside the
+// `main`); no playbook, guard, trading or credential file; no code, except sentences added to the
 // one prose line named below. It never checks the PR out or runs a line of it: the merge is built
 // from git objects, so the session after it finds the checkout untouched.
 //
@@ -44,22 +48,20 @@ import { isMain } from "../is-main.mjs";
 import { unionOf } from "./conflict-union.mjs";
 import { ghRest, sh, withRetry } from "./gh.mjs";
 import { FOOTER, LABELS } from "./labels.mjs";
-import {
-  closeSupersededResearch,
-  isSuperseded,
-  lastAssessed,
-  successorOf,
-  successorText,
-} from "./research-pr-sweep.mjs";
+import { closeSupersededResearch, successorOf, successorText } from "./research-pr-sweep.mjs";
 
 const RESEARCH_BRANCH = /^research\/([a-z0-9][a-z0-9.-]*)$/;
 /** A PR stacked on an open parent waits for it, or needs stack-sync: the session's step 0. */
-const STACKED = /\bStacked on #\d+/i;
+const STACKED = /\bstacked on\b[^\n]*#\d+/i;
+/** Labels that say a person or a live session holds the PR. */
+const HELD = new Set(
+  [LABELS.holdMerge, LABELS.needsEric, LABELS.needsSession, LABELS.sessionHeld].map((l) => l.name),
+);
 /** Prose where two additions at one spot can both stand. Never an event's own ledger or its
  *  forward tests: there, two rows at one spot are one pulse written twice. */
 const UNION_DOC = /^docs\/.+\.md$/;
 const EVENT_FILES = /^docs\/research\/(?:events|forward-tests)\//;
-/** The one code file that qualifies, for words added inside its reviewer-prompt line alone:
+/** The one code file that qualifies, for sentences added to its reviewer-prompt line alone:
  *  11 of the 56 sessions were this line, and each one that finished kept both sentences. */
 const PROSE_LINE_FILE = ".claude/workflows/post-merge-audit.js";
 /** The repair lane's own hard limit, kept here: these conflicts always get a judgment. */
@@ -90,6 +92,32 @@ const gitIn =
       ...opts,
     });
 
+/** The row the free screen writes (event-material-decide.mjs): a price check, not an assessment. */
+const SCREEN_ROW =
+  /^\|\s*(\d{4}-\d{2}-\d{2})\s*\|.*\*\*Deterministic screen \(no Claude session\)\.\*\*/gm;
+const ASSESSED = /^\*\*Last assessed:\*\*\s*(\d{4}-\d{2}-\d{2})/gm;
+const FT_ROW = /^\|\s*(FT-[A-Za-z0-9-]+)/gm;
+
+const allOf = (text, re) => [...String(text ?? "").matchAll(re)].map((m) => m[1]);
+/** What `after` holds beyond `before`, counting repeats. */
+function beyond(after, before) {
+  const rest = [...before];
+  return after.filter((x) => {
+    const i = rest.indexOf(x);
+    if (i < 0) return true;
+    rest.splice(i, 1);
+    return false;
+  });
+}
+
+/** Pure. The newest pulse a real session logged between two readings of one ledger, or null. A screen
+ *  appends the same `**Last assessed:**` line, so each new screen row cancels one of its date. */
+export function newPulse(before, after) {
+  const assessed = beyond(allOf(after, ASSESSED), allOf(before, ASSESSED));
+  const screened = beyond(allOf(after, SCREEN_ROW), allOf(before, SCREEN_ROW));
+  return beyond(assessed, screened).sort().at(-1) ?? null;
+}
+
 /** A file at a commit, or null when the commit has none. */
 function fileAt(git, ref, path) {
   try {
@@ -112,8 +140,9 @@ function trialMerge(git, head, main) {
   }
   const [tree, ...records] = out.split("\0");
   const conflicts = {};
-  for (const record of records) {
-    const stage = /^(\d+) ([0-9a-f]+) ([123])\t(.+)$/s.exec(record);
+  let at = 0;
+  for (; at < records.length; at += 1) {
+    const stage = /^(\d+) ([0-9a-f]+) ([123])\t(.+)$/s.exec(records[at]);
     if (!stage) break; // the empty record that ends the list
     const [, mode, oid, n, path] = stage;
     conflicts[path] ??= {};
@@ -122,7 +151,34 @@ function trialMerge(git, head, main) {
   // git said "it conflicts" and named no file: unreadable, never "clean".
   if (conflicted && Object.keys(conflicts).length === 0)
     throw new Error("unreadable conflict list");
-  return { tree, conflicts };
+  return { tree, conflicts, unlisted: unlistedConflict(records.slice(at + 1), conflicts) };
+}
+
+/** A conflict git only talks about, as when `main` split a folder in two and it cannot tell where a new
+ *  file goes: no file entry, just a message (`<n> <n paths> <type> <text>`). Its type, or null. */
+function unlistedConflict(records, conflicts) {
+  for (let at = 0; at < records.length && /^\d+$/.test(records[at]);) {
+    const n = Number(records[at]);
+    const paths = records.slice(at + 1, at + 1 + n);
+    const type = records[at + 1 + n] ?? "";
+    if (type.startsWith("CONFLICT") && !paths.some((p) => conflicts[p])) return type;
+    at += n + 3;
+  }
+  return null;
+}
+
+/** What the PR holds that `main` does not, outside the event's own two files, or a forward test in
+ *  them that only the PR registered. Null when a close would lose nothing. */
+function onlyHere(git, { base, head, main, ledger, tests }) {
+  const touched = git(["diff", "--name-only", "--no-renames", "-z", base, head]).split("\0");
+  const other = touched.find(
+    (p) => p && p !== ledger && p !== tests && fileAt(git, head, p) !== fileAt(git, main, p),
+  );
+  if (other) return `\`${other}\``;
+  const [had, mine, theirs] = [base, head, main].map((ref) =>
+    allOf(fileAt(git, ref, tests), FT_ROW),
+  );
+  return beyond(mine, had).find((id) => !theirs.includes(id)) ?? null;
 }
 
 /** Is this event's research already on `main`? Null when not, or when it is not a research PR. */
@@ -130,17 +186,14 @@ function supersededBy(git, { branch, base, head, main, paths }) {
   const eventId = RESEARCH_BRANCH.exec(branch)?.[1];
   if (!eventId) return null;
   const ledger = `docs/research/events/${eventId}.md`;
-  const own = new Set([ledger, `docs/research/forward-tests/${eventId}.md`]);
-  if (!paths.some((p) => own.has(p))) return null;
+  const tests = `docs/research/forward-tests/${eventId}.md`;
+  if (!paths.some((p) => p === ledger || p === tests)) return null;
   const [before, mine, theirs] = [base, head, main].map((ref) => fileAt(git, ref, ledger));
-  const [prAssessed, mainAssessed] = [lastAssessed(mine), lastAssessed(theirs)];
-  // `main` must have assessed it SINCE the PR branched. Equal dates alone are the unchanged ledger.
-  const count = (text) => text?.match(/^\*\*Last assessed:\*\*/gm)?.length ?? 0;
-  if (count(theirs) <= count(before)) return null;
-  if (!isSuperseded({ conflicting: true, prAssessed, mainAssessed })) return null;
-  const added = git(["diff", "--name-only", "--diff-filter=A", "-z", base, head]).split("\0");
-  const lost = added.filter((path) => path && fileAt(git, main, path) === null);
-  return { kind: "superseded", eventId, prAssessed, mainAssessed, lost };
+  const [prAssessed, mainAssessed] = [newPulse(before, mine), newPulse(before, theirs)];
+  if (!(prAssessed && mainAssessed && mainAssessed >= prAssessed)) return null;
+  const held = onlyHere(git, { base, head, main, ledger, tests });
+  if (held) return { kind: "session", reason: `\`main\` has a newer pulse, but not ${held}` };
+  return { kind: "superseded", eventId, prAssessed, mainAssessed };
 }
 
 /** Why a conflicted file cannot be merged by keeping both sides, or null. Pure. */
@@ -154,13 +207,22 @@ export function refusalFor(path, stages, protectedRules) {
   return null;
 }
 
+/** A blob as text, or null when it is not plain UTF-8: a decode that is not exact would rewrite it. */
+function textOf(git, oid) {
+  const bytes = git(["cat-file", "blob", oid], { encoding: "buffer" });
+  const text = bytes.toString("utf8");
+  return Buffer.from(text, "utf8").equals(bytes) ? text : null;
+}
+
 /** Both sides of every conflicted file, or the first reason one cannot be kept whole. */
 function unionAll(git, conflicts, protectedRules) {
   const files = [];
   for (const [path, stages] of Object.entries(conflicts)) {
     const refused = refusalFor(path, stages, protectedRules);
     if (refused) return { reason: `\`${path}\` is ${refused}` };
-    const [base, ours, theirs] = [1, 2, 3].map((n) => git(["cat-file", "blob", stages[n].oid]));
+    const [base, ours, theirs] = [1, 2, 3].map((n) => textOf(git, stages[n].oid));
+    if (base === null || ours === null || theirs === null)
+      return { reason: `\`${path}\` is not plain UTF-8 text` };
     const proseOnly = path === PROSE_LINE_FILE;
     const union = unionOf({ ours, base, theirs }, { proseOnly });
     if (union.reason) return { reason: `\`${path}\`: ${union.reason}` };
@@ -176,8 +238,9 @@ function unionAll(git, conflicts, protectedRules) {
  */
 export function decideConflict({ cwd, branch, head, main }) {
   const git = gitIn(cwd);
-  const { tree, conflicts } = trialMerge(git, head, main);
+  const { tree, conflicts, unlisted } = trialMerge(git, head, main);
   const paths = Object.keys(conflicts);
+  if (unlisted) return { kind: "session", reason: `git reports a ${unlisted}` };
   if (paths.length === 0) return { kind: "clean" };
   const base = git(["merge-base", head, main]).trim();
   const superseded = supersededBy(git, { branch, base, head, main, paths });
@@ -232,17 +295,10 @@ export const COMMENTS = {
     signed(
       `✅ **Conflict resolved: both sides kept.** Merge commit ${sha} brings \`main\` in, with no rebase and no force-push. In each file below, this PR and \`main\` had only added text at the same spot, so both additions stay:\n\n${list(files.map((f) => f.path))}\n\nA script did this; no session ran. The checks on this commit are the test of it.`,
     ),
-  superseded: ({ eventId, prAssessed, mainAssessed, lost, successor }) => {
-    const mine = prAssessed
-      ? `this PR's newest assessment is **${prAssessed}**`
-      : "this PR has none";
-    const rest = lost.length
-      ? `\n\nFiles here that \`main\` does not have:\n\n${list(lost)}`
-      : "\n\nThis PR adds no file that `main` lacks.";
-    return signed(
-      `🧹 **Closing this PR: \`main\` already has this research.** Since this branch was cut, ${successorText(successor)} assessed \`${eventId}\` on **${mainAssessed}**; ${mine}. Keeping both would log one pulse twice.${rest}\n\nThe research lane reads \`main\` fresh at the next pulse. The commits stay on this PR.`,
-    );
-  },
+  superseded: ({ eventId, prAssessed, mainAssessed, successor }) =>
+    signed(
+      `🧹 **Closing this PR: \`main\` already has this research.** Since this branch was cut, ${successorText(successor)} assessed \`${eventId}\` on **${mainAssessed}**; this PR's assessment is **${prAssessed}**. Keeping both would log one pulse twice.\n\nOutside that event's ledger and forward tests, this PR holds nothing \`main\` lacks. The research lane reads \`main\` fresh at the next pulse. The commits stay on this PR.`,
+    ),
 };
 
 const comment = (n, body, run) => run("gh", ["pr", "comment", String(n), "--body", body]);
@@ -266,8 +322,12 @@ function fetchSides(number, run) {
 export function outOfScope(pr) {
   if (pr.base?.ref !== "main") return `its base is \`${pr.base?.ref}\`, not \`main\``;
   if (pr.head?.repo?.full_name !== pr.base?.repo?.full_name) return "it comes from a fork";
+  if (pr.draft) return "it is a draft";
+  if (pr.user?.type !== "Bot") return "a person opened it";
+  if (pr.head.ref.startsWith("platter/")) return "it is Eric's held batch";
   if (STACKED.test(pr.body ?? "")) return "it is stacked on another PR";
-  if ((pr.labels ?? []).some((l) => l.name === LABELS.holdMerge.name)) return "it is held";
+  const held = (pr.labels ?? []).find((l) => HELD.has(l.name));
+  if (held) return `it is held (\`${held.name}\`)`;
   return null;
 }
 
@@ -285,23 +345,38 @@ function push(sha, branch, run) {
   }
 }
 
-/** Acts on a decision that needs no session. */
-function act(decision, { pr, sides, run, read }) {
+/** The commit the PR's branch is at right now. The branch, not the PR: `refs/pull/<n>/head` lags it. */
+const branchNow = (read, branch) => read(`git/ref/heads/${branch}`)?.object?.sha;
+
+/** Closes a superseded PR, unless its branch gained a commit since it was judged. */
+function close(decision, { pr, sides, run, read }) {
   const branch = pr.head.ref;
-  if (decision.kind === "clean") {
-    comment(pr.number, COMMENTS.clean(), run);
-  } else if (decision.kind === "superseded") {
-    const successor = successorOf(read, decision.eventId);
-    const body = COMMENTS.superseded({ ...decision, successor });
-    closeSupersededResearch(
-      { prNumber: pr.number, branch, eventId: decision.eventId, successor, body },
-      { run },
-    );
-  } else {
-    const sha = commitUnion({ cwd: process.cwd(), branch, ...sides, ...decision });
-    push(sha, branch, run);
-    comment(pr.number, COMMENTS.union({ files: decision.files, sha }), run);
+  const successor = successorOf(read, decision.eventId);
+  const body = COMMENTS.superseded({ ...decision, successor });
+  if (branchNow(read, branch) !== sides.head)
+    throw new Error("the branch moved, nothing was closed");
+  const { eventId } = decision;
+  closeSupersededResearch({ prNumber: pr.number, branch, eventId, successor, body }, { run });
+}
+
+/** Acts on a decision that needs no session. `done.sha` is the merge commit, for `settled`. */
+function act(decision, { pr, sides, run, read, done, merge }) {
+  if (decision.kind === "clean") comment(pr.number, COMMENTS.clean(), run);
+  else if (decision.kind === "superseded") close(decision, { pr, sides, run, read });
+  else {
+    const branch = pr.head.ref;
+    done.sha = merge({ cwd: process.cwd(), branch, ...sides, ...decision });
+    push(done.sha, branch, run);
+    comment(pr.number, COMMENTS.union({ files: decision.files, sha: done.sha }), run);
   }
+}
+
+/** Did the act itself land? A close shows on the PR; a union only if the branch is at its commit,
+ *  since a branch somebody else moved is not settled at all. */
+function settled(decision, { pr, read, done }) {
+  if (decision.kind === "clean") return true;
+  if (decision.kind === "superseded") return read(`pulls/${pr.number}`).state === "closed";
+  return Boolean(done.sha) && branchNow(read, pr.head.ref) === done.sha;
 }
 
 /**
@@ -309,7 +384,14 @@ function act(decision, { pr, sides, run, read }) {
  */
 export function conflictFirst(
   number,
-  { dryRun = false, rest = ghRest, run = sh, decide = decideConflict, sides = fetchSides } = {},
+  {
+    dryRun = false,
+    rest = ghRest,
+    run = sh,
+    decide = decideConflict,
+    sides = fetchSides,
+    merge = commitUnion,
+  } = {},
 ) {
   const read = (path) => withRetry(() => rest(path));
   const pr = read(`pulls/${number}`);
@@ -321,22 +403,16 @@ export function conflictFirst(
   if (decision.kind === "session")
     return { session: true, line: `#${number} goes to a session: ${decision.reason}` };
   if (dryRun) return { session: false, line: `#${number} would end as ${decision.kind}` };
+  const done = { sha: null };
   try {
-    act(decision, { pr, sides: at, run, read });
+    act(decision, { pr, sides: at, run, read, done, merge });
   } catch (err) {
     // The push, the close and the comment are separate calls. If the conflict is dealt with and
     // only what follows failed, a session would find nothing to do.
-    if (!settled(number, decision, { read, head: at.head })) throw err;
+    if (!settled(decision, { pr, read, done })) throw err;
     return { session: false, line: `#${number} ${decision.kind}, then: ${err.message}` };
   }
   return { session: false, line: `#${number} ended as ${decision.kind}, no session` };
-}
-
-/** Did the act itself land? A close shows on the PR; a pushed union moved its head. */
-function settled(number, decision, { read, head }) {
-  if (decision.kind === "clean") return true;
-  const now = read(`pulls/${number}`);
-  return decision.kind === "superseded" ? now.state === "closed" : now.head?.sha !== head;
 }
 
 function main(args) {

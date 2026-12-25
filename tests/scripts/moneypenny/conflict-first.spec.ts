@@ -9,6 +9,7 @@ import {
   conflictFirst,
   type Decision,
   decideConflict,
+  newPulse,
   outOfScope,
   parses,
   refusalFor,
@@ -50,6 +51,19 @@ const ledger = (...dates: string[]) =>
 const kills = (...entries: string[]) =>
   `# Kills\n\n${entries.map((e) => `- ${e}\n`).join("")}- old\n`;
 
+const TESTS = "docs/research/forward-tests/cpi-2026-12-10.md";
+/** `main`'s own pulse of the same day, in its own words. */
+const READ_ON_MAIN = ledger("2026-12-01", "2026-12-08").replace(
+  "| 2026-12-08 | seen |",
+  "| 2026-12-08 | read |",
+);
+/** A ledger whose last row is the free screen's, as event-material-decide.mjs writes it. */
+const screened = (...dates: string[]) =>
+  ledger(...dates).replace(
+    `| ${dates.at(-1)} | seen |`,
+    `| ${dates.at(-1)} | D-2 | **Deterministic screen (no Claude session).** quiet | — |`,
+  );
+
 /** A PR and a `main` that both moved on from `base`. */
 function sides(
   branch: string,
@@ -82,21 +96,79 @@ describe("decideConflict", () => {
   it("closes a pulse `main` already logged that day, never keeping both rows", () => {
     const at = sides(
       "research/cpi-2026-12-10",
-      { [EVENT]: ledger("2026-12-01", "2026-12-08"), "docs/research/new.md": "n\n" },
-      {
-        [EVENT]: ledger("2026-12-01", "2026-12-08").replace(
-          "| 2026-12-08 | seen |",
-          "| 2026-12-08 | read |",
-        ),
-      },
+      { [EVENT]: ledger("2026-12-01", "2026-12-08") },
+      { [EVENT]: READ_ON_MAIN },
     );
     expect(decideConflict(at)).toEqual({
       kind: "superseded",
       eventId: "cpi-2026-12-10",
       prAssessed: "2026-12-08",
       mainAssessed: "2026-12-08",
-      lost: ["docs/research/new.md"],
     });
+  });
+
+  it("hands over a research PR `main` only screened, however new the screen", () => {
+    const at = sides(
+      "research/cpi-2026-12-10",
+      { [EVENT]: ledger("2026-12-01", "2026-12-08") },
+      { [EVENT]: screened("2026-12-01", "2026-12-08") },
+    );
+    expect(decideConflict(at)).toMatchObject({ kind: "session" });
+  });
+
+  it("hands over a research PR that logged no pulse of its own", () => {
+    const at = sides(
+      "research/cpi-2026-12-10",
+      { [EVENT]: ledger("2026-12-01").replace("| seen |", "| seen, scored |") },
+      { [EVENT]: READ_ON_MAIN.replace("| 2026-12-01 | seen |", "| 2026-12-01 | seen again |") },
+    );
+    expect(decideConflict(at)).toMatchObject({ kind: "session" });
+  });
+
+  it("hands over a superseded PR that still holds something `main` lacks, naming it", () => {
+    const mine = { [EVENT]: ledger("2026-12-01", "2026-12-08") };
+    const cases: [Record<string, string>, string][] = [
+      [{ ...mine, "docs/research/new.md": "n\n" }, "docs/research/new.md"],
+      [{ ...mine, "a.ts": "two\n" }, "a.ts"],
+      [{ ...mine, [TESTS]: "| ID | Test |\n|---|---|\n| FT-cpi-2 | up |\n" }, "FT-cpi-2"],
+    ];
+    for (const [pr, named] of cases) {
+      git("checkout", "-q", "-B", "main", base);
+      const d = decideConflict(sides("research/cpi-2026-12-10", pr, { [EVENT]: READ_ON_MAIN }));
+      expect(d.kind === "session" ? d.reason : d.kind).toContain(named);
+    }
+  });
+
+  it("hands over a conflict git only mentions, beside one it could settle", () => {
+    const four = [1, 2, 3, 4].map((n) => [`d/${n}.md`, `file ${n} has its own long line\n`]);
+    git("checkout", "-q", "main");
+    base = commit("main", Object.fromEntries(four));
+    const head = commit("feedback/5", { [KILLS]: kills("mine"), "d/5.md": "new\n" }, base);
+    git("checkout", "-q", "main");
+    for (const [n, to] of ["x", "x", "y", "y"].entries()) {
+      mkdirSync(join(cwd, to), { recursive: true });
+      git("mv", `d/${n + 1}.md`, `${to}/${n + 1}.md`);
+    }
+    const main = commit("main", { [KILLS]: kills("theirs") });
+    const d = decideConflict({ cwd, branch: "feedback/5", head, main });
+    expect(d.kind === "session" ? d.reason : d.kind).toContain("directory rename");
+  });
+
+  it("hands over a file that is not UTF-8 instead of rewriting its bytes", () => {
+    const at = (entry: string) => Buffer.from(kills(entry, "caf\u00e9"), "latin1");
+    const write = (branch: string, bytes: Buffer, from?: string) => {
+      commit(branch, { "b.ts": `${branch}\n` }, from);
+      writeFileSync(join(cwd, KILLS), bytes);
+      return commit(branch, {});
+    };
+    base = write("main", Buffer.from(kills("caf\u00e9"), "latin1"));
+    const head = write("feedback/6", at("mine"), base);
+    git("rm", "-q", "--cached", "b.ts");
+    git("checkout", "-qf", "main");
+    writeFileSync(join(cwd, KILLS), at("theirs"));
+    const main = commit("main", {});
+    const d = decideConflict({ cwd, branch: "feedback/6", head, main });
+    expect(d.kind === "session" ? d.reason : d.kind).toContain("UTF-8");
   });
 
   it("keeps a research PR whose own pulse is newer: only the shared list conflicts", () => {
@@ -135,6 +207,17 @@ describe("decideConflict", () => {
       git("checkout", "-q", "-B", "main", base);
       expect(decideConflict(sides("feedback/3", pr, main))).toMatchObject({ kind: "session" });
     }
+  });
+});
+
+describe("newPulse", () => {
+  it("is the newest pulse added, never a screen's row, even beside a real one", () => {
+    const before = ledger("2026-12-01");
+    expect(newPulse(before, ledger("2026-12-01", "2026-12-08"))).toBe("2026-12-08");
+    expect(newPulse(before, screened("2026-12-01", "2026-12-08"))).toBeNull();
+    expect(newPulse(before, screened("2026-12-01", "2026-12-05", "2026-12-08"))).toBe("2026-12-05");
+    expect(newPulse(before, before)).toBeNull();
+    expect(newPulse(null, before)).toBe("2026-12-01");
   });
 });
 
@@ -192,6 +275,8 @@ describe("outOfScope", () => {
   const pr = {
     base: { ref: "main", repo },
     head: { ref: "feedback/1", repo },
+    user: { type: "Bot" },
+    draft: false,
     body: "",
     labels: [],
   };
@@ -200,10 +285,20 @@ describe("outOfScope", () => {
     expect(outOfScope(pr)).toBeNull();
     expect(outOfScope({ ...pr, body: "- Stacked on #12" })).toContain("stacked");
     expect(outOfScope({ ...pr, labels: [{ name: "hold-merge" }] })).toContain("held");
+    expect(outOfScope({ ...pr, body: "Stacked on [#12](https://x.test/12)" })).toContain("stacked");
     expect(outOfScope({ ...pr, base: { ref: "feat/x", repo } })).toContain("feat/x");
     expect(outOfScope({ ...pr, head: { ref: "main", repo: { full_name: "x/r" } } })).toContain(
       "fork",
     );
+  });
+
+  it("leaves a draft, a person's PR, Eric's batch, and one waiting on a person or a session", () => {
+    expect(outOfScope({ ...pr, draft: true })).toContain("draft");
+    expect(outOfScope({ ...pr, user: { type: "User" } })).toContain("person");
+    expect(outOfScope({ ...pr, head: { ref: "platter/2026-12-24", repo } })).toContain("Eric");
+    for (const name of ["needs-eric", "needs-session", "session-held"])
+      expect(outOfScope({ ...pr, labels: [{ name }] })).toContain(name);
+    expect(outOfScope({ ...pr, labels: [{ name: "conflict-flagged" }] })).toBeNull();
   });
 });
 
@@ -218,10 +313,10 @@ describe("parses", () => {
 const superseded: Decision = {
   kind: "superseded",
   eventId: "cpi-2026-12-10",
-  prAssessed: null,
+  prAssessed: "2026-12-08",
   mainAssessed: "2026-12-08",
-  lost: [],
 };
+const union: Decision = { kind: "union", tree: "t", files: [] };
 
 describe("conflictFirst", () => {
   const repo = { full_name: "o/r" };
@@ -230,16 +325,22 @@ describe("conflictFirst", () => {
     state: "open",
     body: "",
     labels: [],
+    user: { type: "Bot" },
     base: { ref: "main", repo },
     head: { ref: "research/cpi-2026-12-10", sha: "h", repo },
   };
   const at = { head: "h", main: "m" };
-  const start = (decision: Decision, opts: { now?: object; run?: () => string } = {}) => {
+  const start = (
+    decision: Decision,
+    opts: { now?: object; branchAt?: string; run?: (cmd: string) => string } = {},
+  ) => {
     let reads = 0;
     const calls: string[][] = [];
     const got = () =>
       conflictFirst(7, {
         rest: (path) => {
+          if (path === `git/ref/heads/${open.head.ref}`)
+            return { object: { sha: opts.branchAt ?? "h" } };
           if (path !== "pulls/7")
             return path.startsWith("commits?") ? [{ sha: "abcdef123" }] : [{ number: 5 }];
           reads += 1;
@@ -247,9 +348,10 @@ describe("conflictFirst", () => {
         },
         run: (cmd, args) => {
           calls.push([cmd, ...args]);
-          return opts.run?.() ?? "";
+          return opts.run?.(cmd) ?? "";
         },
         sides: () => at,
+        merge: () => "merged",
         decide: () => decision,
       });
     return { got, calls };
@@ -281,6 +383,22 @@ describe("conflictFirst", () => {
     expect(start(superseded, { run: refuse, now: { state: "closed" } }).got().session).toBe(false);
   });
 
+  it("closes nothing when the branch gained a commit after it was judged", () => {
+    const { got, calls } = start(superseded, { branchAt: "newer" });
+    expect(got).toThrow("moved");
+    expect(calls).toEqual([]);
+  });
+
+  it("runs the session when somebody else moved the branch and the push was refused", () => {
+    const run = (cmd: string) => {
+      if (cmd === "git") throw new Error("non-fast-forward");
+      return "";
+    };
+    expect(() => start(union, { run, branchAt: "someone-else" }).got()).toThrow("push refused");
+    // The push landed and git still complained: the branch is at the commit this run made.
+    expect(start(union, { run, branchAt: "merged" }).got().session).toBe(false);
+  });
+
   it("reads `main` and the PR only after the PR is in scope", () => {
     const sides = () => {
       throw new Error("fetched a PR that is out of scope");
@@ -306,9 +424,9 @@ describe("the workflow step", () => {
 });
 
 describe("COMMENTS", () => {
-  it("names the files kept, and the files a closed PR would lose", () => {
+  it("names the files kept, and what landed instead of a closed PR", () => {
     expect(COMMENTS.union({ files: [{ path: KILLS }], sha: "abc" })).toContain(`\`${KILLS}\``);
-    const close = { ...superseded, lost: ["docs/new.md"], successor: { sha: "abcdef123", pr: 5 } };
-    expect(COMMENTS.superseded(close)).toContain("`docs/new.md`");
+    const close = { ...superseded, successor: { sha: "abcdef123", pr: 5 } };
+    expect(COMMENTS.superseded(close)).toContain("#5");
   });
 });
