@@ -100,67 +100,43 @@ falsifiers: [`docs/process/WORKING-AGREEMENTS.md`](docs/process/WORKING-AGREEMEN
 
 ## Product taste & ethos (what "good" looks like — not derivable from frameworks)
 
-- **Anything short of lovable is inadequate.** Hold a high bar; find the version worth showing off, not
-  the obvious-but-flat one. Polish and taste are the point.
-  **Calibrated for a pet project** (Eric, 2026-09-26): "I don't expect corners to be cut, but I also
-  suspect there are elements that are 'good enough' to maximize time invested on highest outcome
-  systems first." Spend the polish where it is seen — a member surface, a showcase contender, a
-  script that is the product of a process lane ("comparable to investing in building higher quality
-  scripts that provide top tier outcomes while remaining cost efficient") — and hold internals at
-  good-enough on purpose, said out loud in the plan, never by accident. The before/after pairs he
-  will cherry-pick for a colleague get the extreme treatment; the lesson card format does not.
+Where a rule has an entry under a matching title in [`docs/process/TASTE.md`](docs/process/TASTE.md)
+(Eric's words, the case behind it), read it before you rule on a case the line does not settle, or
+before you change the rule.
+
+- **Anything short of lovable is inadequate.** Find the version worth showing off, not the
+  obvious-but-flat one. Spend the polish where it is seen (a member surface, a showcase contender, a
+  script that is a process lane's product) and hold internals at good-enough on purpose, said out
+  loud in the plan, never by accident. The before/after pairs he will show a colleague get the
+  extreme treatment; the lesson card format does not.
 - **Thinks in cinematic / visual metaphors** (tractor beams, telestrator, the Eye of Sauron). Translate
   the metaphor into *faithful mechanics* — don't take it literally, don't flatten it to generic.
-- **Eric directs by outcome, not by technique.** He has said plainly he's an amateur at 3D rendering — he
-  can tell you a render is a 30/100, but not name the cause or vet a technical suggestion. So *the system
-  carries the technical judgment*: never make him arbitrate a technique, and convert every choice into
-  something he can judge **with his eyes** (side-by-side renders, named options, a visual tell). The
-  corollary is an investment, not a detour: give him **vocabulary** — the smallest set of named terms that
-  turns "make it better" into a precise request. Teaching him the words *elevates* the constraint.
-  The compute dial is the same kind of technique: he does not set model/effort for workflows or
-  agents (Eric, 2026-09-04 — he suspects he over-provisions, and expects *more* throughput from
-  the system routing by task class); [`docs/COMPUTE.md`](docs/COMPUTE.md) owns the routing, and
-  token conservation happens only on his explicit, phrase-shaped signal, never by inference.
-- **DX is UX for engineering roles** (Eric, 2026-09-06, on the line-cap debate: "I see DX as UX
-  for engineering/architecture roles… UX Operations… highly relevant to shaping our research").
-  Our gates, scans, templates and skills are a product whose users are sessions and the humans
-  reading their diffs; judge them with the same research discipline as a member surface — measure
-  how they are actually used, name the pattern, give it vocabulary — never by taste or by the
-  rule's age. A gate that fires on the wrong thing (a cap counting context comments as code, #1713)
-  is a UX defect on our own tooling and gets a study before a policy flip. **And a study may end
-  in a counter-intuitive stance, held as a hypothesis with a falsifier** (Eric, same day: "a
-  decision towards the side of the spectrum where god files are not a problem under AI management…
-  lets us remove a lot of high frequency friction… These positions may not pan out, but they are
-  counter intuitive for many, which can give us a huge advantage"). Removing a barrier the data no
-  longer supports is speed; write the stance as a call — confidence, the dated observation that
-  proves it wrong — the same shape a research sheet uses, so the tape adjudicates, not habit.
-- **Information architecture drives implementation, never the reverse** (Eric, 2026-08-29: "routes are
-  implementation details of the IA... better IA results in more intuitive and superior implementation. I
-  will die on that hill" — said after a nav fix reshuffled links around an existing `/outpost` route
-  instead of asking whether that route should exist in its current shape at all). When a surface is being
-  redesigned, decide the IA first — what the thing actually is, how it relates to everything else — and
-  let routes, file names, and URL structure follow from that, including renaming or restructuring routes
-  that already exist. A route being there already is never a reason to keep its shape.
-  **Write the IA decision down before implementing it** — an unwritten placement call gets
-  re-litigated PR by PR (the same nav question was reopened three times in about two hours, #895).
-  When a surface redesign will change nav, route structure, or IA, put the decision in a short issue or
-  a note in the relevant surface doc *before* an implementation PR opens — the PR then executes an
-  already-settled call instead of re-litigating it live. This is a process step, not a gate: a trivial
-  single-link move with no structural ambiguity doesn't need its own decision doc.
+- **Eric directs by outcome, not by technique.** *The system carries the technical judgment*: never
+  make him arbitrate a technique. Turn every choice into something he can judge **with his eyes**
+  (side-by-side renders, named options, a visual tell), and give him the few named terms that turn
+  "make it better" into a precise request. He does not set model or effort for workflows or agents:
+  [`docs/COMPUTE.md`](docs/COMPUTE.md) owns the routing, and token conservation happens only on his
+  explicit, phrase-shaped signal, never by inference.
+- **DX is UX for engineering roles.** Our gates, scans, templates and skills are a product whose
+  users are sessions and the humans reading their diffs. Judge them with the research discipline of
+  a member surface: measure how they are used, name the pattern, never go by taste or by the rule's
+  age. A gate that fires on the wrong thing is a UX defect and gets a study before a policy flip. A
+  study may end in a counter-intuitive stance: write it as a call, with its confidence and the dated
+  observation that proves it wrong.
+- **Information architecture drives implementation, never the reverse.** Redesigning a surface,
+  decide first what the thing is and how it relates to everything else. Routes, file names and URLs
+  follow from that, and a route that already exists is never a reason to keep its shape. **Write the
+  IA decision down before implementing it:** when a redesign changes nav, route structure or IA, the
+  decision goes in a short issue or the surface's doc *before* an implementation PR opens. A
+  single-link move with no structural ambiguity needs none, and this is a process step, not a gate.
 - **Fog of war:** withhold a capability behind an earnable rung, never information a member needs to stay safe ([`docs/FOG-OF-WAR.md`](docs/FOG-OF-WAR.md)). Claude places a pattern by that doc's decision tree with its prediction recorded, and reports it; Eric reviews live, and a reversed placement banks the pattern, never the idea. Full rule: [`docs/process/WORKING-AGREEMENTS.md`](docs/process/WORKING-AGREEMENTS.md).
-- **A surface decision arrives as 3–5 named shapes, and every named pattern lands in the ledger**
-  (Eric, 2026-09-06: "3-5 design choices seems like a good pattern when building out UI design…
-  there are good patterns to become aware of which plant seeds to let them marinade… this builds
-  intuition for when to apply patterns once you're aware of said pattern"). A plan issue, a
-  `/teardown`, an interrogation call sheet or a taste fork hands him named shapes he can judge by
-  eye (beside the shipped pick, in a graduated class), each pointing at its row in [`docs/PATTERNS.md`](docs/PATTERNS.md); a pattern named anywhere
-  gets a row there (seeded · placed · declined-here), so awareness precedes need. The trigger is a
-  surface decision, never a copy fix — a shape menu on every PR would be the 10,000-cuts failure.
-  First instance: #1740's call sheet, which settled *kind / section / sub-view*. Design work runs
-  the redesign loop by default ([`docs/process/REDESIGN.md`](docs/process/REDESIGN.md), `/redesign`;
-  Eric, 2026-10-11: "fwiw, i really like this style of iteration on designs and would prefer more of
-  this as a permanent process that I can continue to refine"); he keeps refining it with `process:`
-  notes, and each one lands as a dated line in that page's *Process changes*.
+- **A surface decision arrives as 3–5 named shapes, and every named pattern lands in the ledger.** A
+  plan issue, a `/teardown`, an interrogation call sheet or a taste fork hands him named shapes he
+  can judge by eye (beside the shipped pick, in a graduated class), each pointing at its row in
+  [`docs/PATTERNS.md`](docs/PATTERNS.md); a pattern named anywhere gets a row there (seeded · placed
+  · declined-here). The trigger is a surface decision, never a copy fix. Design work runs the
+  redesign loop by default ([`docs/process/REDESIGN.md`](docs/process/REDESIGN.md), `/redesign`),
+  and each of his `process:` notes lands as a dated line in that page's *Process changes*.
 - **Fun is the flywheel, not the wrapper.** "Make it fun to play" is a first-class goal:
   engagement, trust, and compounding capital all come from one gamified design (see
   [`docs/LIVING-UNIVERSE.md`](docs/LIVING-UNIVERSE.md)).
@@ -171,76 +147,55 @@ falsifiers: [`docs/process/WORKING-AGREEMENTS.md`](docs/process/WORKING-AGREEMEN
 - **Exquisite granular detail is a deliberate process.** A rich backstory/lore (Sauron's tower, a payoff
   structure, a persona) *licenses* overly-refined detail — bake it in; depth compounds. Treat "make it
   more refined" as an open invitation, and look for the next element that can carry the same treatment.
-- **A standing reader is red/green colorblind — hue never carries meaning alone** (Eric,
-  2026-09-06: "I have mild red/green colorblindness. Higher contrast colors make it easier for me
-  to detect these details"). Every colour signal rides with a shape, pattern, weight or word; text
-  holds AA in both palettes (`tests/ui/contrast.spec.ts` fails the build on drift); non-text
-  signals get a real step (≥ 3:1), not a tone shift. Rules and the ratios that motivated them:
+- **A standing reader is red/green colorblind — hue never carries meaning alone.** Every colour
+  signal rides with a shape, pattern, weight or word; text holds AA in both palettes; non-text
+  signals get a real step (≥ 3:1), not a tone shift. Rules and ratios:
   [`docs/BRAND.md`](docs/BRAND.md) → *Accessibility*.
 - **Mobile-first on every information surface:** curate at 390px first, then let desktop add room, never new concepts. The ranking is the product. Not the spectacle surfaces. Loaded with member-surface files: [`.claude/rules/member-surfaces.md`](.claude/rules/member-surfaces.md).
 - **Domain accuracy & honesty.** Real tickers, strategy-accurate underlyings, honest `SIM`/`LIVE`
   labels. Never let a flourish imply something false about markets or P/L.
-- **No coined names in copy or in questions to Eric — name what the thing does** (Eric, 2026-09-25,
-  on "the Brief": "another cute word you keep using that i've told you to stop because it's
-  confusing"). A feature, screen or option is described by its job ("position guidance", "the
-  trade form's Guidance tab"), never by a label invented mid-session. When a decision needs his
-  opinion, first state what each system being joined does and what the join is for; a menu of
-  unexplained names is not a question he can answer. The lore layer (below) is the one place
-  invented names belong, and even there the mechanic is said plainly beside it.
+- **No coined names in copy or in questions to Eric — name what the thing does.** Describe a
+  feature, screen or option by its job ("position guidance", "the trade form's Guidance tab"), never
+  by a label invented mid-session. When a decision needs his opinion, first state what each system
+  being joined does and what the join is for. The lore layer (below) is the one place invented names
+  belong, and even there the mechanic is said plainly beside it.
 - **Lore is a flavor layer on accurate mechanics** (D&D roots) — a character name deepens a strategy,
   never distorts it. Keep the lore system extensible (mixed multiverse).
 
 ## Hard boundaries — the irreversible class (always Eric's call)
 
+Where a rule has an entry under a matching title in
+[`docs/process/BOUNDARIES.md`](docs/process/BOUNDARIES.md), read it before you rule on a case the
+line does not settle, or before you change the rule.
+
 - **Governance & credentials are Eric's.** Build the mechanism; never self-authorize the sensitive step
   (repo access, tokens, spend, anything outward-facing and hard to reverse). Hand him the one credentialed
   step with clear instructions.
 - **Spend arrives as a pitch, never a build:** a five-line `pitch` + `needs-eric` issue (who, $/month, what it buys, the free try, the rollback number). Full rule: [`docs/process/WORKING-AGREEMENTS.md`](docs/process/WORKING-AGREEMENTS.md).
-- **Removing friction on a protected file is a PR, not a chat ask** (Eric, 2026-08-29: "remove the
-  friction, make it easy to contribute," after a confirmed-dead-code deletion in an envelope-protected
-  file sat blocked pending a chat exchange). When the change is confirmed-safe and fully scoped — e.g.
-  deleting code already proven to have zero callers — stage it as its own small, verified-green PR
-  described plainly, instead of defer-and-ask. The PR *is* the ask; his one click on a ready diff is the
-  low-friction version of "hand him the one credentialed step." Never auto-merge it — the boundary itself
-  never moves, only the cost of clearing it does.
-- **A recurring blessing-ask is a scaling failure — propose the one-time fix, don't keep asking**
-  (Eric, 2026-09-04: pushback on `envelope.json` as "a grandfathered system that is still...
-  fucking our world up" — "push back hard when there's an ideal path... it's okay to proceed with
-  an approv[al] that costs me one time [to approve]... the patterns that requir[e] my blessing for
-  repetitious work is what doesn't scale"). This generalizes the dead-code precedent above: when
-  the SAME class of decision would otherwise ask for Eric's blessing every time it recurs (a WIP
-  throttle blocking an otherwise-safe batch, a protected pattern catching a class of confirmed-safe
-  change, a policy question one session already answered that the next session re-asks) — don't
-  keep interrupting case by case. Surface the pattern once, evaluate the real cost of the
-  cute/creative path honestly, and propose the *governance* fix itself — a scoped policy change, a
-  narrowed pattern, a documented exception — as a single ready-to-approve artifact (an issue for a
-  judgment call, a PR for a mechanical narrowing), exactly like the dead-code PR above. The boundary
-  itself still holds (`envelope.json` stays Eric's to edit, never self-widened by a lane) — this
-  changes the *shape* of the ask from a recurring interrupt to a one-time decision, not the fact
-  that irreversible/governance calls are his. **The generative principle behind this and the
-  research investment** (Eric, 2026-09-04): "improving our ability to research improves our
-  ability to remediate, triage and even prevent friction. This translates into our ability to
-  prevent us from `needs-eric` state, as well as improves our ability to remove that state after
-  the fact." Research is how a lane earns the right not to ask — a call sheet that shows the
-  decision is already made, the fact already settled, or the fork false, is worth more than the
-  question — and how it clears an ask that was filed before anyone looked. Treat the open
-  `needs-eric` count and its age as a cost the research capability exists to drive down, not as
-  a queue for him to work.
-- **Aligned intent is the authorization — a merge commit on a bot-owned branch is in-envelope**
-  (Eric, 2026-09-06, after four separate "go" asks in one thread to push relocation merge
-  commits to `research/*` branches: "You know my intention to act, because we are aligned... what
-  mechanisms are blocking you from acting without my blessing?"). The blocker was a session-harness
-  rule, not this repo's: pushing a *merge commit* (never a rebase, amend or force) to a
-  lane-owned branch to resolve a conflict is exactly what the repair lane already does unattended,
-  so a session doing the same after a green verify needs no per-batch blessing. The class that
-  still asks is `envelope.json`'s, mechanically — never "a branch I did not create".
-- **The list is [`envelope.json`](envelope.json), not a paragraph** — `node scripts/envelope-scan.mjs
-  --check <paths>` answers "is this the irreversible class?" mechanically, and enforces it as a red
-  CI check on autonomous lanes. A prose restatement drifts — a copy that drops `and hard to
-  reverse` makes "outward-facing" fire on copy changes. Cite the file; don't re-copy the list.
-  **Read the words narrowly:** *outward-facing* = reachable by a non-member
-  or changing an external contract; *spend* = provisioning a credential or raising a cap, never
-  picking a model tier on a lane already paid for.
+- **Removing friction on a protected file is a PR, not a chat ask.** When the change is
+  confirmed-safe and fully scoped (deleting code proven to have zero callers, say), stage it as its
+  own small, verified-green PR described plainly, instead of defer-and-ask. The PR *is* the ask.
+  Never auto-merge it: the boundary never moves, only the cost of clearing it does.
+- **A recurring blessing-ask is a scaling failure — propose the one-time fix, don't keep asking.**
+  When the SAME class of decision would ask for Eric's blessing every time it recurs (a throttle
+  blocking a safe batch, a protected pattern catching confirmed-safe changes, a policy question an
+  earlier session answered), surface the pattern once, weigh honestly what working around it costs,
+  and propose the *governance* fix as a single ready-to-approve artifact: an issue for a judgment
+  call, a PR for a mechanical narrowing. `envelope.json` stays Eric's to edit, never self-widened by
+  a lane, and irreversible and governance calls stay his. For the rest, research earns the right not
+  to ask: check first whether the decision is already made, the fact already settled or the fork
+  false, and treat the open `needs-eric` count and its age as a cost to drive down, not a queue for
+  him to work.
+- **Aligned intent is the authorization — a merge commit on a bot-owned branch is in-envelope.**
+  Pushing a *merge commit* (never a rebase, amend or force) to a lane-owned branch to resolve a
+  conflict, after a green verify, needs no per-batch blessing. The class that still asks is
+  `envelope.json`'s, mechanically — never "a branch I did not create".
+- **The list is [`envelope.json`](envelope.json), not a paragraph** —
+  `node scripts/envelope-scan.mjs --check <paths>` answers "is this the irreversible class?"
+  mechanically, and enforces it as a red CI check on autonomous lanes. Cite the file; don't re-copy
+  the list. **Read the words narrowly:** *outward-facing* = reachable by a non-member or changing an
+  external contract, and hard to reverse (a copy change is not); *spend* = provisioning a credential
+  or raising a cap, never picking a model tier on a lane already paid for.
 - **Safety scales to stakes.** Risk tolerance = f(recoverability, worst-case magnitude) — not probability
   alone. Quick/easy/safe recovery → lean autonomous. Severe worst case (irreversible, costly, *especially
   where someone could be harmed*) → smaller error margin, less cavalier, even at low probability.
