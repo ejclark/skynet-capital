@@ -6,8 +6,10 @@ import { keepsAll, unionOf } from "../../../scripts/moneypenny/conflict-union.mj
 // refuse and name why.
 
 const lines = (...l: string[]) => `${l.join("\n")}\n`;
-const LIST = ["# Kill list", "", "- **old entry (FT-old-1)**: first.", ""];
-const [title, gap, ...oldEntries] = LIST;
+const title = "# Kill list";
+const gap = "";
+const oldEntries = ["- **old entry (FT-old-1)**: first.", ""];
+const LIST = [title, gap, ...oldEntries];
 const entry = (id: string) =>
   `- **a claim that did not hold (${id})**: added today, with its close-out.`;
 const withEntry = (id: string) => lines(title, gap, entry(id), "", ...oldEntries);

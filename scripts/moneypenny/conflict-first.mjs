@@ -157,7 +157,7 @@ function trialMerge(git, head, main) {
 /** A conflict git only talks about, as when `main` split a folder in two and it cannot tell where a new
  *  file goes: no file entry, just a message (`<n> <n paths> <type> <text>`). Its type, or null. */
 function unlistedConflict(records, conflicts) {
-  for (let at = 0; at < records.length && /^\d+$/.test(records[at]);) {
+  for (let at = 0; at < records.length && /^\d+$/.test(records[at]); ) {
     const n = Number(records[at]);
     const paths = records.slice(at + 1, at + 1 + n);
     const type = records[at + 1 + n] ?? "";

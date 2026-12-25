@@ -3,7 +3,9 @@ export interface Hunk {
   base: string[];
   theirs: string[];
 }
-export type Union = { text: string; hunks: number; reason?: undefined } | { reason: string };
+export type Union =
+  | { text: string; hunks: number; reason?: undefined }
+  | { reason: string; text?: undefined };
 
 export function parseDiff3(text: string): { clean?: string[]; hunk?: Hunk }[];
 export function keepsAll(base: string[], side: string[]): boolean;
