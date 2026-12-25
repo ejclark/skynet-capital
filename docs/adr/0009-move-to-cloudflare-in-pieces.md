@@ -12,8 +12,8 @@ blocked bot deploys for about two days, because a Fly disk lives on one host. No
 Cloudflare, so one host for all of them is worth a look.
 
 The evidence, sources and measurements are in [CLOUDFLARE-MAP.md](../CLOUDFLARE-MAP.md). In short: the
-server starts and answers in Cloudflare's runtime with small fixes, its memory sits at the edge of the
-128 MB limit at the size we test for, and the monthly cost is about the same either way.
+server starts and answers in Cloudflare's runtime with small fixes, its start-up read peaks at 199 MB at the
+size we test for against a 128 MB limit (121 MB when the heap is held down), and the monthly cost is about the same either way.
 
 ## Decision
 
