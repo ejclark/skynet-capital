@@ -70,7 +70,7 @@ export function lastRedFlagSha(comments = []) {
 }
 
 /** How the close comment names what landed the PR's work. */
-const successorText = (s) =>
+export const successorText = (s) =>
   s?.pr ? `#${s.pr}` : s?.sha ? `commit ${String(s.sha).slice(0, 9)}` : "an earlier merge";
 
 /**
@@ -166,7 +166,7 @@ function mainLedger(eventId) {
 }
 
 /** The merge that last wrote `main`'s ledger: its PR when GitHub links one, else its commit. */
-function successorOf(read, eventId) {
+export function successorOf(read, eventId) {
   const [last] = read(`commits?path=docs/research/events/${eventId}.md&sha=main&per_page=1`) ?? [];
   if (!last?.sha) return null;
   const [pr] = read(`commits/${last.sha}/pulls`) ?? [];
