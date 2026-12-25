@@ -15,6 +15,8 @@
 //                         most MAX_FAST_TRACK issues a run carry it)
 //   the file already    → the finding joins that issue, unless someone is building it or it is
 //   has an open one       parked: work in flight never changes under a builder
+//   the file took 3     → one issue that waits, its date in its body, unless a finding is high
+//   audit fixes in 7 days severity (scripts/audit-brake.mjs: the bots were fixing their own fixes)
 //   prevention proposal → one `feedback` issue
 //   a duplicate         → a comment on the open issue that already says it, never a second issue
 //
@@ -35,6 +37,7 @@ import { readFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 import { recordAuditReceipt } from "./agent-meter/defects.mjs";
+import { BRAKE_MS, brakedFiles } from "./audit-brake.mjs";
 import {
   asItem,
   BULLET_CAP,
@@ -50,6 +53,8 @@ import {
   lowerLead,
   MAX_DEFECTS,
   oneLine,
+  safePath,
+  surfaceFile,
   TITLE_CAP,
   titled,
   withFindings,
@@ -141,20 +146,21 @@ const MAX_BODY = 60_000;
 /** One group of findings as its shared issue, or as one issue each when the shared one would not lint
  *  or is too long: sharing must never cost a run that separate issues would have filed. The ration
  *  counted one issue, so only the worst of the split ones keeps `fast-track`. */
-function capsulesFor(group, fastTrack) {
-  const shared = bugsCapsule(group, { fastTrack });
+function capsulesFor(group, { fastTrack, until }) {
+  const shared = bugsCapsule(group, { fastTrack, until });
   const alone = group.flatMap(({ also = [], ...f }) => [f, ...also]);
   if (alone.length === 1 || (shared.body.length <= MAX_BODY && !lintProblems(shared).length))
     return [shared];
-  return alone.map((f, i) => bugCapsule(f, { fastTrack: fastTrack && i === 0 }));
+  return alone.map((f, i) => bugCapsule(f, { fastTrack: fastTrack && i === 0, until }));
 }
 
 /**
  * Pure. The audit result → the issues it authorizes. Throws on a result that is not the audit's
  * shape. `fast-track` goes to the issues with the most severe findings first, MAX_FAST_TRACK a run;
- * an issue counts once however many defects it holds.
+ * an issue counts once however many defects it holds. `braked` ({file → date}, audit-brake.mjs) says
+ * which files' defects wait; a high-severity one never does.
  */
-export function planFilings(result, { maxFastTrack = MAX_FAST_TRACK } = {}) {
+export function planFilings(result, { maxFastTrack = MAX_FAST_TRACK, braked = new Map() } = {}) {
   if (!Array.isArray(result?.confirmed))
     throw new Error("not a post-merge-audit result: no confirmed array");
   const bad = result.confirmed.filter(
@@ -165,13 +171,15 @@ export function planFilings(result, { maxFastTrack = MAX_FAST_TRACK } = {}) {
       `${bad.length} confirmed finding(s) lack pr, file, summary or failure_scenario`,
     );
   const groups = byFile(result.confirmed);
+  const waits = ([worst]) =>
+    worst.severity === "high" ? undefined : braked.get(safePath(worst.file));
   const grants = new Set(
     groups
-      .filter(([worst]) => fastTrackable(worst.file))
+      .filter((g) => fastTrackable(g[0].file) && !waits(g))
       .sort(([a], [b]) => rankOf(a) - rankOf(b))
       .slice(0, maxFastTrack),
   );
-  const bugs = groups.flatMap((g) => capsulesFor(g, grants.has(g)));
+  const bugs = groups.flatMap((g) => capsulesFor(g, { fastTrack: grants.has(g), until: waits(g) }));
   const proposals = (result.prevention?.proposals ?? [])
     .filter((p) => p?.cause && p.kind && p.target && p.line)
     .map(proposalCapsule);
@@ -202,7 +210,7 @@ const lintProblems = ({ title, body, labels }) =>
 function joinOpenIssue(item, findings, open, io) {
   const host = hostFor(item.file, findings.length, open, io.busy);
   if (!(host && io.revise)) return null;
-  const next = withFindings(host, findings, { fastTrack: item.fastTrack });
+  const next = withFindings(host, findings, item);
   if (next.body.length > MAX_BODY || lintProblems(next).length) return null;
   if (!io.revise(host, next)) return null;
   io.comment(host.number, joinedNote(findings, next.defects));
@@ -215,7 +223,7 @@ function commentKnown(item, open, io, report) {
   return item.findings.filter((f) => {
     const existing = findExisting(asItem(f), open);
     if (!existing) return true;
-    const again = bugCapsule(f, { fastTrack: item.fastTrack });
+    const again = bugCapsule(f, item);
     io.comment(existing.number, seenAgain(again));
     report.push({ did: "commented", n: existing.number, title: again.title });
     return false;
@@ -228,8 +236,7 @@ function fileOne(item, open, io, report) {
   if (item.kind === "bug") {
     const fresh = commentKnown(item, open, io, report);
     if (!fresh.length) return;
-    if (fresh.length < item.findings.length)
-      filing = bugsCapsule(fresh, { fastTrack: item.fastTrack });
+    if (fresh.length < item.findings.length) filing = bugsCapsule(fresh, item);
     const joined = joinOpenIssue(filing, fresh, open, io);
     if (joined) {
       report.push({ did: "added", n: joined, title: filing.title });
@@ -246,7 +253,7 @@ function fileOne(item, open, io, report) {
   const { title, body, labels } = filing;
   const made = io.create(filing);
   open.push({ number: made.number, title, body, labels });
-  report.push({ did: "filed", n: made.number, title, labels });
+  report.push({ did: "filed", n: made.number, title, labels, until: filing.until });
 }
 
 /**
@@ -286,8 +293,10 @@ const wouldRecord = (r) =>
   `would record: ${r.prs} · confirmed ${r.confirmed}${r.through ? ` · through ${r.through}` : ""}`;
 
 const reportLine = (r, dry) => {
-  if (r.did === "filed")
-    return `${dry ? "would file" : "filed"}${dry ? "" : ` #${r.n}`} [${r.labels}] ${r.title}`;
+  if (r.did === "filed") {
+    const wait = r.until ? ` · held until ${r.until}` : "";
+    return `${dry ? "would file" : `filed #${r.n}`} [${r.labels}]${wait} ${r.title}`;
+  }
   if (r.did === "added") return `${dry ? "would add" : "added"} to #${r.n}: ${r.title}`;
   return `${dry ? "would comment" : "commented"} on #${r.n}: ${r.title}`;
 };
@@ -297,8 +306,7 @@ const reportLine = (r, dry) => {
  * as a comment and the fast-track ration reads true; only the writes are stubbed. A write that throws
  * names what already landed, so a re-run is not a surprise.
  */
-function filedLines(plan, io, dry) {
-  const live = io ?? defaultIo();
+function filedLines(plan, live, dry) {
   const target = dry
     ? {
         open: live.open,
@@ -318,7 +326,8 @@ function filedLines(plan, io, dry) {
   return report.map((r) => reportLine(r, dry));
 }
 
-/** The CLI. Seams: `io` (the GitHub writes), `record` (the receipt), `read` — so a spec runs offline. */
+/** The CLI. Seams: `io` (what GitHub holds, and the writes), `record` (the receipt), `read`, `now` — so
+ *  a spec runs offline. */
 export function main(
   args,
   {
@@ -329,6 +338,7 @@ export function main(
         ...input,
         runsDir: process.env.AGENT_RUNS_DIR ?? join(homedir(), ".claude", "runs"),
       }),
+    now = Date.now(),
   } = {},
 ) {
   const file = args.find((a) => !a.startsWith("--") && a !== flag(args, "--through"));
@@ -337,12 +347,13 @@ export function main(
   if (args.includes("--through") && !/^[0-9a-f]{7,40}$/.test(String(through)))
     throw new Error(`--through needs a commit sha, got "${through}"`);
   const result = JSON.parse(read(file));
-  const plan = planFilings(result);
+  const live = io ?? defaultIo(now);
+  const plan = planFilings(result, { braked: brakedFiles(live.fixed ?? [], now) });
   const problems = lintAll(plan);
   if (problems.length)
     throw new Error(`refusing the whole run, nothing filed — ${problems.join("; ")}`);
   const dry = args.includes("--dry-run");
-  const lines = filedLines(plan, io, dry);
+  const lines = filedLines(plan, live, dry);
   if (!plan.length) lines.push("nothing confirmed, nothing to file");
   const receipt = receiptFor(result, through);
   if (receipt.skip) lines.push(receipt.skip);
@@ -375,9 +386,25 @@ export function reviseIssue(host, next, { read = restRead, write = ghWrite } = {
   return true;
 }
 
-function defaultIo() {
+/** Pure. Closed issues → one `{file, at}` per audit fix: an audit issue closed as done is one build,
+ *  however many defects it held. */
+export const auditFixes = (closed) =>
+  closed
+    .filter((i) => !i.pull_request && i.state_reason === "completed")
+    .map((i) => ({ file: surfaceFile(i.body), at: i.closed_at }))
+    .filter((f) => f.file);
+
+/** Every bug closed since the brake's window opened, and some closed before it: `since` reads the last
+ *  update, which a close moves. `brakedFiles` drops the older closes. */
+const closedBugs = (now) =>
+  ghRestAll(`issues?state=closed&labels=bug&since=${new Date(now - BRAKE_MS).toISOString()}`, {
+    read: restRead,
+  });
+
+function defaultIo(now) {
   ensureGhToken();
   return {
+    fixed: auditFixes(closedBugs(now)),
     open: listIssues("open"),
     busy: inOpenPrs(),
     revise: reviseIssue,
