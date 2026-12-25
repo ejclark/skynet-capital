@@ -25,8 +25,9 @@
 // "Found in PR" duplicate checks keep that from refiling what already landed).
 //
 // Every capsule is linted before the first write; one problem refuses the whole run, so a batch is
-// filed whole or not at all. Subagent text reaches a workflow result HTML-escaped, so it is unescaped
-// first, and an `@name` in it is defused: a public issue notifies whoever it names.
+// filed whole or not at all. A shared issue that would not lint is first split into one per finding.
+// Subagent text reaches a workflow result HTML-escaped, so it is unescaped first, and an `@name` in it
+// is defused: a public issue notifies whoever it names.
 //
 // Exit 0: filed (or nothing to file). Exit 1: refused or a write failed. Gate on the status, never
 // on `| tail`. Token: GH_TOKEN / GITHUB_TOKEN, else `gh auth token`. REST core bucket.
@@ -45,6 +46,7 @@ import {
   foldSame,
   hostFor,
   isHeld,
+  labelNames,
   lowerLead,
   MAX_DEFECTS,
   oneLine,
@@ -135,6 +137,20 @@ function byFile(confirmed) {
   });
 }
 
+/** GitHub refuses an issue body past 65,536 characters; the footer and later joins need the rest. */
+const MAX_BODY = 60_000;
+
+/** One group of findings as its shared issue, or as one issue each when the shared one would not lint
+ *  or is too long: sharing must never cost a run that separate issues would have filed. The ration
+ *  counted one issue, so only the worst of the split ones keeps `fast-track`. */
+function capsulesFor(group, fastTrack) {
+  const shared = bugsCapsule(group, { fastTrack });
+  const alone = group.flatMap(({ also = [], ...f }) => [f, ...also]);
+  if (alone.length === 1 || (shared.body.length <= MAX_BODY && !lintProblems(shared).length))
+    return [shared];
+  return alone.map((f, i) => bugCapsule(f, { fastTrack: fastTrack && i === 0 }));
+}
+
 /**
  * Pure. The audit result → the issues it authorizes. Throws on a result that is not the audit's
  * shape. `fast-track` goes to the issues with the most severe findings first, MAX_FAST_TRACK a run;
@@ -157,7 +173,7 @@ export function planFilings(result, { maxFastTrack = MAX_FAST_TRACK } = {}) {
       .sort(([a], [b]) => rankOf(a) - rankOf(b))
       .slice(0, maxFastTrack),
   );
-  const bugs = groups.map((g) => bugsCapsule(g, { fastTrack: grants.has(g) }));
+  const bugs = groups.flatMap((g) => capsulesFor(g, grants.has(g)));
   const proposals = (result.prevention?.proposals ?? [])
     .filter((p) => p?.cause && p.kind && p.target && p.line)
     .map(proposalCapsule);
@@ -189,7 +205,8 @@ function joinOpenIssue(item, findings, open, io) {
   const host = hostFor(item.file, findings.length, open, io.busy);
   if (!(host && io.revise)) return null;
   const next = withFindings(host, findings, { fastTrack: item.fastTrack });
-  if (lintProblems(next).length || !io.revise(host, next)) return null;
+  if (next.body.length > MAX_BODY || lintProblems(next).length) return null;
+  if (!io.revise(host, next)) return null;
   io.comment(host.number, joinedNote(findings, next.defects));
   open[open.indexOf(host)] = { ...host, title: next.title, body: next.body, labels: next.labels };
   return host.number;
@@ -348,13 +365,15 @@ const inOpenPrs = () =>
  * Writes findings into an open issue, unless it moved since it was listed: a claim, a park or another
  * writer's edit in between means false, and the caller files a new issue instead. A builder reads the
  * body once, at its start, so an edit after the claim would reach nobody.
+ *
+ * One request, the label with the body: were the label a second call and that call failed, the re-run
+ * would find the defect already there, only comment, and never ask for `fast-track` again.
  */
-function reviseIssue(host, next) {
-  const now = restRead(`issues/${host.number}`);
+export function reviseIssue(host, next, { read = restRead, write = ghWrite } = {}) {
+  const now = read(`issues/${host.number}`);
   if (isHeld(now) || now.body !== host.body) return false;
-  ghWrite("PATCH", `issues/${host.number}`, { title: next.title, body: next.body });
-  if (next.addLabels.length)
-    ghWrite("POST", `issues/${host.number}/labels`, { labels: next.addLabels });
+  const labels = next.urgent ? { labels: [...labelNames(now), "fast-track"] } : {};
+  write("PATCH", `issues/${host.number}`, { title: next.title, body: next.body, ...labels });
   return true;
 }
 

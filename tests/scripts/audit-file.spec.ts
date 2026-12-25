@@ -13,6 +13,7 @@ import {
   planFilings,
   proposalCapsule,
   receiptFor,
+  reviseIssue,
   scopeOf,
   // @ts-expect-error plain .mjs script, no declarations
 } from "../../scripts/audit-file.mjs";
@@ -367,7 +368,7 @@ describe("duplicates are commented, not refiled", () => {
     ]);
     // the second report is on record in the one issue, so its line is not lost
     expect(planFilings(twice)[0].body).toContain(
-      "also reported at `app/src/shell/position-thread.tsx:40` in PR #7284",
+      "Report 2 of this defect, at `app/src/shell/position-thread.tsx:40` in PR #7284",
     );
   });
 });
@@ -419,8 +420,8 @@ describe("one issue per file", () => {
         return { number: next };
       },
       comment: (n: number, body: string) => writes.push({ did: "comment", n, body }),
-      revise: (host: Open, to: Write & { addLabels: string[] }) => {
-        const labels = to.addLabels;
+      revise: (host: Open, to: Write & { urgent: boolean }) => {
+        const labels = to.urgent ? ["fast-track"] : [];
         writes.push({ did: "revise", n: host.number, title: to.title, body: to.body, labels });
         return true;
       },
@@ -497,7 +498,64 @@ describe("one issue per file", () => {
     const same = `the one trace both reviewers ran: ${"isStatusCheck > OWN_FILING ".repeat(5)}`;
     const items = plan([inFile(0, { trace: same }), inFile(1, { trace: same })]);
     expect(lintAll(items)).toEqual([]);
-    expect(items[0].body).toContain("Same as in an earlier defect of this issue.");
+    expect(items[0].body).toContain("Same as already shown above in this issue.");
+  });
+
+  // Replayed on the 90 findings of 2026-12-06..20, 3 of 11 runs were refused on this repeated line.
+  it("files two defects at one line, whose place, severity and lens read alike", () => {
+    const items = plan([inFile(0, { line: 264 }), inFile(1, { line: 264 })]);
+    expect(items).toHaveLength(1);
+    expect(lintAll(items)).toEqual([]);
+    expect(items[0].body.match(/`app\/src\/live\/moneypenny-script\.ts:264`/g)).toHaveLength(2);
+  });
+
+  it("splits a file's issue into one per defect when the shared one would not lint", () => {
+    // Six long lines and a very long path push the shared issue's top past the fold; one alone fits.
+    const file = `src/${"a".repeat(200)}.ts`;
+    const words = ["alpha", "bravo", "charlie", "delta", "echo", "foxtrot"];
+    const items = plan(words.map((w, i) => inFile(i, { file, summary: `${w} `.repeat(60) })));
+    expect(items.map((i: { findings: unknown[] }) => i.findings.length)).toEqual([
+      1, 1, 1, 1, 1, 1,
+    ]);
+    expect(items.map((i: { labels: string[] }) => i.labels.includes("fast-track"))).toEqual([
+      true,
+      ...Array(5).fill(false),
+    ]);
+    expect(lintAll(items)).toEqual([]);
+  });
+
+  it("keeps every word of a report folded into another", () => {
+    const last = inFile(0, { summary: "The weekly summary drops the last row when the list is empty" });
+    const first = inFile(1, {
+      pr: 9200,
+      line: 900,
+      summary: "The weekly summary drops the first row when the list is full",
+    });
+    for (const more of [[], [inFile(2)]]) {
+      const items = plan([last, first, ...more]);
+      expect(items).toHaveLength(1);
+      for (const own of [String(first.summary), "scenario 1:", "trace 1:", "repro 1:", ":900"])
+        expect(items[0].body).toContain(own);
+      expect(items[0].body).toContain("If this is a different defect, fix it too");
+      expect(lintAll(items)).toEqual([]);
+    }
+  });
+
+  it("writes a joined issue's body and its new fast-track in one request", () => {
+    const [first] = plan([inFile(0, { file: "scripts/x.mjs" })]);
+    const host = asOpen(first);
+    const calls: unknown[][] = [];
+    const io = {
+      read: () => ({ ...host, labels: [...host.labels.map((name) => ({ name })), { name: "P1" }] }),
+      write: (...call: unknown[]) => calls.push(call),
+    };
+    const next = { title: "t", body: "b", urgent: true };
+    expect(reviseIssue(host, next, io)).toBe(true);
+    const labels = ["bug", "feedback", "P1", "fast-track"];
+    expect(calls).toEqual([["PATCH", "issues/9300", { title: "t", body: "b", labels }]]);
+    expect(reviseIssue(host, { ...next, urgent: false }, io)).toBe(true);
+    expect(calls[1]).toEqual(["PATCH", "issues/9300", { title: "t", body: "b" }]);
+    expect(reviseIssue({ ...host, body: "moved" }, next, io)).toBe(false);
   });
 
   it("adds a defect to the file's open issue, and says so there", () => {

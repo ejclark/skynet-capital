@@ -154,20 +154,36 @@ const CONSTRAINTS = `- No wider than the fix: change the cited path and its call
 /** The line issues filed before 2026-12-25 carry; false once a second defect joins one. */
 const OLD_SCOPE = "- Not in scope: other findings from the same audit; each has its own issue.";
 
+const SAME = "Same as already shown above in this issue.";
+
 /** Agent text as a fence, or a pointer when `above` already holds it: the lint refuses a paragraph
  *  said twice, and one refusal would leave the whole run unfiled. */
 function fencedOnce(text, above) {
   const block = fenced(text);
-  return above.includes(block) ? "Same as in an earlier defect of this issue." : block;
+  return above.includes(block) ? SAME : block;
 }
 
 /** Where a finding sits and which PR it came from. The heading is read by newsletter/backlog.mjs and
- *  agent-meter/github.mjs, once per defect. `also` holds reports that say the same thing. */
-function foundIn(f, hashes) {
-  const again = (f.also ?? []).map((a) => `\`${where(a)}\` in PR #${a.pr}`).join(", ");
+ *  agent-meter/github.mjs, once per defect. `name` ("Defect 2") keeps the line its own: two defects at
+ *  one place would otherwise repeat it word for word, which the lint refuses (3 of the 11 audit runs of
+ *  2026-12-06..20 had such a pair). */
+function foundIn(f, hashes, name = "This defect") {
   return `${hashes} Found in PR #${f.pr}
 
-At \`${where(f)}\`${again ? ` (the same defect was also reported at ${again})` : ""}. Severity ${f.severity}, ${f.tier ?? "standard"} review tier, ${f.lens ?? "correctness"} lens.`;
+${name} is at \`${where(f)}\`. Severity ${f.severity}, ${f.tier ?? "standard"} review tier, ${f.lens ?? "correctness"} lens.`;
+}
+
+/** The other reports folded into this defect, each with its own words and evidence: a like title is a
+ *  guess that they are one defect, so the builder gets what it needs to say otherwise. "" for none. */
+function alsoReported(f, hashes, above) {
+  let text = "";
+  for (const [i, a] of (f.also ?? []).entries()) {
+    const lead = `Report ${i + 2} of this defect, at \`${where(a)}\` in PR #${a.pr}: ${oneLine(a.summary)}`;
+    const own = evidence(a, `${hashes}#`, above + text);
+    text += `\n\n${hashes} Also reported in PR #${a.pr}\n\n${lead}\nIf this is a different defect, fix it too, with its own spec.`;
+    if (own.split(SAME).length < 4) text += `\n\n${own}`; // all three alike adds nothing
+  }
+  return text;
 }
 
 /** The scenario, trace and repro of one finding, each under a heading at depth `hashes`. */
@@ -185,17 +201,17 @@ function evidence(f, hashes, above = "") {
 /** Pure. One defect of a shared issue: its own heading, `shall`, evidence and source. The heading is
  *  the title it would carry alone, which is what `findExisting` matches a later report against. */
 function defectSection(f, k, above) {
-  const summary = oneLine(f.summary);
-  return `### Defect ${k}: ${bareTitle(findingTitle(f))}
+  const own = `### Defect ${k}: ${bareTitle(findingTitle(f))}
 
-When this scenario runs, the system shall give the correct result, not this: ${summary}
+When this scenario runs, the system shall give the correct result, not this: ${oneLine(f.summary)}
 A spec that reproduces it shall be written and seen failing first, then passing after the fix.
 
 ${evidence(f, "####", above)}
 
 ${proofOf(f)}
 
-${foundIn(f, "####")}`;
+${foundIn(f, "####", `Defect ${k}`)}`;
+  return own + alsoReported(f, "####", above + own);
 }
 
 /** Pure. A defect's line above the fold. */
@@ -209,6 +225,7 @@ function singleBody(f, { fastTrack, labels }) {
   const summary = oneLine(f.summary).replace(/[.\s]+$/, "");
   // a lead cut on a word keeps its `…`: a period would claim a whole sentence (#8571)
   const lead = headline(summary, 200);
+  const own = evidence(f, "###");
   return `**${lead.endsWith("…") ? lead : `${lead}.`}**
 
 | | |
@@ -230,13 +247,13 @@ ${FOUND_LEAD}#${f.pr}, judged against main today.
 1. When the failure scenario under *Before* runs, the system shall give the correct result, not this: ${oneLine(f.summary)}
 2. A spec that reproduces that scenario shall be written and seen failing first, then passing after the fix.
 
-${evidence(f, "###")}
+${own}
 
 ### Constraints & non-goals
 
 ${CONSTRAINTS}
 
-${foundIn(f, "###")}
+${foundIn(f, "###")}${alsoReported(f, "###", own)}
 
 </details>`;
 }
@@ -302,7 +319,7 @@ export const bugCapsule = (f, opts) => bugsCapsule([f], opts);
 
 // ── adding to an issue that is already open ─────────────────────────────────────────────────────
 
-const labelNames = (issue) => (issue.labels ?? []).map((l) => l.name ?? l);
+export const labelNames = (issue) => (issue.labels ?? []).map((l) => l.name ?? l);
 /** Labels that say someone holds the issue, or that it waits on more than a build slot. A finding
  *  added there would change work in flight, or sit behind a question that is not about it. */
 const HELD = new Set(["in-progress", "session-held", "hold-merge", "next-slice", "stall-flagged"]);
@@ -347,7 +364,7 @@ function afterBullets(body, lead, text) {
 
 /**
  * Pure. An open audit issue with `findings` added as further defects: `{title, body, labels,
- * addLabels, defects}`. Only these lines change, so what a lane or a person wrote into the body stays.
+ * urgent, defects}`. Only these lines change, so what a lane or a person wrote into the body stays.
  */
 export function withFindings(issue, findings, { fastTrack }) {
   const had = defectCount(issue.body);
@@ -377,7 +394,7 @@ export function withFindings(issue, findings, { fastTrack }) {
     title: sharedTitle(file, n, issue.title),
     body,
     labels: [...labelNames(issue), ...(urgent ? ["fast-track"] : [])],
-    addLabels: urgent ? ["fast-track"] : [],
+    urgent,
   };
 }
 
@@ -419,7 +436,8 @@ export const asItem = (f) => ({ kind: "bug", pr: f.pr, file: f.file, title: find
 
 /**
  * Pure. Findings on one file with the ones that say the same thing folded: the first stays, the rest
- * ride on it as `also`, so no builder is asked for one fix twice.
+ * ride on it as `also`, so no builder is asked for one fix twice. Nothing is dropped: the issue prints
+ * each one's words and evidence under the defect it was folded into (`alsoReported`).
  */
 export function foldSame(findings) {
   const kept = [];
