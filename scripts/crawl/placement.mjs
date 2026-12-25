@@ -30,10 +30,14 @@
 //     label collision (census row 1) — flagged beside the placement, never instead of it.
 //   - a member route src/server serves that nothing in the app or the chat names is homeless.
 //
-// ADVISORY WITH A RATCHET, NEVER A RED BUILD (CLAUDE.md: a gate is a momentum breaker unless it
-// protects a constraint). Exit 1 when an addition is homeless, unjudged or collides, or the census's
-// homeless count is above cohesion-budget.json; 0 otherwise, and 0 when there is no base to read.
-// `ship.sh open` and tests/arch/placement.spec.ts run it as advisory, the way the Coach scans run.
+// ONE ROW STOPS THE BUILD: a new screen whose triage row names no home (`stopsTheBuild`). The home is a
+// contract this check and the census both read, and naming it is one line. A screen whose place is an
+// open question says `verdict: "undecided"` and passes, so the gate never waits on a person.
+// tests/arch/placement.spec.ts fails on it. Everything else here is ADVISORY WITH A RATCHET
+// (CLAUDE.md: a gate is a momentum breaker unless it protects a constraint): a homeless part is a
+// missing cite, a collision is a wording fork. Exit 1 when an addition is homeless, unjudged or
+// collides, or the census's homeless count is above cohesion-budget.json; 0 otherwise, and 0 when
+// there is no base to read. `ship.sh open` prints the verdict before the push and never blocks it.
 //
 // HOW THE BASE IS READ: `git archive` unpacks the base's app/src, src/server, src/companion and the
 // two IA files into a temp dir, and this script re-runs itself there with `--snapshot` (the readers
@@ -143,6 +147,7 @@ function screenRows(baseScreens, headScreens) {
       home: s.home,
       status: s.verdict === undefined ? "unjudged" : statusOf(s.home),
       words: [],
+      ...(s.verdict === "undecided" && { undecided: true }),
     }));
 }
 
@@ -197,6 +202,10 @@ export function newCollisions(baseNames, headNames) {
 /** Rows that want placing before merge — the advisory exit's trigger. */
 export const UNPLACED = new Set(["homeless", "unjudged", "unreached", "collides"]);
 
+/** The one row that fails CI: a new screen placed in no IA group and not marked undecided. An unjudged
+ *  screen (no triage row) already fails in tests/arch/journey-coverage.spec.ts, so not twice. */
+export const stopsTheBuild = (r) => r.kind === "screen" && r.status === "homeless" && !r.undecided;
+
 /** The rows as the plain lines a builder reads at ship time. `census` is `{ now, budget }` or null. */
 export function render(rows, { groups, census = null, base = "" } = {}) {
   const group = (slug) => {
@@ -211,7 +220,8 @@ export function render(rows, { groups, census = null, base = "" } = {}) {
   const out = [`placement (#8005 slice 2): ${head}`];
   for (const r of rows) {
     const mark = UNPLACED.has(r.status) ? "▲" : r.status === "not mounted" ? "·" : "✓";
-    out.push(`  ${mark} ${r.kind.padEnd(9)} ${line(r, group)}`);
+    const stop = stopsTheBuild(r) ? " (stops CI until it has one)" : "";
+    out.push(`  ${mark} ${r.kind.padEnd(9)} ${line(r, group)}${stop}`);
   }
   if (census) {
     const rose = typeof census.budget === "number" && census.now > census.budget;
@@ -443,7 +453,8 @@ async function main(argv) {
     const rows = placementRows(before, after, { parts: after.parts });
     const census = commit ? null : await censusLine();
     if (argv.includes("--json")) {
-      console.log(JSON.stringify({ base: short, rows, census }, null, 2));
+      const stops = rows.filter(stopsTheBuild).map((r) => r.what);
+      console.log(JSON.stringify({ base: short, rows, stops, census }, null, 2));
     } else {
       console.log(render(rows, { groups: groupsOf(iaSrc), census, base: short }));
     }

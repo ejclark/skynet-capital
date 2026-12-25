@@ -34,11 +34,13 @@ export interface Row {
   source?: string;
   via?: string;
   routes?: string[];
+  undecided?: boolean;
 }
 
 export function groupsOf(iaSrc: string): Map<string, { num: string; name: string }>;
 export function homesOfRoutes(routes: string[], screens: Screen[]): string[];
 export function placementRows(base: Snapshot, head: Snapshot, opts?: { parts?: Part[] }): Row[];
+export function stopsTheBuild(row: Pick<Row, "kind" | "status" | "undecided">): boolean;
 export function newCollisions(baseNames: Name[], headNames: Name[]): Row[];
 export function render(
   rows: Row[],
