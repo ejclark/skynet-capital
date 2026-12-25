@@ -103,6 +103,57 @@ describe("unexport — what it leaves", () => {
   });
 });
 
+describe("unexport — a name the file uses for something else too", () => {
+  // Un-exporting a symbol nothing reads leaves an unused local, which fails the job's lint: one such
+  // file would stop every clean-up until a person looked.
+  it.each([
+    ["a parameter", "function f(A: number) {\n  return A + 1;\n}\n"],
+    ["an arrow's parameter", "const f = (x: number, A = 2) => A + x;\n"],
+    ["a parameter taken from an object", "const f = ({ x, A }: P): number => A + x;\n"],
+    ["a renamed one", "const f = ({ x: A }: P) => A;\n"],
+    ["a local", "function f() {\n  const A = 2;\n  return A;\n}\n"],
+    ["a local from an object", "function f() {\n  const { x = 1, A } = g();\n  return A;\n}\n"],
+    ["a loop's name", "for (const [k, A] of all) use(k, A);\n"],
+    ["a caught error", "try {\n  go();\n} catch (A) {\n  log(A);\n}\n"],
+    ["a method", "const api = {\n  A(x) {\n    return x;\n  },\n};\n"],
+    ["a method's signature", "interface P {\n  A(x: number): void;\n}\n"],
+    ["a class field", "class C {\n  A = 1;\n}\n"],
+    ["a type parameter", "type F<A> = (x: A) => A[];\n"],
+    ["a mapped key", "type F = { [A in K]: G<A> };\n"],
+  ])("leaves it: %s", (_case, rest) => {
+    expect(why(`export const A = 1;\n${rest}`, "A")).toContain("same name");
+    expect(why(`const A = 1;\n${rest}export { A };\n`, "A")).toContain("same name");
+  });
+
+  it("does not take a JSX attribute for a use", () => {
+    expect(why("export const A = 1;\nconst x = <P A={2} />;\n", "A")).toContain("may be deletable");
+  });
+
+  it.each([
+    ["a call's argument", "if (f(A)) {\n  go();\n}\n"],
+    ["a condition", "while (A) {\n  go();\n}\n"],
+    ["a loop over it", "for (const x of A) {\n  go(x);\n}\n"],
+    ["a type of a parameter", "const f = (x: A, { y }: { y: A }): A => g<A>(x, y);\n"],
+    ["a list or an object holding it", "const f = () => ({ A, x: [A] });\nconst g = [1, A];\n"],
+    ["a default", "function f(x = A) {\n  return x;\n}\n"],
+    ["a call on a line of its own", "function f() {\n  g();\n  A(1);\n}\n"],
+    ["a computed key", "const { [A]: x, ...rest } = y;\n"],
+    ["a ternary", "const f = x ? g(A) : { y: 1 };\n"],
+  ])("still takes it: %s", (_case, rest) => {
+    expect(why(`export const A = 1;\n${rest}`, "A")).toBeUndefined();
+  });
+
+  it("takes an imported name off a list when the file reads it, and only then", () => {
+    const text = 'import { A, B } from "./a";\nuse(A);\nexport { A };\n';
+    expect(off(text, "A")).toBe('import { A, B } from "./a";\nuse(A);\n');
+    expect(why(text.replace("use(A);", "go();"), "A")).toContain("may be deletable");
+  });
+
+  it("knows a let set again from a class field", () => {
+    expect(why("export let A = 1;\nfunction f() {\n  g();\n  A = 2;\n}\n", "A")).toBeUndefined();
+  });
+});
+
 describe("dropFromTwin — a script's declarations", () => {
   const twin =
     "/** The role. */\nexport const ROLE: string;\n\n/** The note. */\nexport const NOTE: string;\nexport function f(\n  x: number,\n): string;\nexport function g(): void;\n";

@@ -1,6 +1,10 @@
-import { readFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { delimiter, join, resolve } from "node:path";
 import { describe, expect, it } from "@rstest/core";
 import {
+  branchFor,
   buryNow,
   buryPr,
   debtOf,
@@ -157,6 +161,23 @@ describe("namedElsewhere — what knip's graph cannot see", () => {
     expect(named("app/src/y.ts", 'import { runPrefix } from "./desk";\nrunPrefix();\n')).toBeNull();
   });
 
+  it("counts a file that loads the module as it runs and reads the name off it", () => {
+    const mine = "export const runPrefix = 1;\n";
+    const load = 'const m = await import("../src/checks/desk.js");\n';
+    expect(named("e2e/x.ts", `${mine}${load}m.runPrefix();\n`)).toBe("e2e/x.ts");
+    expect(
+      named("e2e/x.ts", `${mine}const { runPrefix: r } = await import("../src/checks/desk");\n`),
+    ).toBe("e2e/x.ts");
+    expect(
+      named("e2e/x.ts", `${mine}const m = require(join(dir, "desk.mjs"));\nm.runPrefix();\n`),
+    ).toBe("e2e/x.ts");
+    // loads something else, or never reads the name
+    expect(named("e2e/x.ts", `${mine}const m = await import("./desk");\nm.runPrefix();\n`)).toBe(
+      null,
+    );
+    expect(named("e2e/x.ts", `${mine}${load}m.other();\n`)).toBeNull();
+  });
+
   it("names an index file by its folder", () => {
     expect(moduleName("src/checks/index.ts")).toBe("checks");
     expect(moduleName("scripts/a.d.mts")).toBe("a");
@@ -173,17 +194,67 @@ describe("nextOwner — does dead-scan's next target need a session?", () => {
     expect(next({}, [{ ...issue("src/a.ts", []), files: [{ name: "src/a.ts" }] }])).toBe("session");
     expect(next({}, [])).toBe("none");
   });
+
+  // The rep edits what dead-scan names, so a different choice here would drop the wrong rep.
+  it("takes the target dead-scan --candidate takes, which is never in app/", () => {
+    const dir = mkdtempSync(join(tmpdir(), "bury-next-"));
+    const gone = (file: string) => ({ ...issue(file, []), files: [{ name: file }] });
+    const cases = [
+      [gone("app/src/gone.ts"), issue("src/a.ts", ["LIMIT"])],
+      [issue("app/src/a.ts", ["a", "b", "c"]), issue("src/a.ts", ["LIMIT"])],
+      [issue("src/b.ts", ["x"]), issue("src/a.ts", ["LIMIT"], ["T"]), issue("src/c.ts", ["y"])],
+      [issue("src/b.ts", ["x"]), issue("src/a.ts", ["LIMIT"])],
+      [issue("src/a.ts", ["LIMIT"]), gone("src/gone.ts"), gone("app/src/gone.ts")],
+      [issue("app/src/a.ts", ["a"]), gone("app/src/gone.ts")],
+    ];
+    try {
+      for (const issues of cases) {
+        writeFileSync(join(dir, "report.json"), JSON.stringify({ issues }));
+        writeFileSync(join(dir, "npx"), `#!/bin/sh\ncat "${dir}/report.json"\n`, { mode: 0o755 });
+        const out = execFileSync("node", [resolve("scripts/dead-scan.mjs"), "--candidate"], {
+          encoding: "utf8",
+          env: { ...process.env, PATH: `${dir}${delimiter}${process.env.PATH}` },
+        });
+        const mine = nextOwner({ issues }, reads({ "src/a.ts": USED }));
+        expect(mine.file).toBe(JSON.parse(out).candidate?.target);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+    const [unusedAppFile = []] = cases;
+    expect(next({ "src/a.ts": USED }, unusedAppFile)).toBe("script");
+  });
+
+  it("says waiting, and on which PR, when the evening run could not take it either", () => {
+    const report = { issues: [issue("src/a.ts", ["LIMIT"])] };
+    const files = reads({ "src/a.ts": USED });
+    const since = "2026-12-20T21:50:00Z";
+    expect(nextOwner(report, { ...files, debt: 7, since, busy: {} })).toEqual({
+      owner: "waiting",
+      file: "src/a.ts",
+      reason: "#7 is already clearing dead code, open since 2026-12-20",
+    });
+    expect(nextOwner(report, { ...files, debt: null, busy: { "src/a.ts": 12 } })).toMatchObject({
+      owner: "waiting",
+      reason: "open PR #12 touches it",
+    });
+    expect(nextOwner(report, { ...files, debt: null, busy: { "src/b.ts": 12 } }).owner).toBe(
+      "script",
+    );
+  });
 });
 
 describe("openWork — what is already in flight", () => {
   const rest = (refs: string[]) => (path: string) =>
     path.startsWith("pulls?")
-      ? refs.map((ref, i) => ({ number: i + 1, head: { ref } }))
+      ? refs.map((ref, i) => ({ number: i + 1, head: { ref }, created_at: `day ${i + 1}` }))
       : [{ filename: "src/a.ts" }];
 
   it("finds a coach's rep or a whole cycle, and otherwise which PR touches which file", () => {
     expect(openWork(rest(["feat/x", "refactor/bury-desk"])).debt).toBe(2);
     expect(openWork(rest(["refactor/governed-cycle-2026-12-28"])).debt).toBe(1);
+    const two = openWork(rest(["refactor/bury-a", "refactor/bury-b"]));
+    expect(two).toMatchObject({ debt: 1, since: "day 1" });
     expect(openWork(rest(["feat/x"]))).toEqual({ debt: null, busy: { "src/a.ts": 1 } });
   });
 });
@@ -203,6 +274,7 @@ describe("buryNow — one run", () => {
         files[path] = text;
       },
       run: (cmd: string, args: string[]) => ran.push([cmd, ...args]),
+      now: () => Date.parse("2026-12-28T21:43:00Z"),
       ...over,
     };
     return { files, ran, call: () => buryNow({}, io) };
@@ -220,9 +292,22 @@ describe("buryNow — one run", () => {
   it("does nothing when the dial refuses, or a dead-code PR is open", () => {
     const halted = go({ gate: () => ({ dispatch: false, reason: "refused: work-mode is halt" }) });
     expect(halted.call().outcome).toBe("halted");
-    const open = go({ open: () => ({ debt: 7, busy: {} }) });
-    expect(open.call().outcome).toBe("pr-open");
+    const blocked = (since: string) => go({ open: () => ({ debt: 7, since, busy: {} }) });
+    const open = blocked("2026-12-27T21:50:00Z");
+    expect(open.call()).toMatchObject({ outcome: "pr-open", stale: false });
     expect([...halted.ran, ...open.ran]).toEqual([]);
+    // one nobody closes would otherwise stop every later run in silence
+    const old = blocked("2026-12-24T21:50:00Z").call();
+    expect(old.stale).toBe(true);
+    expect(old.line).toContain("#7 is already clearing dead code, open since 2026-12-24. Merge or");
+  });
+
+  it("pushes a branch no earlier run can have left behind", () => {
+    const now = Date.parse("2026-12-28T21:43:00Z");
+    const run = (id: string, attempt: string) =>
+      branchFor({ GITHUB_RUN_ID: id, GITHUB_RUN_ATTEMPT: attempt }, now);
+    expect(run("901", "1")).toBe("refactor/bury-exports-2026-12-28-901-1");
+    expect(new Set([run("901", "1"), run("901", "2"), run("902", "1")]).size).toBe(3);
   });
 
   it("refuses to ship when the count did not fall by what it took off", () => {
@@ -264,5 +349,8 @@ describe("print-dates.yml — the bury job", () => {
   it("is asked before the daily loops spend a dead-code rep", () => {
     const loops = readFileSync("docs/process/LOOPS-ROUTINE.md", "utf8");
     expect(loops).toContain("`node scripts/bury-exports.mjs --next`");
+    for (const answer of ["script", "session", "waiting", "none"])
+      expect(loops).toContain(`\`next: ${answer}\``);
+    expect(loops.match(/dead code waits on #N/g)).toHaveLength(2); // the rule and the report
   });
 });

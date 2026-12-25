@@ -95,8 +95,8 @@ export function mask(text, { keepStrings = false } = {}) {
 const escaped = (name) => name.replace(/\$/g, "\\$");
 const KINDS =
   "(?:abstract )?(?:async )?(?:function\\*?|const enum|const|let|class|interface|type|enum)";
-const declarationOf = (name) =>
-  new RegExp(`^export (?:declare )?(${KINDS}) ?${escaped(name)}(?![\\w$])`, "gm");
+const declarationOf = (name, lead = "export ") =>
+  new RegExp(`^${lead}(?:declare )?(${KINDS}) ?${escaped(name)}(?![\\w$])`, "gm");
 
 /** Where the top-level statement that starts at `from` ends: its last code before the next line that
  *  starts a new one. The next statement's comment is blank here, so it is not part of this one. */
@@ -108,8 +108,8 @@ function endOf(masked, from) {
 }
 
 /** Every `[start, end)` where the file declares and exports `name`, with the kind of each. */
-function declarations(masked, name) {
-  return [...masked.matchAll(declarationOf(name))].map((m) => ({
+function declarations(masked, name, lead) {
+  return [...masked.matchAll(declarationOf(name, lead))].map((m) => ({
     start: m.index,
     end: endOf(masked, m.index),
     kind: m[1],
@@ -125,17 +125,117 @@ function exportLists(masked) {
   }));
 }
 
-/** Is `name` read anywhere in `masked` outside `spans`? A property (`x.name`, `name: 1`) is not. */
-export function usedOutside(masked, name, spans) {
+/** Every place `masked` says `name` outside `spans`, bar a property read: `{ index, before, after }`,
+ *  the last two being the code on each side. */
+function mentions(masked, name, spans) {
   const word = new RegExp(`(?<![\\w$])${escaped(name)}(?![\\w$])`, "g");
-  return [...masked.matchAll(word)].some(({ index }) => {
-    if (spans.some((s) => index >= s.start && index < s.end)) return false;
-    const before = masked.slice(Math.max(0, index - 40), index).trimEnd();
-    const after = masked.slice(index + name.length, index + name.length + 4);
-    if (before.endsWith(".") && !before.endsWith("...")) return false;
+  return [...masked.matchAll(word)]
+    .filter(({ index }) => !spans.some((s) => index >= s.start && index < s.end))
+    .map(({ index }) => ({
+      index,
+      before: masked.slice(Math.max(0, index - 200), index).trimEnd(),
+      after: masked.slice(index + name.length, index + name.length + 60),
+    }))
+    .filter(({ before }) => !before.endsWith(".") || before.endsWith("..."));
+}
+
+/** Is `name` read anywhere in `masked` outside `spans`? A property (`x.name`, `name: 1`) is not, and
+ *  nor is a JSX attribute (`name={1}`). */
+export const usedOutside = (masked, name, spans) =>
+  mentions(masked, name, spans).some(({ before, after }) => {
+    if (/^=["'{]/.test(after)) return false;
     // `name:` is a key or a parameter's own name, unless it is the middle of `a ? name : b`.
     return !/^\s*\??:/.test(after) || before.endsWith("?");
   });
+
+/** The index just past the bracket that closes the one at `open`. */
+function pastGroup(masked, open) {
+  let depth = 0;
+  for (let i = open; i < masked.length; i += 1) {
+    if ("([{".includes(masked[i])) depth += 1;
+    else if (")]}".includes(masked[i])) depth -= 1;
+    if (depth === 0) return i + 1;
+  }
+  return masked.length;
+}
+
+/** The nearest bracket still open at `index`, as `{ open, lead }` with the code before it, or null. */
+function bracketAround(masked, index) {
+  let depth = 0;
+  for (let open = index - 1; open >= 0; open -= 1) {
+    if (")]}".includes(masked[open])) depth += 1;
+    else if (!"([{".includes(masked[open])) continue;
+    else if (depth === 0)
+      return { open, lead: masked.slice(Math.max(0, open - 60), open).trimEnd() };
+    else depth -= 1;
+  }
+  return null;
+}
+
+/** What follows a parameter list. Biome puts a space before a ternary's `:`, none before a type's. */
+const BODY = /^(?::[^;]*?)?\s*(?:=>|\{)/;
+const IN_PATTERN = /(?:[({[,:]|\.\.\.)$/;
+const MEMBER = /(?:[{};,]|\b(?:async|static|get|set|readonly|public|private|protected|override))$/;
+
+/** Is the bracket at `open` the parameter list of a function, a method or a `catch`? */
+const isParameters = (masked, { open, lead }) =>
+  !/\b(?:if|while|for|switch|with)$/.test(lead) &&
+  BODY.test(masked.slice(pastGroup(masked, open)).slice(0, 2000));
+
+/** Is this mention a parameter, a name taken out of an object or an array, or an enum's member? */
+function isPatternName(masked, { index, before, after }) {
+  if (!(IN_PATTERN.test(before) && /^\s*(?:[,)}\]:?]|=(?!=))/.test(after))) return false;
+  let at = bracketAround(masked, index);
+  if (before.endsWith(":") && at && masked[at.open] !== "{") return false;
+  while (at && masked[at.open] !== "(") {
+    if (/\b(?:const|let|var|enum [\w$]+)$/.test(at.lead)) return true;
+    const outer = bracketAround(masked, at.open);
+    const inside = outer ? masked[outer.open] : "";
+    const typed = inside === "(" && at.lead.endsWith(":"); // `(x: { a: A })`
+    const key = inside === "{" && masked[pastGroup(masked, at.open)] === ":"; // `{ [A]: x }`
+    if (typed || key || !IN_PATTERN.test(at.lead)) return false;
+    at = outer;
+  }
+  return at !== null && isParameters(masked, at);
+}
+
+/** Is this mention a method's own name, or a class field's? A plain call or assignment is neither. */
+function isMemberName(masked, { index, before, after }, name, reassigned) {
+  if (!MEMBER.test(before)) return false;
+  if (/^ = /.test(after)) return !reassigned;
+  const head = /^\??(?:<[^()]*>)?\(/.exec(after)?.[0];
+  if (!head) return false;
+  const past = pastGroup(masked, index + name.length + head.length - 1);
+  return head.startsWith("?") || /^(?::|\s*\{)/.test(masked.slice(past, past + 20));
+}
+
+/** Does this mention declare `name` afresh: a local, a type parameter, a mapped type's key? */
+const declaresHere = ({ before, after }) =>
+  /\b(?:const|let|var|function\*?|class|type|interface|enum|infer)$/.test(before) ||
+  /\b(?:function\*?|class|interface|type) [\w$]+<(?:[^<>()]*,)?$/.test(before) ||
+  (/[<,]$/.test(before) && /^ extends\b/.test(after)) ||
+  (/[=(]\s*<$/.test(before) && /^,?>\(/.test(after)) ||
+  (before.endsWith("[") && /^ in\b/.test(after)) ||
+  (/[(=,]$/.test(before) && /^ =>/.test(after));
+
+/**
+ * Does the file give `name` to something else as well: a parameter, a local, a method, a type
+ * parameter? Then every use may be that one, and telling them apart takes a parser. Errs toward yes,
+ * which costs one look by a session.
+ */
+export function boundAgain(masked, name, spans) {
+  const reassigned = spans.some((s) => s.kind === "let");
+  return mentions(masked, name, spans).some(
+    (m) =>
+      declaresHere(m) || isPatternName(masked, m) || isMemberName(masked, m, name, reassigned),
+  );
+}
+
+/** Why the uses of `name` outside `spans` do not settle that the file itself needs it, or null. */
+function refuseUse(masked, name, spans) {
+  if (!usedOutside(masked, name, spans)) return "not used in its own file, so it may be deletable";
+  if (boundAgain(masked, name, spans)) return "something else in the file has the same name";
+  return null;
 }
 
 /** `const a = 1, b = 2`: taking `export` off the line would hide `b` too. */
@@ -178,8 +278,7 @@ function refuseDeclared(text, masked, name, spans) {
   if (spans.some((s) => declaresMore(masked, s))) return "shares its line with another symbol";
   const above = text.slice(commentAbove(text, masked, spans[0].start), spans[0].start);
   if (MEANT.test(above)) return "its comment says the export is meant";
-  if (!usedOutside(masked, name, spans)) return "not used in its own file, so it may be deletable";
-  return null;
+  return refuseUse(masked, name, spans);
 }
 
 /** Takes one name out of an `export { … }` list, and the whole list when it was the last. */
@@ -209,13 +308,14 @@ export function unexport(text, name) {
   }
   const list = exportLists(masked).find((l) => l.entries.includes(name));
   if (!list) return { reason: "not a plain export of this file" };
-  // The declaration is one use; the list is not one. A second means the file really reads it.
-  const word = new RegExp(`(?<![\\w$.])${escaped(name)}(?![\\w$])`, "g");
-  const outside = [...masked.matchAll(word)].filter(
-    (m) => m.index < list.start || m.index >= list.end,
-  );
-  if (outside.length < 2) return { reason: "not used in its own file, so it may be deletable" };
-  return { text: dropFromList(text, list, name) };
+  const imported = [...masked.matchAll(/^import\b[^;"']*/gm)]
+    .filter((m) => mentions(m[0], name, []).length > 0)
+    .map((m) => ({ start: m.index, end: m.index + m[0].length, kind: "import" }));
+  const declared = [...declarations(masked, name, ""), ...imported];
+  const reason = declared.length > 0 && refuseUse(masked, name, [...declared, list]);
+  return reason === null
+    ? { text: dropFromList(text, list, name) }
+    : { reason: reason || "not declared in a plain line of this file" };
 }
 
 /**

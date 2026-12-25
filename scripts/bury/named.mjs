@@ -25,6 +25,17 @@ const isModule = (spec, path, file) =>
   spec.startsWith(".") ? bare(normalize(join(dirname(path), spec))) === bare(file) : true;
 
 /**
+ * `const m = await import("./x")` and then `m.NAME` or `{ NAME }`: a use, even where the file also
+ * has its own NAME. A path worked out at run time may be ours, so it counts.
+ */
+function loadsAndReads({ path, code, withStrings }, { file, name }) {
+  const loads = [...withStrings.matchAll(/\b(?:import|require)\s*\(\s*(?:(["'`])([^"'`]*)\1)?/g)];
+  const ours = ([, , spec]) =>
+    spec === undefined || (wordIn(spec, moduleName(file)) && isModule(spec, path, file));
+  return loads.some(ours) && new RegExp(`[.{,]\\s*${quoted(name)}(?![\\w$])`).test(code);
+}
+
+/**
  * Does the source file at `path` read `name` from `file`? knip has already followed the imports of
  * every file it knows, so this is for the ones it does not (a loose script, a browser test) and for a
  * name inside a string. A file with its own `name`, declared or imported from elsewhere, does not
@@ -32,11 +43,12 @@ const isModule = (spec, path, file) =>
  */
 function readsName({ path, text }, { file, name }) {
   const withStrings = mask(text, { keepStrings: true });
+  const code = mask(text);
+  if (loadsAndReads({ path, code, withStrings }, { file, name })) return true;
   const from = [...withStrings.matchAll(/\bimport\b([^;"']*?)\bfrom\s*["']([^"']+)["']/g)]
     .filter(([, clause]) => wordIn(clause, name))
     .map(([, , spec]) => isModule(spec, path, file));
   if (from.length > 0) return from.includes(true);
-  const code = mask(text);
   const own = new RegExp(
     `^\\s*(?:export )?(?:async )?(?:function|const|let|class|interface|type|enum) ${quoted(name)}(?![\\w$])`,
     "m",

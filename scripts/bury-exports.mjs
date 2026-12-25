@@ -6,7 +6,7 @@
 //   ... --limit <files>      # default 12, so a PR stays one screen to skim
 //   ... --report <file>      # knip's JSON from a file instead of running knip (dry run only)
 //   ... --json
-//   node scripts/bury-exports.mjs --next          # who does dead-scan's next target: script or session
+//   node scripts/bury-exports.mjs --next          # who does dead-scan's next target: see nextOwner
 //
 // WHY. The dead-code coach's daily rep is a Claude agent. Read back from
 // loop-iterations/governor-bury.jsonl, 13 reps from 2026-12-07 to 12-18 used 18.3M tokens, and 12 of
@@ -43,6 +43,8 @@ import { workGate } from "./moneypenny/work-gate.mjs";
 const MAX_FILES = 12;
 /** A PR that is already clearing dead code: this script's own, a coach's rep, or a whole cycle. */
 const DEBT_PR = /^refactor\/(?:bury-|governed-cycle-)/;
+/** Days a dead-code PR may sit open before the run it blocks says so as a warning. */
+const STALE_DAYS = 2;
 /** Where a symbol can be named outside knip's graph: the drill's own list, less the docs. */
 const SEARCHED = /\.(?:[cm]?[jt]sx?|json|toml|ya?ml|sh)$/;
 const NOT_SEARCHED = /^(?:docs|loop-iterations|fixtures)\/|(?:^|\/)package-lock\.json$/;
@@ -51,13 +53,14 @@ const PROTECTED = JSON.parse(
 ).protected;
 
 const sizeOf = (f) => (f.exports?.length ?? 0) + (f.types?.length ?? 0);
+const isApp = (file) => file.startsWith("app/");
 
 /** Pure. knip's flagged files with an export to take off, in dead-scan.mjs's own order: the root
  *  project first, then app/, the file with the most first. Unused files are named, never edited. */
 export function flaggedFiles(report) {
   const issues = report.issues ?? [];
-  const isApp = (f) => f.file.startsWith("app/");
-  const ordered = [issues.filter((f) => !isApp(f)), issues.filter(isApp)].flatMap((scope) =>
+  const inApp = (f) => isApp(f.file);
+  const ordered = [issues.filter((f) => !inApp(f)), issues.filter(inApp)].flatMap((scope) =>
     scope.filter((f) => sizeOf(f) > 0).sort((a, b) => sizeOf(b) - sizeOf(a)),
   );
   const unused = [
@@ -148,17 +151,31 @@ export function planBury(report, { read, corpus, busy = {}, limit = MAX_FILES })
   return { files: done, left, waiting: files.length - looked };
 }
 
+const clearing = ({ debt, since }) =>
+  `#${debt} is already clearing dead code${since ? `, open since ${since.slice(0, 10)}` : ""}`;
+
 /**
- * Pure. Whose is the target `dead-scan.mjs --candidate` names? `script` when every export flagged in it
- * comes off here, `session` with the first reason when one does not, `none` when nothing is flagged.
- * The daily loops routine asks before it spends a Claude rep (docs/process/LOOPS-ROUTINE.md step 7).
+ * Pure. Whose is the target `dead-scan.mjs --candidate` names? That one is always outside app/, so
+ * app/ is left out here too. The daily loops routine asks before it spends a Claude rep
+ * (docs/process/LOOPS-ROUTINE.md step 7), so the open PRs are read as the write run reads them:
+ *   script    every export flagged in it comes off here, on this evening's run
+ *   session   one does not, or the file is unused: a judgment, with the first reason
+ *   waiting   an open PR is clearing dead code or touches the file; the PR is named
+ *   none      nothing is flagged
  */
-export function nextOwner(report, reads) {
-  const { unused, files } = flaggedFiles(report);
-  if (unused[0]) return { owner: "session", file: unused[0], reason: "an unused file" };
-  if (!files[0]) return { owner: "none" };
-  const { file } = files[0];
-  const only = (report.issues ?? []).filter((f) => f.file === file);
+export function nextOwner(report, { debt = null, since, ...reads }) {
+  const root = {
+    files: (report.files ?? []).filter((f) => !isApp(f)),
+    issues: (report.issues ?? []).filter((f) => !isApp(f.file)),
+  };
+  const { unused, files } = flaggedFiles(root);
+  const file = unused[0] ?? files[0]?.file;
+  if (!file) return { owner: "none" };
+  if (debt) return { owner: "waiting", file, reason: clearing({ debt, since }) };
+  const pr = reads.busy?.[file];
+  if (pr) return { owner: "waiting", file, reason: `open PR #${pr} touches it` };
+  if (unused[0]) return { owner: "session", file, reason: "an unused file" };
+  const only = root.issues.filter((f) => f.file === file);
   const [stays] = planBury({ issues: only }, { ...reads, limit: 1 }).left;
   return stays
     ? { owner: "session", file, reason: stays.reason }
@@ -234,11 +251,14 @@ function readCorpus() {
 
 const readOr = (path) => (existsSync(path) ? readFileSync(path, "utf8") : null);
 
-/** Open PRs: one already clearing dead code, or null, and which PR touches which file. */
+/** Open PRs: the oldest already clearing dead code, with the time it opened, or null; and which PR
+ *  touches which file. */
 export function openWork(rest = ghRestAll) {
   const prs = rest("pulls?state=open");
-  const debt = prs.find((p) => DEBT_PR.test(p.head?.ref ?? ""));
-  if (debt) return { debt: debt.number, busy: {} };
+  const [debt] = prs
+    .filter((p) => DEBT_PR.test(p.head?.ref ?? ""))
+    .sort((a, b) => a.number - b.number);
+  if (debt) return { debt: debt.number, since: debt.created_at, busy: {} };
   const busy = {};
   for (const pr of prs)
     for (const f of rest(`pulls/${pr.number}/files`)) busy[f.filename] = pr.number;
@@ -253,21 +273,27 @@ const LIVE = {
   open: openWork,
   run,
   write: writeFileSync,
+  now: Date.now,
 };
 
 /**
  * A `--write` run. `{ outcome, line, plan?, before?, after? }`, where `outcome` is `halted`, `pr-open`,
- * `nothing-to-do` or `buried`. Tokens are written as 0: the ledger keeps a real 0 for a script's work.
+ * `nothing-to-do` or `buried`. `stale` marks a run blocked by a PR nobody has closed.
+ * Tokens are written as 0: the ledger keeps a real 0 for a script's work.
  */
 export function buryNow({ limit = MAX_FILES } = {}, io = LIVE) {
   const gate = io.gate();
   if (!gate.dispatch) return { outcome: "halted", line: `bury: nothing done, ${gate.reason}` };
-  const { debt, busy } = io.open();
-  if (debt)
+  const { debt, since, busy } = io.open();
+  if (debt) {
+    const stale = io.now() - Date.parse(since) > STALE_DAYS * 86_400_000;
+    const ask = stale ? ". Merge or close it: every clean-up waits on it" : "";
     return {
       outcome: "pr-open",
-      line: `bury: nothing done, #${debt} is already clearing dead code`,
+      stale,
+      line: `bury: nothing done, ${clearing({ debt, since })}${ask}`,
     };
+  }
   const report = io.knip();
   const plan = planBury(report, { read: io.read, corpus: io.corpus(), busy, limit });
   if (plan.files.length === 0) return { outcome: "nothing-to-do", line: reportLine(plan), plan };
@@ -301,12 +327,17 @@ export function buryNow({ limit = MAX_FILES } = {}, io = LIVE) {
 
 const flag = (args, name) => (args.includes(name) ? args[args.indexOf(name) + 1] : undefined);
 
-/** Hands the workflow the outcome and the branch, and the PR as a JSON file it can post as it is. The
- *  branch starts `refactor/bury-`, the prefix a coach's rep and the daily loops already look for. */
+/** Pure. The branch a run pushes. It starts `refactor/bury-`, the prefix a coach's rep and the daily
+ *  loops look for, and ends on the run's own id: a merged or orphaned branch from an earlier run the
+ *  same day would otherwise refuse the push. */
+export const branchFor = ({ GITHUB_RUN_ID: id = "local", GITHUB_RUN_ATTEMPT: n = "1" }, now) =>
+  `refactor/bury-exports-${new Date(now).toISOString().slice(0, 10)}-${id}-${n}`;
+
+/** Hands the workflow the outcome and the branch, and the PR as a JSON file it can post as it is. */
 function handOver(done) {
   const { GITHUB_OUTPUT: out, RUNNER_TEMP: tmp } = process.env;
   if (!(out && tmp)) return;
-  const branch = `refactor/bury-exports-${new Date().toISOString().slice(0, 10)}`;
+  const branch = branchFor(process.env, Date.now());
   appendFileSync(out, `outcome=${done.outcome}\nbranch=${branch}\n`);
   if (done.outcome === "buried")
     writeFileSync(
@@ -322,14 +353,15 @@ function main(args) {
   if (args.includes("--write")) {
     if (args.includes("--report")) throw new Error("--write reads knip itself, not a saved report");
     const done = buryNow({ limit });
-    console.log(done.line);
+    console.log(done.stale ? `::warning::${done.line}` : done.line);
     handOver(done);
     return;
   }
   const saved = flag(args, "--report");
   const report = saved ? JSON.parse(readFileSync(saved, "utf8")) : knip();
   if (args.includes("--next")) {
-    const { owner, file, reason } = nextOwner(report, { read: readOr, corpus: readCorpus() });
+    const reads = { read: readOr, corpus: readCorpus(), ...openWork() };
+    const { owner, file, reason } = nextOwner(report, reads);
     console.log(`next: ${owner}${file ? ` (${file}: ${reason})` : ""}`);
     return;
   }
