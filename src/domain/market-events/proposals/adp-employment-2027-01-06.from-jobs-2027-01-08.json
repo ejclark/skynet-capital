@@ -1,0 +1,11 @@
+{
+  "id": "adp-employment-2027-01-06",
+  "kind": "macro-print",
+  "title": "ADP National Employment Report (Dec 2026 data), 08:15 ET",
+  "date": "2027-01-06",
+  "status": "estimate",
+  "source": "EST: derived from the two cadence rules this calendar's own ADP entries document (see adp-employment-2026-12-02): ADP publishes on the first Wednesday of the month, and two sessions before the BLS Employment Situation Friday it previews. Both agree on 2027-01-06: January 2027 opens on a Friday, so the first Wednesday is the 6th, and jobs-2027-01-08 is the BLS-confirmed Friday print (bls.gov/schedule/news_release/empsit.htm, read by WebFetch 2026-12-19). ADP has not itself named the date, so it is filed estimate. Checked 2026-12-19",
+  "impact": "medium",
+  "symbols": [],
+  "notes": "PROPOSED, not canonical. Discovered 2026-12-19 during the interval-elapsed pulse of jobs-2027-01-08: the private-payrolls preview two sessions before the BLS print, and the first 2027 ADP edition on the calendar (the tracked 2026 series stops at 2026-12-02). Inside the horizon (D-18, allImpactsWithinDays 30). `--on-date=2027-01-06` listed nothing before this file. Impact medium, carried from the tracked 2026 editions rather than re-measured. Estimate; nothing here licenses an entry."
+}
