@@ -644,6 +644,17 @@ jobs:
         with:
           node-version-file: .nvmrc
 
+      # Is this leg still worth a session? Another run can open this event's PR between the tick that
+      # listed it and now (150 of 446 sessions, 2026-12-06..20). Free, and fails open: only a clear
+      # `false` skips the session. The decision is specced in research-leg-due.mjs.
+      - id: leg
+        name: Check the event is still due
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVENT_ID: ${{ matrix.event.id }}
+        run: node scripts/moneypenny/research-leg-due.mjs "$EVENT_ID"
+
       # Minted per-job (per matrix leg, here), same as `build` — the action revokes its token at
       # job end.
       - id: app-token
@@ -658,7 +669,7 @@ jobs:
           token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           blocked-message: "CLAUDE_CODE_OAUTH_TOKEN missing — event ${{ matrix.event.id }} is due but nothing will research it."
 
-      - if: steps.gate.outputs.armed == 'true'
+      - if: steps.gate.outputs.armed == 'true' && steps.leg.outputs.due != 'false'
         id: build
         uses: anthropics/claude-code-action@4411a9e9b0283becf4b924f7bce360fd7756c78c  # v1 tag, installs Claude Code 2.1.286 (first CLI to know both Opus 5.5 and Sonnet 5.5 is 2.1.284; floating v1 once broke native-binary install, see docs/LESSONS.md)
         with:
@@ -763,9 +774,16 @@ jobs:
       # (research-circuit-breaker.json's `$why`), never a literal charge against this account.
       - if: always()
         name: Record this session's cost
+        env:
+          LEG_DUE: ${{ steps.leg.outputs.due }}
         run: |
           F=/home/runner/work/_temp/claude-execution-output.json
           ID='${{ matrix.event.id }}'
+          if [ "$LEG_DUE" = "false" ] && [ ! -f "$F" ]; then
+            echo "::notice::cost — event=$ID session not needed (already handled by another run)"
+            echo "- \`$ID\` — session not needed, already handled by another run" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
           if [ ! -f "$F" ]; then
             echo "::notice::cost — event=$ID no execution-output.json (died before Claude Code ran)"
             echo "- \`$ID\` — no result envelope (died before Claude Code ran)" >> "$GITHUB_STEP_SUMMARY"

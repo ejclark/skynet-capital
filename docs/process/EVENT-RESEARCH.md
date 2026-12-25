@@ -11,7 +11,9 @@ executes it; a human session following this doc by hand is equally valid. Since 
 test from 2026-12-19) the lane dispatches sessions in **one pass a day**: the first tick after
 21:00Z (the window runs to 05:00Z) sends at most 5 at `normal`, and every other tick sends none
 (`scripts/moneypenny/research-window.mjs`). What is due but not sent rolls to the next pass in the
-same priority order.
+same priority order. Each leg looks once more before its session starts
+(`scripts/moneypenny/research-leg-due.mjs`): an event with an open `research/<id>` PR, or one `main`
+no longer lists as due, starts no session.
 
 **Adding an event is the trigger — above the floor.** Ship it as an ordinary PR; the scanner's
 `never-assessed` rule makes it due on the next cycle (and `.github/workflows/moneypenny-events.yml`
