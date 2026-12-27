@@ -19,8 +19,7 @@ who — or what — comes out ahead.
 
 Three reasons, all real:
 
-1. **Connection.** A shared thing across generations — from Narayan (20) to Bruce (74) — that's
-   genuinely fun to argue about every week.
+1. **Connection.** A shared thing across generations that's genuinely fun to argue about every week.
 2. **Skill.** A safe sandbox to learn options mechanics with meaningful-feeling stakes and zero
    downside. Practice the muscle before any real capital is ever involved.
 3. **The experiment.** Can a well-designed AI agent out-trade a room of sharp humans? We're going
@@ -38,7 +37,7 @@ Three reasons, all real:
 ## Touch Points — Keeping It Alive
 
 The league only works if it stays social. A loose recurring cadence (exact format TBD with the
-group — Bruce's idea to bake this in from day one):
+group — baked in from day one):
 
 - **Weekly-ish check-in** — quick standings, best/worst trade of the week, one thing someone learned.
 - **Monthly "shop talk"** — a call or thread to argue strategy, review the agents, and swap reads

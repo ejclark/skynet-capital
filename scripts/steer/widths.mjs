@@ -10,7 +10,7 @@
 // line to docs/process/REDESIGN.md's *Process changes*.
 //
 // THE SWITCH, above a holder's picture (Today's or an option's) when it has both widths:
-// "▯ Phone · ▭ Desktop", a shape and a word each (he is red/green colourblind), Phone pressed
+// "▯ Phone · ▭ Desktop", a shape and a word each (never colour alone), Phone pressed
 // first, in the compare switch's own button style (compare.mjs, `.cmp-b`: the pressed one a heavy
 // border and a ✓). B's idea rides as a hint, never a gate: when the holder carries
 // `"deskSame": true` — the session's critic found the desktop layout only widens the phone one —

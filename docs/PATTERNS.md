@@ -457,7 +457,7 @@ anti-pattern and the two shapes that beat it.
 |---|---|---|---|---|
 | **One shape for every change** (anti-pattern) | Sources fan into one module and out to surfaces, whatever the change was; nothing marks what is new. | 8 of 11 diagrams in the 40-PR census | Claude, census 2026-09-25 | named — the thing the rows below replace |
 | **Before/After halves** | A sequence diagram whose two `Note over` halves show the same exchange before and after the fix; the picture makes the causal argument. | PR #3737 | Claude, 2026-09-25 | placed |
-| **Delta grammar** | Thick edge = new, dotted = removed, `subgraph "this PR"` = added; meaning survives without hue. | `PICTURES.md` → delta grammar; PR #3747's own picture | Eric's colourblind rule + census | placed |
+| **Delta grammar** | Thick edge = new, dotted = removed, `subgraph "this PR"` = added; meaning survives without hue. | `PICTURES.md` → delta grammar; PR #3747's own picture | Hue-never-alone rule + census | placed |
 | **Sketch register** | `look: handDrawn` marks a *proposed* diagram (a plan issue) as not built; classic look marks shipped. | `PICTURES.md`; plan issues | Claude, 2026-09-25 (the diagram cousin of the lo-fi greybox rule) | seeded — judged on #3748 vs slice 2's PR |
 | **Diagram as procedure** | A `flowchart TD` decision tree sessions execute step by step; the instance ledger applies it. | `docs/FOG-OF-WAR.md` | Eric, 2026-09-06 | placed — named here for the first time |
 | **Series map** | One flowchart with a subgraph per slice of a multi-PR series; this PR's edges thick. | the 11-PR guidance series (missed) | Claude, census | seeded |

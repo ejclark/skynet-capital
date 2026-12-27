@@ -2,7 +2,7 @@
 // 2026-10-14: "as problem sets start to narrow and/or focus on key sections.. I liked the outline
 // of the sections under the microscope to narrow focus..without that, it's easy to spend time
 // giving feedback on things out of scope for the task at hand (that should be accounted for and be
-// getting addressed in the bigger picture)" — and "I feel I have A.D.H.D. … [I] prefer simple and
+// getting addressed in the bigger picture)" — and "[I] prefer simple and
 // elegant design that is free of distraction").
 //
 // THE MANIFEST: a question may carry `focus`, either
@@ -25,7 +25,7 @@
 // box, which is the plane's). Above it: "This round: <label>" and one button, "Show the whole
 // screen" / "Show just this round's part" (aria-pressed: the whole screen is showing). The whole
 // view draws the focus as a dashed outline with the label on it — a shape and a word, never a
-// colour (he is red/green colourblind); the outline is the page's text colour ringed in its ground
+// colour; the outline is the page's text colour ringed in its ground
 // colour, so it holds well past 3:1 on a dark frame and a light one, in both themes.
 //
 // THE RECORD: a mark placed on a frame with a focus records `inFocus` (marks-client.js), and the

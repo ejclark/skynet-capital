@@ -5,8 +5,8 @@
 // A manifest question may carry
 //   "scope": { "goal": "…", "outcomes": [{ "id": "O1", "text": "…", "met": false }] }
 // and each option `"serves": ["O1", …]`. The page shows "Goal: …" and every outcome with a glyph
-// AND a word for its state — "☐ open" or "☑ met" — never a colour alone (he is red/green
-// colourblind), and each option's row says which outcomes it serves. The lint (scopeProblems,
+// AND a word for its state — "☐ open" or "☑ met" — never a colour
+// alone — and each option's row says which outcomes it serves. The lint (scopeProblems,
 // called from scripts/redesign/lint-rules.mjs) holds the sizing honest: a design round whose every
 // outcome is met is refused — the work is a build now, not another round — and a shape that names
 // no outcome, or one the scope doesn't list, is refused, because a shape that serves nothing is

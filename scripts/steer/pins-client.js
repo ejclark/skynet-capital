@@ -4,7 +4,7 @@
 // Eric, 2026-10-11: "i wish the process had thumbs up/down and 'mixed' icons to give granular
 // feedback at the comment level for the iterations." Each numbered pin baked into a round's
 // picture has a button on its badge (pins.mjs). A tap opens ONE popover, set right after that pin
-// inside its picture, offering three reactions as glyph AND word — he is red/green colourblind, so
+// inside its picture, offering three reactions as glyph AND word — never colour alone, so
 // colour never carries the meaning. A choice goes to the page script, which saves it in the
 // decision's own record (merged in one key at a time); the badge then shows the glyph with a
 // heavier border, and the same choice again clears it. Escape, a tap outside or focus leaving

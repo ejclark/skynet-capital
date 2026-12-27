@@ -46,7 +46,6 @@ Who's playing?
 ## Notes for Eric
 
 - **Send the dashboard link only once it's deployed** (see `docs/DEPLOY.md`) so it works for everyone without your laptop running. Until then, share it during a call from localhost, or wait.
-- **Narayan / Nathan:** worth a personal line — low-key, "come watch the bots, jump in when you want."
-- **Rodo:** peer-to-peer — "built the autonomous agent thing we talked about; come stress-test it."
+- A few people are worth a personal line; those notes are kept outside this repo.
 - Keep real-money / investment-club talk out of this email (as before) — get people playing on paper first.
 - The $1M figure matches the Alpaca paper default and what the dashboard shows; keep it consistent.

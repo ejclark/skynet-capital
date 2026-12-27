@@ -23,8 +23,8 @@ better understand the journeys, how I think, my needs, etc."*; and (2026-11-23, 
 expect you to have a reasonably detailed profile on what I like and/or don't like. I'm sure many
 aspects are off base, the key is the ability to capture datapoints and refine."*
 
-What is known, not guessed: he is red/green colourblind (2026-09-06: *"I have mild red/green
-colorblindness. Higher contrast colors make it easier for me to detect these details"* —
+What is known, not guessed: he reads by contrast, not hue (2026-09-06: *"Higher contrast
+colors make it easier for me to detect these details"* —
 `docs/BRAND.md` → Accessibility); he reviews on his phone while travelling (`docs/LESSONS.md`,
 2026-09-04 — five approval taps from a phone); he judges shipped visuals on the live route
 (2026-08-16: *"faster for me to just review the changes in the preview on desktop mode or live in
@@ -107,9 +107,9 @@ account and trade information is visible to other users for the sake of gameplay
   data points to make an informed decision; the fork erodes into a clear/linear path."*
 - **Wants freshness stated** (2026-09-25, on guidance): *"a sanity/pulse check against live
   information sources to ensure we're not acting on cached/stale information."*
-- **Attention: easily distracted** (2026-10-14): *"I feel I have A.D.H.D. and am easily distracted
-  thus will tend to prefer simple and elegant design that is free of distraction making it easier
-  to remain focused and on task."* A page that shows only the task's part keeps him on it; one that
+- **Attention: easily distracted, so one thing at a time** (2026-10-14): he *"will tend to prefer
+  simple and elegant design that is free of distraction making it easier to remain focused and on
+  task."* A page that shows only the task's part keeps him on it; one that
   shows everything invites feedback on what isn't in play (*"it's easy to spend time giving feedback
   on things out of scope for the task at hand"*).
 - **Reads first:** the picture, the standing, what needs him. **Skips:** a wall of text, a menu of

@@ -24,7 +24,7 @@ system's state something you can *see and inhabit*.
 1. **Enable autonomous trading strategies that outperform index funds.** The end-state stated in
    this file's own header — everything from the judgment axis to the contribution ladder exists to
    get a bot's strategy there.
-2. **Teach my nephew and brother more about how to make money on the stock market.** Not a metric —
+2. **Teach family more about how to make money on the stock market.** Not a metric —
    the family stays the audience the game loop (`THE-GAME.md`'s weekly Recap, honest wins/losses) is
    written for.
 3. **Provide a topic of conversation w/family.** The engagement flywheel below isn't abstract growth —

@@ -1382,7 +1382,7 @@ counts those against each entry's prevention type (the "Did the fix hold?" loop,
 ### The guest list was never on the volume, so every deploy locked the members out and left the owners in
 
 - **SHA:** n/a   **DATE:** 2026-08-25   **STATUS:** closed
-- **SIGNAL:** a screenshot from Eric — "Tony is locked out **again**". The word *again* is the whole
+- **SIGNAL:** a screenshot from Eric — "[a member] is locked out **again**". The word *again* is the whole
   signal: this had been happening on every merge to `main` for three days (the store shipped in #506
   on 2026-08-22) and was read each time as a one-off invite that didn't take. Detection lag ≈ 3 days
   and an unknown number of re-invites, because the only person who could see the app was the one

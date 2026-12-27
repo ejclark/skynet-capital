@@ -410,7 +410,7 @@ more rounds with no build):
 | Change one thing, on the same data | Every shape is today plus one named change; same account, same tickers, same numbers. |
 | His words on the spot they changed | Each note he pinned sits, quoted, on the element it moved. |
 | Annotations on the picture | Labels and numbers sit on the element they describe. Never a numbered or bulleted list beside the picture, never a legend. |
-| Colour never alone | He is red/green colourblind: every colour signal also has a shape, a pattern, a weight or a word (`docs/BRAND.md` → *Accessibility*). |
+| Colour never alone | Every colour signal also has a shape, a pattern, a weight or a word (`docs/BRAND.md` → *Accessibility*). |
 | Phone first | The 390 frame comes first; desktop only adds room for what the phone put one tap away. |
 | Answer once | A desktop frame that only widens the phone layout is left out ("desktop: same layout, wider"); each element is pinned once. |
 | No coined names | Say what a thing does ("the trade form's Guidance tab"), never a label invented this session. |

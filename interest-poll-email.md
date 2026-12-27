@@ -18,15 +18,8 @@ auto-sends.
 
 ## Recipients
 
-Fill in before sending. Suggested BCC so it reads as a personal invite, not a mass blast — or
-send individually for the ones you want a personal touch with (Narayan, Rodo).
-
-- Narayan — `<email>`
-- Nathan — `<email>`
-- Bruce (Dad) — `<email>`
-- Joe — `<email>`
-- Bryan — `<email>`
-- Rodo — `<email>`
+Kept outside this repo. Suggested BCC so it reads as a personal invite, not a mass blast — or
+send individually for the ones you want a personal touch with.
 
 ---
 
@@ -68,9 +61,8 @@ Eric
 
 ## Notes for Eric
 
-- **Narayan:** worth a personal line — he said NVDA/CRWV felt "too rich"; the whole point here is
-  he can trade anything with zero risk. Might land better as a separate, warmer note than the group blast.
-- **Rodo:** he taught you this — frame it as "come kick the tires on the agent idea with me," peer to peer.
+- A few invites land better as a separate, warmer note than the group blast; those notes are kept
+  outside this repo.
 - Keep the first send friction-free. The only ask is a reply. Everything else waits for the roster.
 - Real-money / investment-club talk stays out of this email by design — get people playing on paper
   first. Raise anything beyond that one-on-one, later.
