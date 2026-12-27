@@ -460,6 +460,7 @@ registered because the stance takes no position and this book has no instrument 
 | 2026-11-22 | D-30 | **Pulse; date holds, stance and FT-1..4 stand; one frame corrected.** **Date:** ONS PSF page re-fetched direct, "22 December 2026, 7:00am", not yet published, no change notice; QNA and balance-of-payments pages same 07:00, no notice (**FT-4 premise intact**). Primary, but no ONS prefix, so **stays estimate**. **Basis, the correction:** the first post-Budget bulletin (Oct data, 11-20, D+23) kept its *headline* and Tables 4/8 on *EFO March 2026* + April profiles, saying the Oct 2026 EFO is the latest but *"monthly forecast profiles are not yet available"*; the new EFO appears only in Figure 4 note 3 and the debt revision. So Leg 7's "EFO in the headline at the first bulletin" is wrong for 2026; the hybrid base case holds, and FT-1 (EFO cited in a chart/table) is already met in form, FT-2 (pre-Budget profiles at 07:00) firmed. FYTD to Oct £111.3bn, £3.3bn over the March forecast (FT-3 direction). No OBR profiles date found. **Vol:** VIX **35.89** (11-20; 16.06 at the last probe, +19.8pt), S&P 6,910 (-3.7% 11-20), ^TNX 4.912, GBP/USD 1.308, IGLT.L 9.465 (±0.81% kill set in a calm regime, a miss would not be clean). **Peers:** none (`symbols: []`). **Macro/geo:** BoE 11-05 hike, UK CPI 11-18 3.6%, per sibling ledgers, not re-scored. **Adjacency:** `--on-date` shows 6 entries, all tracked; strong: `opex-2026-12-18`, `pce-2026-12-23`. Beyond horizon: OBR profiles ~2027-01-21. Proposals: none. Intents and conviction proposals: none. | Stance **unchanged** (stand aside); TL;DR "autumn EFO headline" read as "cited, not headline" | 2026-12-22 (print day, low:0+ band, 7d) |
 | 2026-12-08 | D-14 | **Pulse; date holds, stance and FT-1..4 stand, nothing to propose.** **Date:** ONS PSF page and the Q3 GDP page re-fetched direct, both "22 December 2026, 7:00am", not yet published, no change notice (**FT-4 premise intact**); stays estimate (no ONS prefix, no self-confirm). **Basis:** latest bulletin is still Oct data (11-20), March 2026 EFO + April profiles, Oct EFO profiles "not yet available", no date given (FT-1/2/3 unchanged: FYTD £111.3bn, £3.3bn over forecast). **Vol:** VIX 35.89 (11-20) → 18.38 (12-02 low) → 23.26 (12-07); S&P 7,222.54 (12-07, −2.5% over 12-04/07); ^TNX 5.004; GBP/USD 1.299; IGLT.L 9.520 (12-04, 12-07 bar null). **Peers:** none (`symbols: []`). **Macro/geo:** FOMC 12-09, CPI 12-10, BoE 12-17 all tracked; rate-path pricing reads contradictory across sources, not re-scored. **Adjacency:** `--on-date` shows 7 entries on 12-22, all tracked. Beyond horizon: OBR profiles ~2027-01-21. Proposals: none. Intents and conviction proposals: none. | Stance **unchanged** (stand aside) | 2026-12-15 (7d band) |
 | 2026-12-15 | D-7 | **Deterministic screen (no Claude session).** Readings — VIX 24.6 (+1.3pt since last), band unchanged (low:0+), 35 adjacent event(s) tracked, new in corridor since last pulse: `mu-2026-12-16-print` (recorded, not assessed). Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-22 |
+| 2026-12-27 | D+5 | **Close-out.** ONS Nov bulletin (22 Dec, 7:00am): borrowing **£8.7bn** (£0.6bn under forecast), FYTD **£117.1bn, £8.5bn *below* the Oct-2026-EFO forecast** after a £5.9bn student-loan transfer; basis and profiles both on the October EFO. FT-1 pass, **FT-2 fail**, **FT-3 fail**, FT-4 pass. IGLT.L +0.03%, no ONS-attributable channel; chips −3% to −8% overnight, other cause. Proposed `uk-public-sector-finances-2027-01-22`. | Basis half of the stance wrong; stand-aside unchanged (see Outcome) | — (closed) |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -471,6 +472,84 @@ every row; a dated adjacent event found gets proposed as a new
 Close-out fills `## Outcome` below from re-run instrument data (cache busted first), never from
 memory — after which this doc goes quiet.
 
+## Outcome
+
+**Close-out (2026-12-27, D+5).** Macro-print mode has no `earnings-cycle` / `intraday-edges` mode
+(`symbols: []`); the cache bust ran regardless. "Re-run data" is the release itself, parsed from the raw
+HTML of the ONS November 2026 bulletin (`ons.gov.uk/.../publicsectorfinances/november2026`, release date
+22 December 2026, fetched direct 2026-12-27, HTTP 200, 174,395 bytes) and the release pages of the two
+other 07:00 releases, plus Yahoo daily and intraday bars re-fetched fresh today. **Two of four forward
+tests failed and the stance's basis half was wrong; the stand-aside call was unaffected.**
+
+### What printed
+
+| Line | Nov 2026 | This ledger's call | Read |
+|---|---|---|---|
+| Borrowing, month | **£8.7bn**, £1.1bn (11.5%) below Nov 2025 | no figure called | *"£0.6 billion below"* the OBR forecast (£9.2bn) |
+| Student-loan capital transfer | **£5.9bn** cut from borrowing, recorded provisionally | not anticipated | threshold freeze (SI 2026/1175, made 9 Nov 2026); no effect on the current budget deficit |
+| **Borrowing, FY to Nov** | **£117.1bn**, £10.8bn (8.4%) below last year | **FT-3:** above forecast | **£8.5bn *below*** the OBR forecast — **fail** (about −£2.6bn without the £5.9bn transfer) |
+| Comparison basis | *"Economic and fiscal outlook – October 2026 report"* throughout | **FT-1:** autumn EFO. **FT-2:** pre-Budget profiles | **FT-1 pass, FT-2 fail.** Table 4 compares the month against an October-profile forecast and says *"This table uses the Economic and fiscal outlook – October 2026 report"* |
+| Prior month revised | FY to Oct **£111.3bn → £108.5bn** (−£2.9bn) | — | HMRC took the October EFO's receipts data in for the first time; the bulletin says it revised accrued receipts |
+| Current budget deficit | Nov **£9.2bn** (forecast £7.4bn, +£1.8bn); FY **£80.6bn**, £2.2bn below | — | the monthly spending-side overshoot persisted; the year-to-date did not |
+| Debt | **95.8% of GDP**, +1.3pp on last year | — | £3,063.5bn, *"levels last seen in the early 1960s"* |
+| IGLT.L, 2026-12-22 | **9.620** vs **9.6175** on 12-21 = **+0.03%** | **market kill:** beyond ±0.81% | **not fired** (see limits on the 12-21 bar) |
+
+### Scored against the stance
+
+- **Stand aside — correct.** No position existed to be hurt or helped, and nothing here is a trade.
+- **The re-benchmarking frame was half right, and the wrong half is the one that mattered.** The
+  initial research said the EFO switches at the first post-Budget bulletin and the monthly profiles
+  later (**FT-1 pass**, **FT-2 fail**). In fact the 11-20 bulletin kept the headline on March 2026 until
+  profiles arrived, and the 12-22 bulletin had both the new EFO *and* profiles consistent with it: the
+  profile stage arrived at **D+55**, in line with 2025's **D+57** and well ahead of 2024's **D+84**. The
+  2026-11-22 stance note's "first use about 2027-01-21 (D+84/D+86)" projection is **falsified**; the
+  2025 round, not 2024, is the better precedent for the next Budget.
+- **FT-3's overshoot did not persist, and the reading is mixed, not a clean reversal.** Borrowing
+  went from **+£3.3bn** over the March profile (October) to **−£8.5bn** under the October profile
+  (November). Three things moved at once: the baseline (March to October forecast), the revised
+  October base (−£2.9bn) and the £5.9bn transfer. The only like-for-like line, the November
+  current-budget deficit, ran **+£1.8bn over** forecast, so the spending-side pressure has not gone;
+  it was only masked in the headline. The test's own conditional ("only while FT-2 holds") failed too,
+  so this is a fail on the registered wording and a weak datum on drift.
+- **Stack held (FT-4 pass).** All three releases show "22 December 2026 7:00am". Gilts, sterling and
+  the US 10-year did not move on it.
+- **Channel kill: not fired, though the names moved.** NVDA **−4.60%**, AVGO **−2.71%**, MRVL
+  **−7.64%**, CRWV **−4.72%** (daily, 12-22 vs 12-21). Their first extended-hours bar of the day
+  (04:00 ET) was already down about 4.5%, 2.7%, 4.6% and 4.2% from the 12-21 evening bar, so the gap came
+  before 04:00 ET. Yahoo has no bars from 18:45 to 04:00 ET, so **the 02:00 ET print cannot be
+  separated from the rest of the overnight window**. Against attribution: gilts +0.03%, GBP/USD −0.04%
+  (1.2778), ^TNX +0.00 (5.011), ^FTSE +0.45%, so no rates or sterling channel moved, and a news search
+  names a US vote on chip-export limits to China the day before (one tracker site, not verified
+  against a primary source). Nothing in hand attributes any move to the ONS stack.
+- **Kill switches.** Date held (12-22, 7:00am). The staleness kill fired on 09-22 as written. Status
+  stays **`estimate`**: no ONS slot in the confirmed-prefix taxonomy, and this lane does not
+  self-confirm.
+
+### Forward tests
+
+- `FT-uk-public-sector-finances-2026-12-22-1` **pass**, `-2` **fail**, `-3` **fail**, `-4` **pass**. The
+  fragment's Outcome cells are filled; no row was edited or added, and no legacy `FT-N` row names this
+  event.
+
+### Honest limits
+
+- **IGLT.L's 12-21 daily bar was null** (as was 12-18). The 12-21 reference is the last hourly bar
+  (16:00 UTC, 9.6175), so the +0.03% could move by a few basis points. The margin to ±0.81% is about
+  0.78pp, so the call does not depend on it.
+- **FT-2 is provisional on the 07:00 question.** The page was fetched five days after release. It
+  shows no retro-fit note (the ONS wrote one in 2025), but a quiet intra-day addition would not appear
+  on it either. Under the registered wording an intra-day retro-fit would not kill the test, so the
+  fail rests on the page's silence.
+- **The £5.9bn transfer is netted by the ONS from borrowing, and whether the OBR profile already
+  carried it is not stated in the text read.** The "about −£2.6bn without the transfer" figure is
+  arithmetic on the two headline numbers, not an ONS figure.
+- **The overnight US chip move has a sourced cause only from one tracker site.** It is not a finding.
+- **Loop stage a person still does:** *sense* — the pre-release check "will the profiles be live?" had
+  no mechanical read. A script that parses the ONS bulletin's comparison note (March vs October EFO,
+  "not yet available") would have scored FT-1 and FT-2 unattended.
+- **Dated adjacent event proposed, one:** `uk-public-sector-finances-2027-01-22` (the bulletin's own
+  *"Next release: 22 January 2027"*, D+26 from today, inside the 30-day all-impacts horizon).
+
 **Last assessed:** 2026-11-22
 <!-- probe-ref: {"symbols":{},"vix":35.89,"daysBand":"low:15+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","bsp-lockup-expiry-2026-12-27","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","sp-quarterly-rebalance-effective-2026-12-21","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":0,"blocked":[]} -->
 
@@ -479,3 +558,6 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-15
 <!-- probe-ref: {"symbols":{},"vix":24.61,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","mu-2026-12-16-print","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":1} -->
+
+**Last assessed:** 2026-12-27
+<!-- probe-ref: {"symbols":{},"vix":14.82,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","mu-2026-12-16-print","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":0} -->
