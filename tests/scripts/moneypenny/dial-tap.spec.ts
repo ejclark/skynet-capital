@@ -12,6 +12,7 @@ import { FOOTER } from "../../../scripts/moneypenny/labels.mjs";
 import {
   loadWorkModeConfig,
   resolveWorkMode,
+  setNote,
   type WorkModeConfig,
 } from "../../../scripts/moneypenny/work-mode.mjs";
 
@@ -23,6 +24,8 @@ const config: WorkModeConfig = loadWorkModeConfig();
 const RESET = "2026-11-03T05:00:00Z";
 const TAP = "2026-11-02T10:00:00Z";
 const ERIC = "ejclark";
+/** When the tap's run reads the issue: twenty seconds after the label went on. */
+const SOON = Date.parse(TAP) + 20_000;
 
 const tap = (position: string, actor = ERIC, app: string | null = null, at = TAP): LabelEvent => ({
   label: `work-mode:${position}`,
@@ -101,7 +104,8 @@ describe("what a tap writes", () => {
 
   it("writes halt no end date, because a brake never releases itself", () => {
     const out = plan("halt", tap("halt", "skynet-envoy[bot]"));
-    expect(out.comment).toBeNull();
+    expect(out.comment).not.toMatch(/until/i);
+    expect(out.comment).toContain(setNote("work-mode:halt"));
     expect(out.remove).toEqual(["work-mode:normal"]);
     expect(readAfter("halt", tap("halt"), out.comment, "2026-12-25T00:00:00Z").position).toBe(
       "halt",
@@ -110,7 +114,8 @@ describe("what a tap writes", () => {
 
   it("writes normal nothing to end, and still clears the other label", () => {
     const out = plan("normal", tap("normal"), ["work-mode:normal", "work-mode:surge"]);
-    expect(out.comment).toBeNull();
+    expect(out.comment).not.toMatch(/until/i);
+    expect(out.comment).toContain(setNote("work-mode:normal"));
     expect(out.remove).toEqual(["work-mode:surge"]);
   });
 
@@ -121,10 +126,10 @@ describe("what a tap writes", () => {
       author_association: "OWNER",
     };
     const out = plan("surge", tap("surge"), ["work-mode:surge"], [own]);
-    expect(out.comment).toBeNull();
-    expect(readAfter("surge", tap("surge"), null, "2026-11-02T21:00:00Z", [own]).position).toBe(
-      "normal",
-    );
+    expect(out.comment).not.toMatch(/until/i);
+    expect(
+      readAfter("surge", tap("surge"), out.comment, "2026-11-02T21:00:00Z", [own]).position,
+    ).toBe("normal");
   });
 
   it("does not take an old end date for this setting's own", () => {
@@ -218,6 +223,116 @@ describe("a tap a newer tap overtook", () => {
   });
 });
 
+// After 2026-12-07 GitHub listed no new event on #4153, so every tap read "not listed yet" and wrote
+// nothing (#9770). The webhook's sender stands in, and every tap leaves a set note.
+describe("when GitHub does not list the tap's event (#9770)", () => {
+  const NOW = Date.parse("2026-12-20T03:00:30Z");
+  const STALE = [tap("normal", ERIC, null, "2026-12-07T03:00:00Z")];
+  const unlisted = (
+    position: string,
+    sender: { actor: string; app: string | null },
+    labels = [`work-mode:${position}`, "work-mode:normal"],
+    events: LabelEvent[] = STALE,
+  ) => planDialTap({ label: `work-mode:${position}`, labels, events, config, sender, now: NOW });
+  const human = { actor: ERIC, app: null };
+
+  it("carries the webhook's sender on the intent, a bot sender as an app", () => {
+    const ctx = (login: string, type: string) => ({
+      eventName: "issues",
+      action: "labeled",
+      payload: {
+        label: { name: "work-mode:halt" },
+        issue: { number: 4153 },
+        sender: { login, type },
+      },
+    });
+    expect(routeDial(ctx(ERIC, "User"))).toEqual([
+      { kind: "route-dial", issueNumber: 4153, label: "work-mode:halt", actor: ERIC, app: null },
+    ]);
+    expect(routeDial(ctx("skynet-envoy[bot]", "Bot"))[0]?.app).toBe("skynet-envoy[bot]");
+  });
+
+  it("clears the other labels and leaves a halt's set note, not 'X is the newer tap'", () => {
+    const out = unlisted("halt", human);
+    expect(out.remove).toEqual(["work-mode:normal"]);
+    expect(out.comment).toContain(setNote("work-mode:halt"));
+    expect(out.comment).not.toMatch(/until/i);
+  });
+
+  it("makes a halt's later end date count, read with no label event at all", () => {
+    const { comment } = unlisted("halt", human);
+    const read = (now: string) =>
+      resolveWorkMode({
+        labels: ["work-mode:halt"],
+        events: STALE,
+        comments: [
+          { body: comment ?? "", createdAt: "2026-12-20T03:00:30Z", user: { type: "Bot" } },
+          {
+            body: "halt until 2026-12-22T05:00Z",
+            createdAt: "2026-12-20T03:05:00Z",
+            author_association: "OWNER",
+          },
+        ],
+        now: Date.parse(now),
+        config,
+      });
+    expect(read("2026-12-22T04:00:00Z").position).toBe("halt");
+    expect(read("2026-12-22T05:00:00Z").position).toBe("normal");
+  });
+
+  it("writes conserve an end time at the reset after the tap, with its note", () => {
+    const { comment } = unlisted("conserve", {
+      actor: "skynet-envoy[bot]",
+      app: "skynet-envoy[bot]",
+    });
+    expect(comment).toContain("conserve until 2026-12-22T05:00:00Z");
+    expect(comment).toContain(setNote("work-mode:conserve"));
+    const mode = resolveWorkMode({
+      labels: ["work-mode:conserve"],
+      events: STALE,
+      comments: [{ body: comment ?? "", createdAt: "2026-12-20T03:00:40Z", user: { type: "Bot" } }],
+      now: Date.parse("2026-12-21T00:00:00Z"),
+      config,
+    });
+    expect(mode.position).toBe("conserve");
+  });
+
+  it("keeps surge his alone: a bot sender writes nothing, and /surge's own end date goes live", () => {
+    const bot = unlisted("surge", { actor: "skynet-envoy[bot]", app: "skynet-envoy[bot]" });
+    expect(bot).toEqual({ remove: [], comment: null, why: expect.stringContaining("surge by") });
+    // His sender cannot show an app a session came through, so the tap writes no end time itself.
+    const his = unlisted("surge", human);
+    expect(his.comment).toContain(setNote("work-mode:surge"));
+    expect(his.comment).not.toMatch(/until/i);
+    const live = (body: string) =>
+      resolveWorkMode({
+        labels: ["work-mode:surge"],
+        events: STALE,
+        comments: [
+          { body: his.comment ?? "", createdAt: "2026-12-20T03:00:30Z", user: { type: "Bot" } },
+          { body, createdAt: "2026-12-20T03:00:00Z", author_association: "OWNER" },
+        ],
+        now: Date.parse("2026-12-20T12:00:00Z"),
+        config,
+      }).position;
+    expect(live("surge until 2026-12-21")).toBe("surge");
+  });
+
+  it("does nothing once its label is off, since a newer tap took it", () => {
+    const out = unlisted("conserve", human, ["work-mode:halt"]);
+    expect(out).toEqual({ remove: [], comment: null, why: expect.stringContaining("overtook") });
+  });
+
+  it("still trusts a listed event that is this tap's, with its own newer-tap check", () => {
+    const events = [
+      tap("halt", ERIC, null, "2026-12-20T03:00:00Z"),
+      tap("conserve", ERIC, null, "2026-12-20T03:00:10Z"),
+    ];
+    const out = unlisted("halt", human, ["work-mode:halt", "work-mode:conserve"], events);
+    expect(out.why).toBe("work-mode:conserve is the newer tap");
+  });
+});
+
 describe("the wiring", () => {
   const labeled = (name: string, number = 4153) => ({
     eventName: "issues",
@@ -266,7 +381,7 @@ describe("the wiring", () => {
 
   it("carries one tap through to one label removal and one footed comment", () => {
     const { exec, writes } = fakeGh([tap("conserve")], ["work-mode:conserve", "work-mode:normal"]);
-    executeDialTap(intent("conserve"), { exec, config });
+    executeDialTap(intent("conserve"), { exec, config, now: SOON });
     expect(writes[0]).toEqual([
       "api",
       "-X",
@@ -282,7 +397,7 @@ describe("the wiring", () => {
       [tap("surge", "skynet-envoy[bot]")],
       ["work-mode:surge", "work-mode:normal"],
     );
-    executeDialTap(intent("surge"), { exec, config });
+    executeDialTap(intent("surge"), { exec, config, now: SOON });
     expect(writes).toEqual([]);
   });
 
@@ -359,6 +474,8 @@ describe("executeDialTidy", () => {
     const comment = writes[2]?.at(-1) ?? "";
     expect(comment).toContain(FOOTER);
     expect(comment).toContain("surge expired at");
+    // The tidy is a dial change too, so it dates normal's setting for the reader (#9770).
+    expect(comment).toContain(setNote("work-mode:normal"));
     // The reader takes any "until <date>" as an end date, and a later tap could read this one.
     expect(comment).not.toMatch(/until/i);
   });

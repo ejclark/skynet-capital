@@ -59,6 +59,10 @@ export function nextWeeklyReset(anchor: string, at: number): number;
 export function isoUntil(ms: number): string;
 /** One JSON object per line, as `gh api --jq '.[] | …'` prints across pages. */
 export function jsonLines(out: unknown): Record<string, unknown>[];
+/** The hidden line a tap's comment carries, so the setting is dated without label events (#9770). */
+export function setNote(dialLabel: string): string;
+/** How long after a label goes on its tap's note may land, in ms. */
+export const SET_NOTE_LAG_MS: number;
 /** The end date already written for this setting of the dial, if any. */
 export function writtenEndDate(opts: {
   position: string;
