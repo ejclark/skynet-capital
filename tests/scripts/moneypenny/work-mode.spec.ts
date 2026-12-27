@@ -10,6 +10,7 @@ import {
   noticeLine,
   readWorkMode,
   resolveWorkMode,
+  setNote,
   type WorkModeConfig,
 } from "../../../scripts/moneypenny/work-mode.mjs";
 
@@ -451,6 +452,122 @@ describe("an end date counts only if it was written for this setting of the dial
     expect(resolveWorkMode(noEvents).until).toBeNull();
     expect(resolveWorkMode({ ...noEvents, events: [] }).until).toBeNull();
     expect(tapped("halt", [{ ...owner, body: "until 2026-11-05" }]).until).toBeNull();
+  });
+});
+
+// GitHub stopped listing #4153's events after 2026-12-07, so a halt set 12-20 to end 12-22 05:00Z had
+// no `labeled` event and held until 12-27 (#9770). The tap's set note dates the setting instead.
+describe("a setting dated by the tap's note when GitHub lists no label event (#9770)", () => {
+  const owner = { author_association: "OWNER", user: { type: "User" } };
+  const bot = { author_association: "NONE", user: { type: "Bot" } };
+  const note = (position: string, createdAt: string, who = bot) => ({
+    ...who,
+    body: `**\`work-mode:${position}\` went on the dial**\n\n${setNote(`work-mode:${position}`)}`,
+    createdAt,
+  });
+  const END = { ...owner, body: "halt until 2026-12-22T05:00Z", createdAt: "2026-12-20T03:01:00Z" };
+  // What #4153 still lists: nothing newer than 12-07, and an October halt.
+  const STALE_EVENTS = [
+    { label: "work-mode:halt", createdAt: "2026-10-05T00:00:00Z" },
+    { label: "work-mode:normal", createdAt: "2026-12-07T03:00:00Z" },
+  ];
+  const read = (
+    position: string,
+    comments: Record<string, unknown>[],
+    now: string,
+    events: Array<{ label: string; createdAt: string }> = STALE_EVENTS,
+  ) =>
+    resolveWorkMode({ labels: [label(position)], comments, events, now: at(now), config: CONFIG });
+
+  it("ends the real 12-20 halt at its end time once the tap's note dates it", () => {
+    const comments = [note("halt", "2026-12-20T03:00:30Z"), END];
+    expect(read("halt", comments, "2026-12-22T04:59:59Z").position).toBe("halt");
+    expect(read("halt", comments, "2026-12-22T04:59:59Z").until).toBe("2026-12-22T05:00Z");
+    const after = read("halt", comments, "2026-12-22T05:00:00Z");
+    expect(after.position).toBe("normal");
+    expect(after.endedLabel).toBe("work-mode:halt");
+  });
+
+  it("holds a halt whose end date has no event and no note to date it, and says so", () => {
+    const mode = read("halt", [END], "2026-12-27T00:00:00Z", []);
+    expect(mode.position).toBe("halt");
+    expect(mode.warning).toMatch(/nothing dates work-mode:halt/);
+  });
+
+  it.each(["conserve", "surge"])(
+    "reads an undated %s with an end date as having none, as before",
+    (position) => {
+      const end = { ...owner, body: `${position} until 2026-12-30`, createdAt: END.createdAt };
+      const mode = read(position, [end], "2026-12-21T00:00:00Z", []);
+      expect(mode.position).toBe("normal");
+      expect(mode.warning).toMatch(new RegExp(`${position} has no "until`));
+    },
+  );
+
+  it("counts a date a session wrote a few minutes before the tap's note", () => {
+    const early = { ...END, createdAt: "2026-12-20T02:55:00Z" };
+    expect(
+      read("halt", [early, note("halt", "2026-12-20T03:00:30Z")], "2026-12-23T00:00:00Z").position,
+    ).toBe("normal");
+  });
+
+  it("does not count a date written before the setting the note dates", () => {
+    const old = { ...owner, body: "halt until 2026-12-10", createdAt: "2026-12-08T00:00:00Z" };
+    const comments = [
+      old,
+      note("normal", "2026-12-09T00:00:00Z"),
+      note("halt", "2026-12-20T03:00:30Z"),
+    ];
+    expect(read("halt", comments, "2026-12-21T00:00:00Z").position).toBe("halt");
+  });
+
+  it("never dates a setting from before the note of the setting before it, inside the lag", () => {
+    const quick = {
+      ...owner,
+      body: "halt until 2026-12-20T03:30Z",
+      createdAt: "2026-12-20T03:00:00Z",
+    };
+    const comments = [
+      quick,
+      note("normal", "2026-12-20T03:01:00Z"),
+      note("halt", "2026-12-20T03:02:00Z"),
+    ];
+    expect(read("halt", comments, "2026-12-21T00:00:00Z").position).toBe("halt");
+  });
+
+  it("does not date a halt from an older halt note when a newer note names another label", () => {
+    const comments = [
+      note("halt", "2026-12-01T00:00:00Z"),
+      { ...owner, body: "halt until 2026-12-03", createdAt: "2026-12-01T00:01:00Z" },
+      note("normal", "2026-12-04T00:00:00Z"),
+    ];
+    expect(read("halt", comments, "2026-12-21T00:00:00Z").position).toBe("halt");
+  });
+
+  it("does not take an October event as this setting's when a newer note names another label", () => {
+    const comments = [
+      note("normal", "2026-11-01T00:00:00Z"),
+      { ...owner, body: "halt until 2026-11-05", createdAt: "2026-11-04T00:00:00Z" },
+    ];
+    expect(read("halt", comments, "2026-12-21T00:00:00Z").position).toBe("halt");
+  });
+
+  it("does not take a stranger's note as a tap", () => {
+    const stranger = { author_association: "NONE", user: { type: "User" } };
+    const mode = read(
+      "halt",
+      [note("halt", "2026-12-20T03:00:30Z", stranger), END],
+      "2026-12-23T00:00:00Z",
+      [],
+    );
+    expect(mode.position).toBe("halt");
+  });
+
+  it("keeps the event's one-minute grace when the event is listed, however late the note lands", () => {
+    const events = [{ label: "work-mode:halt", createdAt: "2026-12-20T03:00:00Z" }];
+    const early = { ...END, createdAt: "2026-12-20T02:55:00Z" };
+    const comments = [early, note("halt", "2026-12-20T03:00:30Z")];
+    expect(read("halt", comments, "2026-12-23T00:00:00Z", events).position).toBe("halt");
   });
 });
 
