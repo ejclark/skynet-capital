@@ -176,6 +176,7 @@ Nothing directional, on any horizon. Five outputs, three of which are negative b
 
 | 2026-12-07 | D-14 | Pulse. **Date, now from the owner's own 2026 release:** press.spglobal.com 2026-12-04 (HTTP 200, 64,449 B) reads *"effective prior to the open of trading on Monday, December 21, 2026, to coincide with the quarterly rebalance"*, a fifth instance of the same sentence, so kill switch "no 12-04 announcement" did **not** fire and 12-21 is dated by S&P DJI itself. **Stays `estimate`:** the validator's confirmed prefixes (`IR/BLS/FED/…`) have no member for an index owner, and this lane may not self-confirm. **Roster (small):** S&P 500 +LNG +ROIV (from the 400) / −ARE −MOS (both to the 600); 400 +LTH +TGTX / −ROIV −WHR; 600 eight adds and eight deletes, five adds clean (COLD GTX MGNI CDNA FIGR) and three migrating (ARE MOS WHR). That is about 24 rows against the 548 the nulls rest on, so `FT-…-2`'s 62% bar has little power on this cohort alone (13 of 20 is a 13% coin-flip event). Noted, not re-registered. **Vol/tape:** VIX **21.67** (Yahoo, 12-04 close) vs 35.89 at the last row, **−14.2**, but +3.2 on the jobs day (payrolls −6k, 4.0% unemployment); SPY 728.08 (−1.5% on 12-04), IJR 138.61, MDY 672.49. FOMC 12-09 and CPI 12-10 precede the 12-18 close; no 12-07 bar exists yet. **Peers:** none (`symbols: []`). **Corridor:** 40 within 5d (was 36), new `lennar-q4-fy2026-2026-12-16`, `jgb-20y-auction-2026-12-17`, `vix-expiration-2026-12-16`, `uk-consumer-confidence-2026-12-18`, all tracked (`--on-date` run on 12-21); none proposed, none beyond horizon. Conviction proposals and declared intents: none. FT-1..3 unchanged. | — (stance holds: **stand aside**; 12-18 close, not 12-21, is the execution hazard) | 2026-12-14 (band `low:0+`, every 7d). Close-out by 2026-12-21 + `closeOutWithinDays` |
 | 2026-12-14 | D-7 | **Deterministic screen (no Claude session).** Readings — VIX 23.3 (+1.6pt since last), band unchanged (low:0+), 43 adjacent event(s) tracked, new in corridor since last pulse: `mu-2026-12-16-print`, `richmond-fed-business-surveys-2026-12-22`, `steel-imports-preliminary-2026-12-22` (recorded, not assessed). Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-21 |
+| 2026-12-27 | D+6 | Close-out. All three forward tests scored **pass** from re-fetched bars (cache busted): SPY 12-18 volume **2.29x** its trailing-60 median (FT-1); the 24-row December roster at the 12-21 open **12/24 (50.0%)** correctly signed vs tier ETFs, under the 62% bar (FT-2); roster median 12-18 relative volume **11.28x** (FT-3). Outcome section filled below. Conviction proposals and declared intents: none. | — (stance confirmed) | none; closed |
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint notes any
 row past ~1,200 chars): it is a note to the next session, not an essay, and a stance *change* earns its
 sentence in the Stance section with the row as its receipt. The adjacency sweep (peer prints · macro
@@ -194,3 +195,47 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-14
 <!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23","retail-sales-2026-12-16"],"screenStreak":1} -->
+
+## Outcome
+
+**Close-out (2026-12-27, D+6, last day of `closeOutWithinDays`).** Instrument cache busted first
+(`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`); every figure re-fetched
+from Yahoo query1 daily bars on 2026-12-27, never read from this ledger's earlier rows. The event is
+`symbols: []`, so the earnings-keyed instruments have nothing to run on; the scoring is the same
+panel method the initial research used, applied to the one cohort that now exists.
+
+**What happened vs the stance: the stance held on all three registered claims.**
+
+- **Date:** S&P DJI's own 2026-12-04 release reads *"effective prior to the open of trading on Dec 21,
+  2026"* (via WebFetch; press.spglobal.com answered 403 to curl this session). The entry stays `estimate`
+  only because this lane may not self-confirm.
+- **Roster:** 24 rows. S&P 500 +LNG +ROIV / −ARE −MOS; MidCap 400 +LTH +TGTX / −ROIV −WHR; SmallCap 600
+  +ARE +MOS +WHR +COLD +GTX +MGNI +CDNA +FIGR / −QDEL −LTH −TGTX −KOP −NAVI −FMC −ADAM −AGNT.
+- **FT-1 pass:** SPY volume on the 2026-12-18 implementation close was 101.76M vs a 44.41M trailing-60
+  median, **2.29x**, on a +1.1% session (719.14 to 727.39). It is the quad-witching close.
+- **FT-2 pass (the headline):** the effective open printed **12 of 24 correctly signed (50.0%)** against
+  each row's own tier ETF (500: 2/4, 400: 1/4, 600: 9/16), below the 62% bar. The pooled constituent null
+  (280/548 at registration) survives its one live cohort. The 24-row cohort has little power alone and
+  was never meant to overturn the pool; it simply failed to contradict it. The implementation Friday was
+  also a coin flip on this roster (12 of 24).
+- **FT-3 pass:** median relative volume on 12-18 was **11.28x** across the roster (WHR 4.2x to LNG 25.4x;
+  the tier ETFs ran 1.26x-2.29x). That is lower than the 16.2x-17.5x panel medians quoted at
+  registration but still more than twice the 5.0x bar and far above any ETF-level figure.
+- **Tape:** SPY 727.39 (12-18) → 731.48 on 12-21 (+0.56%) → 740.23 on 12-24; IJR 133.23 → 133.59 → 134.31.
+  VIX 14.82 at the 12-24 close (21.67 on 12-04, 35.89 on 11-20): the stressed backdrop at the last pulse
+  had fully unwound by the effective date.
+
+**What it teaches.** The announcement session is where the index effect lives and the two flow sessions
+price nothing, even when the flow is 11x normal volume. Do not transact a roster name into the
+implementation close; do not expect a signature at the effective open.
+
+**Loop stage a person still did.** *Sense* was manual: press.spglobal.com blocks this runner (403) and
+the roster had to be read through WebFetch. No script turns a dated S&P DJI release into a roster file the
+close-out can score; `sp-rebalance-proforma-2026-12-04` fetches it for its own scoring.
+
+**This document is now closed.** `scripts/event-scan.mjs` goes silent on
+`sp-quarterly-rebalance-effective-2026-12-21` once `## Outcome` exists. No kill switch fired, so no
+entry moves to the sweep doc's kill list.
+
+**Last assessed:** 2026-12-27
+<!-- probe-ref: {"symbols":{},"vix":14.82,"daysBand":"low:0+","adjacentIds":[],"adjacentStrongIds":[],"screenStreak":0} -->
