@@ -157,9 +157,9 @@ god-nodes are only candidates; these are the experience hubs judgment selected
 ## Accessibility (a standing reader is red/green colorblind)
 
 Eric, 2026-09-06, on the research rail: *"the functionality is there but near invisible unless you
-know where to look. FWIW, I have mild red/green colorblindness. Higher contrast colors make it easier
+know where to look. Higher contrast colors make it easier
 for me to detect these details… UX/accessibility audits would fail the contrast ratio especially in
-dark mode."* The first reader of every frame cannot separate `--pos` from `--neg` by hue. Rules:
+dark mode."* Some readers cannot separate `--pos` from `--neg` by hue. Rules:
 
 - **Hue never carries meaning alone.** Pair every colour signal with a shape, a pattern, a weight, or
   a word: filled vs hollow dot, a hatch for a closed day, a strike, a glyph, a label. Red/green P/L

@@ -2,7 +2,7 @@
 // line saying what to do, with the how-to folded under it. Moved out of render.mjs (which re-exports
 // these names) when the round page's intro was cut down, so render stays under the size cap.
 //
-// WHY ONE LINE: Eric, 2026-10-14: "I feel I have A.D.H.D. and am easily distracted thus will tend to
+// WHY ONE LINE: Eric, 2026-10-14: he "will tend to
 // prefer simple and elegant design that is free of distraction making it easier to remain focused
 // and on task." The intro had grown to about 85 words before the first picture — how pins lead, what
 // each button does, how marks work, that comments count. Now the page opens on ROUND_LINE (twenty

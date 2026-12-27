@@ -22,8 +22,8 @@
 //
 // THE PAGE (render.mjs, page.css → A ROUND'S AREAS): every area a dashed outline with a hollow
 // number in the margin left of the picture, level with the outline's top; an active one a solid
-// outline and a filled number — dashed vs solid and hollow vs filled, never colour alone (he is
-// red/green colourblind). An active area's words sit outside the picture: beside it at desktop
+// outline and a filled number — dashed vs solid and hollow vs filled, never colour
+// alone. An active area's words sit outside the picture: beside it at desktop
 // width, joined by a straight line to the outline's right edge; at phone width in a band above the
 // picture (the area's middle in the top half) or below it, the line running from the words out to
 // the right margin, along it, and in to the outline's right edge. Nothing — a number, words or a

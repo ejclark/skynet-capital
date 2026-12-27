@@ -2,10 +2,9 @@ import { readFileSync } from "node:fs";
 import { contrast } from "../support/contrast.js";
 
 /**
- * WCAG contrast, held mechanically (Eric, 2026-09-06, on the research rail: "I have mild red/green
- * colorblindness. Higher contrast colors make it easier… UX/accessibility audits would fail the
- * contrast ratio especially in dark mode"). This spec reads BOTH palettes out of theme.css and
- * asserts the pairs the shell actually paints: AA 4.5:1 for text, 3:1 for non-text UI. A token
+ * WCAG contrast, held mechanically (Eric, 2026-09-06, on the research rail: "Higher contrast
+ * colors make it easier… UX/accessibility audits would fail the contrast ratio
+ * especially in dark mode"). This spec reads BOTH palettes out of theme.css and asserts the pairs the shell actually paints: AA 4.5:1 for text, 3:1 for non-text UI. A token
  * that drifts under the line fails the build instead of shipping a frame someone cannot read.
  * Hue-only meaning is a design rule (docs/BRAND.md → Accessibility) a ratio cannot check.
  */

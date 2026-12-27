@@ -10,7 +10,7 @@
 //
 // THE MODES, one switch above each option's phone picture — "Compare: ⇄ Flip · ◫ Side by side ·
 // ◧ Divider",
-// a glyph and a word each (he is red/green colourblind), Flip pressed by default, nothing moving on
+// a glyph and a word each (never colour alone), Flip pressed by default, nothing moving on
 // its own (docs/READERS.md: easily distracted):
 //   - FLIP: a "□ Today / ◆ Option A" toggle swaps the picture in the same spot. The option's pins
 //     and marks belong to its own frame, so they go with it while Today shows.

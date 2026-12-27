@@ -82,8 +82,8 @@ notes, and each one lands as a dated line in that page's *Process changes*.
 ## A standing reader is red/green colorblind
 
 **A standing reader is red/green colorblind — hue never carries meaning alone** (Eric,
-2026-09-06: "I have mild red/green colorblindness. Higher contrast colors make it easier for me
-to detect these details"). Every colour signal rides with a shape, pattern, weight or word; text
+2026-09-06: "Higher contrast colors make it easier for me to detect these details").
+Every colour signal rides with a shape, pattern, weight or word; text
 holds AA in both palettes (`tests/ui/contrast.spec.ts` fails the build on drift); non-text
 signals get a real step (≥ 3:1), not a tone shift. Rules and the ratios that motivated them:
 [`docs/BRAND.md`](../BRAND.md) → *Accessibility*.

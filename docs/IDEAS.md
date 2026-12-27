@@ -207,12 +207,12 @@ picks it up starts from the fork, not the wish.
   bot will do in plain words and lets the member adjust it by describing intent, not parameters.
   The same "vocabulary over technique" rule CLAUDE.md applies to Eric, pointed at members.
   _(src: Eric · while: brain-dump on trading mechanics)_
-- **A mirror playbook: replicate a real portfolio on a paper account.** The household book is
-  ~$1M, the same size as the paper accounts we open, so a mirror is 1:1 with no scaling. It's the
+- **A mirror playbook: replicate a real portfolio on a paper account.** A real book can be
+  scaled to the size of the paper accounts we open. It's the
   most useful playbook for Eric himself: test a change on the paper copy before the real one.
   Objections to settle in the plan: (1) **the holdings source.** Manual or CSV entry is in
   envelope; a live brokerage link is a credential, so it's Eric's step (`envelope.json`).
-  (2) **Visibility.** A mirrored account shows real household holdings to every member inside the
+  (2) **Visibility.** A mirrored account shows real holdings to every member inside the
   invite gate. The shared-universe rule allows that, but it should be his explicit choice per
   account, not a default. (3) **Season 1 is bots-only for subscriptions** (#4610), so the mirror
   runs on a bot account. That fits as is.
@@ -228,7 +228,7 @@ picks it up starts from the fork, not the wish.
   `engine/guards.ts` are not protected (`envelope.json` `$openOnPurpose`, since #928), so the build
   is an ordinary PR. Chaining, the handoff cousin of this, is #6959.
   _(src: Eric · while: brain-dump on trading mechanics)_
-- **Eric as game master: recruit Tony or Phil to run bot accounts, up to 6 bots in S1, as teams.**
+- **Eric as game master: recruit members to run bot accounts, up to 6 bots in S1, as teams.**
   This changes a written frame. Era 1 says the only autonomous bots are Eric-account bots
   (`docs/LIVING-UNIVERSE.md` → Era 1), and member-run bots were Era 2. The amended shape keeps
   #4610 intact: invited **co-GMs** operate *house* bot accounts (bots-only subscriptions still
@@ -674,11 +674,11 @@ _(src: Eric · while: choosing the trade ticket's reveal treatment, 2026-09-05)_
 
 ### Debug after-hours order staging without waiting for the market to open
 
-Tony reported staging a trade after hours that executed as soon as the market opened — that's
+A member reported staging a trade after hours that executed as soon as the market opened — that's
 observable behavior Sauron's autonomous trading logic could plausibly be driven through directly
 (replay/trigger the same code path deliberately), rather than waiting for a live after-hours →
 open window to reproduce. Couldn't find an existing tracked issue this maps to (searched issues for
-"after hours"/"market open"/"Tony" — no hits) — worth confirming with Eric which bug this is meant
+"after hours"/"market open" — no hits) — worth confirming with Eric which bug this is meant
 to help debug before building anything, since the technique is only useful attached to a real
 target.
 _(src: Eric · while: settings-nav session, 2026-09-04)_
@@ -1915,9 +1915,9 @@ _(src: Claude · while: retro on the 2026-09-17 wake-reply lapse)_
 ### ITM/OTM quadrant tint on the options chain — subtle, single-hue, deferred
 Eric, 2026-09-22, pushing back on an initial red/green suggestion this session declined: his
 "tint/gradient" ask meant a subtle, secondary overlay (shade/opacity), not a hard fill, and he'd
-resolve the colourblind objection by "changing color" rather than dropping the idea — his own
-colourblindness is mild and he's found colourblind-mode remaps in games often make things WORSE for
-him specifically. Converged direction, not yet built (he explicitly deferred it — "progressive
+resolve the colourblind objection by "changing color" rather than dropping the idea —
+colourblind-mode remaps in games can make things worse for some readers. Converged
+direction, not yet built (he explicitly deferred it — "progressive
 improvements as we get there"): extend the chain's EXISTING ITM rail (`.straddle-call-itm`/
 `.straddle-put-itm` in `straddle.css`, an accent-coloured box-shadow bar on the strike cell) into a
 subtle accent-tinted background wash on the ITM side of each row — one hue (the app's own accent,
@@ -1960,7 +1960,7 @@ _(src: Claude · while: measuring a verify to set #6668's worker cap)_
 ## The chat/companion feature will likely change alongside orchestration work
 
 Eric, on why feedback filing is quiet (#3818 open question 4): "no one is really using the app —
-tony was a friend testing some things but has been busy, as have i on other features. The chat
+[a friend] was testing some things but has been busy, as have i on other features. The chat
 feature will likely change w/the feature we're building.. probably a topic we'd want to have
 detailed in the backlog somewhere." Not scoped — no shape, no acceptance criteria, no slice. Parked
 here per his own instruction rather than built or planned now. Needs its own interrogation pass

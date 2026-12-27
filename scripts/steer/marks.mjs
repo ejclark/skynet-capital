@@ -5,7 +5,7 @@
 // Pins (pins.mjs) are spots CLAUDE chose. A mark is a spot HE chose: a tap anywhere on a frame on a
 // design round's own page, away from a pin, drops a small dot there and opens the same popover a
 // pin opens (pins-client.js) — three choices, 👍 Like · 👎 Don't like · ✏︎ Would change, and
-// "✎ Add a note". Glyph and word together, never colour: he is red/green colourblind. The pencil is
+// "✎ Add a note". Glyph and word together, never colour alone. The pencil is
 // U+270F with U+FE0E, so it draws as a text glyph, the same convention as the pins' ☯︎.
 //
 // THE OPENING STAGE (`"opening": true` on a problems question): Today's frames show clean — no

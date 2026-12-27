@@ -20,7 +20,7 @@
 // word means every visible character: controls and bidi marks are dropped, and a stored note past
 // the limit (a hand-edited record) is cut with "…".
 //
-// GLYPH AND WORD TOGETHER: Eric is red/green colourblind, so every reaction is a shape and a word
+// GLYPH AND WORD TOGETHER: colour never carries meaning alone, so every reaction is a shape and a word
 // (👍 Keep · 👎 Change · ☯︎ Mixed), never a colour. The mixed glyph is U+262F with U+FE0E, so it
 // draws as a text glyph, not a colour emoji (Eric, 2026-10-11, in place of ◐).
 import { arealFrame } from "./areas.mjs";

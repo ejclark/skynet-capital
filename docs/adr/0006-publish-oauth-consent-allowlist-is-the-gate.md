@@ -28,7 +28,7 @@ allowlist — nothing on Google's side.
 - **Stay in Testing and maintain the Google Test-user list** — forces a second per-user step in a
   developer console and confuses ownership. Rejected; it was the source of the friction.
 - **GitHub-only** — no consent screen, no publish, no test users, so operationally simplest — but
-  less-technical family (Bruce, Joe) may lack GitHub accounts. Kept as the secondary provider, not
+  less-technical members may lack GitHub accounts. Kept as the secondary provider, not
   the primary.
 - **A managed auth provider (Clerk/Auth0)** — hides the consent-screen mechanics, but reintroduces
   the vendor already rejected in ADR-0005. Rejected.

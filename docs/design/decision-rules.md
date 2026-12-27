@@ -224,4 +224,4 @@ back-tested against his picks; a trait without a back-test goes there, not here.
 - **Process vs design.** ~60% of utterances are process/infra; the taste signal is ~40 quotes. Rules on 3D/spectacle surfaces, login canvas, leaderboard, and dark-vs-light palettes have almost no data.
 - **Contradiction zones.** "Love the charts" vs "takes real estate"; "derived data out of the log" (10-11) reversed to "derived insights in the ledger" (10-12). He changes direction as rounds teach him — later rounds may flip early rules.
 - **Silence.** Unmarked options and "no signal" pins (22%) are unexplained: could be indifference, fatigue, or load failures (artifact pages failed to load 10-11).
-- **Colourblindness.** He is red/green colourblind; the model can't predict his reaction to hue-only differences beyond "will miss or dislike them".
+- **Hue.** Colour never carries meaning alone here; the model can't predict his reaction to hue-only differences beyond "will miss or dislike them".
