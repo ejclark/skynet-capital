@@ -687,3 +687,77 @@ describe("a sent wish named with 'all' or 'both' (#9439)", () => {
     expect(routeNote(note, "idle")).toEqual({ kind: "ask", note });
   });
 });
+
+// #9440: after a sent verb's filing ("I submitted those ideas"), the tail read the filing's own
+// numbers as words, so the "and" between two of them stopped the description that followed ("on
+// Monday", "about the frozen chart") and a status check opened the filing question; the member's
+// next line was filed as a new issue. The numbers now name the filing, and the tail starts after.
+describe("a filing named with two or more numbers, then asked after (#9440)", () => {
+  let realFetch: typeof globalThis.fetch;
+  beforeEach(() => {
+    realFetch = globalThis.fetch;
+    timing.typingMs = 0;
+    timing.opsMs = 0;
+    localStorage.clear();
+    useMoneypenny.getState().reset();
+  });
+  afterEach(() => {
+    globalThis.fetch = realFetch;
+  });
+
+  const LINES = [
+    "I submitted those ideas #8673 and #8674 on Monday, any update?",
+    "I submitted those ideas #8673 and #8674 any update?",
+    "I filed the bugs #8673 and #8674 last week, any update?",
+    "I filed the bugs #8673, #8674 and #8675 last week, any update?",
+    "I raised the issues #8673 and #8674 about the frozen chart, any news?",
+    "I opened the issues #8673 and #8674 about the chart, did they get picked up?",
+    "my ideas #8673 and #8674 from Monday, any update?",
+  ];
+  // The audit's single-number lines, already a check on main since #9541: kept as controls.
+  const ONE_NUMBER = [
+    "I filed the bug #8673 with a screenshot yesterday, any update?",
+    "I filed the bug #8673 any update?",
+    "I filed the bug #8673 about the frozen chart. Any update?",
+    "I raised the issue #8673 about the frozen chart, any news?",
+    "I opened the issue #8673 about the frozen chart, did it get picked up?",
+  ];
+  it.each([...LINES, ...ONE_NUMBER])("%s → a check", (line) => {
+    expect(isStatusCheck(line)).toBe(true);
+    expect(routeNote(line, "idle")).toEqual({ kind: "say", lines: [STATUS_CHECK], flow: "idle" });
+  });
+  it.each(LINES.slice(0, 1))(
+    "%s, then a follow-up → nothing filed through the real store",
+    async (line) => {
+      const calls: { url: string; body: unknown }[] = [];
+      stubFetch(
+        {
+          "/api/companion": () => ({ enabled: false }),
+          "/api/feedback": (body) =>
+            body
+              ? { ok: true, url: "https://github.com/x/y/issues/1", number: 1 }
+              : { enabled: true, coachEnabled: false, followupEnabled: false, recent: [] },
+        },
+        calls,
+      );
+      const { send } = useMoneypenny.getState();
+      await send(line);
+      await send("no, I just wanted to know where it stands");
+      const said = useMoneypenny.getState().messages.map((m) => m.text);
+      const posts = calls.filter((c) => c.url === "/api/feedback" && c.body).map((c) => c.body);
+      expect({ sawCheck: said.includes(STATUS_CHECK), posts }).toEqual({
+        sawCheck: true,
+        posts: [],
+      });
+    },
+  );
+
+  // Only a number may follow the "and": a subject of its own after it is still a new report.
+  it.each([
+    "I filed the bugs #8673 and the fills page is blank, any update?",
+    "I filed the bug #8673 and now the chart froze again, any update?",
+    "issue 8673 and 8674 are still broken any update?",
+  ])("%s → still a new report", (note) => {
+    expect(isStatusCheck(note)).toBe(false);
+  });
+});

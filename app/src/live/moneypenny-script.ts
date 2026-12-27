@@ -751,6 +751,12 @@ function asksAfterFirstPiece(rest: string): boolean {
 /** #9436: the second word of a two-word filing noun the filing patterns stop short of ("I filed a
  *  bug report", "a feature request"), so the tail does not open on it. */
 const NOUN_TAIL = /^(?:reports?|requests?)\b\s*/i;
+/** #9440: the filing's own numbers right after its noun ("I submitted those ideas #8673 and
+ *  #8674", "the bugs #8673, #8674 and #8675"). They name the filing, so the tail is what follows
+ *  them; read as tail words, the "and" between two numbers stopped the description ("on Monday")
+ *  and a status check opened a new filing. Only a number may follow the "and", so "#8673 and the
+ *  fills page is blank" keeps its "and" and stays a report. */
+const FILING_NUMBERS = /^#?\d+\b(?:(?:\s*,\s*(?:(?:and|&)\s+)?|\s+(?:and|&)\s+)#?\d+\b)*[\s,]*/i;
 /** #9436: a piece that points back at the filing before saying more of it: "that I filed last
  *  week", "the one about the chart". */
 const POINTS_BACK =
@@ -766,7 +772,7 @@ const TAIL_WORDS = 12;
  *  POINTS_BACK opener), so a new report naming an old issue on its way ("issue 8673 the fills page
  *  is blank, any update?") still has a subject of its own and keeps #9310's cap. */
 function asksPastTheTail(rest: string): boolean {
-  const r = rest.replace(NOUN_TAIL, "");
+  const r = rest.replace(NOUN_TAIL, "").replace(FILING_NUMBERS, "");
   for (const m of r.matchAll(/(?:^|\s)(?=\S)/g)) {
     const at = m.index + m[0].length;
     if (!asksBeside(r.slice(at))) continue;
