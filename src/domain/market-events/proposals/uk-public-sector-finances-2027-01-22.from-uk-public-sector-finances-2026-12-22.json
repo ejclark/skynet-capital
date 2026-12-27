@@ -1,0 +1,11 @@
+{
+  "id": "uk-public-sector-finances-2027-01-22",
+  "kind": "macro-print",
+  "title": "UK public sector finances, December 2026 (ONS, 07:00 London / 02:00 ET) — the January self-assessment month, usually a surplus, and the first print after the OBR's October 2026 monthly profiles went live",
+  "date": "2027-01-22",
+  "status": "estimate",
+  "source": "EST: ons.gov.uk/economy/governmentpublicsectorandtaxes/publicsectorfinance/bulletins/publicsectorfinances/november2026, fetched direct 2026-12-27 (HTTP 200) — the bulletin's own header reads 'Release date: 22 December 2026' and 'Next release: 22 January 2027'. Filed estimate on the two counts every ONS entry on this calendar carries: the confirmed-prefix taxonomy has no slot for the UK Office for National Statistics, and this lane may not self-confirm a date it discovered in-sweep. The date is the publisher's own; the release time (07:00) is the series' habit, not read off a page for this edition. Discovered in the close-out of uk-public-sector-finances-2026-12-22, 2026-12-27",
+  "impact": "low",
+  "symbols": [],
+  "notes": "PROPOSED BY THE uk-public-sector-finances-2026-12-22 LANE, 2026-12-27. Shares the morning with uk-retail-sales-2027-01-22 (already on the calendar). Tiered LOW and symbols: [] for the reason the sibling ledgers measured: no tracked name or house playbook has a gilt, sterling or UK-fiscal channel, and the 137-release null in uk-public-sector-finances-2026-12-22 found no series that moved more than an ordinary day. Estimate widens caution only."
+}
