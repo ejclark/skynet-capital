@@ -347,6 +347,7 @@ registered in
 | 2026-12-17 | D-5 | **Full session (interval elapsed; band `medium:8+` → `medium:0+`, 2d; the call holds, nothing here is a trade).** **Date:** conference-board.org/topics/consumer-confidence fetched direct (HTTP 200, 332,778 B) still says *"The next release is Tuesday, December 22nd at 10 AM ET."* (`CB:` unchanged); it states only the November cutoff (Nov 17), no December one, so leg 3's 12-16 cut-off stays untested and FT-1/-2 stay open. **Since 12-15:** funding closed out — Trump signed the stopgap **12-12**, agencies funded through **2027-03-19** (secondary, several outlets), so no lapse touched the 12-01→12-16 panel and the "signature not confirmed" gap in the last row is shut. Retail sales (12-16, secondary): headline flat at $748.7B, ex-gas +0.5%, control +0.7%. **Tape (Yahoo closes):** VIX **23.77** (12-16; 25.40 on 12-15), SPY **696.15** (+1.10% on 12-16; 688.57 on 12-15), S&P 500 6,893.46 (12-15), 10y **4.89%**. FT-2's range bar (>0.978%) is again read in a VIX-20s regime, no row rewritten. **Peers:** none (`symbols: []`). **Consensus:** none (CB restrictions). **Sweep:** `--on-date=2026-12-22` lists 7, all tracked; `umich-sentiment-final-2026-12-18` (my 12-15 proposal) already canonical; no new proposal, nothing past the horizon worth noting. `conviction-proposals.mjs --event` and `intents.mjs --event` both `[]`. No forward test added (FT-1/2 cover it). | — (stance holds; stand aside, flat through 12-18 → 12-24) | 2026-12-19 (medium, band `medium:0+`: every 2d) |
 | 2026-12-17 | D-5 | **Full session (interval elapsed; band `medium:8+` → `medium:0+`, 2d; the call holds, nothing here is a trade).** **Date:** conference-board.org/topics/consumer-confidence fetched direct (HTTP 200, 332,766 B) still says *"The next release is Tuesday, December 22nd at 10 AM ET."* (`CB:` unchanged); one aggregator calendar (financecalendar.com) shows 12-29 as "unconfirmed", outranked by the primary and not acted on. Page states only the Nov 17 cutoff, so the Dec 16 cut-off stays untested; FT-1/-2 open. **Tape (Yahoo closes):** VIX 25.40 (12-15) → **23.77** (12-16); SPY 688.57 → **696.15** (+1.1%), S&P 6,893.46 on 12-15 (12-16 close not served). The 12-01→12-16 panel closes after a -5% slide and a partial rebound; FT-2's range bar is read in a VIX-mid-20s regime, no row rewritten. **Peers:** none (`symbols: []`). **Consensus:** none published (CB restrictions). **Sweep:** `--on-date=2026-12-22` lists 7, all tracked; corridor now 36 ids, new since 12-15: `mu-2026-12-16-print` and `umich-sentiment-final-2026-12-18` (my 12-15 proposal, loaded); strong: opex 12-18, PCE 12-23. Nothing dated and un-tracked, so no proposal. `conviction-proposals.mjs --event` and `intents.mjs --event` both `[]`. No forward test added. | — (stance holds; stand aside, flat through 12-18 → 12-24) | 2026-12-19 (medium, band `medium:0+`: every 2d) |
 | 2026-12-19 | D-3 | **Full session (interval elapsed; band `medium:0+`, 2d; the call holds, nothing here is a trade).** **Date:** conference-board.org/topics/consumer-confidence fetched direct (HTTP 200, 332,723 B) still says *"The next release is Tuesday, December 22nd at 10 AM ET."* (`CB:` unchanged); it states only the Nov 17 cutoff, no December one, so the 12-16 cut-off stays untested; FT-1/-2 open. **Regime shift since 12-17 row (Yahoo closes, 12-18):** VIX **23.77 → 17.39** (-6.4pt, via 20.38 on 12-17); SPY **696.15 → 727.39** (+3.30% on 12-17, +1.15% on 12-18); S&P 500 6,974.08 → **7,301.33**. Cause not verified (two searches found no 12-17/18 recap; MU printed after the 12-17 close, reaction unread). For THIS print the panel closed 12-16, before the rebound, so the sentiment read predates a +4.7% two-day rally; FT-2's range bar (>0.978%) now faces a VIX-high-teens regime closer to the 14-20 band it was measured in. No row rewritten. **Peers:** none (`symbols: []`). **Consensus:** none (CB restrictions). **Sweep:** `--on-date=2026-12-22` lists 7, all tracked; corridor unchanged, strong: opex 12-18 (passed), PCE 12-23; nothing new, nothing past the horizon worth noting, no proposal. `conviction-proposals.mjs --event` and `intents.mjs --event` both `[]`. No forward test added. | — (stance holds; stand aside, flat through 12-18 → 12-24) | 2026-12-21 (medium, band `medium:0+`: every 2d) |
+| 2026-12-27 | D+5 | **Close-out (`event-passed-unscored`); `## Outcome` filled below from fresh Board text and Yahoo bars.** Released **12-22** (page: *"Updated: Tuesday, December 22, 2026"*): headline **92.2** (−10.2 from Nov revised 102.4), Present Situation 119.9, Expectations **73.8** (back under 80), cut-off **Dec 16** (kill switch not fired, leg 3 supported on 4 editions). SPY release-day range **0.619%** (below the 0.978% baseline, which is FT-2's range kill switch; December CB days now 6, 4 of 6 wider); 10:00 ET bar −0.11%. FT-1/-2 stay open to their score-by (2027-01-05 / 01-15). Next print **01-26**. **Sweep:** `--on-date=2026-12-23` lists 5, all tracked; nothing dated and un-tracked, so no proposal. | — (stance held; stand aside; assessment closed) | none; scanner re-opens 2027-01-05 (FT-1) |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -357,6 +358,77 @@ every row; a dated adjacent event found gets proposed as a new
 in the same PR — your own file, never another event's canonical one (#1717). Close-out fills
 `## Outcome` below from re-run instrument data (cache busted first), never from memory — after which
 this doc goes quiet.
+
+## Outcome
+
+**Close-out (2026-12-27, D+5; dispatched `event-passed-unscored` after the scanner's 12-21 due date).**
+`symbols: []`, so macro-print mode: no `earnings-cycle` / `intraday-edges` target. The instrument cache
+was busted per the lane's contract (`rm -rf node_modules/.cache/earnings-cycle
+node_modules/.cache/intraday-edges`) and release and tape were re-fetched fresh today. Primary:
+conference-board.org/topics/consumer-confidence fetched direct 2026-12-27 (HTTP 200, 332,906 B), headed
+*"US Consumer Confidence Retreated in December,"* `Updated: Tuesday, December 22, 2026`. Tape: Yahoo
+daily and 5m bars, direct.
+
+**What printed: a retreat that gave back nearly all of November's surge, on a stand-aside ledger.**
+Headline **92.2**, **−10.2** from November **revised down to 102.4** (first printed 103.3); Present
+Situation **119.9** (−11.4); Expectations **73.8** (−9.2, so back under the Board's 80.0
+recession-signal line it had cleared at 83.6 in November). Survey period **Dec 1–16**; *"The cutoff
+date for the preliminary results was December 16."* The Board: *"Consumer confidence nearly reversed the
+upswing seen in November… probably reflected equity market losses, higher interest rates signaled by
+the Fed, persistent inflation, and perceptions of weakening"* labor conditions. Current business
+conditions **+2.1%** (−3.0pp), jobs plentiful minus hard-to-get **+5.9%** (−6.3pp), net expected
+business conditions **−2.2%** (−4.7pp), net expected labor market **−9.1%** (−7.1pp), net expected
+household income steady at **+6.2%**. No consensus is in the Board's text (CB publication
+restrictions), so the size of the miss against the Street is **not stated**; −10.2 is against the
+prior print only. Next release per the same page: ***"Tuesday, January 26th at 10 AM ET."***
+
+**Release-day tape (Yahoo, 2026-12-22).** SPY session range **0.619%** (close to close **−0.38%**,
+731.48 → 728.70); the 10:00 ET 5m bar moved **−0.11%** and the next bar **−0.04%**; S&P 500
+7,349.16 → **7,318.07** (−0.42%); VIX **17.35** (17.00 the session before); 10y **5.01%** (5.01% the
+session before). No dated source attributes the day's move to this release, and none was searched for
+beyond the Board's own text. The 12-23 five-print Wednesday then ran SPY range **1.082%** and the S&P
+**+0.82%** (7,318.07 → 7,378.44): the stack, not this print, was the larger day.
+
+**Scoring the standing calls.**
+
+- **FT-consumer-confidence-2026-12-22-1: leading evidence, left open on purpose; scores 2027-01-05.**
+  Its date prediction held: released **12-22**, inside the registered 12-21→12-23 window and **not**
+  the naive last Tuesday 12-29. Its "single most likely date" **12-23 was wrong by a day** (12-22 was a
+  Tuesday), and the post-hoc "latest Mon/Tue/Wed strictly before 12-24" rule, fitted to five points
+  with freedom over the weekday set, **missed on its first out-of-sample point**. The weekday count is
+  now 2 Tuesdays in 6 Decembers. The row's Score-by is 2027-01-05, so the Outcome cell stays as it is;
+  the scanner re-opens it then.
+- **FT-consumer-confidence-2026-12-22-2: one conjunct decided against it, not scored; scores
+  2027-01-15.** The prediction is a conjunction. Its range leg: SPY on the release day printed
+  **0.619%**, **below** the registered 0.978% baseline median, which is the row's own kill switch (so
+  the December CB days are now 6, with **4 of 6** above baseline, median **1.181%** against 0.978%,
+  still n=6 and untestable; the 5-of-6 the row hoped for cannot happen). This run's baseline
+  (1,437 SPY sessions, 2020-12-01 → 2026-09-05) has median 0.973%, the same side. Its p-value leg (the
+  corrected 68-day set re-run after 2026-12-31) has not been run and cannot be yet. Left open because
+  the row says to score after 2027-01-15; the range conjunct is recorded here so that session does not
+  have to rediscover it.
+- **Stance, stand aside and flat through 12-18 → 12-24: nothing to score.** No position, trade or
+  sizing existed (`symbols: []`; no sentiment-keyed playbook, re-grepped 2026-09-06).
+- **Kill switches.** *A different release date (12-29):* did not fire. *A cut-off other than 12-16:*
+  did **not** fire, so leg 3 is now **supported on four editions** (2021, 2024, 2025, 2026 all state
+  Dec 16; lag 6 days this year). *A funding lapse running on 12-16:* did not fire (stopgap signed
+  12-12 per the 12-17 row). *Expectations back above 80:* did not fire (73.8). *Expectations below
+  ~62:* did not fire. *A macro/sentiment-keyed playbook lands in `trade-playbooks.md`:* not re-checked
+  in this session; none was filed against this event.
+
+**Cross-reads.** The 12-22 panel closed **12-16**, the day SPY was 696.15, before the 12-17/12-18
+rebound (VIX 23.77 → 17.39), so it read a consumer at the bottom of the December slide. The 11-24
+close-out's "first read of a post-rout mood" was this print, and it read as **mean reversion, not
+continuation**: November's +11.4 became −10.2, which fits the one-month rebound-base framing the 11-24
+ledger carried forward. UMich December final (12-18) was not re-read here.
+
+**What to carry forward.** (1) The December date rule: two points off the Board's own stated line
+beat any fitted weekday rule; adopt the Board's next-release line when it appears. (2) The 12-16
+cut-off is a fixed December calendar date; four editions agree. (3) The next CB print is **01-26**
+(`consumer-confidence-2027-01-26`, already calendar-tracked), and the 12-29 id
+`consumer-confidence-2026-12-29` sits in the calendar from a date the Board never published; its owner
+decides that, not this ledger. (4) The release-day SPY range, 0.619%, is the quietest of the six
+December CB days and the only one below baseline.
 
 **Last assessed:** 2026-11-22
 <!-- probe-ref: {"symbols":{},"vix":35.89,"daysBand":"medium:8+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","bsp-lockup-expiry-2026-12-27","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":0,"blocked":[{"url":"https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX","status":"429","at":"2026-11-22"},{"url":"https://query2.finance.yahoo.com/v8/finance/chart/%5EVIX","status":"429","at":"2026-11-22"},{"url":"https://stooq.com/q/d/l/?s=^vix&i=d","status":"JS-CHALLENGE","at":"2026-11-22"}]} -->
@@ -381,3 +453,6 @@ this doc goes quiet.
 
 **Last assessed:** 2026-12-19
 <!-- probe-ref: {"symbols":{},"vix":17.39,"daysBand":"medium:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","mu-2026-12-16-print","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":0} -->
+
+**Last assessed:** 2026-12-27
+<!-- probe-ref: {"symbols":{},"vix":14.82,"daysBand":"medium:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","mu-2026-12-16-print","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":0} -->
