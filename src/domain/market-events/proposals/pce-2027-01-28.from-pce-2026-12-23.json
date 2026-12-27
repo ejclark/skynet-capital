@@ -1,0 +1,11 @@
+{
+  "id": "pce-2027-01-28",
+  "kind": "macro-print",
+  "title": "PCE / Personal Income & Outlays (Dec 2026 data)",
+  "date": "2027-01-28",
+  "status": "estimate",
+  "source": "EST: BEA's own release text for Personal Income and Outlays, November 2026 (bea.gov/news/2026/personal-income-and-outlays-november-2026, HTTP 200, fetched direct 2026-12-27) ends \"Next release: January 28, 2027, at 8:30 a.m. EST — Personal Income and Outlays, December 2026\". Filed estimate because this lane may not self-confirm an event it discovered in-sweep and the bea.gov/news/schedule line for it has not been read; the next owner flips it on that line.",
+  "impact": "high",
+  "symbols": [],
+  "notes": "Discovered during the pce-2026-12-23 close-out (2026-12-27). The PCE series runs 08-26 -> 09-30 -> 10-29 -> 11-25 -> 12-23 and this is the next one. It lands the day AFTER the 2027-01-26/27 FOMC decision (federalreserve.gov calendar, fetched 2026-12-27), so unlike the four before it the Committee votes without it. Core PCE printed 3.4% y/y on 12-23 (3.1% -> 3.3% -> 3.4% over three prints). Same-day entries already on the calendar: amzn-2027-01-28-print and treasury-7y-note-2027-01-28."
+}
