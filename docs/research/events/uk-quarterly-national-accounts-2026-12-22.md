@@ -372,6 +372,49 @@ every row; a dated adjacent event found gets proposed as a new
 Close-out fills `## Outcome` below from re-run instrument data (cache busted first), never from
 memory — after which this doc goes quiet.
 
+## Outcome
+
+**Close-out (2026-12-27, D+5; inside `closeOutWithinDays` = 6).** Event `estimate`; the calendar entry is untouched
+(no ONS slot in the confirmed-prefix taxonomy, and this lane may not self-confirm).
+
+**The date held, and the triple stack happened as filed.** The release's own `/data` endpoint (fetched direct
+2026-12-27, HTTP 200) reads `published: true`, `cancelled: false`, `release_date` 2026-12-22T07:00Z,
+`date_changes: []`; the Q3 balance of payments and November public sector finances endpoints read the same
+07:00Z, `published: true`. Next release named by the ONS: **12 February 2027**.
+
+**What printed (ONS bulletin, fetched direct, HTTP 200).** Q3 2026 real GDP **+0.6% q/q**, *revised down 0.1pp*
+from the +0.7% first estimate; Q2 unrevised at +0.5%; **+1.8% y/y**; 2025 as a whole +1.2%, unrevised. Q4 2025
+was revised *up* (0% to +0.1%). Household saving ratio 7.9% (-0.2pp); real household disposable income per head
+0.0%. Leg 7's "thinnest payload" read held: no methodology change, re-referencing or source switch.
+
+**Stance vs outcome.** Stance was stand aside, nothing held, so there is no P/L to score. Registered tests
+(fragment [`forward-tests/uk-quarterly-national-accounts-2026-12-22.md`](../forward-tests/uk-quarterly-national-accounts-2026-12-22.md)):
+
+- **FT-1 pass** (revision -0.1pp, inside ±0.2pp) and **FT-4 pass** (downward). Six of six December editions are now
+  inside ±0.2pp, and six of six show no upward revision. n = 6; the ONS long-run +0.08pp upward drift is not the
+  better prior at this horizon so far, but n = 6 still cannot separate bias from coincidence.
+- **FT-2 pass, with a data caveat.** IGLT.L closed 9.620 on 12-22 against 9.595 at the prior bar the feed holds
+  (12-17; the 12-18 and 12-21 bars are missing from the Yahoo series), **+0.261%** over what is really three sessions,
+  inside the registered ±0.809%. A clean one-day figure is not recoverable from this feed. ^FTSE closed +0.454%
+  that day (a full series), inside its own ordinary range.
+- **FT-3 left `_open_` on purpose.** Its score-by is **2026-12-31**, past this close-out; the scanner re-dispatches
+  it then (`forward-test-due`). The same missing IGLT.L bars (12-18, 12-21) sit inside its 15-24 December control
+  window, so that session should decide whether four non-QNA sessions remain (its stated void condition) or whether
+  ^FTSE/another UK series must stand in; it should say which.
+
+**The channel kill did not trip on attribution, but the tape is worth a sentence.** All four tracked names gapped
+down on 12-22: NVDA **-4.6%**, AVGO **-2.7%**, MRVL **-7.6%**, CRWV **-4.7%** (close vs prior close; open gaps -3.4%
+to -6.0%), with SMH -4.7%, MU -3.3% and QQQ -1.3% but SPY only -0.4%: a semiconductor-specific move. The kill
+switch needs the tape to *attribute* it to the ONS stack, and nothing does: a -0.1pp revision to a UK
+second estimate with gilts +0.26% and sterling -0.04% is no plausible driver of a US semis gap, a web search
+(2026-12-27, standard mode) found no coverage tying the day to the UK data, and the cause was **not identified**.
+So leg 10's "no price channel" claim stands, **unproven rather than confirmed**, and the cause of the semis move
+is an open question for the names' own ledgers, not this one.
+
+**Loop census (sense · decide · act · verify · remember).** Nothing was done by a person: sensing the due close-out,
+the primary fetch and the scoring were all mechanical. One gap named: the instrument feed drops UK bars on
+thin days with no flag, and a score-by test whose control window it hits has no automatic void check.
+
 **Last assessed:** 2026-11-22
 <!-- probe-ref: {"symbols":{},"vix":35.89,"daysBand":"low:15+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","bsp-lockup-expiry-2026-12-27","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":0,"blocked":[]} -->
 
@@ -380,3 +423,6 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-15
 <!-- probe-ref: {"symbols":{},"vix":24.61,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","mu-2026-12-16-print","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":1} -->
+
+**Last assessed:** 2026-12-27
+<!-- probe-ref: {"symbols":{},"vix":14.82,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","mu-2026-12-16-print","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":0,"blocked":[]} -->
