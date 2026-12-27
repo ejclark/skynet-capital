@@ -426,3 +426,53 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-15
 <!-- probe-ref: {"symbols":{},"vix":24.61,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","mu-2026-12-16-print","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":1} -->
+
+## Outcome
+
+**Close-out (2026-12-27, D+5 — inside the close-out window).** `symbols: []`, so the mandated cache bust
+(`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`) had no target of its own; every
+number below is a fresh fetch this session: ONS's own bulletin pages (HTTP fetch, 22 December 2026 editions) and
+Yahoo daily and 15-minute/5-minute bars for IGLT.L, GBPUSD=X, ^TNX, ^VIX, NVDA, AVGO, MRVL, CRWV, QQQ and NQ=F. The
+date stays `estimate` (no ONS slot in the confirmed-prefix taxonomy); nothing here confirms it.
+
+**Verdict: the stance held, 4 of 4 registered tests pass, and one of them passes on a tie.** The stance was
+"stand aside completely" and nothing in the tape made that wrong.
+
+| Test | Result | Evidence |
+|---|---|---|
+| FT-…-1 collinearity (48th identical pairing) | **pass** | Both bulletins carry release date 22 December 2026. The published pages show no time of day, so the 07:00 half rests on the 12-08 pulse reading both pre-release pages at 7:00am. |
+| FT-…-2 not a re-benchmark | **pass** | §5: *"Revisions largely resulted from updated source data as part of the regular national accounts process"*; Blue Book / Pink Book 2026 appear only under related links. |
+| FT-…-3 revision band ≥ news | **pass, tie** | Largest revision **0.8% of GDP** (Q1 2025, −0.8) vs underlying deficit change **0.8pp** (1.0% → 1.8%). Zero margin at one-decimal precision. |
+| FT-…-4 IGLT.L inside ±0.80% | **pass** | 15-minute bars: 12-21 last 9.6175 → 12-22 last 9.6175, **0.0%** (13 of 13 December BoP days inside the p90). |
+
+**The print.** Underlying current-account deficit (excl. precious metals) **£14.2bn, 1.8% of GDP** in Q3 2026, widened by
+**£6.2bn** from **£7.9bn (1.0%)** in Q2. Total (incl. precious metals) **£14.0bn, 1.8%**, widened by only **£41m**: the
+precious-metals line absorbed almost all of the underlying move, so the headline and underlying readings told
+different stories. Q2 2026 was restated down from **£11.3bn (1.4%)** to **£7.9bn (1.0%)**: Table 2 shows **+0.4% of GDP**
+on Q2 2026 and **+0.5%** on Q1 2026, while 2025's quarters were revised **−0.3 to −0.8**. So the history moved by as much
+as the news (leg 9's mechanism), though FT-3 only ties rather than beating it this quarter.
+
+**The channel kill did not fire on attribution, but the evidence is thinner than the other four.** The 2026-12-22 session
+opened with a large, broad risk-off gap: NVDA **−4.6%**, MRVL **−7.6%**, CRWV **−4.7%**, AVGO **−2.7%** close-to-close, QQQ
+**−1.3%**. Why it matters: the kill said a tracked name moving **>1%** in 02:00–09:30 ET that the tape attributes to
+the ONS stack rebuilds this doc. What the data support:
+
+- **No step at the print.** NQ=F fell **0.98%** from the 12-21 cash close to 04:00 ET, **0.71%** of it *before* 02:00
+  ET, and the 02:00 ET five-minute bar moved **−0.09%** (27,984.5 → 27,957.75). The drift began hours earlier.
+- **Single names have no tape before 04:00 ET** (Yahoo's extended session opens there), so their 02:00–04:00 slice is
+  unobserved. From 04:00 to 09:25 ET: NVDA **−0.77%**, MRVL **−0.33%**, AVGO **−0.40%**, CRWV **+1.30%**. CRWV's only
+  >1% reading is a *rebound* that came between 08:00 and 09:25 ET, six hours after the print and the opposite sign to
+  the overnight fall.
+- **No cause found.** A web search for 22 December returned nothing about the gap, so no driver is asserted. A cause is
+  not needed to score this kill: nothing ties the move to the 07:00 London stack, and the current-account headline that
+  morning was not a UK-gilt event either (IGLT.L flat, GBP/USD **−0.04%**, ^TNX **+0.02%**).
+
+Scored as **not fired** with that limit stated; a future session that finds a primary-source attribution may reopen it.
+Positioning impact: none, since the stance held no position. The gap itself belongs to the `symbols` ledgers of the tracked
+names, not to this one. By 12-24 NVDA (141.83) and QQQ (680.84) were back above their 12-21 closes (141.44, 677.99).
+
+**Bottom line for the next UK print.** The two structural findings stand: BoP and QNA remain one release (48 of 48), and
+the annual re-benchmark lands in September. The "low" tier stands too. No forward test remains open on this event.
+
+**Last assessed:** 2026-12-27
+<!-- probe-ref: {"symbols":{},"vix":14.82,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","bsp-lockup-expiry-2026-12-27","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18"],"adjacentStrongIds":[],"screenStreak":0} -->
