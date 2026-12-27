@@ -160,6 +160,7 @@ the level lands inside the band.
 | 2026-12-14 | 8 | Pulse (band moved `low:15+` → `low:0+`). Date re-read direct: richmondfed.org's release table (HTTP 200) still says Dec 2026 = Tue 12-22, 10:00-10:10; the survey page still leads with the 11-24 report (composite 3 from −2), so FT-1 and FT-2 stand. Peers: none since 12-07 (Empire 12-15, Philly 12-17 ahead). Macro (sibling ledgers, press-relayed): 12-09 FOMC hiked 25bp to 4.00–4.25%, 12–0, with 2027 median dot 4.6 (was 4.1); 12-10 CPI in line but NDX −3.2% on AI-financing news; funding stopgap signed 12-12, no lapse. VIX 23.25 (12-11 close, Cboe; 21.67 on 12-04): +1.6, regime unchanged. Geopolitics: nothing touching the survey. Corridor: Consumer Confidence still `confirmed` at 10:00 ET 12-22, so the tape test stays refused. Intents and conviction proposals: `[]`. Beyond-horizon: 2027-01-26 edition and 12-24 state insights named, not filed. No proposal written. | — (pulse; stance holds) | 2026-12-21 |
 
 | 2026-12-14 | 8 | Pulse (`interval-elapsed`; screen: `days-band-transition:low:15+->low:0+`). **Date re-read, holds:** richmondfed.org release table (HTTP 200, 121,318 bytes) still reads December 2026 = Tuesday, December 22, 2026; manufacturing page (HTTP 200) still leads with the Nov-24 report. No Dec-22 report yet, so FT-1 and FT-2 stay `_open_` (score-by 12-24). **Peer prints:** none since 12-07; Empire 12-15 and Philly 12-17 still ahead. **Macro (sibling ledgers, not re-fetched):** FOMC 12-09 hiked 25bp to 4.00-4.25%; CPI 12-10 -0.1% m/m, 3.7% y/y (BLS, per `cpi-2026-12-10`). **VIX (Yahoo, direct):** 21.67 (12-04) to 23.26 (12-07), 26.23 (12-10), **23.25** (12-11); +1.6 vs last row, under the 3-pt line. **Policy:** stopgap signed 12-12 per `ppi-2026-12-15`, so no lapse risk to this date. **Corridor:** Consumer Confidence still 10:00 ET same day (`CB:`), so the tape-test refusal stands. Nothing proposed; Jan-26-2027 edition already named. Declared intents and conviction proposals: none (`intents.mjs`, `conviction-proposals.mjs` print `[]`). | — (stance holds) | 2026-12-21 (D-1) |
+| 2026-12-27 | D+5 | Close-out (`event-passed-unscored`). The publisher's own page led with the **Dec 22, 2026** report (richmondfed.org, HTTP 200) and the re-downloaded `mfg_historicaldata.xlsx` (131,406 bytes, 398 rows) carries a 2026-12-01 `sa_mfg_composite` of **4** (Nov 3): FT-1 and FT-2 pass. Services page leads with the same date (revenues −8 from −7, demand −2 from 3). VIX (Cboe): 17.35 on 12-22, 14.82 on 12-24 vs 23.25 on 12-11, a fall of 8.4 pts. Peers/macro: none new; Consumer Confidence shared the 10:00 minute, so the tape refusal stood. Declared intents and conviction proposals: none (`[]`). Nothing proposed; 2027-01-26 edition already named. | — (closed; stance held) | — (closed) |
 
 **Rules.** Rows append only — editing a past row is falsification. Keep a row terse (the lint
 notes any row past ~1,200 chars): it is a note to the next session, not an essay, and a stance
@@ -177,3 +178,30 @@ registered forward test whose `Score by` has arrived (`forward-test-due`).
 
 **Last assessed:** 2026-12-14
 <!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2026-12-27, D+5).** The release was a low-impact reading exercise and the stance was never a
+trade, so there is no P/L to score: what is scored is the two registered forward tests, from the
+publisher's own page and a workbook re-downloaded today (no instrument cache applies: `symbols: []`, so
+`earnings-cycle.mjs` and `intraday-edges.mjs` have no target).
+
+**What printed (Dec 22, 2026, 10:00 ET, `FRB:` richmondfed.org, HTTP 200).**
+
+- **Manufacturing composite +4** (Nov +3, m/m +1; SA, `sa_mfg_composite` at 2026-12-01). Shipments 7 from 2,
+  employment 10 from 6, new orders −3 from 2; local business conditions −1 from 4; future indexes up.
+- **Services (non-manufacturing):** revenues −8 from −7, demand −2 from 3, local conditions −18 from −16.
+  Not separately studied (stated limit), recorded for completeness.
+
+**Against the stance.** The base-rate band (±8 of +3, i.e. −5…+11) held with a +1 move, well inside the
+75.5% (86.7% over the latest 45 months) base rate; the composite re-computed over 398 observations gives
+mean 1.84, m/m sd 8.26. The "level, not sign" read also held: +4 is high for the regime since January 2023
+(mean about −6.7) but unremarkable against the all-history mean. The tape test stayed refused: Consumer
+Confidence shared 10:00 ET (`CB:`, confirmed), so no release-hour move is assigned to this survey.
+
+**Forward tests.** FT-1 pass (date held, workbook row present); FT-2 pass (composite 4, inside −5…+11).
+Neither moves the kill list. `npm run research:claims -- --event richmond-fed-business-surveys-2026-12-22` prints
+"nothing written": no conviction claim reads this event.
+
+**Last assessed:** 2026-12-27
+<!-- probe-ref: {"symbols":{},"vix":14.82,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":0,"blocked":[{"url":"https://www.richmondfed.org/region_communities/regional_data_analysis/surveys/services","status":"404","at":"2026-12-27"},{"url":"https://query1.finance.yahoo.com/v8/finance/chart/%5EVIX","status":"429","at":"2026-12-27"}]} -->

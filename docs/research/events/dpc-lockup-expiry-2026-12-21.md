@@ -116,3 +116,51 @@ registered forward test whose `Score by` has arrived (`forward-test-due`).
 
 **Last assessed:** 2026-12-20
 <!-- probe-ref: {"symbols":{"DPC":36.11},"vix":17.39,"daysBand":"medium:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23","retail-sales-2026-12-16"],"screenStreak":1} -->
+
+## Outcome
+
+**Close-out written 2026-12-27 — the unlock traded; the three forward tests stay `_open_` by design.** Nothing
+here is scored from memory: daily bars re-pulled this run (Yahoo chart feed, NEWS-grade; instrument cache
+busted), EDGAR submissions re-fetched direct (`data.sec.gov/submissions/CIK0002107018.json`, SEC:). The calendar
+entry is untouched (date stays **confirmed**, SEC: 424B4 + Q3 10-Q). All three score-bys (2026-12-30,
+2027-01-11, 2027-01-19) sit past or at the edge of what this close-out may score: FT-1's window runs to
+01-07 and FT-2's to 01-15, and FT-3's score-by has not arrived, so `forward-test-due` re-dispatches this lane
+as each date comes. Scoring any of them now would be the falsification this lane forbids.
+
+| Read | Value |
+|---|---|
+| DPC close 12-18 / **12-21 (last locked day)** | $36.11 / **$37.43** (+3.66% on the day; XLB -0.22%), vol 1.65M |
+| DPC **12-22 (day 0)** | **$35.78 (-4.41%; XLB +0.08%)**, vol **7.33M** = 4.07x the 1.80M baseline |
+| DPC 12-23 / 12-24 (half day) | $36.69 (+2.54%), vol 2.10M / $36.35 (-0.93%), vol 0.88M |
+| vs $33 IPO price · vs $56.84 high | **+10.2%** · **-36.0%** (so it unlocked above its IPO price; the \"under water\" premise had flipped since 11-21) |
+| FT-1 partial (daily returns summed 12-08 through 12-24, 13 of 21 sessions) | DPC **+10.31** · XLB **-3.77** · relative **+14.09pt** (cross-check XLI +1.78, relative +8.54pt). Kill line -5; 8 sessions (12-28..01-07) left |
+| FT-3 baseline and reading (not scored) | 30 sessions ending 12-07 (10-26..12-07) mean **1.80M**, bar **2.70M**; 12-22..12-24 mean **3.44M** = **1.91x** |
+| EDGAR (CIK 2107018), latest filings | 13G 11-13, 10-Q 11-12, 8-K 11-12; nothing since: no S-1, 424B, 8-K or waiver through 12-27 |
+| VIX 12-21 / 12-24 · DPC RV20 | 17.00 / 14.82 (11-20 peak 35.89) · 55% (116% on 11-20) |
+
+**What happened vs the stance (stand aside).**
+
+- **The date held.** No underwriter release, no amendment: 12-21 was the last locked day and 12-22 the first
+  sellable day, as the 424B4 reads (confirmed, SEC:).
+- **Day 0 was traded.** 7.33M shares on 12-22 and a -4.41% close against a flat sector, then a +2.54% bounce
+  and a quiet half day. That is the study's volume effect showing up on one name, with price giving back only
+  part of the 12-21 run-up (+3.7% on the last locked day).
+- **No registered sale yet.** EDGAR shows no S-1 or 424B naming a pre-IPO holder through 12-27, six sessions
+  into the window. FT-2 runs to 01-15; the Mudrick letter (11-19) and the eight-fund block are unchanged context.
+- **The price premise reversed.** DPC went from $30.74 (-6.8% vs IPO) at the initial read to $37.43 on the
+  last locked day, with the market's VIX falling 35.9 to 17.0. The stand-aside call never needed the price to be
+  under water; the stance holds unchanged and no position was ever suggested.
+- **FT-1..3 left `_open_`.** Baselines for the scorer: D-11 close DPC 33.02 (12-07); FT-3 reads a 1.91x ratio
+  from this run's bars, past the 1.5 kill line, to be recorded as a scored kill when 12-30 arrives and the
+  bars are re-fetched. Void conditions checked: no halt on 12-22..12-24, no secondary priced on them.
+
+**Honest limits.** Free-feed prices and volume (a consolidated-tape revision could move a day's volume a few
+percent, nowhere near 4x). Cboe options were never readable, so no implied-vol view of the unlock exists.
+One name, one window; it says the unlock was traded, not that supply drove it (12-22 also sat inside the
+post-Christmas-week thin tape).
+
+**For the lockup study.** One data point: day 0 CAR vs XLB **-4.5pt** (DPC -4.41, XLB +0.08), day 0..+2
+volume **1.91x**, unlock above IPO price at 3.7x float. Not a result until FT-1 scores.
+
+**Last assessed:** 2026-12-27
+<!-- probe-ref: {"symbols":{"DPC":36.35},"vix":14.82,"daysBand":"medium:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","industrial-production-2026-12-16","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","lennar-q4-fy2026-2026-12-16","mtis-2026-12-16","mu-2026-12-16-print","nahb-hmi-2026-12-16","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","retail-sales-2026-12-16","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-cpi-2026-12-16","uk-ppi-2026-12-16","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18","vix-expiration-2026-12-16"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23","retail-sales-2026-12-16"],"screenStreak":0} -->
