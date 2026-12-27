@@ -116,3 +116,76 @@ registered forward test whose `Score by` has arrived (`forward-test-due`).
 
 **Last assessed:** 2026-12-14
 <!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","ecb-decision-2026-12-17","gdp-q3-2026-third-2026-12-23","housing-starts-2026-12-17","import-export-prices-2026-12-17","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","jgb-20y-auction-2026-12-17","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","pending-home-sales-2026-12-17","philly-fed-mfg-2026-12-17","puct-batch-zero-report-open-meeting-2026-12-17","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-17","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+**Close-out (2026-12-27, D+5 — inside `closeOutWithinDays: 6`).** No macro-print instrument exists for
+this kind (`symbols: []`), but the instrument cache was busted per the lane's standing instruction
+(`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`) before the direct
+re-fetches below. Every figure is a fresh primary pull today: the **release itself**
+(`steelp_2611.pdf`, HTTP 200, 717,404 bytes; content streams inflated and text-extracted, the prose
+sentence read first and Exhibit 1/2's "Total Selected Commodities" line second), CBOE's
+`VIX_History.csv`, and Yahoo's daily chart API for the tape (**Nasdaq's historical API returned
+nothing from this runner**, so the three prior editions' source is not the source of today's bars;
+open→close is the same definition).
+
+**Verdict: the edition published on its slot, the year-to-date forecast held, and the seasonal
+forecast failed.** Two of three forward tests pass, one is killed, and the tape null held again.
+
+**The release, verbatim (CB26-207, FT-900A (26-11), 10:00 AM EST 2026-12-22):** *"preliminary
+November steel imports were $2.1 billion (2.0 million metric tons) compared to the final October
+totals of $2.1 billion (2.0 million metric tons)… The year-to-date final statistics through October
+2026 showed steel imports of 18.8 million metric tons compared with 20.0 million metric tons through
+October 2025… The December report is scheduled for release on January 27, 2027."* Exhibit 1:
+November preliminary **2,002,423 t** ($2,114,358K) against October final **2,038,015 t** and
+November 2025 final **1,489,023 t** (**+34.5% y/y**). Exhibit 2: YTD final **18,756,161 t** against
+**20,008,262 t** (**−6.3%**).
+
+**FT-1 — KILLED.** Registered **1.6–1.8 Mmt** from the n=3 Nov/Oct ratio (mean 0.911). Printed
+**2.0 Mmt** (2,002,423 t), outside the band and past the test's own *"1.9 or above means the seasonal
+is retired rather than re-fit"* clause. The 12-14 row had already flagged 1.9 as live; the print
+overshot that too. Like for like, preliminary November over final October is **0.983**, and since
+the preliminary runs about 96% of final, the final-over-final ratio is likely near **1.02**, above
+the whole 0.863–0.947 range. Retired, not re-fit: three years cannot support a fourth.
+
+**FT-2 — PASS.** Registered **18.5–18.9 Mmt**, gap **−5.5% to −7.5%**. Printed **18,756,161 t =
+18.8 Mmt**, gap **−6.3%**, the figure the 12-14 pre-read already showed in `steelf_2610.pdf`; the
+preliminary release carries the same line. The gap kept closing (−9.3% through September).
+
+**FT-3 — PASS.** `steelp_2611.pdf` returned HTTP 200 and states release at 10:00 AM EST on
+2026-12-22, on slot A202612221000. The lapse branch did not fire: the stopgap was signed 12-12 and
+funds most agencies to 2027-03-19 (per the `cr-expiry-2026-12-11` close-out, `NEWS:`-grade). The
+final report for November, `steelf_2611.pdf`, returns 404 as expected, being due in January.
+
+**Kill switch 4 (the tape null) — did not fire.** Open→close on 2026-12-22, net of XLB (open 48.97,
+close 48.89, **−0.16%**):
+
+| Name | Open | Close | Raw move | Net of XLB |
+|---|---|---|---|---|
+| NUE | 265.81 | 269.43 | +1.36% | **+1.53%** |
+| STLD | 215.00 | 218.85 | +1.79% | **+1.95%** |
+
+Neither clears **±2.0%**, though STLD sits 0.05pp inside the line. The clause also needs
+attribution to this release, and consumer confidence and the Richmond Fed surveys landed in the same
+10:00 minute, so attribution was never available. Three consecutive editions are now +1.11%, −0.99%
+and +1.53% net, a null on n=3 and no new evidence either way on the 39-release study.
+
+**Kill switches 1, 3, 5 — did not fire** (funding retired 12-12; the YTD line is inside the band;
+the slot and the file both held). **Switch 6** (a steel-schedule change before 12-22) was not
+re-searched at close-out; nothing in the release points to one. **Switch 2 fired** (FT-1 above).
+
+**VIX, for context only:** CBOE close **17.35** on 2026-12-22, down from **23.25** on 12-11 (the 12-14
+row's reading); the funding cliff resolved quietly and the regime eased.
+
+**Honest limits.** The tape source changed (Yahoo, not Nasdaq), so the net figures are not
+byte-comparable to the earlier editions' rows. Exhibit columns were read from extracted PDF text and
+cross-checked against the release's own prose each time. The final-over-final inference for November
+rests on the 0.96 rule of thumb, not a measured ratio. Nothing proposed: no dated adjacent event
+inside the horizon surfaced in this close-out, which sweeps nothing by design.
+
+**This document goes quiet from here.** All three forward tests are scored; the next edition (the
+December report, scheduled 2027-01-27 by this release) is outside the horizon and has no calendar
+file from this session.
+
+**Last assessed:** 2026-12-27
+<!-- probe-ref: {"symbols":{},"vix":14.82,"daysBand":"low:0+","adjacentIds":["boe-decision-2026-12-17","boj-decision-2026-12-18","boj-minutes-2026-12-23","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","gdp-q3-2026-third-2026-12-23","japan-cpi-tokyo-flash-2026-12-25","new-home-sales-2026-12-23","pce-2026-12-23","richmond-fed-business-surveys-2026-12-22","sp-quarterly-rebalance-effective-2026-12-21","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22"],"adjacentStrongIds":["pce-2026-12-23"],"screenStreak":0,"blocked":[]} -->
