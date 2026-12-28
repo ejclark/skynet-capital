@@ -35,13 +35,13 @@ export interface WishPost {
   readonly text: string;
 }
 
-export interface ExperienceNote {
+interface ExperienceNote {
   readonly kind: "experience";
   readonly text: string;
 }
 
 /** A trade note. Every field is optional, but at least one of the three boxes holds words. */
-export interface TradeNote {
+interface TradeNote {
   readonly kind: "trade";
   readonly symbol?: string;
   readonly whyIn?: string;
@@ -52,7 +52,7 @@ export interface TradeNote {
 /** A note the journal store keeps — never a wish. */
 export type JournalNoteBody = ExperienceNote | TradeNote;
 
-export type JournalPost = WishPost | JournalNoteBody;
+type JournalPost = WishPost | JournalNoteBody;
 
 export type JournalPostParse =
   | { readonly ok: true; readonly post: JournalPost }

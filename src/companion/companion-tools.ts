@@ -146,7 +146,7 @@ export interface FeedbackDraft {
 const FEEDBACK_DRAFT_KINDS = new Set(["bug", "feature", "idea"]);
 
 /** The model's draft, bounded and typed — anything else is refused as no draft at all. */
-export function parseFeedbackDraft(input: unknown): FeedbackDraft | undefined {
+function parseFeedbackDraft(input: unknown): FeedbackDraft | undefined {
   if (!input || typeof input !== "object") return undefined;
   const raw = input as { kind?: unknown; title?: unknown; details?: unknown };
   const kind =
@@ -547,7 +547,7 @@ async function structuresResult(
 }
 
 /** The model's issue list, bounded and typed: positive integers only, at most five. */
-export function parseIssueNumbers(input: unknown): readonly number[] | { readonly error: string } {
+function parseIssueNumbers(input: unknown): readonly number[] | { readonly error: string } {
   const raw = (input as { issues?: unknown } | null | undefined)?.issues;
   const list = Array.isArray(raw) ? raw : typeof raw === "number" ? [raw] : [];
   const numbers = list.filter((n): n is number => Number.isInteger(n) && n > 0 && n < 1e7);
@@ -586,7 +586,7 @@ async function roadmapResult(read: ReadRoadmap | undefined): Promise<CompanionTo
 
 /** The optional ticker, checked like the outlook's: absent is fine, anything else must be an
  *  underlying — an OCC symbol or order-shaped text is refused before any read. */
-export function parseUnderlying(
+function parseUnderlying(
   input: unknown,
 ): { readonly underlying?: string } | { readonly error: string } {
   const raw = (input as { underlying?: unknown } | null | undefined)?.underlying;

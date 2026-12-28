@@ -23,11 +23,11 @@ export type MemberFollowsState = Readonly<Record<string, readonly string[]>>;
 const EMPTY: MemberFollowsState = {};
 
 /** The most bots one member pins; a bound on stored ids, not a game rule. */
-export const MAX_FOLLOWS_PER_MEMBER = 25;
+const MAX_FOLLOWS_PER_MEMBER = 25;
 /** The longest bot id a follow stores; the bots API bounds its body by the same number. */
 export const MAX_FOLLOW_ID = 100;
 
-export function parseMemberFollowsState(raw: unknown): MemberFollowsState | undefined {
+function parseMemberFollowsState(raw: unknown): MemberFollowsState | undefined {
   if (!isRecord(raw)) return undefined;
   const state: Record<string, readonly string[]> = {};
   for (const [member, list] of Object.entries(raw)) {
@@ -93,7 +93,7 @@ export class MemberFollowStore {
 }
 
 /** The file beside the subscriptions file, like the chains: no new env var, no envelope edit. */
-export function memberFollowsFilePath(env: NodeJS.ProcessEnv): string {
+function memberFollowsFilePath(env: NodeJS.ProcessEnv): string {
   return siblingPath(
     env.SKYNET_SUBSCRIPTIONS_FILE ?? "data/playbook-subscriptions.json",
     "member-follows.json",

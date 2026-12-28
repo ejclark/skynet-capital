@@ -2,14 +2,6 @@
 
 import type { LedgerRow } from "./ia-roots.mjs";
 
-export const ROOT_DIR: string;
-export function rootArgs(argv: string[]): {
-  round: string;
-  grade?: string;
-  ia: string;
-  chunk: number;
-  stub?: string;
-};
 export function runRoot(args: {
   leads: {
     id: string;

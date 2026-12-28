@@ -41,7 +41,7 @@ import {
 } from "./chain.js";
 
 /** What a playbook can hold, in kinds the chain can name. */
-export type HoldingKind = "short-put" | "shares" | "covered-call" | "long-call" | "call-spread";
+type HoldingKind = "short-put" | "shares" | "covered-call" | "long-call" | "call-spread";
 
 export interface ChainableRow {
   /** The one symbol it trades. The registry's `symbols[0]` is the source; a spec holds the two
@@ -238,7 +238,7 @@ export interface ChainForm {
   readonly links: readonly ChainLinkForm[];
 }
 
-export type ChainFormField = "title" | "links" | `link.${number}`;
+type ChainFormField = "title" | "links" | `link.${number}`;
 
 export interface ChainRefusal {
   readonly field: ChainFormField;
@@ -366,7 +366,7 @@ export function formFromChain(chain: PlaybookChain): ChainForm {
  * SHAPE is checked here (strings of sane length, at most `MAX_FORM_LINKS` rows); whether the picks
  * make a chain is `chainFromForm`'s, which the save runs next.
  */
-export const MAX_FORM_LINKS = 6;
+const MAX_FORM_LINKS = 6;
 
 function parseLinkForm(link: unknown): ChainLinkForm | undefined {
   if (typeof link !== "object" || link === null || Array.isArray(link)) return undefined;

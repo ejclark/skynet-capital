@@ -77,7 +77,7 @@ function parseRecord(raw: unknown): MemberCampaignRecord | undefined {
   }
 }
 
-export function parseMemberCampaignsState(raw: unknown): MemberCampaignsState | undefined {
+function parseMemberCampaignsState(raw: unknown): MemberCampaignsState | undefined {
   if (!isRecord(raw)) return undefined;
   const state: Record<string, readonly MemberCampaignRecord[]> = {};
   for (const [member, list] of Object.entries(raw)) {
@@ -105,7 +105,7 @@ export type CampaignSaveOutcome =
     };
 
 /** The most campaigns one member keeps; a bound on member text, not a game rule. */
-export const MAX_CAMPAIGNS_PER_MEMBER = 20;
+const MAX_CAMPAIGNS_PER_MEMBER = 20;
 
 export class MemberCampaignStore {
   private readonly file: JsonFileStore<MemberCampaignsState>;
@@ -242,7 +242,7 @@ export class MemberCampaignStore {
 }
 
 /** The file beside the subscriptions file, like the authored plays: no new env var, no envelope edit. */
-export function memberCampaignsFilePath(env: NodeJS.ProcessEnv): string {
+function memberCampaignsFilePath(env: NodeJS.ProcessEnv): string {
   return siblingPath(
     env.SKYNET_SUBSCRIPTIONS_FILE ?? "data/playbook-subscriptions.json",
     "member-campaigns.json",

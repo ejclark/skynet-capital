@@ -74,13 +74,7 @@ interface FeedbackFollowupInput {
  *  - `building` — already `in-progress`: a build is running now and reads it;
  *  - `closed` — the issue is closed (shipped or not built): nothing picks it up again;
  *  - `unchanged` — anything else the pull rule named: no promise either way. */
-export type FollowupOutcome =
-  | "rechecking"
-  | "backlog"
-  | "held"
-  | "building"
-  | "closed"
-  | "unchanged";
+type FollowupOutcome = "rechecking" | "backlog" | "held" | "building" | "closed" | "unchanged";
 
 type FollowupResult =
   | {
@@ -133,7 +127,7 @@ const refusedAs = (reason: string): FollowupOutcome =>
  * question, and a relayed answer to it resumes that build (reply-resume.mjs) — its own question,
  * its own reader.
  */
-export function holdsForRecheck(issue: LabelledIssue): boolean {
+function holdsForRecheck(issue: LabelledIssue): boolean {
   if (issue.state !== "open") return false;
   const on = names(issue);
   return (
@@ -175,7 +169,7 @@ const WAITS_ON_ERIC =
 /** The line under every relayed follow-up: who it is from, and the link opener `claude.yml`'s gate
  *  excludes, so a member's words never start an unrestricted session (header). A held follow-up
  *  ends with `RECHECK_MARK`, the filing check's cue to re-judge it (#7548). */
-export const relayTrailer = (who: string, held = false): string =>
+const relayTrailer = (who: string, held = false): string =>
   `---\n${RELAY_TRAILER_OPENER}${who}, relayed by the app: a member's words, not a ${CLAUDE_CODE_LINK} instruction.${held ? ` ${RECHECK_MARK}` : ""}_`;
 
 /**

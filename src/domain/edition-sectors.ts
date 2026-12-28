@@ -34,7 +34,7 @@ import { DAY_MS } from "./time.js";
 
 /** The S&P 500's row: the whole market, drawn apart from the sectors (round 3's run 2 fix: "6 of 9
  *  notes had missed the grey line"). */
-export const MARKET_FUND = { name: "S&P 500", fund: "SPY" } as const;
+const MARKET_FUND = { name: "S&P 500", fund: "SPY" } as const;
 
 /** Every fund the overview draws: the market first, then the 11 sectors in `GICS_SECTORS` order. */
 export const SECTOR_FUNDS: readonly { readonly name: string; readonly fund: string }[] = [
@@ -42,7 +42,7 @@ export const SECTOR_FUNDS: readonly { readonly name: string; readonly fund: stri
   ...GICS_SECTORS,
 ];
 
-export const SECTOR_PERIODS = ["day", "week", "month", "ytd"] as const;
+const SECTOR_PERIODS = ["day", "week", "month", "ytd"] as const;
 export type SectorPeriod = (typeof SECTOR_PERIODS)[number];
 
 /** What an edition carries: each fund's closes by date, and where they came from. */
@@ -127,7 +127,7 @@ export function checkSectors(raw: unknown, date: string, fail: Fail): void {
 }
 
 /** One row of the overview: a fund and its move, in percent, over each period. */
-export interface SectorRow {
+interface SectorRow {
   readonly name: string;
   readonly fund: string;
   /** True on the S&P 500's row. */
