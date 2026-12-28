@@ -358,6 +358,55 @@ adjacent event found gets proposed as a new `src/domain/market-events/<id>.json`
 in the same PR. Close-out fills `## Outcome` below from re-run instrument data (cache busted first),
 never from memory — after which this doc goes quiet.
 
+## Outcome
+
+**Close-out (2026-12-28, D+5 — inside `closeOutWithinDays`).** Macro-print mode, `symbols: []`: no
+`earnings-cycle` / `intraday-edges` instrument applies, so "re-run data" means re-fetching every source direct today
+(instrument cache busted first). Yahoo daily bars for SPY, QQQ and ^VIX; Census's own advance-report press release and
+its M3 release-schedule grid. The calendar entry is untouched; it was already `confirmed`.
+
+**The verdict: the stand-aside call held; the compression read did not, for the second pre-holiday edition running.**
+Every call on the decision sheet was a stand-aside or a watch, so no P/L exists to score. The one measured claim the
+sheet leaned on, that the last full session before Christmas runs ~35% narrower than an ordinary one, was wrong on its
+first out-of-sample observation.
+
+| Test | Registered | Observed (2026-12-23) | Verdict |
+|---|---|---|---|
+| FT-1 SPY range under the 2026 median | below | **1.081%** vs **0.907%** = **1.19×**, p63 (QQQ 1.696% vs 1.386%, 1.22×, p66) | **kill** |
+| FT-2 print on 12-23 08:30 ET | publishes | Census release dated Wednesday, December 23, 2026 (CB 26-202); clock time not on the page | **pass** |
+
+**What the tape did.** SPY opened **728.51** against a 728.70 prior close (gap −0.03%), ranged 726.94–734.82 and closed
+**734.44 (+0.79%)**; QQQ closed **677.26 (+1.21%)**. VIX closed **15.68** (17.35 the day before), so this was a falling-vol
+day, not a stress one. The quiet sessions were the ones around it: 12-22 ranged 0.617% (p24) and the 12-24 half day 0.572%
+(p19). The ±1.5% close-to-close kill switch did not fire (SPY +0.79%). Cause not attributed: the 08:30 slot also carried
+BEA's November PCE (core +0.2% m/m, 3.4% y/y per the [`pce-2026-12-23`](pce-2026-12-23.md) close-out) and the Q3 GDP third
+estimate, and nothing here separates their effect from this print's.
+
+**The release itself.** Advance report on November durable goods (Census, 12-23): headline new orders **−1.6%
+(−$5.7bn to $340.6bn)** after five straight monthly increases, with October revised to +0.1%; **excluding transportation
+−0.2%**; excluding defense **−2.1%**; transportation equipment **−4.3% (−$5.1bn to $114.3bn)**. Shipments, unfilled
+orders and nondefense capital goods are in tables the press-release text does not carry, so they are not scored here.
+The ledger's reading order (ex-transportation first, headline last) is vindicated in shape: the headline fell 1.6% on a
+transportation drop while the core leg moved 0.2%.
+
+**Kill switches, read against the tape.** (1) Ex-transportation printing negative: **fired by sign** (−0.2%). The
+ledger's rider, "the first negative core month since at least January 2025", was **not verified** today (no series
+history was pulled), so only the sign is claimed; the ledger's own consequence was "the order survives, the impact tier
+goes up", and the event has now passed, so there is no tier left to move. (2) BEA moving PCE off the slot: not fired, PCE
+printed on 12-23. (3) A lapse: not fired, CR signed 12-12 (see the 12-18 row). (4) Census marking a reference month
+`Suspended`, or publishing semiconductor new orders: not checked in this pass. (5) SPY ±1.5% close-to-close: not fired.
+
+**What changes.** (1) FT-1 is a **scored kill** and goes on the sweep doc's kill list: no ledger or playbook may cite
+the pre-Christmas compression finding as support. It is the second pre-holiday compression read to miss out of sample
+(after [`FT-durable-goods-2026-11-25-1`](../forward-tests/durable-goods-2026-11-25.md)), and both were measured as
+"narrower than the year's median" with no regime condition. (2) FT-2 passes; the funding branch is closed and the
+delay model stays unexercised background. (3) Nothing here licensed a position, and nothing now does.
+Conviction proposals and declared intents for this event: none.
+
+**Loop census (docs/process/LEARNING-LOOP.md).** A person still had to do *verify*: the press-release text carries only
+the headline legs, so shipments and nondefense capital goods needed Table 1, which this pass did not fetch. A parser for
+the Census advance-report tables would close it for every future durable-goods session; named here, filed nowhere.
+
 **Last assessed:** 2026-11-23
 <!-- probe-ref: {"symbols":{},"vix":35.89,"daysBand":"medium:8+","adjacentIds":["advance-economic-indicators-2026-12-28","boj-decision-2026-12-18","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","bsp-lockup-expiry-2026-12-27","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dallas-fed-mfg-2026-12-28","dpc-lockup-expiry-2026-12-21","gdp-q3-2026-third-2026-12-23","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":0} -->
 
@@ -375,3 +424,6 @@ never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-18
 <!-- probe-ref: {"symbols":{},"vix":20.38,"daysBand":"medium:0+","adjacentIds":["advance-economic-indicators-2026-12-28","boj-decision-2026-12-18","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dallas-fed-mfg-2026-12-28","dpc-lockup-expiry-2026-12-21","gdp-q3-2026-third-2026-12-23","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","richmond-fed-business-surveys-2026-12-22","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":0} -->
+
+**Last assessed:** 2026-12-28
+<!-- probe-ref: {"symbols":{},"vix":15.46,"daysBand":"medium:0+","adjacentIds":["advance-economic-indicators-2026-12-28","boj-decision-2026-12-18","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dallas-fed-mfg-2026-12-28","dpc-lockup-expiry-2026-12-21","gdp-q3-2026-third-2026-12-23","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","new-home-sales-2026-12-23","opex-2026-12-18","pce-2026-12-23","richmond-fed-business-surveys-2026-12-22","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":0} -->
