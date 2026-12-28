@@ -17,12 +17,12 @@ import { withoutPlaybookNames } from "./playbook-name-redaction.js";
  * (#8254 PR 2 lifted #885 for bot accounts); before sign-in the ids read as "a playbook".
  */
 
-export interface BotStandingView {
+interface BotStandingView {
   readonly placing: boolean;
   readonly words: string;
 }
 
-export interface BotLoopView {
+interface BotLoopView {
   readonly state: HeartbeatState;
   readonly lastCheckAt: string | null;
   readonly sinceLastCheckMs: number | null;
@@ -30,7 +30,7 @@ export interface BotLoopView {
 }
 
 /** One playbook the bot's newest verdict pass ran, and what it concluded. */
-export interface BotPlaybookView {
+interface BotPlaybookView {
   readonly playbookId: string;
   readonly mode: string;
   readonly state: string;

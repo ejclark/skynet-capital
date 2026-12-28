@@ -26,12 +26,12 @@ import { readRequests, sumUsage } from "./usage.mjs";
 const USAGE =
   "usage: root.mjs --round <dir> [--grade <grade.json>] [--ia <IA.md>] [--chunk <n>] [--stub <dir>]";
 /** The recorded calls' folder inside the round. */
-export const ROOT_DIR = "root";
+const ROOT_DIR = "root";
 const CHUNK = 40;
 const TIMEOUT_MS = 10 * 60_000;
 
 /** The command line, checked; throws the usage line naming what is missing. */
-export function rootArgs(argv) {
+function rootArgs(argv) {
   const get = (flag) => {
     const i = argv.indexOf(flag);
     return i >= 0 ? argv[i + 1] : undefined;

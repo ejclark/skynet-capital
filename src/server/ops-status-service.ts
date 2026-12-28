@@ -59,7 +59,7 @@ const secondsAgo = (iso: string, now: Date): number =>
 /** Whether the bots process's last poll is recent enough to stand for what it says now: the one
  *  age the bridge row calls healthy, shared so the standing words age out at the same moment the
  *  panel calls the bridge "attention" (#9166). No poll this app run is never fresh. */
-export function bridgePollFresh(lastPollAt: string | undefined, now: Date): boolean {
+function bridgePollFresh(lastPollAt: string | undefined, now: Date): boolean {
   if (!lastPollAt) return false;
   return secondsAgo(lastPollAt, now) * 1000 <= BRIDGE_STALE_AFTER_MS;
 }
@@ -173,7 +173,7 @@ const READINESS_HOLD = "not cleared by its readiness gate";
 
 /** One bot's standing, in the words the card prints: never a bare "live", which would read as money.
  *  Judged under a house that places orders; `botStandingUnder` adds the house mode. */
-export function botStanding(
+function botStanding(
   verdict: PersonaGateVerdict,
   suspended: string | null,
   opensHeld: string | null,
@@ -224,7 +224,7 @@ export function freshStanding(
 }
 
 /** The house mode's words for every bot while it is `observe`: the house switch holds them all. */
-export const HOUSE_WATCHING_WORDS = `watching: ${HOUSE_HOLD}`;
+const HOUSE_WATCHING_WORDS = `watching: ${HOUSE_HOLD}`;
 
 /**
  * The hold on one bot that only the bots process knows (#9018): the house mode in `observe`, or a

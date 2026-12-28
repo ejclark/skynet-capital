@@ -32,9 +32,9 @@ import { requireGet, sendJson } from "./page-shell.js";
  */
 export const HELD_NEWS_PATH = "/api/news/held";
 /** How long one account's answer is served without a fresh read. */
-export const HELD_NEWS_FRESH_MS = 5 * 60_000;
+const HELD_NEWS_FRESH_MS = 5 * 60_000;
 /** The most held names one read searches; the rest are counted in `namesLeftOut`. */
-export const HELD_NEWS_NAMES_MAX = 30;
+const HELD_NEWS_NAMES_MAX = 30;
 /** Alpaca's news API allows at most 50 a page; dedupe and the 10-story cap work from these. */
 const FEED_LIMIT = 50;
 const RATE_LIMIT_PAUSE_MS = 1_100;
@@ -95,7 +95,7 @@ function cacheFor(deps: object, accountId: string): AccountCache {
 
 /** The account's names as the feed names them (a contract reads as its underlying), largest
  *  absolute market value first, so a cap keeps the names that matter most to the book. */
-export function rankedHeldNames(positions: readonly PositionView[]): string[] {
+function rankedHeldNames(positions: readonly PositionView[]): string[] {
   const weight = new Map<string, number>();
   for (const p of positions) {
     const name = parseOccSymbol(p.symbol)?.underlying ?? p.symbol;

@@ -37,15 +37,15 @@ import {
  */
 
 /** The study's thresholds (`scripts/research/drawdown-quest-math.mjs`: DRAWDOWN, VIX_FLOOR). */
-export const DRAWDOWN_FLOOR = 0.1;
-export const VIX_FLOOR = 25;
+const DRAWDOWN_FLOOR = 0.1;
+const VIX_FLOOR = 25;
 /** Cash as a share of the account, at or above which the book matches the conditions table's row. */
 export const CASH_SHARE_FLOOR = 0.5;
 /** Shares a put contract covers. */
 export const CONTRACT = 100;
 
 /** One studied index as the last completed session left it. */
-export interface IndexCondition {
+interface IndexCondition {
   readonly symbol: StudiedIndex;
   readonly reading: DailyHighReading;
 }
