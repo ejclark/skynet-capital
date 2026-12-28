@@ -324,3 +324,55 @@ data (cache busted first), never from memory — after which this doc goes quiet
 
 **Last assessed:** 2026-12-17
 <!-- probe-ref: {"symbols":{},"vix":23.77,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","fhfa-hpi-2026-12-29","gdp-q3-2026-third-2026-12-23","japan-cpi-tokyo-flash-2026-12-25","new-home-sales-2026-12-23","pce-2026-12-23","richmond-fed-business-surveys-2026-12-22","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-5y-tips-2026-12-22","treasury-7y-note-2026-12-29","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22"],"adjacentStrongIds":["pce-2026-12-23"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2026-12-28, D+4).** Macro/sector mode, `symbols: []`: no `earnings-cycle` / `intraday-edges`
+instrument applies. The cache was busted first (`rm -rf node_modules/.cache/earnings-cycle
+node_modules/.cache/intraday-edges`) and the *tape* is scored from Yahoo SPY/`^VIX` daily bars re-pulled
+2026-12-28 through the same `scripts/research/market-data.mjs` path as the initial research. The header
+date stays **estimate** (taxonomy gap, no self-confirm). Method check: the definition reproduces the
+registration exactly — n=18 prior half sessions, median **0.338×**, last-five median **0.495×**,
+all-session baseline **0.942×**, all-session median |open→close| **0.44%**.
+
+| Measure | 2026-12-24 | Ledger said | Result |
+|---|---|---|---|
+| SPY volume vs trailing-20 mean (11-25 → 12-23) | **0.514×** (28.0M vs 54.5M) | expect 0.40–0.55×; kill >0.70× or <0.34× | **inside the band; FT-1 and FT-2 pass** |
+| Rank among 19 half sessions | 16th thinnest (4th thickest) | drift upward | drift held; not the 1990s–2000s 0.27× |
+| Open→close | **+0.49%** (736.62 → 740.23) | coin flip, median +0.04% | up; above the 0.25% median abs move |
+| Day range | 0.57% of open | thin tape | quiet intraday, one-way drift |
+| Close 12-23 → 12-24 | +0.79% (SPY) | no directional edge | up; secondary wires printed S&P 500 +0.71% |
+| Un-hedgeable gap, 12-24 close → 12-28 open | **−0.50%** (740.23 → 736.55) | median 0.34% (0.43% on the 3-day-weekend four) | **~1.5× the median, wrong sign for the "Santa" tape** |
+| 12-28 open→close | +0.28%, 32.2M shares (bar as pulled) | attribution trap | filled none of the gap |
+| ^VIX | 15.68 → 14.82 → 15.46 (12-28) | ≥22 regime flagged as fat-tail | VIX had dropped from 23.77 (12-16); the stressed-tape caveat did not bite |
+
+- **The liquidity framing was right, in the 2012–2025 version of it.** 0.514× is above the 0.34×
+  full-sample median and in line with the last five (1.07 / 0.32 / 0.42 / 0.69 / 0.50). Reported, not
+  read first-hand: a news wire put consolidated volume at ~10.4bn shares against an 18.6bn
+  20-session average (~0.56×), the same answer on a different feed. One caveat on the denominator: the
+  trailing window contains both the **12-18 quad-witching** session (101.8M SPY shares) and the
+  **11-27 Black Friday half day**, which push in opposite directions; neither was adjusted for.
+- **The 12-23 stack front-loaded the information, as leg 7 said.** The kill switch "DOL places initial
+  claims at 08:30 ET on 12-24" is **not met**: reported (secondary wires, not `dol.gov`, still 403)
+  that claims printed **Wednesday 12-23** (181K, week ended 12-19) "because of the Christmas holiday".
+  So the half day carried no scheduled US release of its own, and leg 7's open question is closed in
+  its favour, on secondary sourcing only.
+- **The VIX kill switch did not matter.** It was met on 11-23 and re-crossed 22 on 12-16, but the tape that
+  followed (VIX 23.77 → 15.68 by 12-23, SPY +5.8% from the 12-16 close) was calm going in; this was
+  not a 2018-style stressed Christmas Eve.
+- **Not scored here:** the Santa Claus window opened on this half day and runs to 2027-01-05, anchored
+  on the **12-23** close of 734.44; nothing is registered against it and the ledger's refusal stands.
+- **Housekeeping on a premise.** NYSE's hours page re-fetched today (HTTP 200) no longer lists
+  2026-12-24 at all: its early-close footnotes now start with the day after Thanksgiving **2027** and
+  include **Monday 2029-12-24**. So leg 3's "the only Christmas Eve early close in the published
+  window" is stale as of today, a window roll rather than a contradiction. No 2027 or 2028
+  Christmas Eve half day exists, which is unchanged.
+- **Stance: stand aside was the right call and nothing here moves it.** No trade, no playbook, no
+  position; the one useful output was the execution guard (0.40–0.55× depth, bonds an hour longer), and
+  it priced the session within 0.04× of the realised ratio.
+- **Process note:** nothing manual remained in this loop except fetching the secondary news for the
+  claims question. The sense/verify stages are scripted; the DOL primary stays unreachable (403 again; the
+  fourth fetch attempt this month), so the one *remember* stage left open is a reachable claims-schedule source.
+
+**Last assessed:** 2026-12-28
+<!-- probe-ref: {"symbols":{},"vix":15.46,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","fhfa-hpi-2026-12-29","gdp-q3-2026-third-2026-12-23","japan-cpi-tokyo-flash-2026-12-25","new-home-sales-2026-12-23","pce-2026-12-23","richmond-fed-business-surveys-2026-12-22","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-5y-tips-2026-12-22","treasury-7y-note-2026-12-29","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22"],"adjacentStrongIds":["pce-2026-12-23"],"screenStreak":0} -->
