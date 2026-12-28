@@ -540,6 +540,96 @@ every row; a dated adjacent event found gets proposed as a new
 Close-out fills `## Outcome` below from re-run instrument data (cache busted first), never from
 memory — after which this doc goes quiet.
 
+## Outcome
+
+**Close-out (2026-12-28, D+5 — inside `closeOutWithinDays: 6`).** `symbols: []`, so the mandated cache bust
+(`rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges`) has no target of its own;
+every number below is a fresh fetch this session — the Census release PDF, the Atlanta Fed workbook, and
+Yahoo daily bars. **Verdict: the stand-aside held and all four registered rows pass; nothing here licenses an
+entry.** The date stays `confirmed` and this event goes quiet.
+
+### Leg 1 — the print, from the primary itself
+
+`census.gov/construction/nrs/pdf/newressales.pdf` (HTTP 200, 245,774 B), release **CB26-205**, "FOR RELEASE AT
+10:00 AM EST, WEDNESDAY, DECEMBER 23, 2026" (`CENSUS:`, on schedule, stand-alone November edition):
+
+| Line | November 2026 | vs. revised October 2026 | vs. November 2025 |
+|---|---|---|---|
+| New houses sold (SAAR) | **562,000** | **−11.1% (±11.5%)\*** (from a revised **632,000**) | −25.8% (±9.5%) (from 757,000) |
+| New houses for sale | **471,000** | +0.2% (±0.9%)\* (from 470,000) | −3.1% (±3.3%)\* |
+| Months' supply | **10.1** | +13.5% (±17.2%)\* (from 8.9) | — |
+| Median sales price | **$411,800** | +5.9% (±6.7%)\* | +2.3% (±6.5%)\* |
+
+`*` is Census's own not-statistically-significant flag. The headline m/m cleared **96.5%** of its own bar
+(interval −22.6% to +0.4%) and still included zero. **October was restated 701,000 → 632,000 (−69,000,
+−9.8%)**, recorded as a fact and not scored here. The y/y −25.8% is the one headline change that cleared its
+interval; the registered statistic is the m/m. The release carries a sample-redesign notice (new sample from
+January 2027) and the next release is 2027-01-27.
+
+**The cliff leg is closed, not tested.** The sibling [cr-expiry](cr-expiry-2026-12-11.md) close-out records the
+stopgap signed 12-12 (secondary sources), funding most agencies to 2027-03-19, so the 2018 geometry (twin on
+time, this print not) never had its trigger. The twin printed 12-17 and so did this print 12-23.
+
+### Leg 2 — the model, from the workbook
+
+`GDPTrackingModelDataAndForecasts.xlsx` (HTTP 200, 11,021,186 B, `last-modified` Wed 23 Dec 2026 16:27:28
+GMT), `ChangeInContributions`, **2026-12-23 vintage** (`Data Releases` = "GDP (Q3 3rd estimate), Personal income
+and outlays, Advance Census manufacturing (M3-1), New-home sales" — exactly the configuration `-2` registered).
+Q4-2026 deltas against the 12-17 vintage:
+
+| Group | Δ contribution (pp) |
+|---|---|
+| Consumer spending (PCE) | **−0.4475** |
+| Change in private inventories | −0.3301 |
+| Nonresidential fixed investment | +0.0543 |
+| **Residential investment** | **+0.0329** |
+| Net exports | +0.0070 |
+| Government | −0.0063 |
+| **Headline** | **−0.6896** (nowcast 1.4654% → 0.7758%) |
+
+Residential is **4th of 6** and PCE alone is **13.6×** it. The headline moved 0.6896pp against the 0.4207pp
+mean of the ten prior vintages of this shape and 0.0528pp on a solo new-home vintage. The residential line
+moved +0.0329pp on a month Census printed at −11.1%, small and not in the sales print's direction; the
+vintage is bundled, so one observation cannot attribute it. As the ledger said: you cannot find this print by
+looking for the biggest mover.
+
+### Leg 3 — the tape
+
+Yahoo daily bars, 2026-12-23, session high-low as % of low: **ITB 1.126%** (H 84.41 / L 83.47 / O 83.99 / C
+84.20, **+0.52%**), XHB 1.047%, SPY 1.084%, QQQ 1.703%. `^VIX` 17.26 open → **15.68** close. Against the
+2.095% ordinary-session median that is **46% narrower**, in line with the 1.216% the 14 earlier Dec 21–23 print
+days showed. ITB's 12-23 volume of 2,987,300 was the highest of the 12-21 → 12-28 sessions (12-22 1,904,600;
+12-24 871,700), so the compression came with flow, not without it. The neighbouring sessions were also
+narrow (ITB 12-21 1.578%, 12-22 1.327%), so the week, not the print, owns the quiet.
+
+### Scores
+
+| Row | Verdict | Receipt |
+|---|---|---|
+| `FT-…-1` | **PASS** | CB26-205 dated 12-23, 10:00 ET (Leg 1). Low-information: the lapse branch closed 12-12 |
+| `FT-…-2` | **PASS** | residential +0.0329pp, 4th of 6 groups; PCE −0.4475pp took it (Leg 2). Exact-configuration count 11 of 11 |
+| `FT-…-3` | **PASS** | ITB range 1.126% < 2.095% (Leg 3). Scored as a compression test only |
+| `FT-…-4` | **PASS** | m/m −11.1% (±11.5%)\*, asterisk present (Leg 1). A close call at 96.5% of the bar |
+
+### Stance and kill switches against the tape
+
+- **Stance (stand aside) holds, unchanged.** No entry was licensed and there is no instrument to enter.
+- **Kill switches read, none fired.** *Release not on 12-23:* it published on 12-23. *Twin publishes and this
+  does not:* both published. *ITB range above 3.099% on a release day with no other macro:* not tested on 12-23
+  (1.126%). *New-home-sales-alone GDPNow vintage:* none posted, 12-23 was bundled. *Census moves or merges the
+  release:* no. *Macro- or housing-keyed playbook in `docs/plans/trade-playbooks.md`:* none (grep for housing, homebuild and macro returns 0 hits).
+- **What `-4` teaches.** The asterisk held on a −11.1% month, by 0.4 points of interval. "Believe the error bar" is a base-rate call, not a law: the next edition
+  (2027-01-27) is the next datum, and the sample redesign it carries may change the error bars themselves.
+- **Beyond-horizon / adjacent:** nothing new inside the horizon, so no proposal. Next dated item seen:
+  the December-data release 2027-01-27 (outside the 60-day horizon, named not filed).
+
+**Loop census (docs/process/LEARNING-LOOP.md):** the stage a person still had to do was *sense* — the Atlanta
+Fed workbooks 404'd at the old `…/cqer/researchcq/gdpnow/` path on 12-09 and 12-16, so `-2` went unrechecked
+for two pulses. The live path is
+`…/-/media/Project/Atlanta/FRBA/Documents/research-and-data/data/gdpnow/` (found from the landing page's own
+links), the release-dates sheets are now `External2027Updates`/`Internal2027Updates`, and `ContribArchives`
+stops at 2026-10-28, so a later eight-component read has to come from `ChangeInContributions`'s six groups.
+
 **Last assessed:** 2026-11-23
 <!-- probe-ref: {"symbols":{},"vix":35.89,"daysBand":"low:15+","adjacentIds":["advance-economic-indicators-2026-12-28","boj-decision-2026-12-18","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","bsp-lockup-expiry-2026-12-27","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dallas-fed-mfg-2026-12-28","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","gdp-q3-2026-third-2026-12-23","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","opex-2026-12-18","pce-2026-12-23","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":0} -->
 
@@ -548,3 +638,6 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-16
 <!-- probe-ref: {"symbols":{},"vix":24.61,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","boj-decision-2026-12-18","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","dallas-fed-mfg-2026-12-28","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","gdp-q3-2026-third-2026-12-23","intl-transactions-q3-2026-12-18","japan-cpi-2026-12-18","japan-cpi-tokyo-flash-2026-12-25","opex-2026-12-18","pce-2026-12-23","richmond-fed-business-surveys-2026-12-22","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-5y-tips-2026-12-22","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-consumer-confidence-2026-12-18","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22","uk-retail-sales-2026-12-18","umich-sentiment-final-2026-12-18"],"adjacentStrongIds":["opex-2026-12-18","pce-2026-12-23"],"screenStreak":0,"blocked":[{"url":"https://query1.finance.yahoo.com/v8/finance/chart/ITB","status":"429","at":"2026-12-16"},{"url":"https://www.atlantafed.org/-/media/documents/cqer/researchcq/gdpnow/GDPNowcastDataReleaseDates.xlsx","status":"404","at":"2026-12-16"}]} -->
+
+**Last assessed:** 2026-12-28
+<!-- probe-ref: {"symbols":{},"vix":14.82,"daysBand":"low:0+","adjacentIds":["boj-minutes-2026-12-23","durable-goods-2026-12-23","gdp-q3-2026-third-2026-12-23","pce-2026-12-23","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23"],"adjacentStrongIds":["pce-2026-12-23"],"screenStreak":0,"blocked":[{"url":"https://www.atlantafed.org/-/media/documents/cqer/researchcq/gdpnow/GDPTrackingModelDataAndForecasts.xlsx","status":"404","at":"2026-12-28"},{"url":"https://www.atlantafed.org/-/media/documents/cqer/researchcq/gdpnow/GDPNowcastDataReleaseDates.xlsx","status":"404","at":"2026-12-28"}]} -->
