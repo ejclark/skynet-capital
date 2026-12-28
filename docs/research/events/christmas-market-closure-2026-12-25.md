@@ -299,3 +299,32 @@ data (cache busted first), never from memory — after which this doc goes quiet
 
 **Last assessed:** 2026-12-18
 <!-- probe-ref: {"symbols":{},"vix":20.38,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","christmas-eve-half-day-2026-12-24","consumer-confidence-2026-12-22","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","gdp-q3-2026-third-2026-12-23","japan-cpi-tokyo-flash-2026-12-25","new-home-sales-2026-12-23","pce-2026-12-23","richmond-fed-business-surveys-2026-12-22","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-5y-tips-2026-12-22","treasury-7y-note-2026-12-29","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22"],"adjacentStrongIds":["pce-2026-12-23"],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+**Assessed 2026-12-28** (event passed 2026-12-25; scored from CBOE `VIX_History.csv` (476,338 b) and
+FRED `VIXCLS` / `NASDAQCOM`, all re-fetched 2026-12-28 at HTTP 200 with the instrument caches cleared,
+not from memory). Both series end at the **2026-12-24** row: the Monday 12-28 close was not yet
+published when this ran.
+
+- **Date:** the closure happened as stated. Neither series carries a 2026-12-25 row, and the last
+  pre-break session is the 12-24 half day. Status stays `confirmed`.
+- **FT-1 (down-leg) — HIT.** VIX **14.82** on 12-24 vs **17.39** on 12-18 (**−14.78%**, base rate
+  −5.67%, 26/36). Direction right, size ~2.6x the norm: the 12-18 anchor sat inside a decaying spike
+  (26.23 on 12-10, 20.38 on 12-17), so the fade is regime as much as calendar. Honest read: the hit
+  does not isolate the holiday mechanism.
+- **FT-2 (up-leg) — not scoreable.** Keys on the 12-31 close (score-by 2027-01-04), beyond this
+  close-out window by design; the scanner re-opens it as `forward-test-due` once the date arrives.
+- **FT-3 (equity counterpart) — not scoreable.** Keys on the 12-28 Nasdaq close (score-by 12-29),
+  which does not exist yet. Scoring early would be falsification. Interim: Nasdaq **25,187.15** on
+  12-24, +1.20% on 12-18 (24,888.18), nothing yet on the break itself.
+- **Kill switches:** the session-count and the CBOE-file-as-session-record switches did not fire in
+  this fetch (no 12-25 row in either series), though both files lag a day, so the CBOE one stays open
+  to 2027-01-04 as registered. The Treasury-auction cross-check the initial research asked to re-run
+  returned HTTP 200 with zero auctions for 12-21..12-31, so no mechanical third-party proof exists
+  from that route; the three primaries stand on their own.
+- **Attribution guard for 12-28:** unchanged. A higher VIX print on the reopen is the expected
+  3-day-gap mark, not holiday news; read it against Nasdaq separately.
+
+**Last assessed:** 2026-12-28
+<!-- probe-ref: {"symbols":{},"vix":14.82,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","christmas-eve-half-day-2026-12-24","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","japan-cpi-tokyo-flash-2026-12-25","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29"],"adjacentStrongIds":[],"screenStreak":0,"blocked":[]} -->
