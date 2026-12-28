@@ -1,0 +1,11 @@
+{
+  "id": "gdp-q4-2026-advance-2027-01-28",
+  "kind": "macro-print",
+  "title": "GDP — advance estimate, Q4 and year 2026",
+  "date": "2027-01-28",
+  "status": "estimate",
+  "source": "EST: BEA's own release text for GDP (Third Estimate), 3rd Quarter 2026 (bea.gov/news/2026/gdp-third-estimate-industries-corporate-profits-state-gdp-and-state-personal-income-3rd, HTTP 200, fetched direct 2026-12-28) ends \"Next release: January 28, 2027, at 8:30 a.m. EST — GDP (Advance Estimate), 4th Quarter and Year 2026\". Filed estimate because this lane may not self-confirm an event it discovered in-sweep and the bea.gov/news/schedule line for it has not been read; the next owner flips it on that line.",
+  "impact": "high",
+  "symbols": [],
+  "notes": "Discovered during the gdp-q3-2026-third-2026-12-23 close-out (2026-12-28). The first read on Q4 growth and the 2026 annual average, and the first Q4 vintage after a Q3 that BEA left at +4.3% in both the second and third estimates. It lands the day after the 2027-01-26/27 FOMC decision (federalreserve.gov calendar, per pce-2026-12-23's close-out), so the Committee votes without it. Same-day entries already on the calendar: amzn-2027-01-28-print, pce-2027-01-28 (proposal) and treasury-7y-note-2027-01-28. The Q3 advance (gdp-q3-2026-advance-2026-10-29) was filed high, and this one follows it."
+}
