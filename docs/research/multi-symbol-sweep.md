@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The last full session before Christmas is compressed: SPY's 2026-12-23 range lands under its 2026 median session range (FT-durable-goods-2026-12-23-1)"** — added 2026-12-28 from the
+  [durable-goods-2026-12-23 close-out](events/durable-goods-2026-12-23.md). SPY ranged **1.081%** against a **0.907%** 2026 median (**1.19x**, p63; QQQ 1.696% vs 1.386%, 1.22x), on a falling-VIX day (17.35 to 15.68) with PCE and the Q3 GDP third estimate in the same 08:30 slot.
+  Do not cite the 33-year pre-Christmas compression finding as support for a quiet-session call; second pre-holiday compression miss (after the 11-25 Thanksgiving Wednesday), n=1 each, cause of the 12-23 range not attributed.
+
 - **"The national November core CPI prints at or below October's, because November 2025 was the index's calendar-year peak (FT-japan-cpi-2026-12-18-1)"** — added 2026-12-19 from the
   [japan-cpi-2026-12-18 close-out](events/japan-cpi-2026-12-18.md). Core printed **+2.6%** against October's **+2.2%** (+0.4pp), with core-core flat at 2.2% and the SA m/m at **+0.7%**: an energy and fresh-food move that swamped a +0.28pp seasonal base.
   Do not register a seasonal-base deceleration call on a Japanese CPI print without netting 2026's own energy m/m; one observation, and the base arithmetic itself (core-core excess +0.01pp) was not refuted.
