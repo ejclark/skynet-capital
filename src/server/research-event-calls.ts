@@ -197,8 +197,8 @@ function todayOf<T>(md: string, read: (table: CallTable, cells: readonly string[
 }
 
 /** The verbs a ledger's `**Call:**` line may state — the symbol summary's call vocabulary (#4807). */
-export const CALL_VERBS = ["buy", "hold", "trim", "sell", "wait"] as const;
-export type CallVerb = (typeof CALL_VERBS)[number];
+const CALL_VERBS = ["buy", "hold", "trim", "sell", "wait"] as const;
+type CallVerb = (typeof CALL_VERBS)[number];
 
 /** What a ledger says, in one line, about owning the shares: a verb and the day it holds until. */
 export interface CallLine {

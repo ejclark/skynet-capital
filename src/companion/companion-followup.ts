@@ -23,10 +23,10 @@
 export const FOLLOWUP_TOOL_NAMES = ["draft_followup"] as const;
 
 /** The longest follow-up the route takes (`FOLLOWUP_MAX_CHARS` in `server/feedback-api-routes.ts`). */
-export const FOLLOWUP_MAX_CHARS = 8_000;
+const FOLLOWUP_MAX_CHARS = 8_000;
 
 /** One of the member's own filings, as the feedback log records it. */
-export interface OwnFiling {
+interface OwnFiling {
   readonly issueNumber: number;
   readonly title: string;
 }

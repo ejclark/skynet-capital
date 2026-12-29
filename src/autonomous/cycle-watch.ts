@@ -30,8 +30,8 @@ export interface CycleWatch {
   tick(): void;
 }
 
-export const DEFAULT_HEARTBEAT_MS = 15 * 60_000;
-export const DEFAULT_STALL_MS = 5 * 60_000;
+const DEFAULT_HEARTBEAT_MS = 15 * 60_000;
+const DEFAULT_STALL_MS = 5 * 60_000;
 
 export function createCycleWatch(deps: CycleWatchDeps): CycleWatch {
   const now = deps.now ?? Date.now;

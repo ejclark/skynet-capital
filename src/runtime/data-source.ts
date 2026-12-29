@@ -40,7 +40,7 @@ interface StartStreamsInput {
 }
 
 /** One account's fill stream is listening again; `droppedAt` (ISO) is when it first dropped. */
-export type StreamResumeSink = (participant: Participant, droppedAt: string) => void;
+type StreamResumeSink = (participant: Participant, droppedAt: string) => void;
 
 /**
  * The one seam that decides whether the dashboard/autonomous loop talks to Alpaca or to
@@ -305,7 +305,7 @@ function offlineTransports(
  * The writable world's `/v2/clock`, from the wall clock and the exchange calendar — so the broker
  * and the header agree: after hours an order queues for the open, as a paper account's would.
  */
-export function marketClock(now: Date): {
+function marketClock(now: Date): {
   is_open: boolean;
   next_open: string;
   next_close: string;

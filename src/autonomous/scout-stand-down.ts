@@ -24,7 +24,7 @@ import { type PlaybookFunnelView, readHouseFunnel } from "./playbook-funnel.js";
  */
 
 /** Whether a playbook other than the forced pick placed an order in the view's window. */
-export function playbookHasTraded(view: PlaybookFunnelView): boolean {
+function playbookHasTraded(view: PlaybookFunnelView): boolean {
   return view.playbooks.some(
     (row) =>
       row.playbookId !== BETA_SCOUT_ID &&
@@ -40,7 +40,7 @@ export function playbookHasTraded(view: PlaybookFunnelView): boolean {
  * pass in it yet. A run-up window spans sessions, so the one just closed is the best word on the
  * next before any pass has run; the in-hours cycle that day reads its own.
  */
-export function scoutStandDown(
+function scoutStandDown(
   view: PlaybookFunnelView,
   session: string,
   staged = false,

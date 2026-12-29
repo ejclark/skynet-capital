@@ -44,7 +44,7 @@ import type { DecisionRecord } from "./decision-record.js";
  * `DecisionRecord` under `personaId: "cond-scout"` in `observe` mode: decided, never submitted.
  */
 
-export const COND_SCOUT_PERSONA_ID = "cond-scout";
+const COND_SCOUT_PERSONA_ID = "cond-scout";
 
 /** Shadow capital the probes draw from: ten $5k probes at most, so the guards' position cap
  *  measures each probe against a book the size of the experiment, not a real account. */
@@ -52,7 +52,7 @@ const DEFAULT_SHADOW_CAPITAL = 50_000;
 
 /** In-flight snapshot cadence (#3651 slice 3, settled 2026-09-24): hourly, not every ~15s pass —
  *  a 5-to-14-day thesis needs its shape over time, not a tick tape, and the bots volume is small. */
-export const SNAPSHOT_EVERY_MS = 3_600_000;
+const SNAPSHOT_EVERY_MS = 3_600_000;
 
 export interface CondScoutStore {
   loadOpen(): readonly ShadowProbe[];

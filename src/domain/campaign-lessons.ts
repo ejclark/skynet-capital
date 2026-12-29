@@ -35,8 +35,8 @@ import { campaignById, SLUG_RE, SYMBOL_RE } from "./campaigns.js";
 import { isText } from "./is-text.js";
 import { DATE_RE } from "./time.js";
 
-export const LESSON_KINDS = ["tested", "killed", "on-watch"] as const;
-export type LessonKind = (typeof LESSON_KINDS)[number];
+const LESSON_KINDS = ["tested", "killed", "on-watch"] as const;
+type LessonKind = (typeof LESSON_KINDS)[number];
 
 export interface Lesson {
   /** Slug, unique within the record. New prints contradicting a kill name it by this id. */
