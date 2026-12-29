@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The BoJ's October-MPM Minutes are the quietest cell in the release population: the Nikkei's close-to-close move on release day stays under the cohort maximum (1.10%) (FT-boj-minutes-2026-12-23-3)"** — added 2026-12-29 from the
+  [boj-minutes-2026-12-23 close-out](events/boj-minutes-2026-12-23.md). The Nikkei moved **-1.339%** (61,013.60 to 60,196.63) against a 12-21 to 12-23 swing of +1.58% / -0.69% / -1.34% and a 1.23% trailing median absolute move.
+  Do not set a quiet-day threshold for a low-impact Japan release from the document cohort alone; use the trailing regime's median. One observation, cause not attributed (release is 08:50 JST, ahead of the 09:00 open).
+
 - **"The last full session before Christmas is compressed: SPY's 2026-12-23 range lands under its 2026 median session range (FT-durable-goods-2026-12-23-1)"** — added 2026-12-28 from the
   [durable-goods-2026-12-23 close-out](events/durable-goods-2026-12-23.md). SPY ranged **1.081%** against a **0.907%** 2026 median (**1.19x**, p63; QQQ 1.696% vs 1.386%, 1.22x), on a falling-VIX day (17.35 to 15.68) with PCE and the Q3 GDP third estimate in the same 08:30 slot.
   Do not cite the 33-year pre-Christmas compression finding as support for a quiet-session call; second pre-holiday compression miss (after the 11-25 Thanksgiving Wednesday), n=1 each, cause of the 12-23 range not attributed.
