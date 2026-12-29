@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The BoJ's October-MPM Minutes are the quietest cell in the release population: the Nikkei's close-to-close move on release day stays under the cohort maximum (1.10%) (FT-boj-minutes-2026-12-23-3)"** — added 2026-12-29 from the
+  [boj-minutes-2026-12-23 close-out](events/boj-minutes-2026-12-23.md). The Nikkei moved **-1.339%** (61,013.60 to 60,196.63) against a 12-21 to 12-23 swing of +1.58% / -0.69% / -1.34% and a 1.23% trailing median absolute move.
+  Do not set a quiet-day threshold for a low-impact Japan release from the document cohort alone; use the trailing regime's median. One observation, cause not attributed (release is 08:50 JST, ahead of the 09:00 open).
+
 - **"The 2026 Ku-area-of-Tokyo yearly-average CPI prints +1.6% to +1.9%, from a Sep–Dec extrapolation at +1.5% to +2.5% y/y (FT-japan-cpi-tokyo-flash-2026-12-25-1)"** — added 2026-12-29 from the
   [japan-cpi-tokyo-flash-2026-12-25 close-out](events/japan-cpi-tokyo-flash-2026-12-25.md). Printed **+2.0%** (index 102.0), one rounding step over the band, because Sep–Dec all-items y/y came in **+2.7 / +2.7 / +2.8 / +3.1%**, all above the corridor, with energy at +12.9% y/y in December.
   Do not register an annual-average band from a partial-year extrapolation without netting the energy m/m and the policy-driven (gasoline-tax, utility-subsidy) base effects; one observation, and the arithmetic of the extrapolation itself was not refuted.
