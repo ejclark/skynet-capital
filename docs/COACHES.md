@@ -320,7 +320,7 @@ the #3754 platter promise showed what a prose-only status costs.
 Not every play is a down-in/down-out defensive loop. Special teams are situational crews with their own playbooks, run occasionally:
 
 - **evals-expert** — writes a check, or grades one blind, on request: `.claude/agents/evals-expert.md`.
-- **dep-warden** — reviews dependency-update PRs: reads changelogs, runs the suite, merges patch/minor on green, escalates majors. Built: `.claude/agents/dep-warden.md`.
+- **dep-warden** — reviews a dependency-update PR when asked: reads changelogs, runs the suite, escalates majors. Built: `.claude/agents/dep-warden.md`. Its automatic job is gone (#9709): green bumps merge through `arm auto-merge` with or without it.
 - **Layout-resize audit** — a phone rotation (load, scroll, resize with no reload) on every
   rail-bearing `/app/*` route, checking whether anything inside `.rail` leaks past its own box or
   into `.stage`. Catches a class a per-width screenshot sweep structurally cannot: CSS that
@@ -549,7 +549,7 @@ to 3,536.
 | `evals-expert` | writes a check, or grades one blind | a person or session on request; `/fitness` steps 7 and 10 and `/retro` point at it; nothing automatic | new | **add, on demand** |
 | `reviewer` | reads a diff against this repo's standards; on request, a process file the way the next session will | sessions, and `/ship` asks for the process-file lens | 3, and a 4th on 11-01 that tested per-call model precedence | **keep, extend** |
 | `red-team` | attacks a bounded diff for security | sessions; the feedback and plan lanes cite its hypothesis rule | 1 | **keep** |
-| `dep-warden` | reviews dependency-update PRs | `moneypenny-events.yml`, on every dependabot PR | 27 PRs since 10-01, in CI | **keep** |
+| `dep-warden` | reviews dependency-update PRs | a person or session on request; nothing automatic since 12-22 | its CI job left no comment on the 30 npm PRs checked (12-01 to 12-22) | **keep, on demand** |
 | `linguist` | checks whether text lands for its reader | `orient.md` and `reviewer`'s boundary name it; nothing runs it | 0 | **keep, shorter; `/charter` pass 2026-12-31** |
 | `decomposer` | wrapped `/decompose` | `docs/grind/governor.instructions.md` reads the drill | 0 | **retired** (#4526) |
 | `ui-librarian` | wrapped `/dedupe` | the same chore | 0 | **retired** (#4526) |

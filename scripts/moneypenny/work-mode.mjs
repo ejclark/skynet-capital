@@ -32,6 +32,8 @@
 //     people or bots, at or after the label went on (a minute's grace), and not naming another
 //     position. Any old date used to win, so a bare `halt` tap read `normal` from a surge's expired
 //     date, and a stranger's one-line comment could release a brake (#6470's study, 2026-11-01).
+//     When the label went on is read from its `labeled` event or from the set note the tap leaves in
+//     a comment, since GitHub can stop listing an issue's events (#9770; `settingSince` below).
 //   - A non-normal position with NO expiry comment splits by direction: `halt` stays `halt` — a
 //     brake never silently releases — while `conserve`/`surge` read `normal` with a warning, so a
 //     forgotten throttle cannot starve the repo and a forgotten surge cannot keep spending.
@@ -188,12 +190,61 @@ function labelledAt(events, dialLabel) {
   return times.length > 0 ? Math.max(...times) : null;
 }
 
+// THE TAP'S SET NOTE (#9770). GitHub stopped listing #4153's events after 2026-12-07 (REST stopped at
+// 306 rows and GraphQL's timeline at 310, so it looks like a per-issue cap that the title sync's
+// renames used up). After that a setting had no `labeled` event, and a halt set on 12-20 to end 12-22
+// held until a session swapped it by hand on 12-27. Comments still record, so every tap leaves this
+// hidden line in its comment (dial-tap.mjs), and the comment's own time dates the setting. Only a
+// trusted comment counts as a note, for the same reason an end date does.
+const SET_NOTE = /<!--\s*dial-set:\s*(\S+?)\s*-->/;
+
+/** The hidden line a tap's comment carries, naming the label that went on. */
+export const setNote = (dialLabel) => `<!-- dial-set: ${dialLabel} -->`;
+
+/** The tap runs a while after the label goes on: the workflow queues and starts first. An end date a
+ *  session posts just before its label still counts for that setting. The event's tighter grace wins
+ *  when the event is listed. */
+export const SET_NOTE_LAG_MS = 10 * 60_000;
+
+/** Every trusted set note, oldest first, as `{ label, at }`. */
+function setNotes(comments) {
+  return (comments ?? [])
+    .filter(trustedComment)
+    .map((c) => ({ label: SET_NOTE.exec(c?.body ?? "")?.[1], at: Date.parse(c?.createdAt ?? "") }))
+    .filter((n) => n.label && !Number.isNaN(n.at))
+    .sort((a, b) => a.at - b.at);
+}
+
+/**
+ * The earliest time an end date can be written and still count for this setting, in ms, or null when
+ * nothing dates the setting. There are two sources, and the later bound wins:
+ *   - the label's newest `labeled` event, less a minute's grace, unless a newer note names another
+ *     label: that means the label went back on after the note, and GitHub did not list the event;
+ *   - the newest set note, when it names this label, less the tap's lag, and never before the note
+ *     of the setting before it.
+ * The case left open: two changes in a row that leave no note (a label set with the job token starts
+ * no workflow) can still date a halt from an older note for the same label.
+ */
+function settingSince(events, comments, dialLabel) {
+  const notes = setNotes(comments);
+  const newest = notes.at(-1) ?? null;
+  const eventAt = labelledAt(events, dialLabel);
+  const bounds = [];
+  if (eventAt !== null && !(newest && newest.label !== dialLabel && newest.at > eventAt))
+    bounds.push(eventAt - END_DATE_GRACE_MS);
+  if (newest?.label === dialLabel) {
+    const before = notes.findLast((n) => n.label !== dialLabel && n.at < newest.at);
+    bounds.push(Math.max(newest.at - SET_NOTE_LAG_MS, before ? before.at + 1 : -Infinity));
+  }
+  return bounds.length > 0 ? Math.max(...bounds) : null;
+}
+
 /** The newest end date written for this setting of the dial (see the header), or null. */
-function newestExpiry(comments, position, setAt) {
-  if (setAt === null) return null;
+function newestExpiry(comments, position, since) {
+  if (since === null) return null;
   const candidates = (comments ?? [])
     .map((c) => ({ c, at: Date.parse(c?.createdAt ?? "") }))
-    .filter(({ c, at }) => at >= setAt - END_DATE_GRACE_MS && trustedComment(c))
+    .filter(({ c, at }) => at >= since && trustedComment(c))
     .sort((a, b) => a.at - b.at);
   for (let k = candidates.length - 1; k >= 0; k--) {
     const hit = expiryEnd(candidates[k].c.body);
@@ -206,7 +257,8 @@ function newestExpiry(comments, position, setAt) {
 /** The end date already written for this setting of the dial, if any. Lets a tap's route tell a
  *  session that wrote its own end date from a bare tap, by the same rule the lanes read with. */
 export function writtenEndDate({ position, comments, events, config }) {
-  return newestExpiry(comments, position, labelledAt(events, `${config.labelPrefix}${position}`));
+  const dialLabel = `${config.labelPrefix}${position}`;
+  return newestExpiry(comments, position, settingSince(events, comments, dialLabel));
 }
 
 /** A surge's end, held to the first reset after it was written (see the header). */
@@ -260,9 +312,16 @@ export function resolveWorkMode({
   }
   if (position === "normal") return settle("normal", "set to normal");
 
-  const written = newestExpiry(comments, position, labelledAt(events, dial[0]));
+  const since = settingSince(events, comments, dial[0]);
+  const written = newestExpiry(comments, position, since);
   const expiry = written && position === "surge" ? surgeEnd(written, config) : written;
   if (!expiry) {
+    // Said out loud, because the brake holds either way: an undated halt held silently for five
+    // days past its end date, and only a digest noticed (#9770).
+    if (position === "halt" && since === null)
+      return settle("halt", "halted, and nothing dates the setting, so no end date is read", {
+        warning: `work-mode: nothing dates ${dial[0]} (no label event and no tap note), so its end dates are not read — take the label off and put it back on to date it`,
+      });
     if (position === "halt")
       return settle("halt", "halted with no expiry — stays halted until changed");
     const warning = `work-mode: ${position} has no "until <date or time>" comment — acting as normal`;
