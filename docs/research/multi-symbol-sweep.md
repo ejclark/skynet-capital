@@ -1494,6 +1494,9 @@ robust, alpha fragile — is the finding.
   [lennar-q4-fy2026-2026-12-16 close-out](events/lennar-q4-fy2026-2026-12-16.md). The release (SEC 8-K ex. 99.1) printed new orders **15,954** (18.2% under the floor) and gross margin **12.2%** (14.4% before impairments, still under), with deliveries **19,448** against 22,000–23,000 and a Q1 guide of ~16,000 orders at ~11% margin. The company named the cause itself: mortgage rates rose through the quarter after the guide was set on 2026-09-16.
   Do not register "the next guide's floor holds" for a quarter whose input rate path is moving against the guide; a guide issued 91 days earlier is a ceiling in a deteriorating market, and one near-miss (Q3, 121 homes on orders) was the warning, not a base rate. Register a distance-to-floor band, or a test of the direction of the next guide, instead.
 
+- **"The account of a meeting that ACTED escalates the Nikkei: after a 'Change in the Guideline for Money Market Operations' on 12-18, the 12-28 Nikkei |move| exceeds the 1.098% acting-SoO median (FT-boj-summary-of-opinions-2026-12-28-2)"** — added 2026-12-29 from the
+  [boj-summary-of-opinions-2026-12-28 close-out](events/boj-summary-of-opinions-2026-12-28.md). The 12-18 meeting acted, and the Nikkei 225 closed **-0.494%** (60,245.04 to 59,947.27; open -0.24%), 0.45x the line, in the Dec 26-31 dead week. Do not register a median-split threshold from the 86-release cut as a single-session test; the dead-week control (0.687% Nikkei baseline) was already larger than this move, and one session cannot separate a Tokyo premium from the calendar.
+
 ## Portfolio-level critique — what no single-symbol view sees
 
 1. **Multiple testing.** ~40–70 statistical looks across eight tickers; the family-corrected bar

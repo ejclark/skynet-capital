@@ -492,3 +492,81 @@ data (cache busted first), never from memory — after which this doc goes quiet
 
 **Last assessed:** 2026-12-14
 <!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-minutes-2026-12-23","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","china-retaliation-suspension-expiry-2026-12-31","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","congress-120th-convenes-2027-01-03","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","durable-goods-2026-12-23","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","gdp-q3-2026-third-2026-12-23","georgia-psc-data-center-cost-shift-2026-12-31","japan-cpi-tokyo-flash-2026-12-25","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-home-sales-2026-12-23","new-years-day-market-closure-2027-01-01","pce-2026-12-23","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","treasury-coupon-announcement-2026-12-24","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":["pce-2026-12-23"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out written 2026-12-29, D+1 — inside `closeOutWithinDays`, after the Bank's own 2026-12-28
+publication and after every score-by (all three, 2026-12-29).** The stance held as filed: no position
+was licensed (`symbols: []`, `estimate`, `impact: low`) and none was taken. Of three registered tests,
+**two pass and one is killed**: the S&P null passes, the dead-week dominance test passes, and the
+conditional acting-escalation test (FT-2) is killed — the 12-18 meeting acted, and the Nikkei did not
+escalate. A kill on one session, in a dead week, that says the Tokyo split was not visible here; it is
+not a refutation of the 86-release population cut.
+
+**Sourcing note.** `symbols: []`, so `earnings-cycle.mjs` / `intraday-edges.mjs` have no target (and
+this checkout holds no `node_modules`, so there was no cache to bust; the instruments were not run).
+Every price is a fresh Yahoo v8 chart pull this session, parsed from raw JSON (daily bars for `^N225`,
+`^GSPC`, `JPY=X`, `^VIX`; 1-hour bars for `^N225`). boj.or.jp's schedule page
+(`/en/mopo/mpmsche_minu/`, HTTP 200, 42,647 bytes) and its 2026 policy-release list
+(`/en/mopo/mpmdeci/mpr_2026/`, HTTP 200, 46,231 bytes) were fetched direct. The two PDFs were fetched
+(HTTP 200) but their text was not extracted on this runner, so nothing below quotes the Summary's
+contents or the new policy rate. A web search for same-day tape naming the Summary was not run; no move
+is credited to it.
+
+### 1. What happened, against what was filed
+
+| Filed | What happened | Verdict |
+|---|---|---|
+| Summary of Opinions publishes **2026-12-28** (`estimate`) | The December row's cell is a live link, `opinion_2026/opi261218.pdf`, "Dec. 28 (Mon.) [PDF 210KB]"; Outlook column still "-", Minutes "Jan. 27 (Wed.), 2027" | **Correct** (date; release time not read) |
+| 12-18 is "live, not modal" for an acting meeting | The release list carries **"Dec. 18, 2026 Change in the Guideline for Money Market Operations"** (PDF 218KB) plus its Reference note and an Amendment to the Complementary Deposit Facility terms | **Correct — the meeting acted** |
+| No position keyed to the date | None taken | **Correct** |
+| The 12-28 US bar is unattributable (Advance Economic Indicators, Christmas backlog) | S&P **-0.161%**, VIX 14.82 to 15.43; nothing there to credit to Tokyo | **Consistent** |
+
+### 2. The forward tests, scored
+
+**`FT-boj-summary-of-opinions-2026-12-28-1` — `pass`.** Prediction: the 12-28 S&P 500 close-to-close
+move stays inside ±1.13%. Actual: 7,430.93 to 7,418.97 = **-0.161%** (0.14x the line; 12-25 was a market
+closure, so the prior close is 12-24's). The kill switch does not fire. Consistent with the dead-week
+control, not evidence about the document.
+
+**`FT-boj-summary-of-opinions-2026-12-28-2` — `kill`.** Branch selected by the primary source: the 12-18
+release list carries a *"Change in the Guideline for Money Market Operations"*, so the acting branch
+applies. Prediction: the 12-28 Nikkei 225 close-to-close |move| exceeds 1.098%. Actual: 60,245.04 (12-25)
+to 59,947.27 = **-0.494%**, **0.45x** the line. The kill switch as registered fires. Shape: open 60,102.01
+(**-0.24%** gap on the prior close), then drift lower to a 59,916.58 hourly low in the 14:00 bar. A
+quiet, Monday-after-Christmas Tokyo session, 6 Tokyo sessions after the 12-18 policy change. The acting-meeting escalation
+the 86-release split found (median 1.098% vs 0.612%) did not repeat here; it is one session, and a median
+split puts half its mass below the median by construction. Moved to the sweep doc's kill list.
+
+**`FT-boj-summary-of-opinions-2026-12-28-3` — `pass`.** Prediction: the 12-28 Nikkei |move| comes in below
+0.949%. Actual **0.494%** (0.52x). The dead-week-beats-the-document reading holds on this day. Together
+with FT-2 it says the same thing twice: in the Dec 26-31 corridor the calendar week set the Nikkei's
+size, not the Bank's account of an acting meeting.
+
+### 3. The measurement
+
+| Reading | 12-24 | 12-25 | 12-28 | 12-29 |
+|---|---|---|---|---|
+| S&P 500 close | 7,430.93 | closed | 7,418.97 (-0.161%) | 7,393.40 (-0.345%) |
+| Nikkei 225 close | 60,615.39 | 60,245.04 (-0.611%) | 59,947.27 (-0.494%) | n/a (last 1h bar 12-28) |
+| USD/JPY (Yahoo daily) | 161.81 | n/a | 161.91 (+0.061%) | 162.73 (+0.506%) |
+| VIX | 14.82 | closed | 15.43 | 15.52 |
+
+The USD/JPY daily bar is stamped at the London roll and can sit one session off (the 2026-11-10 ledger's
+finding); it carries no registered test here and is shown only for the record. For scale, the 2025-12-29
+analogue the ledger named (Nikkei -0.440%, S&P -0.349%) sits right beside today's -0.494% / -0.161%: two
+acting-meeting accounts, two quiet dead-week sessions.
+
+### 4. What this changes
+
+- **Stance:** stand aside, unchanged. The close-out confirms the stance and leaves the date `estimate`
+  (the confirmed-prefix taxonomy has no Bank of Japan slot; this lane does not self-confirm).
+- **Leg 4 (Tokyo escalation on acting meetings):** an unrejected hypothesis with one out-of-sample miss.
+  A re-derivation should add the 12-28 session to the acting cohort (n 12 to 13) before leaning on the
+  1.8x ratio, and should test the lag: the 12-18 policy change was 6 Tokyo sessions earlier, so the
+  Summary day is a stale account by the time it prints.
+- **Loop stage a person still does:** none for this event; the close-out was fully mechanical from a
+  free tape and the Bank's own release list.
+
+**Last assessed:** 2026-12-29
+<!-- probe-ref: {"symbols":{},"vix":15.52,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-minutes-2026-12-23","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","china-retaliation-suspension-expiry-2026-12-31","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","congress-120th-convenes-2027-01-03","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","durable-goods-2026-12-23","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","gdp-q3-2026-third-2026-12-23","georgia-psc-data-center-cost-shift-2026-12-31","japan-cpi-tokyo-flash-2026-12-25","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-home-sales-2026-12-23","new-years-day-market-closure-2027-01-01","pce-2026-12-23","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","treasury-coupon-announcement-2026-12-24","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":["pce-2026-12-23"],"screenStreak":0} -->
