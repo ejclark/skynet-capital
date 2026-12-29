@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The 2026 Ku-area-of-Tokyo yearly-average CPI prints +1.6% to +1.9%, from a Sep–Dec extrapolation at +1.5% to +2.5% y/y (FT-japan-cpi-tokyo-flash-2026-12-25-1)"** — added 2026-12-29 from the
+  [japan-cpi-tokyo-flash-2026-12-25 close-out](events/japan-cpi-tokyo-flash-2026-12-25.md). Printed **+2.0%** (index 102.0), one rounding step over the band, because Sep–Dec all-items y/y came in **+2.7 / +2.7 / +2.8 / +3.1%**, all above the corridor, with energy at +12.9% y/y in December.
+  Do not register an annual-average band from a partial-year extrapolation without netting the energy m/m and the policy-driven (gasoline-tax, utility-subsidy) base effects; one observation, and the arithmetic of the extrapolation itself was not refuted.
+
 - **"The last full session before Christmas is compressed: SPY's 2026-12-23 range lands under its 2026 median session range (FT-durable-goods-2026-12-23-1)"** — added 2026-12-28 from the
   [durable-goods-2026-12-23 close-out](events/durable-goods-2026-12-23.md). SPY ranged **1.081%** against a **0.907%** 2026 median (**1.19x**, p63; QQQ 1.696% vs 1.386%, 1.22x), on a falling-VIX day (17.35 to 15.68) with PCE and the Q3 GDP third estimate in the same 08:30 slot.
   Do not cite the 33-year pre-Christmas compression finding as support for a quiet-session call; second pre-holiday compression miss (after the 11-25 Thanksgiving Wednesday), n=1 each, cause of the 12-23 range not attributed.

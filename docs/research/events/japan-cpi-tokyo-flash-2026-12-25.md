@@ -418,3 +418,57 @@ data (cache busted first), never from memory — after which this doc goes quiet
 
 **Last assessed:** 2026-12-18
 <!-- probe-ref: {"symbols":{},"vix":20.38,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","gdp-q3-2026-third-2026-12-23","new-home-sales-2026-12-23","pce-2026-12-23","richmond-fed-business-surveys-2026-12-22","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-5y-tips-2026-12-22","treasury-7y-note-2026-12-29","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22"],"adjacentStrongIds":["pce-2026-12-23"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2026-12-29, D+4, inside the `closeOutWithinDays` window).** `symbols: []`, so no
+`earnings-cycle`/`intraday-edges` run has a target; the cache bust ran first regardless. "Re-run data" here
+is a fresh direct fetch of the Bureau's own release, not this ledger's earlier rows. The calendar date
+stays `estimate`: no confirmed source prefix exists for the Bureau and this lane may not self-confirm.
+
+**The print, from the Statistics Bureau's PDF** (`stat.go.jp/data/cpi/sokuhou/tsuki/pdf/kubu.pdf`, fetched
+direct 2026-12-29, HTTP 200, 429,801 B, "東京都区部 2026年(令和８年)12月分（中旬速報値）", header
+令和８年12月25日 = **2026-12-25**; the Bureau's `e-stat_cpi.xml` feed lists it at 08:30 JST; text read
+locally with pypdf). The release landed on its scheduled date, so the date kill did not fire.
+
+| Measure (Ku-area of Tokyo, 2025=100) | Dec-2026 index | Published y/y | Nov y/y | SA m/m |
+|---|---|---|---|---|
+| All items | 103.9 | **+3.1%** | 2.8% | +0.2% |
+| Core (less fresh food) | 104.0 | **+3.1%** | 2.8% (11-27 print: 2.9%) | +0.2% |
+| Core-core (less fresh food & energy) | 103.5 | **+2.6%** | 2.5% | +0.2% |
+| **2026 yearly average, all items** | **102.0** | **+2.0%** | n/a | n/a |
+
+Energy drove it: the Bureau's own table puts energy at **+12.9%** y/y (+0.58pp; electricity +11.6%, city
+gas +18.5%) against +9.5% in November, while core-core moved only 2.5% to 2.6%. Held down: rice (−33.4%)
+and childcare fees (−100.0%, −0.21pp). No consensus was located, so no surprise figure is quoted.
+
+**Two of three tests scored; one waits on data that does not exist yet**
+([fragment](../forward-tests/japan-cpi-tokyo-flash-2026-12-25.md)):
+
+| Test | Prediction | Measured | Verdict |
+|---|---|---|---|
+| FT-japan-cpi-tokyo-flash-2026-12-25-1 | 2026 Tokyo yearly average prints +1.6% to +1.9% | **+2.0%** (index 102.0) | **KILL** — one rounding step above the band |
+| FT-japan-cpi-tokyo-flash-2026-12-25-3 | Tokyo Dec core within 0.3pp of Nov core | 3.1 vs 2.9 = **0.2pp** (0.3pp against the Dec release's restated Nov 2.8) | **PASS** — on the line either way |
+| FT-japan-cpi-tokyo-flash-2026-12-25-2 | naive national Nov core predicts national Dec core within 0.3pp | needs the 2027-01-22 national release | **open** — score by 2027-01-23 |
+
+FT-2 scores after `closeOutWithinDays`, so it was registered to wait and stays `_open_`, not
+`unscoreable`: `forward-test-due` re-dispatches this lane on 2027-01-23, and the sibling
+[japan-cpi-2027-01-22](japan-cpi-2027-01-22.md) FT-1 reads the same print, so one session scores both.
+For that scorer, arithmetic and not a forecast: national November core was **+2.6%** (the
+`japan-cpi-2026-12-18` close-out), so the naive predictor passes only if national December core prints
+**2.3% to 2.9%**; Tokyo's +3.1% flash sits above that range.
+
+**What the stance got right and wrong.** *Right:* stand aside completely, no channel (`symbols: []`); the
+print landed on its scheduled date; Dec core stayed within 0.3pp of Nov. *Wrong:* the projected annual
+band, and the cause was the level, not the method: the registration assumed Sep–Dec y/y of +1.5% to
++2.5% and all four printed above it (2.7 / 2.7 / 2.8 / 3.1). The regime kill had fired on 2026-10-02 and
+the 11-25 and 12-11 rows had already marked FT-1 as leaning kill, so the kill itself held no surprise.
+The sibling [japan-cpi-tokyo-flash-2026-11-27](japan-cpi-tokyo-flash-2026-11-27.md) FT-1 (annual average
+within 0.07pp of the published figure) reads the same published **+2.0% / 102.0**; it is that fragment's
+to score, not this one's. *Not tested:* the channel kill (nothing attributable to a Japanese CPI headline
+was looked for; the US market was closed on 12-25 and the next session carries its own print); the closure
+kill rests on the tracked, confirmed `christmas-market-closure-2026-12-25`, nyse.com not re-fetched.
+**No trade was taken, none is authorized, and stand-aside stands as the final word on this document.**
+
+**Last assessed:** 2026-12-29
+<!-- probe-ref: {"symbols":{},"vix":15.51,"daysBand":"closed","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-22","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","dpc-lockup-expiry-2026-12-21","durable-goods-2026-12-23","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","gdp-q3-2026-third-2026-12-23","new-home-sales-2026-12-23","pce-2026-12-23","richmond-fed-business-surveys-2026-12-22","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sp-quarterly-rebalance-effective-2026-12-21","steel-imports-preliminary-2026-12-22","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-5y-tips-2026-12-22","treasury-7y-note-2026-12-29","treasury-coupon-announcement-2026-12-24","uk-balance-of-payments-2026-12-22","uk-public-sector-finances-2026-12-22","uk-quarterly-national-accounts-2026-12-22"],"adjacentStrongIds":["pce-2026-12-23"],"screenStreak":0} -->
