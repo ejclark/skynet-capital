@@ -22,7 +22,7 @@ import { COND_SCOUT_ID, type ConditionHypothesis, type ConditionReading } from "
 
 /** Shadow capital per probe, in dollars — small and fixed, so one probe's ROI is comparable with
  *  the next and none can dominate the book. */
-export const COND_SCOUT_PROBE_NOTIONAL = 5_000;
+const COND_SCOUT_PROBE_NOTIONAL = 5_000;
 
 /** The quote a fill was taken against, kept whole so the spread paid is auditable. */
 export interface FillQuote {
@@ -52,7 +52,7 @@ export interface ShadowProbe {
   readonly expiresAt: number;
 }
 
-export type ShadowExitReason = "invalidated" | "horizon";
+type ShadowExitReason = "invalidated" | "horizon";
 
 export interface ShadowClose {
   readonly probe: ShadowProbe;

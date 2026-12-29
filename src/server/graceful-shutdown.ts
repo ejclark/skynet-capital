@@ -15,10 +15,10 @@ import { drainSseStreams } from "./sse.js";
  * `budgetMs` is deliberately under `kill_timeout` in fly.toml: an exit we chose is a clean one, an
  * exit Fly chose (SIGKILL) is the "unclean restart" slice 6 raises an incident on.
  */
-export const DRAIN_BUDGET_MS = 8_000;
+const DRAIN_BUDGET_MS = 8_000;
 /** What every open EventSource is told to wait before reconnecting — long enough that a booting
  *  replacement is up, short enough that a member does not see the board go stale. */
-export const SSE_RETRY_MS = 2_000;
+const SSE_RETRY_MS = 2_000;
 const SWEEP_MS = 100;
 
 export interface ShutdownSeams {

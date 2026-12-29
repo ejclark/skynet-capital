@@ -247,12 +247,12 @@ export function parseNewsItem(raw: unknown, where: string): NewsItem {
 }
 
 /** One collector run's file: what it kept, and when it ran. */
-export interface NewsFile {
+interface NewsFile {
   readonly collectedAt: string;
   readonly items: readonly NewsItem[];
 }
 
-export function parseNewsFile(raw: unknown, where: string): NewsFile {
+function parseNewsFile(raw: unknown, where: string): NewsFile {
   const r = (raw ?? {}) as Record<string, unknown>;
   if (!(isText(r.collectedAt) && AT_RE.test(r.collectedAt)))
     throw new Error(`news: ${where}: collectedAt must be ISO-8601 UTC to the second`);

@@ -23,9 +23,9 @@ import type { AtmOptionQuote, AtmQuotePort } from "../ports/atm-quotes.js";
  */
 
 /** The tenor the series samples at — the calendar-day convention IV rank is usually quoted on. */
-export const TARGET_TENOR_DAYS = 30;
+const TARGET_TENOR_DAYS = 30;
 /** Expiries closer than this are excluded outright. */
-export const MIN_TENOR_DAYS = 7;
+const MIN_TENOR_DAYS = 7;
 /** Listed expiries fetched per underlying — enough to straddle the 30-day target on any listing. */
 const EXPIRATIONS_SCANNED = 12;
 

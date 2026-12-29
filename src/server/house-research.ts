@@ -57,7 +57,7 @@ import { macroPrefixesFor, symbolsInSector } from "../domain/sector-coverage.js"
 import { heldNames } from "./upcoming-events.js";
 
 /** The most house campaigns one read lists. */
-export const CAMPAIGN_ROWS = 3;
+const CAMPAIGN_ROWS = 3;
 /** The most lessons one read lists; the rest are counted in `more`. */
 export const LESSON_ROWS = 6;
 /** The most names with a ledger one sector read lists; the rest are counted in `more`. */
@@ -82,7 +82,7 @@ export interface ShelfWriteUp {
 }
 
 /** One lesson as the house wrote it. `stale` is set only once its re-check date has passed. */
-export interface HouseLessonRow {
+interface HouseLessonRow {
   readonly kind: Lesson["kind"];
   readonly idea: string;
   readonly on: string;
