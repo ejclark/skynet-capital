@@ -351,3 +351,84 @@ memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-19
 <!-- probe-ref: {"symbols":{},"vix":17.39,"daysBand":"medium:8+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","china-retaliation-suspension-expiry-2026-12-31","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","durable-goods-2026-12-23","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","gdp-q3-2026-third-2026-12-23","georgia-psc-data-center-cost-shift-2026-12-31","japan-cpi-tokyo-flash-2026-12-25","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-home-sales-2026-12-23","new-years-day-market-closure-2027-01-01","pce-2026-12-23","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","treasury-coupon-announcement-2026-12-24","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":["pce-2026-12-23"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2026-12-29, D+1 — inside `closeOutWithinDays`).** Rates mode runs no symbol instrument
+(`symbols: []` by design, so there is no `earnings-cycle`/`intraday-edges` cache; the cache directories were
+cleared anyway). "Re-run data" here means every number below was re-fetched direct from a Treasury primary or
+Yahoo today, never carried from the earlier rows. Sources: the par-curve CSV on home.treasury.gov (HTTP 200, newest
+row 12-29), treasurydirect.gov's auctioned-securities record and its `R_20261228_1.xml` results file for CUSIP
+91282CSC6 (HTTP 200 both), the fiscaldata `auctions_query` for the $69B-era bands (HTTP 200, newest row 09-22, so
+the bands below are through 09-22 and the registered thresholds are used as written), and Yahoo `^VIX` (HTTP 200).
+Shares below are this session's arithmetic on the par-awarded fields, the same definition the 11-23 close-out used.
+
+**The headline verdict: the 2Y closed flat on auction day (0bp), so the year-end-compression test (FT-2) passes, and
+the sale printed weak cover (2.47) with a LOW dealer takedown (9.73%), so the joint demand test (FT-1) passes only
+because its dealer leg did not fire.** Both passes are low-bar by registration (46% and 86% null rates), and the
+cover print is a real caution on leg 2, written out below rather than buried.
+
+| Reading | Value | Source (fetched 2026-12-29) |
+|---|---|---|
+| 2Y CMT, 12-24 → 12-28 | **4.85 → 4.85 (0bp)** | home.treasury.gov par CSV |
+| 5Y / 10Y / 30Y, same days | 4.86 → 4.87 (+1) · 5.04 → 5.04 (0) · 5.43 → 5.44 (+1) | same |
+| 2Y path into the sale | 4.81 (12-17, 12-18) → 4.86 (12-21) → 4.85 (12-22) → 4.86 (12-23) → 4.85 (12-24) → 4.85 → 4.85 (12-29) | same |
+| VIX close | **14.82** (12-24, the prior session) · 15.43 (12-28) · 15.52 (12-29) | Yahoo `^VIX` |
+| Offered / CUSIP | $69.0B, 91282CSC6, new issue, single-price; announced **12-23** | treasurydirect auctioned record + A/R xml |
+| Competitive close | **11:30 AM ET** (non-competitive 11:00 AM) | same |
+| High yield · median · low | **4.864%** · 4.800% · 4.700%; 82.00% allotted at the high | same |
+| Stop-out vs 11-23 | 4.864% vs 4.700% (+16.4bp); tail (median to high) 6.4bp vs 5.0bp | same |
+| Bid-to-cover | **2.47** | same |
+| Competitive base ($68.149B awarded) | indirect **56.01%** · direct **34.14%** · dealer **9.86%** | same, computed |
+| Dealer takedown, house convention (÷ $69B offering) | **9.73%** | same, computed |
+
+### Forward tests scored
+
+| Test | Prediction | Result | Verdict |
+|---|---|---|---|
+| `FT-treasury-2y-note-2026-12-28-1` (sharing the day with the 5-Year costs no demand) | NOT both bid-to-cover below 2.570 and dealer above 13.11%; kill if both print | b/c **2.47** (below 2.570: the cover leg printed), dealer **9.73%** (below 13.11%: the dealer leg did not); void clauses all held ($69B, 12-28, the 5-Year at $70B on 12-28) | **PASS** |
+| `FT-treasury-2y-note-2026-12-28-2` (the year-end window compresses the auction-day move) | 12-28 2Y CMT move greater than −6.0bp; kill at or below | **0bp** (4.85 → 4.85); void clauses all held ($69B, 12-28, FOMC 12-09 is D−19 and 01-27 is D+30) | **PASS** |
+
+**Reading the results honestly.**
+
+- **FT-2 passed at the edge of its own base case, and does not separate two stories.** The 11-28 row widened the
+  base case to "flat to −3bp" after the 11-23 predecessor printed 0bp, and 0bp sits inside it. But a flat print is
+  also what a decaying regime produces: with this one the all-sessions 2026 record (not filtered to far-from-FOMC) reads **5 of 12 at or above
+  zero** (02-24, 03-24, 04-27, 11-23, 12-28) with a **median −1.5bp and mean −2.7bp**, arithmetic on the 12-19
+  row's own list (sum −32bp over 12 prints), not a re-run of the regime study. The year-end amplitude claim has a
+  descriptive receipt (the 2Y moved 0 to 1bp a day for six sessions, 4.85–4.86 from 12-22 to 12-29) but that is not
+  a scored test and a quiet tape is also consistent with a half-staffed one. The kill was never at risk of firing
+  on a half-amplitude tape, which is the point of the test and also why its pass is worth little alone.
+- **FT-1 passed on its default and the cover print is the thing to carry forward.** Bid-to-cover **2.47** is below
+  the registered p25 of 2.570 and below the $69B-era median of 2.63; **2 of the 29** earlier $69B sales covered
+  lower (min 2.41). The two earlier 2026 shared sessions covered **2.65 and 2.66**, so this shared session was the
+  weakest of the three, in the direction the compressed-block story the ledger refuted would predict, **one print
+  against leg 2's "sharing costs nothing"** and not the "no demand cost" finding overturned: n = 1, in the
+  thinnest week of the year, with the 5-Year the same day at **2.26** (offering $70B, 4.888%) and the 7-Year the next
+  day at **2.30** ($44B, 4.985%) also soft. What did not happen is the forced dealer residual the kill required:
+  dealers took **9.73%** of the offering (6 of the 29 earlier sales were lower), so non-dealer bidders absorbed
+  the sale, 82.00% allotted at the high and a 6.4bp tail notwithstanding.
+- **Two calendar facts the initial research carried as convention were wrong, and are corrected here, not edited
+  in place.** The competitive close was **11:30 AM ET**, not the 1:00pm Treasury convention the initial research
+  assumed (the 5-Year and 7-Year did close at 1:00 PM), so the 2Y was NOT in the 5-Year's session as the kill
+  switches phrased it; the announcement ran **12-23**, a day ahead of the tentative schedule's 12-24. Neither moves
+  the date, the size or any registered clause. The `estimate` flip to `confirmed` on the `TSY:` record is in the
+  same PR, after the sale, so it changes no cadence.
+
+**Kill switches, closed out.** (1) the 12-28 2Y move at or below −6.0bp: **did not fire** (0bp). (2) the joint
+cover-and-dealer failure: **did not fire** (cover leg only). (3) the 09-22, 10-26 or 11-23 predecessor printing 0bp
+or higher: **fired on 11-23 and was acted on at the 11-28 pulse** (the base case widened to flat to −3bp), and 12-28
+printed inside the widened case. (4) a size change at the refunding or the announcement: **did not fire** ($69B on
+the 12-23 announcement). (5) the auction moving off 12-28, the 5-Year off the same session, or either FOMC inside
+seven days: **did not fire**. (6) date-keyed action: none was licensed and none taken; `symbols: []`.
+
+**What carries forward to `treasury-2y-note-2027-01-25`.** Read the January sale on its own cover distribution and
+do not carry the "year-end compression" discount (it applies to the Dec 24 to 31 window only), and take 2.47 as
+the weakest of 2026's three shared 2Y/5Y sessions. Whether the regime's rally is decaying is now a five-of-twelve
+question for that ledger, not a settled one. Adjacency sweep for a close-out was limited to the rates tape,
+the VIX and the same-week 5Y and 7Y results above; peers do not apply (`symbols: []`), no macro print was
+re-read, and no new dated event was discovered, so **no proposal is filed**. Conviction proposals and declared
+intents for this event: none (both print `[]`).
+
+**Last assessed:** 2026-12-29 (close-out — the scanner goes quiet on this event once `## Outcome` exists)
+<!-- probe-ref: {"symbols":{},"vix":15.52,"daysBand":"medium:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","china-retaliation-suspension-expiry-2026-12-31","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","durable-goods-2026-12-23","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","gdp-q3-2026-third-2026-12-23","georgia-psc-data-center-cost-shift-2026-12-31","japan-cpi-tokyo-flash-2026-12-25","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-home-sales-2026-12-23","new-years-day-market-closure-2027-01-01","pce-2026-12-23","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","treasury-coupon-announcement-2026-12-24","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":["pce-2026-12-23"],"screenStreak":0} -->
