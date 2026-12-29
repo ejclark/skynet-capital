@@ -75,6 +75,10 @@ robust, alpha fragile — is the finding.
   [boj-minutes-2026-12-23 close-out](events/boj-minutes-2026-12-23.md). The Nikkei moved **-1.339%** (61,013.60 to 60,196.63) against a 12-21 to 12-23 swing of +1.58% / -0.69% / -1.34% and a 1.23% trailing median absolute move.
   Do not set a quiet-day threshold for a low-impact Japan release from the document cohort alone; use the trailing regime's median. One observation, cause not attributed (release is 08:50 JST, ahead of the 09:00 open).
 
+- **"The 2026 Ku-area-of-Tokyo yearly-average CPI prints +1.6% to +1.9%, from a Sep–Dec extrapolation at +1.5% to +2.5% y/y (FT-japan-cpi-tokyo-flash-2026-12-25-1)"** — added 2026-12-29 from the
+  [japan-cpi-tokyo-flash-2026-12-25 close-out](events/japan-cpi-tokyo-flash-2026-12-25.md). Printed **+2.0%** (index 102.0), one rounding step over the band, because Sep–Dec all-items y/y came in **+2.7 / +2.7 / +2.8 / +3.1%**, all above the corridor, with energy at +12.9% y/y in December.
+  Do not register an annual-average band from a partial-year extrapolation without netting the energy m/m and the policy-driven (gasoline-tax, utility-subsidy) base effects; one observation, and the arithmetic of the extrapolation itself was not refuted.
+
 - **"The last full session before Christmas is compressed: SPY's 2026-12-23 range lands under its 2026 median session range (FT-durable-goods-2026-12-23-1)"** — added 2026-12-28 from the
   [durable-goods-2026-12-23 close-out](events/durable-goods-2026-12-23.md). SPY ranged **1.081%** against a **0.907%** 2026 median (**1.19x**, p63; QQQ 1.696% vs 1.386%, 1.22x), on a falling-VIX day (17.35 to 15.68) with PCE and the Q3 GDP third estimate in the same 08:30 slot.
   Do not cite the 33-year pre-Christmas compression finding as support for a quiet-session call; second pre-holiday compression miss (after the 11-25 Thanksgiving Wednesday), n=1 each, cause of the 12-23 range not attributed.
@@ -1493,6 +1497,9 @@ robust, alpha fragile — is the finding.
 - **"A company that missed two lines of its own last guide meets the floors of its next one: Lennar's Q4 new orders ≥19,500 and gross margin ≥15.5% (FT-lennar-q4-fy2026-2026-12-16-1)"** — added 2026-12-18 from the
   [lennar-q4-fy2026-2026-12-16 close-out](events/lennar-q4-fy2026-2026-12-16.md). The release (SEC 8-K ex. 99.1) printed new orders **15,954** (18.2% under the floor) and gross margin **12.2%** (14.4% before impairments, still under), with deliveries **19,448** against 22,000–23,000 and a Q1 guide of ~16,000 orders at ~11% margin. The company named the cause itself: mortgage rates rose through the quarter after the guide was set on 2026-09-16.
   Do not register "the next guide's floor holds" for a quarter whose input rate path is moving against the guide; a guide issued 91 days earlier is a ceiling in a deteriorating market, and one near-miss (Q3, 121 homes on orders) was the warning, not a base rate. Register a distance-to-floor band, or a test of the direction of the next guide, instead.
+
+- **"The account of a meeting that ACTED escalates the Nikkei: after a 'Change in the Guideline for Money Market Operations' on 12-18, the 12-28 Nikkei |move| exceeds the 1.098% acting-SoO median (FT-boj-summary-of-opinions-2026-12-28-2)"** — added 2026-12-29 from the
+  [boj-summary-of-opinions-2026-12-28 close-out](events/boj-summary-of-opinions-2026-12-28.md). The 12-18 meeting acted, and the Nikkei 225 closed **-0.494%** (60,245.04 to 59,947.27; open -0.24%), 0.45x the line, in the Dec 26-31 dead week. Do not register a median-split threshold from the 86-release cut as a single-session test; the dead-week control (0.687% Nikkei baseline) was already larger than this move, and one session cannot separate a Tokyo premium from the calendar.
 
 ## Portfolio-level critique — what no single-symbol view sees
 
