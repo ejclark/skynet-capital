@@ -379,3 +379,52 @@ this doc goes quiet.
 
 **Last assessed:** 2026-12-14
 <!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","china-retaliation-suspension-expiry-2026-12-31","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-29","dallas-fed-tssos-2026-12-29","durable-goods-2026-12-23","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","gdp-q3-2026-third-2026-12-23","georgia-psc-data-center-cost-shift-2026-12-31","japan-cpi-tokyo-flash-2026-12-25","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-home-sales-2026-12-23","new-years-day-market-closure-2027-01-01","pce-2026-12-23","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","treasury-coupon-announcement-2026-12-24","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":["pce-2026-12-23"],"screenStreak":0,"blocked":[{"url":"https://www.bls.gov/news.release/cpi.nr0.htm","status":"403","at":"2026-12-14"}]} -->
+
+## Outcome
+
+**Close-out (2026-12-30, D+2 — inside the `closeOutWithinDays: 6` window).** `symbols: []` by design, so
+`earnings-cycle` / `intraday-edges` have no target; the instrument caches were busted first anyway, and
+the SPY/QQQ 5-minute bars below were re-pulled through `scripts/research/intraday-bars.mjs`. The survey
+figures are the Dallas Fed's own December report (`dallasfed.org/research/surveys/tmos/2026/2612`,
+desktop-UA curl, HTTP 200, 61,693 B), not the pulse rows. Source label: the date is `confirmed` (`FRB:`).
+
+### What printed
+
+| Line | Dec (this print) | Nov |
+|---|---|---|
+| General business activity (headline) | **-1.9** (-9 points, into negative territory) | 6.8 |
+| Production | **20.2** (+16) | 4.4 |
+| New orders | 5.1 (back above zero) | -1.0 |
+| Raw materials prices | **45.8** (series average 28.2) | 41.7 |
+| Finished goods prices | 25.7 (-4) | 29.4 |
+| Wages and benefits | 22.8 | 24.3 |
+| Outlook uncertainty | 18.0 | 17.4 |
+| Future general business activity | 23.9 | 30.3 |
+
+The report states *"Data were collected December 14-22, and 62 of the 114 Texas manufacturers surveyed
+submitted responses"*, *"Next release: Monday, Jan. 25, 2027"*, and carried the wages, prices and outlook
+concerns special questions.
+
+### Forward tests, scored
+
+| Test | Prediction | Printed | Verdict |
+|---|---|---|---|
+| FT-dallas-fed-mfg-2026-12-28-1 | window Dec 15-23 (±1 day) | **Dec 14-22** | **PASS**, both edges off by exactly one day |
+| FT-dallas-fed-mfg-2026-12-28-2 | at most 114 firms and 80 respondents | **114 and 62** | **PASS**, the firm bound met exactly |
+| FT-dallas-fed-mfg-2026-12-28-3 | SPY 10:30-11:30 range at or below its trailing median | 0.247 pct vs 0.472 pct median | **PASS**, 12th percentile (QQQ 10th) |
+
+- **The quarterly special-question rotation held** (the 09-28 kill switch it hung on never fired), so
+  December's one content-specific reason to open the file was real. Prices-first reading: raw materials
+  rose to **45.8** from 41.7 while wages edged down to **22.8** from 24.3.
+- **Stand aside held.** The hour was quiet (SPY 0.247 pct range, net -0.15 pct), with the 08:30 advance
+  indicators, the 11:30 bills and the 13:00 2Y and 5Y notes all on the same day, so no move would have
+  been attributable to this survey anyway. The `low` tier stands. VIX closed 15.43 on 12-28 (23.25 at
+  the 12-14 pulse). Nothing was ever tied to this print.
+- **Kill switches vs the tape:** none fired. The 2026 window rule held to within a day, the panel
+  stayed at or below 114 firms with 62 respondents (above the ~60 floor, but only by two). The response
+  rate, 54.4 pct, is the lowest of 2026, so the 60-respondent floor is the number to watch on 2027-01-25.
+- **Limits:** the 5-minute baseline is 57 sessions (Yahoo serves 60 days), not the registered cut; no
+  news search was run for an exogenous shock, and none is visible in the bars. n=1 per test.
+
+**Last assessed:** 2026-12-30
+<!-- probe-ref: {"symbols":{},"vix":16.87,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","china-retaliation-suspension-expiry-2026-12-31","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-29","dallas-fed-tssos-2026-12-29","durable-goods-2026-12-23","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","gdp-q3-2026-third-2026-12-23","georgia-psc-data-center-cost-shift-2026-12-31","japan-cpi-tokyo-flash-2026-12-25","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-home-sales-2026-12-23","new-years-day-market-closure-2027-01-01","pce-2026-12-23","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","treasury-coupon-announcement-2026-12-24","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":["pce-2026-12-23"],"screenStreak":0} -->
