@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The Texas services employment index stays below its 5.66 series mean at t+4 from a ≤1.0 reading (FT-dallas-fed-tssos-2026-12-29-2)"** — added 2026-12-30 from the
+  [dallas-fed-tssos-2026-12-29 close-out](events/dallas-fed-tssos-2026-12-29.md). The December index printed **8.4** (Nov 0.5, +7.9), against a 54%-negative / 25-of-46 base rate at t+4.
+  Do not carry a below-mean employment call forward off a 0.8 reading four months earlier: a 54% base rate is a coin flip, and the series swings ±8 points a month. One observation.
+
 - **"The BoJ's October-MPM Minutes are the quietest cell in the release population: the Nikkei's close-to-close move on release day stays under the cohort maximum (1.10%) (FT-boj-minutes-2026-12-23-3)"** — added 2026-12-29 from the
   [boj-minutes-2026-12-23 close-out](events/boj-minutes-2026-12-23.md). The Nikkei moved **-1.339%** (61,013.60 to 60,196.63) against a 12-21 to 12-23 swing of +1.58% / -0.69% / -1.34% and a 1.23% trailing median absolute move.
   Do not set a quiet-day threshold for a low-impact Japan release from the document cohort alone; use the trailing regime's median. One observation, cause not attributed (release is 08:50 JST, ahead of the 09:00 open).
