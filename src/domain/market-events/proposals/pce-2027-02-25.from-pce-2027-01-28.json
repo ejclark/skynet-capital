@@ -1,0 +1,11 @@
+{
+  "id": "pce-2027-02-25",
+  "kind": "macro-print",
+  "title": "PCE / Personal Income & Outlays (Jan 2027 data)",
+  "date": "2027-02-25",
+  "status": "estimate",
+  "source": "EST: BEA's 2027 release schedule (bea.gov/news/schedule/next-year, page last modified 12/29/26, HTTP 200, fetched direct 2026-12-29 as raw HTML and tag-stripped in-session) lists \"February 25 | 8:30 AM | Personal Income and Outlays, January 2027\", in the same 8:30 slot as \"GDP (Second Estimate), 4th Quarter and Year 2026\". Filed estimate because this lane may not self-confirm an event it discovered in-sweep; the next owner flips it on that same line.",
+  "impact": "high",
+  "symbols": [],
+  "notes": "Discovered during the pce-2027-01-28 initial research (2026-12-29), 58 days out, inside the 60-day horizon for high impact. The PCE series runs 10-29 -> 11-25 -> 12-23 -> 2027-01-28 -> this one. It is the last PCE before the 2027-03-16/17 decision and its projections (federalreserve.gov calendar fetched 2026-12-29); BEA's next one after it is 2027-03-31. Same-slot BEA release: the GDP second estimate for Q4 2026, not on the calendar at filing and left to the GDP series' own lane. Same-day entry already on the calendar: crwv-2027-02-25-print."
+}
