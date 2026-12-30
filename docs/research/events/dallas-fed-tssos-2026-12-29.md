@@ -473,3 +473,82 @@ this doc goes quiet.
 
 **Last assessed:** 2026-12-15
 <!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","china-retaliation-suspension-expiry-2026-12-31","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","congress-120th-convenes-2027-01-03","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","georgia-psc-data-center-cost-shift-2026-12-31","japan-cpi-tokyo-flash-2026-12-25","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-years-day-market-closure-2027-01-01","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","treasury-coupon-announcement-2026-12-24","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":[],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2026-12-30, D+1, inside the `closeOutWithinDays` window).** Macro-print mode, `symbols: []`: the
+cache-bust ran and the SPY 5-minute bars were re-fetched for the tape. "Re-run data" is the Dallas Fed's own
+December report (`dallasfed.org/research/surveys/tssos/2026/2612`, desktop-UA curl, **HTTP 200, 64,811 bytes**).
+Cboe's delayed-quote and VIX-history endpoints returned 403/307 from this runner and are not used; the tape is
+the Yahoo chart feed via `intraday-edges`. **Stance held: stand aside, never a trade; nothing was sized on this
+print.** The date was `confirmed` (FRB:) at release.
+
+### What printed
+
+| Line | Dec (this print) | Nov | Series avg |
+|---|---|---|---|
+| General business activity (headline) | **-3.5** | -2.1 | — |
+| Revenue | 3.0 | 4.5 | 9.8 |
+| Employment | **8.4** | 0.5 | 5.6 |
+| Part-time employment | 3.7 | 0.3 | 1.2 |
+| Hours worked | 2.7 | -0.3 | 2.4 |
+| Company outlook | 4.7 | 3.8 | — |
+| Outlook uncertainty | 16.7 | 17.3 | — |
+| Input prices | 36.0 | 35.8 | 28.0 |
+| Selling prices | 15.3 | 16.2 | 7.6 |
+| Wages and benefits | **19.1** | 16.5 | 15.5 |
+| Future revenue | 36.9 | 41.2 | — |
+
+The publisher's words: *"Texas service sector activity grew at a slightly slower pace in December"*; *"Labor
+market measures suggested a resumption of growth in employment and workweeks"*; *"Price and wage pressures
+remained elevated"*; wages *"edged up three points to 19.1."* *"Data were collected Dec. 14-22, and 218 of the
+344 Texas service sector business executives surveyed submitted responses"* (63.4%, against the 68.8% 2026
+mean the stance cited; the panel was 344, not the 340 the stance tracked). The stance's **derived field window,
+Dec 15-23, was off by one day at both edges** (Nov was off by one too). The report's own footer reads *"Next
+release: January 26, 2026"*, a publisher typo for 2027, matching the 2027 table the 12-15 row cited.
+
+**The stance's two content legs split.** Wages held above the 15.4 line, as the 88% base rate said; employment
+did not stay soft, which the 54% base rate allowed. The "wages high, hiring flat" stagflation read lost its
+second half in the last print of the year. The December kill switch "employment below 0" did not fire (8.4);
+"wages below 15.4" did not fire (19.1). The headline slid to -3.5 while revenue held at 3.0, so the print is mixed
+rather than a clean read either way, and nothing here changes the `low` tier.
+
+### The 12-29 tape (FT-3), and the calendar
+
+SPY, 5-minute bars: open **737.67**, last bar close **736.25**, **-0.19% open→close**, against the conditioned
+1.147% line (and the unconditional 1.336%). The 10:30 ET bar moved **-0.02%** (737.36 to 737.22) and the session's
+range around 10:00-11:00 never broke. Prior close 738.65 (12-28 last bar), so close-to-close was **-0.33%** with a
+-0.13% overnight gap: the year-end regime (0.70x volume, red cash session) described this day,
+and a -0.19% session is the base case the stance banked in advance, not a survey reaction. VIX closed about
+**15.55** on 12-29 (Yahoo chart feed), then 16.87 on 12-30 as SPY fell -0.9% on the FOMC-minutes day. The clean
+10:30 window the stance flagged as the only one in 2026 therefore had a clean result: nothing to attribute.
+
+### Forward tests, scored
+
+| Test | Prediction | Printed | Verdict |
+|---|---|---|---|
+| FT-...-1 (wages >= 15.4) | Dec wages and benefits index >= 15.4, registered Medium | **19.1** (Nov 16.5) | **PASSED**, by 3.7 points; t+4 held where t+3 had given back four |
+| FT-...-2 (employment < 5.66) | Dec employment index below its series mean | **8.4** (Nov 0.5) | **KILLED**, by 2.7 points above the line; moved to the sweep doc's kill list |
+| FT-...-3 (SPY 12-29 open→close < 1.147%) | does NOT clear the conditioned line | **-0.19%** | **PASSED**; one observation, the year-end regime reading |
+| FT-...-4 (no macro release 10:00-11:00 ET 12-29) | clean window | none on the calendar; Richmond Fed was 12-22 | **PASSED** at calendar level; untracked releases cannot be excluded |
+
+FT-1 and FT-2 carry a `Score by` of 2027-01-05, later than this close-out. They are scored now, on the
+precedent of the [12-01 close-out](dallas-fed-tssos-2026-12-01.md), because the release they key on exists and
+the January revision restates history and not the vintage in force at release. Nothing was rewritten in the
+registered rows; only the Outcome cells were filled.
+
+**The one kill, in the stance's own terms.** FT-2 rested on 25/46 = 54% at t+4: a coin flip registered as a
+lean. Employment is the most volatile line in the table (+7.9 in a month here), so a base rate near 50% on a
+level threshold carries almost no information; a future registration on this series should require a
+conditional rate well clear of that, or a change threshold sized to the monthly σ.
+
+**Vintage note.** This is the last print on the current seasonal vintage; the January 2027 release (Tue Jan 26)
+restates history, so these figures are banked as printed.
+
+**Loop census (what a person still did):** none required for scoring. The one manual step is again the tape, which
+has no committed script for a macro event with `symbols: []`, and this run's Cboe endpoints were blocked from the
+runner (403/307), so the `intraday-edges` cache stood in. Recurring across the Dallas close-outs, and a candidate
+for a small committed macro-day tape helper.
+
+**Last assessed:** 2026-12-30
+<!-- probe-ref: {"symbols":{},"vix":15.55,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","case-shiller-hpi-2026-12-29","dallas-fed-mfg-2026-12-28","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","chicago-pmi-2026-12-30","treasury-7y-note-2026-12-29"],"screenStreak":0} -->
