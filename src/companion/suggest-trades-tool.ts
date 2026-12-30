@@ -58,7 +58,7 @@ export const SUGGEST_TRADES_TOOL_DEF = {
 } as const;
 
 /** What one staging ask needs priced: its strategy's DTE window, one side of the chain. */
-export interface SuggestWindow {
+interface SuggestWindow {
   readonly window: { readonly min: number; readonly max: number; readonly target: number };
   readonly type: "call" | "put";
 }
@@ -160,7 +160,7 @@ export function suggestionLink(t: SuggestedTrade): string {
 }
 
 /** Each available tier with its link; an unavailable one keeps its reason and gets none. */
-export function withLinks(
+function withLinks(
   s: TradeSuggestions,
 ): TradeSuggestions & { readonly options: readonly (TierOption & { readonly link?: string })[] } {
   return {

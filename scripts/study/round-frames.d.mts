@@ -1,8 +1,5 @@
 // Type surface for round-frames.mjs (`allowJs` is off).
 
-export const MAX_IMAGES: number;
-export const BATCH: number;
-
 export interface KeyFrame {
   path: string;
   route: string | null;

@@ -47,11 +47,9 @@ import {
 import type { EnabledPlaybook } from "./playbook.js";
 
 /** Where observations go: a line-based log, the same idiom as the mixed-signals sink. */
-export interface TargetObservationSink {
+interface TargetObservationSink {
   log(line: string): void;
 }
-
-export { FIRST_RUN_PLAY_TARGETS };
 
 export interface TargetObservationDeps {
   /** The bot these plays belong to (a persona id, as subscriptions are keyed). */

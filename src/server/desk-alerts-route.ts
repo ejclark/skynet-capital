@@ -43,8 +43,8 @@ import { forecastFor } from "./pair-forecast.js";
  * source it answers `read-failed`. It never reads as "nothing to flag".
  */
 
-export const DESK_ALERTS_PATH = "/api/trade/alerts";
-export const DESK_ALERTS_DISMISS_PATH = "/api/trade/alerts/dismiss";
+const DESK_ALERTS_PATH = "/api/trade/alerts";
+const DESK_ALERTS_DISMISS_PATH = "/api/trade/alerts/dismiss";
 const DISMISS_BODY_CAP_BYTES = 2_048;
 /** The tiers an owner may read of their own ledger — the desk stream's rule, kept here. */
 const OWNER_TIERS = forVisibility(["public", "owner-only"]);

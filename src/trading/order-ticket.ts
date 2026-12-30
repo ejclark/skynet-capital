@@ -34,7 +34,7 @@ export type TicketTimeInForce = "day" | "gtc";
 /** The standing default when the member didn't choose: a market order is for today; a held
  *  (limit/stop) order outlives the session it was placed in — a stop that expired overnight
  *  wouldn't be protecting anything. Mirrors `AlpacaTradingClient.placeOrder`'s own fallback. */
-export function defaultTimeInForce(orderType: TicketOrderType): TicketTimeInForce {
+function defaultTimeInForce(orderType: TicketOrderType): TicketTimeInForce {
   return orderType === "market" ? "day" : "gtc";
 }
 

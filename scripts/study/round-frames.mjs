@@ -4,9 +4,9 @@
 // and each batch's frames labelled. round-review.mjs acts on these.
 
 /** At most this many images go in one call (the API's ceiling is 100). */
-export const MAX_IMAGES = 90;
+const MAX_IMAGES = 90;
 /** At most this many census controls go to an expert in one call. */
-export const BATCH = 20;
+const BATCH = 20;
 
 const routeOf = (snap) => (snap ? `${snap.pathname}${snap.search ?? ""}` : null);
 

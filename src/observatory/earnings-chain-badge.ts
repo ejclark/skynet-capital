@@ -75,7 +75,7 @@ export function earningsProximity(
 }
 
 /** Plain English for a signed day count — the desk never makes anyone decode "D-2". */
-export const whenPhrase = (days: number): string => {
+const whenPhrase = (days: number): string => {
   if (days === 0) return "today, after the close";
   if (days === 1) return "tomorrow";
   if (days > 1) return `in ${days} days`;
@@ -107,7 +107,7 @@ export const GLOSS: Record<PrintNearness, string> = {
  * refuses new risk, which is the alarm role BRAND reserves the colour for. The wider dead zone
  * is informative (machine teal), and a print already behind us is past tense (muted).
  */
-export const TONE: Record<PrintNearness, string> = {
+const TONE: Record<PrintNearness, string> = {
   "flat-zone": "var(--neg)",
   "dead-zone": "var(--accent)",
   "just-printed": "var(--muted)",
