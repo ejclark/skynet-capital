@@ -517,3 +517,66 @@ registered prediction here is an accuracy record, never a position.
 
 **Last assessed:** 2026-12-15
 <!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","china-retaliation-suspension-expiry-2026-12-31","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","congress-120th-convenes-2027-01-03","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","georgia-psc-data-center-cost-shift-2026-12-31","japan-cpi-tokyo-flash-2026-12-25","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-years-day-market-closure-2027-01-01","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","treasury-coupon-announcement-2026-12-24","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":[],"screenStreak":0,"blocked":[{"url":"https://www.bls.gov/news.release/cpi.nr0.htm","status":"403","at":"2026-12-15"}]} -->
+
+## Outcome
+
+**Close-out (2026-12-30, D+1; inside `closeOutWithinDays`, ceiling 2027-01-04).** Scored from a freshly
+re-downloaded `ATSIX_Vintages.xlsx` (HTTP 200, 1,108,204 bytes; the instrument caches were cleared first, and this
+event carries no price symbol so neither instrument applies). Figures are read from the workbook's `InfExp` and
+`Factors` sheets, 348 monthly vintages, 1998-01 to 2026-12. The calendar entry is untouched (already `confirmed`, `FRB:`).
+
+**What was published (Dec-2026 vintage, released 2026-12-29 at 2:00 p.m. ET).**
+
+| Reading | Nov-2026 | Dec-2026 | Change |
+|---|---|---|---|
+| `infexp120` (10-year point) | 2.2907 | 2.2416 | **-0.0491pp** |
+| `infexp3` (3-month point) | 2.5011 | 2.3785 | **-0.1226pp** |
+| level factor | 2.2826 | 2.2363 | -0.0463 |
+| slope / curvature | -0.2898 / -0.1724 | -0.1887 / -0.1125 | +0.101 / +0.060 |
+| lambda (Factors tab) | 0.12088537 | 0.12088537 | **none** |
+
+**Against the stance.** The stance was a standing decline (no position, `symbols: []`, no house playbook is macro-keyed).
+Nothing here changes it, and no capital moved either way.
+
+- **The headline thesis held: December was an ordinary month for the long end.** The 10-year move ranks **105th of 347**
+  vintages by `|Δ infexp120|` and **15th of 29 Decembers**, exactly the December median (0.0491pp; mean 0.0659, pulled up
+  by 2022's 0.1818). Direction was down, so December is now **13 up / 16 down**. The era-split finding (December
+  ratio 1.11, t=0.27 in 2017-2025) is not contradicted by this one more draw; I did not re-run the era test itself.
+- **The short end moved more than the long end.** The 3-month point fell 0.1226pp, 2.5x the 10-year move, and the slope
+  steepened by +0.101: the vintage was a front-end repricing, which the leg-2 three-factor finding allows.
+- **Seasonal split, refreshed with the new draw.** Mar/Jun/Oct/Dec mean `|Δ|` 0.0596 (n=116) vs 0.0320 (n=231).
+  December's 0.0491 sat below the live-month mean, so this draw did not help the seasonal and did not break it.
+- **Date, closed.** The ATSIX landing page now stamps `datePublished` '29 Dec ’26' (HTTP 200, 37,056 bytes) and the
+  calendar still lists the December row as day 29 at 2:00 p.m. (HTTP 200, 220,002 bytes). The derived date (last
+  Friday skipping Christmas and Monday) was right.
+- **Tape on the day (context, not a cause).** Yahoo VIX close 15.55 on 12-29 (24.61 at the 12-15 row; 26.23 peak
+  in the month). Treasury par 12-29: 10y 5.07, real 2.89, breakeven 2.18. The vintage is built on a 15-day average
+  yield curve and survey inputs that closed 2026-11-16, so none of this is a reading of the tape.
+
+**Forward tests: none scored, on purpose.** All three sit in
+[`forward-tests/aruoba-inflation-term-structure-2026-12-29.md`](../forward-tests/aruoba-inflation-term-structure-2026-12-29.md)
+with score-by dates still ahead (2027-01-05, 2027-01-05, 2027-01-31), and this doc scores a prediction on its date,
+not before it (same call as the [November sibling](aruoba-inflation-term-structure-2026-11-20.md)). The scanner
+lists them in `forwardTestsBeyondWindow`; leaving them `_open_` is what sends the `forward-test-due` mode back for
+them once their dates arrive, and marking them unscoreable now would lose rows whose data exists. Readings already in
+hand, for the session that scores them (each needs a fresh download or re-fetch on its date, not this paragraph):
+
+- **FT-1:** Δ `infexp120` is **-0.0491pp**, under the 0.0665pp line, so it reads **pass** on the threshold as registered.
+- **FT-2:** the window is last business day of November to last business day of December, and 12-31 has not closed.
+  Through 12-30 the breakeven moved 2.15 (11-30) to 2.16 (12-30), **+0.01pp**, against the survey's 0.0491pp, so
+  the registered direction would be **kill** (the survey outran the asset). One day remains and 12-31's print can still
+  move it, so this is a reading, not a score.
+- **FT-3:** the lambda leg is intact (0.12088537, unchanged), and the fresh calendar fetch lists **10 of 12** 2027 rows
+  on the month's last Friday (01-29 through 10-29), the two exceptions being Tue 2027-11-30 and Thu 2027-12-30.
+  The 12-30 row fits the holiday rule (last Friday 12-31 is the observed New Year's holiday), the 11-30 row I did
+  not explain. The December 2026 row re-fetches as 12-29, 2:00 p.m. Score-by is 2027-01-31, so it stays open.
+
+**Zero capital, zero proposals.** `scripts/conviction-proposals.mjs` and `scripts/intents.mjs` print `[]` for this
+event; `--on-date=2026-12-29` lists 6 entries, all tracked.
+
+**What a person still had to do in this loop.** Nothing but the fetch-and-read: a workbook download plus a two-row diff
+is the whole close-out and FT-1's reading. The scriptable gap is the same as in the sibling: no committed script does
+that diff.
+
+**Last assessed:** 2026-12-30
+<!-- probe-ref: {"symbols":{},"vix":16.74,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","china-retaliation-suspension-expiry-2026-12-31","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","congress-120th-convenes-2027-01-03","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","georgia-psc-data-center-cost-shift-2026-12-31","japan-cpi-tokyo-flash-2026-12-25","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-years-day-market-closure-2027-01-01","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","treasury-coupon-announcement-2026-12-24","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":[],"screenStreak":0,"blocked":[]} -->
