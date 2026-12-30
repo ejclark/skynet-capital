@@ -57,7 +57,7 @@ export function parseRoot(raw) {
 }
 
 /** The one key a root groups under: the row id, or the new root's name folded to lower case. */
-export const rootKey = (r) => (r.kind === "ledger" ? r.id : `new:${r.name.toLowerCase()}`);
+const rootKey = (r) => (r.kind === "ledger" ? r.id : `new:${r.name.toLowerCase()}`);
 
 /**
  * Problems with a roots.json against the rows and the findings it places; [] when it keeps the
@@ -79,7 +79,7 @@ export function rootsProblems(roots, { rows, ids }) {
  * The root of a structural group: the placing of any of its findings (the lead's first), or null.
  * @param {string[]} ids  the group's finding ids, lead first
  */
-export function groupRoot(ids, roots) {
+function groupRoot(ids, roots) {
   for (const id of ids) {
     const r = parseRoot(roots?.[id]);
     if (r) return r;

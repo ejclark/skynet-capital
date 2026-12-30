@@ -249,9 +249,9 @@ export function judgeRecovery(claim: ConvictionClaim, output: unknown): ClaimVer
 }
 
 /** The wheel's target rung: the delta a pre-print put is judged at. */
-export const WHEEL_DELTA = 0.2;
+const WHEEL_DELTA = 0.2;
 /** Points of assignment odds the market must overpay (or underpay) by before the call leans. */
-export const FAIR_BAND = 0.05;
+const FAIR_BAND = 0.05;
 
 /**
  * "The pre-print put is worth selling": the odds the market charges for (the put's delta) against

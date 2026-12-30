@@ -104,7 +104,7 @@ export const strategyById = (id: AuthoredStrategyId): AuthoredStrategy =>
 export const MAX_SIZE_PERCENT = AUTHORED_PLAY_BOUNDS.maxSizeFraction * 100;
 
 /** What the three size fields open on: a rising ladder that ends at the ceiling. */
-export const INITIAL_SIZE_PERCENT: Readonly<Record<PlaybookMode, number>> = {
+const INITIAL_SIZE_PERCENT: Readonly<Record<PlaybookMode, number>> = {
   conservative: 1,
   standard: 2,
   aggressive: 3,
@@ -165,7 +165,7 @@ export type FormResult =
   | { readonly ok: false; readonly refusals: readonly FormRefusal[] };
 
 /** "NVDA" and "BTC/USD" are typed in any case; the model wants upper-case. */
-export const cleanSymbol = (symbol: string): string => symbol.trim().toUpperCase();
+const cleanSymbol = (symbol: string): string => symbol.trim().toUpperCase();
 
 /** The name as the model's slug: lowercase words joined by single hyphens, cut at the limit. */
 export function slugFromName(name: string): string {

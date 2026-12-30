@@ -20,7 +20,7 @@ const GENERIC = "a playbook";
 const NAME_KEYS = new Set(["playbookId", "playbook"]);
 
 /** Every playbook id this payload names in a key, before the keys are stripped. */
-export function playbookIdsIn(value: unknown, into = new Set<string>()): Set<string> {
+function playbookIdsIn(value: unknown, into = new Set<string>()): Set<string> {
   if (Array.isArray(value)) {
     for (const item of value) playbookIdsIn(item, into);
   } else if (value && typeof value === "object") {
@@ -62,7 +62,7 @@ const LEGACY_WHEEL = /\bthe wheel buys\b/g;
 const LEGACY_SPREAD_RETIRE_TEST = /^[\s\S]*?\bon \d+ of the next \d+ prints,\s*or\s+/i;
 
 /** An invalidator as a non-owner reads it: the order's own falsifier, never the playbook's. */
-export function withoutLegacyRetireRule(invalidator: string): string {
+function withoutLegacyRetireRule(invalidator: string): string {
   return invalidator
     .replace(LEGACY_RETIRE_RULE, "")
     .replace(LEGACY_SPREAD_RETIRE_TEST, "")

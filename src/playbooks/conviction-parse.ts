@@ -54,7 +54,7 @@ function listOf<T>(raw: unknown, max: number, parse: (item: unknown) => T | unde
 
 /** One claim as a member states it: tag, sentence, bucket, evidence, falsifier, and its score day.
  *  `statementMax` is wider for a stored claim, which carries its number. */
-export function parseClaim(raw: unknown, statementMax = MAX_TEXT): ConvictionClaim | undefined {
+function parseClaim(raw: unknown, statementMax = MAX_TEXT): ConvictionClaim | undefined {
   if (!isRecord(raw)) return undefined;
   const statement = text(raw.statement, statementMax);
   const evidence = text(raw.evidence);
@@ -113,7 +113,7 @@ function parseNarrowing(raw: unknown): Narrowing | undefined {
 }
 
 /** One steered pair's narrowings: the pair, the claim labels they rest on, and what they fence. */
-export function parsePairNarrowings(raw: unknown): PairNarrowings | undefined {
+function parsePairNarrowings(raw: unknown): PairNarrowings | undefined {
   if (!isRecord(raw)) return undefined;
   const pair = text(raw.pair, MAX_PAIR_ID);
   const fromClaims = listOf(raw.fromClaims ?? [], MAX_CLAIMS, (l) => text(l, MAX_LABEL));

@@ -10,12 +10,10 @@ export type Root = { kind: "ledger"; id: string } | { kind: "new"; name: string 
 export const ROOTS_TOP: number;
 export function ledgerRows(markdown: string): LedgerRow[];
 export function parseRoot(raw: unknown): Root | null;
-export function rootKey(r: Root): string;
 export function rootsProblems(
   roots: Record<string, string> | null | undefined,
   ctx: { rows: LedgerRow[]; ids: Set<string> },
 ): string[];
-export function groupRoot(ids: string[], roots: Record<string, string> | undefined): Root | null;
 
 export interface RootGroup<T> {
   key: string;

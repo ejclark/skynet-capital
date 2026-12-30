@@ -78,7 +78,7 @@ export function seedBaseline(samples: readonly EquitySample[]): EquitySample | n
 }
 
 /** `seedBaseline` over samples already in ascending `at` order — skips the sort (#4612 slice 7). */
-export function seedBaselineOf(sorted: readonly EquitySample[]): EquitySample | null {
+function seedBaselineOf(sorted: readonly EquitySample[]): EquitySample | null {
   return sorted[0] ?? null;
 }
 
@@ -95,7 +95,7 @@ export function reachedMultipleAt(
 }
 
 /** `reachedMultipleAt` over samples already in ascending `at` order — skips the sort. */
-export function reachedMultipleAtOf(
+function reachedMultipleAtOf(
   sorted: readonly EquitySample[],
   multiple: number,
 ): EquitySample | null {
