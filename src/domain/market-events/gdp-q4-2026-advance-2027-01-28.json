@@ -1,0 +1,11 @@
+{
+  "id": "gdp-q4-2026-advance-2027-01-28",
+  "kind": "macro-print",
+  "title": "GDP — advance estimate, Q4 and year 2026",
+  "date": "2027-01-28",
+  "status": "confirmed",
+  "source": "BEA: bea.gov/news/schedule/next-year (the 2027 schedule tab of bea.gov/news/schedule, page last modified 12/28/26) fetched direct 2026-12-30 as raw HTML (HTTP 200, 108,809 bytes, md5 efa4fff0dff49fb7608e5046cf537db4) and tag-stripped in-session; it lists \"January 28 | 8:30 AM | GDP (Advance Estimate), 4th Quarter and Year 2026\" verbatim, beside \"Personal Income and Outlays, December 2026\" in the same 8:30 slot. Second primary: BEA's machine-readable apps.bea.gov/API/signup/release_dates.json (fetched direct 2026-12-30, HTTP 200, md5 143b818d5a7b6bb89aebc91ed65f82f4) gives \"Gross Domestic Product\" 2027-01-28T13:30:00+00:00, i.e. 08:30 EST. Third, carried from the proposal: BEA's own Q3 third-estimate release ends \"Next release: January 28, 2027, at 8:30 a.m. EST\". Promoted from the gdp-q3-2026-third-2026-12-23 close-out's estimate proposal by this event's own initial research, on the precedent new-home-sales-2026-11-25 and pce-2027-01-28 set: the no-self-confirm convention binds the discovering sweep, not the independent second look, and the bar the proposal named (the bea.gov/news/schedule line) is now read. Checked 2026-12-30",
+  "impact": "high",
+  "symbols": [],
+  "notes": "The first read on Q4 2026 growth and the 2026 annual average, and the first Q4 vintage after a Q3 that BEA left at +4.3% in both the second and third estimates. It lands the morning after the 2027-01-26/27 FOMC decision, so the Committee votes without it, and shares its 08:30 ET slot with December PCE (pce-2027-01-28); the 7-Year auction (treasury-7y-note-2027-01-28) and AMZN's print (amzn-2027-01-28-print) fall the same day. Federal funding runs to 2027-03-19 under the stopgap signed 2026-12-12 (cr-expiry-2026-12-11 close-out), so the lapse channel that pushed the Q4 2025 advance estimate to 2026-02-20 cannot reach this date. Impact stays high, as the Q3 advance was filed: symbols: [], no house playbook is keyed to GDP, and the ledger's call is a reading protocol, not a trade."
+}
