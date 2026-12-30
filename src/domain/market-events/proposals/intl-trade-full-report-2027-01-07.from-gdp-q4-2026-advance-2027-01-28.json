@@ -1,0 +1,11 @@
+{
+  "id": "intl-trade-full-report-2027-01-07",
+  "kind": "macro-print",
+  "title": "U.S. International Trade in Goods and Services, full FT-900 report (November 2026 data)",
+  "date": "2027-01-07",
+  "status": "estimate",
+  "source": "EST: bea.gov/news/schedule/next-year (the 2027 schedule tab, page last modified 12/28/26), fetched direct 2026-12-30 (HTTP 200, 108,809 bytes, md5 efa4fff0dff49fb7608e5046cf537db4), lists \"January 7 | 8:30 AM | U.S. International Trade in Goods and Services, November 2026\"; BEA's apps.bea.gov/API/signup/release_dates.json (same day) agrees at 2027-01-07T13:30:00+00:00. Filed estimate on the same two counts as the sibling entries in this series (intl-trade-full-report-2026-10-06, -11-04, -12-08): this lane may not self-confirm an event it discovered in-sweep, and no confirmed prefix covers a joint Census/BEA release.",
+  "impact": "low",
+  "symbols": [],
+  "notes": "Discovered during the gdp-q4-2026-advance-2027-01-28 initial research (2026-12-30). The November-data edition of a series this calendar tracks monthly, and the next input to the line that decides the Q4 print: GDPNow's 12-23 vintage has net exports subtracting 2.38pp (imports +22.1% annualized), against a 0.78% headline. Lands the same morning as ism-services-2027-01-07, challenger-job-cuts-2027-01-07 and treasury-coupon-announcement-2027-01-07. Impact low on the series' own measured justification (solo FT-900 days were indistinguishable from ordinary sessions on SPY gap and range, n=32): low market impact, not low information value for the GDP ledger."
+}

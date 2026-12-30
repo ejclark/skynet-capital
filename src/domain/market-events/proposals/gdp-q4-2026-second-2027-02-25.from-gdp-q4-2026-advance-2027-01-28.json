@@ -1,0 +1,11 @@
+{
+  "id": "gdp-q4-2026-second-2027-02-25",
+  "kind": "macro-print",
+  "title": "GDP — second estimate, Q4 and year 2026",
+  "date": "2027-02-25",
+  "status": "estimate",
+  "source": "EST: bea.gov/news/schedule/next-year (the 2027 schedule tab, page last modified 12/28/26), fetched direct 2026-12-30 (HTTP 200, 108,809 bytes, md5 efa4fff0dff49fb7608e5046cf537db4), lists \"February 25 | 8:30 AM | GDP (Second Estimate), 4th Quarter and Year 2026\" beside Personal Income and Outlays in the same slot. Filed estimate because this lane may not self-confirm an event it discovered in-sweep; the next owner flips it on that line.",
+  "impact": "high",
+  "symbols": [],
+  "notes": "Discovered during the gdp-q4-2026-advance-2027-01-28 initial research (2026-12-30). The successor vintage of the advance print, in the series this calendar already tracks every quarter (gdp-q3-2026-second-2026-11-25 was filed high). Shares 2027-02-25 with pce-2027-02-25 and crwv-2027-02-25-print. 57 days out when proposed: inside maxDaysOut 60, and past allImpactsWithinDays 30 only because it is high."
+}
