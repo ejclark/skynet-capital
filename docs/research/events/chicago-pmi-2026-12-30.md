@@ -95,3 +95,59 @@ None. There is no symbol-keyed instrument and no house playbook keyed on a regio
 
 **Last assessed:** 2026-12-14
 <!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"medium:8+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","china-retaliation-suspension-expiry-2026-12-31","christmas-market-closure-2026-12-25","congress-120th-convenes-2027-01-03","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","georgia-psc-data-center-cost-shift-2026-12-31","japan-cpi-tokyo-flash-2026-12-25","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-years-day-market-closure-2027-01-01","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":[],"screenStreak":2} -->
+
+## Outcome
+
+**Close-out (2026-12-31, D+1 — inside the `closeOutWithinDays` window).** Macro-print mode carries no
+`earnings-cycle`/`intraday-edges` instrument (`symbols: []`); the cache-bust command was run regardless.
+"Re-run instrument data" is the release itself plus SPY/QQQ/TLT 5-minute bars (Yahoo chart API,
+`range=60d`, 60 sessions, 2026-10-07 → 2026-12-31) and `^GSPC`/VIX daily bars, all fetched this session,
+timestamps converted to America/New_York so the bar labelled 09:45 spans 09:45:00–09:49:59. The
+distribution is the **58 sessions before 12-30** (the 60-session window also holds 12-30 itself and a
+part-session 12-31). The measurement is a short Node script, not committed.
+
+### What printed
+
+| Line | December | Change vs November |
+|---|---|---|
+| Headline (Business Barometer) | **53.9** | **−3.5** (from 57.4; lowest since August, fourth month above 50) |
+
+Source: MNI's own article, fetched direct (mnimarkets.com/chicago-business-barometertm-softened-to-539-in-december-1798641900391,
+HTTP 200), stamped **2026-12-30 14:45:00 UTC = 09:45:00 ET** by its URL epoch: the print landed in the
+announced slot, on the one calendar deviation the ledger flagged (12-30 rather than the last business
+day). Component detail and the 56.0 consensus come from secondary press (`NEWS:` only, not used for
+any score): production −13.1 points into contraction, order backlogs +10.0 to the highest since August
+2021, prices paid −11.0. The date stays `estimate`: no MNI confirmed-tier source prefix exists.
+
+### Forward tests, scored
+
+| Test | Prediction | Measured | Verdict |
+|---|---|---|---|
+| FT-chicago-pmi-2026-12-30-1 (09:45-bar \|ret\| ≤ p75 of own trailing sessions) | SPY ≤ p75 (kill: SPY **and** QQQ above p75) | SPY **0.015%** vs p75 0.130% → **12th percentile**; QQQ 0.136% vs p75 0.250% → 41st; TLT 0.025% vs 0.092% → 24th | **PASSED** |
+| FT-chicago-pmi-2026-12-30-2 (`^GSPC` 12-30 \|ret\| ≤ 1.043%) | ≤ 1.043% | 7,393.40 → 7,331.44, **−0.838%** | **PASSED** |
+| FT-chicago-pmi-2026-12-30-3 (Chicago m/m sign = ISM Mfg m/m sign) | same sign across 12-30 / 01-05 | Chicago leg **−3.5 (down)**; ISM Dec not yet published | **unscoreable** — settles 2027-01-05 10:00 ET |
+
+**FT-1 passes, the third observation of the pooled null.** The release bar was quieter than 88% of the
+prior 58 sessions on SPY (the kill needed SPY and QQQ both above p75), on a print that missed the
+prior month by 3.5 points. Void clauses checked: MNI published at 09:45; bars exist; `--on-date` shows
+only this and FOMC minutes (14:00 ET), nothing at 08:30; no shock is visible inside 09:40–09:55 (SPY
+bars −0.05% to +0.07%). The pooled reads are now 2nd/72nd/43rd (10-30 ledger), 7th (11-30), 12th
+(12-30). Not promoted: n is still small.
+
+**FT-2 passes, narrowly.** −0.838% is 80% of the 1.043% line, with VIX 15.55 → 16.82 on the day, far
+below the 23.81 the base rate was reasoned at. The drop was **not** in the survey's window and **not**
+after the 14:00 minutes: SPY fell −1.07% from 09:50 to 14:00 and rose +0.12% from 14:00 to the close.
+Its cause is **unattributed** and credited to neither the survey nor the minutes. The penultimate-session
+base rate (19 of 24) is unchanged by one more observation.
+
+**FT-3: unscoreable at close-out, on purpose.** Its score-by (2027-01-07) falls past this event's
+close-out window (`forwardTestsBeyondWindow`), and ISM Manufacturing's December release
+(`ism-manufacturing-2027-01-05`, `estimate`) does not exist yet. The Chicago leg (53.9, −3.5, down) is
+recorded so whoever reads that release can score it in one step: pass iff ISM falls, kill iff it rises.
+
+**Loop stage still done by hand:** the 09:45-bar and daily-bar measurement is a throwaway script, now
+the fourth copy across the chicago-pmi siblings; the initial research asked that the fourth instance
+promote it. A ledger PR does not carry a script, so it is named here and not built.
+
+**Last assessed:** 2026-12-31
+<!-- probe-ref: {"symbols":{},"vix":17.89,"daysBand":"medium:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","china-retaliation-suspension-expiry-2026-12-31","christmas-market-closure-2026-12-25","congress-120th-convenes-2027-01-03","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","georgia-psc-data-center-cost-shift-2026-12-31","japan-cpi-tokyo-flash-2026-12-25","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-years-day-market-closure-2027-01-01","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":[],"screenStreak":0,"blocked":[]} -->
