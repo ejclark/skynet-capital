@@ -12,6 +12,7 @@ import { FOOTER, LABELS, PARKING_LABELS } from "./labels.mjs";
 import { hasPlanLabel, isReadySignal } from "./plan-claim.mjs";
 import { redLaneIntents, redLaneOrNone } from "./red-lane-pr.mjs";
 import { researchPrsOrNone, researchSweep } from "./research-pr-sweep.mjs";
+import { withoutSlotWaits } from "./slot-wait.mjs";
 import { rearmIntents, strandedOrNone } from "./stranded-pr.mjs";
 import { stuckBranchesOrNone, updateIntents } from "./stuck-branch-update.mjs";
 import { loadWorkModeConfig, readWorkMode } from "./work-mode.mjs";
@@ -598,17 +599,24 @@ export function gatherAuditDeps(nowMs, hourly = {}) {
   // aged out — is not a failing matrix leg; it is a receipt for work nobody will ever do, and
   // `routeReceipts` closes it on the next push. Flagging it dispatches a repair session that can
   // only report "nothing to repair", which is exactly what happened to #2968: a real Opus session
-  // spent discovering there was no failure. Deferral is NOT this case — the dispatch ceiling is
-  // applied downstream of `--due`, so a merely-deferred event is still listed here and still
-  // flaggable.
+  // spent discovering there was no failure. Deferral is not this case either: the dispatch ceiling is
+  // applied downstream of `--due`, so a deferred event is still listed here, and `withoutSlotWaits`
+  // takes it off by reading which research legs actually ran.
   const dueIds = dueEventIds();
-  const unclaimedIssues = [];
+  const quietReceipts = [];
   for (const i of issues) {
     const id = i.title.match(/^\[event-research\] (.+)$/)?.[1];
     if (id && dueIds.has(id) && !existsSync(`docs/research/events/${id}.md`)) {
-      unclaimedIssues.push({ title: i.title, number: i.number, quietDays: daysSince(i.updatedAt) });
+      quietReceipts.push({
+        id,
+        title: i.title,
+        number: i.number,
+        quietDays: daysSince(i.updatedAt),
+        createdAt: i.createdAt,
+      });
     }
   }
+  const unclaimedIssues = withoutSlotWaits(quietReceipts, nowMs, { alreadyFlagged });
   // A feedback issue that reached no OUTCOME. The signal was "zero comments" until 2026-08-22, and
   // that was blind to the likeliest failure there is: the build prompt's step 0 posts a receipt
   // BEFORE the branch and the build, so a session that dies at typecheck or PR-open leaves exactly
