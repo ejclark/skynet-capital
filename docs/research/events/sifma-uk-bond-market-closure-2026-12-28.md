@@ -487,3 +487,26 @@ data (cache busted first), never from memory — after which this doc goes quiet
 
 **Last assessed:** 2026-12-14
 <!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-minutes-2026-12-23","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","china-retaliation-suspension-expiry-2026-12-31","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","durable-goods-2026-12-23","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","gdp-q3-2026-third-2026-12-23","georgia-psc-data-center-cost-shift-2026-12-31","japan-cpi-tokyo-flash-2026-12-25","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-home-sales-2026-12-23","new-years-day-market-closure-2027-01-01","pce-2026-12-23","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-20y-bond-2026-12-23","treasury-2y-frn-2026-12-23","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","treasury-coupon-announcement-2026-12-24","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":["pce-2026-12-23"],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2026-12-31, D+3; inside `closeOutWithinDays`).** Scored from Yahoo daily bars re-pulled 2026-12-31, never from
+memory. The date stays `confirmed`; the calendar entry is untouched. Nothing here is action: the event carried no symbols.
+
+**What happened vs the stance (stand aside, structurally).** Held. The card was redundant with statute, as called:
+`^FTSE` printed **no bar on 2026-12-28** (bars 12-24, then 12-29: 10,938.5 → 10,945.5) while `^GSPC` printed full sessions
+on 12-28 (7,418.97, 3.92B shares) and 12-29 (7,393.40). A USD bond tape ran in New York with London dark. SIFMA's U.K.
+card was re-read direct on 12-14 and again 12-31 (HTTP 200): still present, unchanged for 2026.
+
+**Forward tests (all four scored; fragment [`forward-tests/sifma-uk-bond-market-closure-2026-12-28.md`](../forward-tests/sifma-uk-bond-market-closure-2026-12-28.md)).**
+- FT-1 **pass** · FT-4 **pass** (details in the Outcome cells).
+- FT-2 **pass**: EWU volume ratio **1.576×** vs SPY **0.791×** (trailing-20 median), direction as registered; still one point
+  against a control that never cleared significance.
+- FT-3 **kill**: EWU closed **down** (46.49 vs 46.53, −0.09%), extending the Dec-28 run to 9 of 9. The prediction was a coin
+  flip by design (base rate 51.7%); the kill is moved to the sweep doc's kill list. One more observation in a mined slot, not an effect.
+
+**Loop note.** Close-out sat unscored until all four score-by dates passed (12-24 to 12-31), as the hold rule intends; the
+scoring itself was mechanical (one price pull, four cells) and is a candidate for a script rather than a session.
+
+**Last assessed:** 2026-12-31
+<!-- probe-ref: {"symbols":{},"vix":16.82,"daysBand":"low:0+","adjacentIds":["sifma-bond-early-close-2026-12-31","jpx-market-closure-2026-12-31","sifma-uk-bond-market-closure-2027-01-01","new-years-day-market-closure-2027-01-01"],"adjacentStrongIds":[],"screenStreak":0} -->

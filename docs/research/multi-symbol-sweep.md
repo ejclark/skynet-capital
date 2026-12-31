@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"EWU closes up on the Dec-28 London-shut session, breaking an 8-of-8 down run (FT-sifma-uk-bond-market-closure-2026-12-28-3)"** — added 2026-12-31 from the
+  [sifma-uk-bond-market-closure-2026-12-28 close-out](events/sifma-uk-bond-market-closure-2026-12-28.md). EWU closed **down** (46.49 vs 46.53, −0.09%), making the run 9 of 9.
+  Do not read a direction off a calendar slot: the registered base rate was 51.7% and the slot is mined from 49 month-day slots. One observation, no effect claimed either way.
+
 - **"The Texas services employment index stays below its 5.66 series mean at t+4 from a ≤1.0 reading (FT-dallas-fed-tssos-2026-12-29-2)"** — added 2026-12-30 from the
   [dallas-fed-tssos-2026-12-29 close-out](events/dallas-fed-tssos-2026-12-29.md). The December index printed **8.4** (Nov 0.5, +7.9), against a 54%-negative / 25-of-46 base rate at t+4.
   Do not carry a below-mean employment call forward off a 0.8 reading four months earlier: a 54% base rate is a coin flip, and the series swings ±8 points a month. One observation.
