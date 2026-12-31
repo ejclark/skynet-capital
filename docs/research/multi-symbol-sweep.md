@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"The October 2026 m/m in the FHFA monthly is positive, registered at the regime's rate (4 of the last 6 months) (FT-fhfa-hpi-2026-12-29-2)"** — added 2026-12-31 from the
+  [fhfa-hpi-2026-12-29 close-out](events/fhfa-hpi-2026-12-29.md). The print was **−0.6%** m/m (y/y +1.5%), the largest monthly decline in the six-reading window.
+  Do not carry a positive-m/m base rate off a flat +0.08% median forward: a flat regime has a coin-flip sign and fat negative tails. One observation; the October-is-not-special refutation (p=0.8091) stands.
+
 - **"The Texas services employment index stays below its 5.66 series mean at t+4 from a ≤1.0 reading (FT-dallas-fed-tssos-2026-12-29-2)"** — added 2026-12-30 from the
   [dallas-fed-tssos-2026-12-29 close-out](events/dallas-fed-tssos-2026-12-29.md). The December index printed **8.4** (Nov 0.5, +7.9), against a 54%-negative / 25-of-46 base rate at t+4.
   Do not carry a below-mean employment call forward off a 0.8 reading four months earlier: a 54% base rate is a coin flip, and the series swings ±8 points a month. One observation.
