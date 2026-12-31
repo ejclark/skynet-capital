@@ -71,6 +71,10 @@ robust, alpha fragile — is the finding.
 
 ## Kill list — recorded so they are never re-proposed
 
+- **"EWU closes up on the Dec-28 London-shut session, breaking an 8-of-8 down run (FT-sifma-uk-bond-market-closure-2026-12-28-3)"** — added 2026-12-31 from the
+  [sifma-uk-bond-market-closure-2026-12-28 close-out](events/sifma-uk-bond-market-closure-2026-12-28.md). EWU closed **down** (46.49 vs 46.53, −0.09%), making the run 9 of 9.
+  Do not read a direction off a calendar slot: the registered base rate was 51.7% and the slot is mined from 49 month-day slots. One observation, no effect claimed either way.
+
 - **"The October 2026 m/m in the FHFA monthly is positive, registered at the regime's rate (4 of the last 6 months) (FT-fhfa-hpi-2026-12-29-2)"** — added 2026-12-31 from the
   [fhfa-hpi-2026-12-29 close-out](events/fhfa-hpi-2026-12-29.md). The print was **−0.6%** m/m (y/y +1.5%), the largest monthly decline in the six-reading window.
   Do not carry a positive-m/m base rate off a flat +0.08% median forward: a flat regime has a coin-flip sign and fat negative tails. One observation; the October-is-not-special refutation (p=0.8091) stands.
