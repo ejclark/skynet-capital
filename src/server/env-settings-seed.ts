@@ -39,7 +39,7 @@ import { controlsChanges, type SettingsChangeLog } from "./settings-change-log.j
 /** The change log's author for a copy this seed made — `bot-settings-route.ts` shows it in words. */
 export const ENV_SEED_AUTHOR = "bots-app-env-seed";
 
-export interface EnvSettingsMarker {
+interface EnvSettingsMarker {
   /** ISO-8601. */
   readonly at: string;
   /** The settings this seed wrote on the account (may be empty). */
@@ -108,7 +108,7 @@ function parseMarker(raw: unknown): EnvSettingsMarker | null {
 }
 
 /** Total parse: a torn or foreign file is `null`, a malformed entry is dropped. */
-export function parseEnvSettingsMarkers(raw: unknown): EnvSettingsMarkers | null {
+function parseEnvSettingsMarkers(raw: unknown): EnvSettingsMarkers | null {
   if (!isRecord(raw)) return null;
   const markers: Record<string, EnvSettingsMarker> = {};
   for (const [id, value] of Object.entries(raw)) {

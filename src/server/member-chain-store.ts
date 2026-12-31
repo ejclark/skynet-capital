@@ -46,7 +46,7 @@ function parseRecord(raw: unknown): MemberChainRecord | undefined {
   return { chain: parsed.chain, createdAt, updatedAt };
 }
 
-export function parseMemberChainsState(raw: unknown): MemberChainsState | undefined {
+function parseMemberChainsState(raw: unknown): MemberChainsState | undefined {
   if (!isRecord(raw)) return undefined;
   const state: Record<string, readonly MemberChainRecord[]> = {};
   for (const [member, list] of Object.entries(raw)) {
@@ -144,7 +144,7 @@ export class MemberChainStore {
 }
 
 /** The file beside the subscriptions file, like the authored plays: no new env var, no envelope edit. */
-export function memberChainsFilePath(env: NodeJS.ProcessEnv): string {
+function memberChainsFilePath(env: NodeJS.ProcessEnv): string {
   return siblingPath(
     env.SKYNET_SUBSCRIPTIONS_FILE ?? "data/playbook-subscriptions.json",
     "member-chains.json",

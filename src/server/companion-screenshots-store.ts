@@ -47,8 +47,8 @@ export interface CompanionScreenshotStore {
   load(id: string): Promise<StoredScreenshot | undefined>;
 }
 
-export const MAX_SCREENSHOT_BYTES_PER_MEMBER = 20 * 1_048_576;
-export const MAX_SCREENSHOT_BYTES_TOTAL = 100 * 1_048_576;
+const MAX_SCREENSHOT_BYTES_PER_MEMBER = 20 * 1_048_576;
+const MAX_SCREENSHOT_BYTES_TOTAL = 100 * 1_048_576;
 
 /** 32 lowercase hex characters — 128 random bits, so an id cannot be guessed or walked. */
 export const SCREENSHOT_ID = /^[0-9a-f]{32}$/;

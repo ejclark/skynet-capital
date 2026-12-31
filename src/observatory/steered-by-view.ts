@@ -29,7 +29,7 @@ import {
  * a read of the record; it sizes nothing and changes no pair's settings. Paper only, SIM.
  */
 
-export interface SteeredClaimView {
+interface SteeredClaimView {
   /** The claim's label in its call sheet ("2a"). */
   readonly label: string;
   /** The claim in one sentence, its number stripped. */
@@ -89,7 +89,7 @@ export function withOwnSteering<
 }
 
 /** One record, as the row of one pair it steers shows it. */
-export function steeredByRecord(conviction: Conviction, pairId: string): SteeredByView {
+function steeredByRecord(conviction: Conviction, pairId: string): SteeredByView {
   const backing = new Set(
     (conviction.narrowings ?? []).filter((n) => n.pair === pairId).flatMap((n) => n.fromClaims),
   );
