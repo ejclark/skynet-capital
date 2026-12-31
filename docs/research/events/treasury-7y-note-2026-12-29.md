@@ -311,6 +311,7 @@ directional and no house playbook applies.
 | 2026-12-06 | D-23 | **Deterministic screen (no Claude session).** Readings — VIX 21.7 (-2.1pt since last), band unchanged (medium:8+), 30 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-13 |
 | 2026-12-13 | D-16 | **Deterministic screen (no Claude session).** Readings — VIX 23.3 (+1.6pt since last), band unchanged (medium:8+), 30 adjacent event(s) tracked. Nothing tracked crossed its threshold. | — (screen; no assessment made) | 2026-12-20 |
 | 2026-12-20 | D-9 | **Full session — material on `vix-regime-change:-5.9pt` (23.25 → 17.39) and `staleness-ceiling` (two screens since the 11-29 session). No kill switch fires, the call holds, and no forward test is scoreable before 12-31.** **(1) Event tape (primary).** Tentative Auction Schedule PDF re-fetched direct (home.treasury.gov, HTTP 200, 27,527 B, sha256 prefix `4cc365b5131b`, byte-identical to the 11-29 read), stream-decompressed: row still `7-Year NOTE Thu, Dec 24, 2026 / Tue, Dec 29, 2026 / Thu, Dec 31, 2026`, maturity Sat Dec 31 2033, no `R`, and the `Holiday - Fri, Dec 25` line follows it. TreasuryDirect `securities/announced` (HTTP 200): the newest 7-Year row is the 11-25 CUSIP `91282CSA0` ($44B, announced 11-19), so the 12-24 announcement has not published, as expected; every 7-Year row since 2024-04 carries $44B, `reopening: No`. Date stays **`estimate`** (EST:), the confirming primary is the 12-24 announcement, and this lane does not self-confirm. **(2) Rates tape since the 12-13 row (Treasury par CSV, HTTP 200, newest row 12-18).** 7Y **4.88%** (4.74 on 11-25), 10Y 4.98, 2Y 4.81, 5Y 4.82, so 7s10s **−10bp** (−11 on 11-25; the model's yardstick is unchanged). The one jump: **12-17, 2Y +10bp (4.71 → 4.81), 7Y +9bp, 10Y +9bp**, a parallel move that left 7s10s at −10bp. Cause **not identified**: one web search returned no report of it and nothing is asserted here. It matters to this event only as a level (the 12-29 stop prints off a ~4.9% base, not 4.7%), not as a slope signal. **(3) Adjacency sweep.** *Peer auctions:* the 12-08 10Y reopening closed out as an ordinary $39B sale clearing above its band mean on every demand measure, with all five of its forward tests passing (per its own `## Outcome`, relayed, not re-derived). The 12-10 30Y has a written close-out too; its verdict was not read this session. The 12-22 5Y TIPS (sibling `treasury-5y-tips-2026-12-22`) and the 12-28 2Y and 5Y (`treasury-2y-note-2026-12-28`, `treasury-5y-note-2026-12-28`) have not run; the 12-28 pair are the last two supply reads before this one and belong to their own lanes. *Macro:* FOMC 12-09 and CPI 12-10 are closed out by their own ledgers (core CPI reported at 2.9% y/y vs 2.6% prior, in line, per a secondary snippet, `NEWS:` grade); retail sales 12-16 printed **+0.0%** headline on Census's own page (per `retail-sales-2026-12-16`'s Outcome, relayed). Nothing new dated between now and 12-29 beyond what the 30 adjacent ids already list; the next macro item that matters is still the 12-30 FOMC minutes, the day after. *Geopolitics/policy:* none touching a Treasury auction found. **(4) Volatility regime.** VIX close **17.39** on 12-18 (CBOE `VIX_History.csv`, HTTP 200 after redirect; FRED returned 403), down from 23.25 on 12-11 (the 12-13 row's reading) via 26.23 on 12-10 (CPI day) and 25.40 on 12-15; 12-17 alone was −3.4pt (23.77 → 20.38) and 12-18 −3.0. That is back near the 15.72 of the initial research. `symbols: []`, so no options-shaped play exists to reprice; recorded as a regime reading only. **(5) Kill switches, all checked, none fired:** the core dealer-share and bid-to-cover tests (FT-1, FT-2) are not scoreable until the 12-29 print; the model-out-of-sample switch still carries the 11-25 borderline residual (≈ +2.1bp, flagged on 11-29, scored by that event's own close-out) and no new 7-Year has priced since; size is unchanged at $44B; the date has not moved; no dealer takedown outside 4.06–19.26% has printed since 11-25. **(6) Registries.** `conviction-proposals.mjs --event` and `intents.mjs --event` both printed `[]` (nothing to answer or cite). No adjacent event proposed: every adjacent id is already on the calendar, and nothing found lies beyond the horizon. **Standing call on the day:** stand aside; grade the print on dealer takedown against 2026's 10.42–12.97% band and bid-to-cover against 2026's Jan–Nov mean, after the 12-24 announcement confirms the terms. | — (stance held: stand aside) | 2026-12-22 (band moves to `medium:0+`, 2d, at D-7) |
+| 2026-12-31 | D+2 | **Close-out (full session; `event-passed-unscored`).** FT-1 scores **kill**, FT-2 **VOID** (details under `## Outcome`). Dealer share **15.46%** vs 2026 Jan–Nov mean 11.31% (+4.16pp); bid-to-cover **2.30**, high yield **4.985%**, size $44B, announced **12-23** (a day early). No instrument runs in rates mode (`symbols: []`); caches busted anyway. Adjacency: VIX 16.82 (12-30 close), par 7s10s unchanged at −10bp on the day; no new dated adjacent event found. No conviction proposals or declared intents name this event. | **Stance revised at close:** the year-end balance-sheet story has now failed its 3.0pp null in 4 of 13 Decembers, so the earlier null reads as a base rate, not a refutation | — (closed) |
 
 **Rules.** Rows append only — editing a past row is falsification. The adjacency sweep (peer
 prints · macro surprises · VIX regime · geopolitical · event tape; see EVENT-RESEARCH.md) runs in
@@ -331,3 +332,59 @@ quiet.
 
 **Last assessed:** 2026-12-20
 <!-- probe-ref: {"symbols":{},"vix":17.39,"daysBand":"medium:8+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","china-retaliation-suspension-expiry-2026-12-31","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","congress-120th-convenes-2027-01-03","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","georgia-psc-data-center-cost-shift-2026-12-31","japan-cpi-tokyo-flash-2026-12-25","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-years-day-market-closure-2027-01-01","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-coupon-announcement-2026-12-24","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":[],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+**Close-out (2026-12-31, D+2, inside `closeOutWithinDays`).** Rates mode runs no `earnings-cycle` /
+`intraday-edges` instrument (`symbols: []` by design); the caches were busted anyway and nothing here reads
+them. Every number was fetched direct this session from Treasury primaries, never from the ledger or memory:
+the auction record from TreasuryDirect (`TA_WS/securities/auctioned`, CUSIP `91282CSE2`, HTTP 200),
+Jan-Sep prints from fiscaldata `auctions_query` (HTTP 200; it has no row after 09-24 yet), 10-29 and 11-25
+from their own close-outs, and the curve from home.treasury.gov's par CSV (HTTP 200, through 12-31). The
+date was not flipped to `confirmed` by this close-out: TreasuryDirect's offering record is the confirming
+primary, and that status flip is left to the calendar file's own pulse, not to a scoring pass.
+
+**What printed: a heavy dealer share, soft demand, and an announcement a day early.**
+
+| Measure | 2026-12-29 | Reference | Result |
+|---|---|---|---|
+| Offering | **$44B**, new issue, 4.875% coupon, matures 2033-12-31 | $44B | size kill switch did not fire |
+| Announcement | **Wed 12-23** | tentative 12-24 | **a day early; window 3 business days, not 2** |
+| High yield | **4.985%** (low 4.800 · median 4.920 · 88.76% allotted at high) | 11-25: 4.708% | +27.7bp; par 7Y 4.97 on the day |
+| Bid-to-cover | **2.30** | Jan-Nov mean 2.474; 2026 prior low 2.42 | lowest of 2026's 12 |
+| **Dealer** | **15.46%** ($6.787B of $43.889B) | Jan-Nov mean **11.31%**; support 4.06-19.26% | **+4.16pp**, inside support |
+| Indirect / direct | 50.53% / 34.01% | 11-25: 58.20% / 33.19% | indirect down 7.7pp |
+| Tail | **not scored** | n/a | no when-issued level is published for coupons |
+
+**FT-1 scores `kill`.** The row said the dealer share would not exceed the Jan-Nov mean by more than 3.0pp.
+It exceeded it by 4.16pp. None of its void clauses applies, so the score stands as registered, and it moves to
+the sweep doc's kill list. One print is one observation: the registration's own null rate was 75% (9 of 12
+Decembers), so this was a 1-in-4 outcome, and with this print the line has failed in 4 of 13 Decembers. It
+lands 34 days after 11-25 printed the lightest dealer share of the era (8.61%), so both ends of the range
+arrived within one quarter.
+
+**FT-2 is `VOID`, not scored.** Its void clause names the window moving off 2 business days, and Treasury's
+12-23 announcement made it 3. The number (bid-to-cover 2.30, 0.174 under the mean) is recorded above for the
+record only. It would have failed the 0.05 line, as did the 2020-12-29 twin (-0.160), but the 12-29 window
+was one day longer than the one the hypothesis was built on, so neither print can be credited to compression
+cleanly. Do not re-register this test for 2027 without first stating the window as announced, not as scheduled.
+
+**The model out of sample (third print).** Par 7s10s went -10bp (12-28: 4.94 / 5.04) to -10bp (12-29: 4.97 /
+5.07), a **0bp** change. The 11-25 model `-1.894 + 0.090 x dealer%` fits **-0.50bp** at 15.46%, so the residual
+is **+0.50bp**, well inside the 2bp line, and 15.46% is inside the model's support, so unlike 11-25 this is a
+clean test of it. The model's third kill switch did not fire. The heavy dealer share was not accompanied by
+the concession the model would have predicted beyond -0.5bp; that is also one print.
+
+**Kill switches, resolved.** Core dealer line: fired (FT-1). Bid-to-cover line: not scorable (FT-2 void),
+reading recorded. Model miss over 2bp: did not fire. Size change: no. Takedown outside 4.06-19.26%: no.
+Auction moving off 12-29: no. WI=6 outlier explanation: none published. The one new fact is the early
+announcement date: `treasury-coupon-announcement-2026-12-24` carries the 7-Year's announcement on 12-24 while
+Treasury's offering record reads 12-23. That file belongs to another lane, so it is noted here and not edited.
+
+**Loop census (what a person still had to do).** Nothing manual in this pass. The announcement-date slip
+surfaced only because the void clause was written against a stated window. A check that diffs TreasuryDirect's
+`announcementDate` against the calendar's tentative date for each coupon auction would catch it without a
+session; it is a suggestion here, not built.
+
+**Last assessed:** 2026-12-31 (close-out — the scanner goes quiet on this event from here)
+<!-- probe-ref: {"symbols":{},"vix":16.82,"daysBand":"medium:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","china-retaliation-suspension-expiry-2026-12-31","christmas-eve-half-day-2026-12-24","christmas-market-closure-2026-12-25","congress-120th-convenes-2027-01-03","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","georgia-psc-data-center-cost-shift-2026-12-31","japan-cpi-tokyo-flash-2026-12-25","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-years-day-market-closure-2027-01-01","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-coupon-announcement-2026-12-24","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":[],"screenStreak":0,"blocked":[]} -->
