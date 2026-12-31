@@ -75,6 +75,10 @@ robust, alpha fragile — is the finding.
   [fhfa-hpi-2026-12-29 close-out](events/fhfa-hpi-2026-12-29.md). The print was **−0.6%** m/m (y/y +1.5%), the largest monthly decline in the six-reading window.
   Do not carry a positive-m/m base rate off a flat +0.08% median forward: a flat regime has a coin-flip sign and fat negative tails. One observation; the October-is-not-special refutation (p=0.8091) stands.
 
+- **"The December 7-Year does not take more than 3.0pp above the year's Jan-Nov mean dealer share: the year-end balance-sheet story does not show up (FT-treasury-7y-note-2026-12-29-1)"** — added 2026-12-31 from the
+  [treasury-7y-note-2026-12-29 close-out](events/treasury-7y-note-2026-12-29.md). The 12-29 sale printed **15.46%** dealer share against a 2026 Jan-Nov mean of **11.31%** (+4.16pp), with bid-to-cover **2.30** and high yield **4.985%**, announced a day early.
+  Do not re-register a flat December dealer-share null at 75%; the line has now failed in 4 of 13 Decembers. One observation, and the curve residual was only +0.50bp, so the heavy takedown did not carry into 7s10s.
+
 - **"The Texas services employment index stays below its 5.66 series mean at t+4 from a ≤1.0 reading (FT-dallas-fed-tssos-2026-12-29-2)"** — added 2026-12-30 from the
   [dallas-fed-tssos-2026-12-29 close-out](events/dallas-fed-tssos-2026-12-29.md). The December index printed **8.4** (Nov 0.5, +7.9), against a 54%-negative / 25-of-46 base rate at t+4.
   Do not carry a below-mean employment call forward off a 0.8 reading four months earlier: a 54% base rate is a coin flip, and the series swings ±8 points a month. One observation.

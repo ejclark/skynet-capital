@@ -271,3 +271,18 @@ never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-14
 <!-- probe-ref: {"symbols":{},"vix":23.25,"daysBand":"medium:8+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","china-retaliation-suspension-expiry-2026-12-31","christmas-market-closure-2026-12-25","congress-120th-convenes-2027-01-03","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","fhfa-hpi-2026-12-29","georgia-psc-data-center-cost-shift-2026-12-31","japan-cpi-tokyo-flash-2026-12-25","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-years-day-market-closure-2027-01-01","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":[],"screenStreak":2} -->
+
+## Outcome
+
+**Close-out (2026-12-31, D+1).** Macro-print, `symbols: []`: no `earnings-cycle` / `intraday-edges` run (cache busted anyway). Re-run data: the minutes fetched direct from federalreserve.gov (`fomcminutes20261209.htm`, `FED:`) and Yahoo daily bars via `scripts/research/market-data.mjs`.
+
+**Verdict: stand-aside was right on size, but the "inside ±0.3%" base rate broke for the first time.** The S&P closed **7,331.44 (−0.84%)** on 12-30 from 7,393.40; Nasdaq −0.83%; VIX 15.55 → 16.82; 10Y 5.06 → 5.06 (flat). The fall continued 12-31 (S&P 7,265.61, 10Y 5.20), so the move is a drift in a thin year-end tape. I found no wrap attributing it to the minutes, and a flat 10Y on the day argues against a rates repricing, so this is not scored as minutes-driven.
+
+- **Channel kill: not tripped** (needs ≥1.5% attributable, or ≥10pp of January odds; neither was measured). Not cleared either: no dated odds reading exists.
+- **FT-32 pass.** Minutes published 12-30 as a full narrative document; no format change found. Row scored in `forward-tests/legacy.md`.
+- **Content vs the three reads:** the 12-09 vote was a **unanimous hike** to 4.00–4.25% (12 for, none against), so the dissent read is empty (the redundancy kill's vote half fired; the dot-cluster half was not checked). The document has no mention of the November CPI, so the "voted blind" line is not stated there. No framework or communications language was found.
+- **Honest limits:** closes are one daily bar each; attribution is unmeasured; the tape was already falling into 12-30.
+- **Loop stage a person still does:** the sense step for "did the Board announce a format change" is a manual search; no scripted check of the Board press-release feed exists.
+
+**Last assessed:** 2026-12-31
+<!-- probe-ref: {"symbols":{},"vix":17.89,"daysBand":"medium:8+","adjacentIds":["georgia-psc-data-center-cost-shift-2026-12-31"],"screenStreak":0} -->
