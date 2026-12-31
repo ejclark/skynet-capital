@@ -33,7 +33,7 @@ import type { StrategyAllocation } from "./subscriptions-file.js";
  */
 
 /** A conviction's check day may sit at most this far out. */
-export const MAX_CHECK_DAYS = 366;
+const MAX_CHECK_DAYS = 366;
 
 /** The strategy a playbook id trades, when the pair table names it. */
 export function strategyOf(playbookId: string, lookup = findPair): StrategyId | undefined {

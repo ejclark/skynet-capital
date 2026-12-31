@@ -51,9 +51,9 @@ export interface RunnerDeps {
   readonly execute: (request: StudyRunRequest) => Promise<StudyRunOutput>;
 }
 
-export type RunOutcome = "ran" | "fresh" | "deferred" | "failed" | "planned";
+type RunOutcome = "ran" | "fresh" | "deferred" | "failed" | "planned";
 
-export interface RunReport {
+interface RunReport {
   readonly instrument: ClaimInstrument;
   readonly symbol: string;
   readonly dataDate: string | null;

@@ -24,13 +24,13 @@ import { readJsonPost, sendJson } from "./page-shell.js";
 export const SCREENSHOTS_PATH = "/api/companion/screenshots";
 
 /** 1.5 MB of image is 2 MB of base64; the rest is the JSON around it. */
-export const SCREENSHOT_BODY_CAP_BYTES = 2_100_000;
+const SCREENSHOT_BODY_CAP_BYTES = 2_100_000;
 
 /** The one refusal line for a wrong type or size — it names the limit, as the plan's copy says. */
 export const SCREENSHOT_LIMIT_LINE = "Screenshots must be PNG or JPEG, 1.5 MB or less.";
 
 /** A failed write — the member's text still sends without it (criterion 19, the panel's half). */
-export const SCREENSHOT_NOT_KEPT_LINE =
+const SCREENSHOT_NOT_KEPT_LINE =
   "Couldn't keep that screenshot just now. Your message can still go without it.";
 
 function decodeUpload(raw: string): { type: "image/png" | "image/jpeg"; data: Buffer } | undefined {

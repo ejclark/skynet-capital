@@ -44,7 +44,7 @@ export function resolveIncidentConfig(
 }
 
 /** What the boot log says about the previous run, whatever happens next. */
-export function describeUncleanExit(previous: RunMarker): string {
+function describeUncleanExit(previous: RunMarker): string {
   const memory =
     previous.lastRssMb === undefined
       ? "no gauge reading yet"
@@ -58,7 +58,7 @@ export function describeUncleanExit(previous: RunMarker): string {
 const tableRow = (label: string, value: string): string => `| ${label} | ${value} |`;
 
 /** One occurrence as a capsule table — the issue body's top and each later comment share it. */
-export function occurrenceTable(previous: RunMarker, bootedAgainAt: Date): string {
+function occurrenceTable(previous: RunMarker, bootedAgainAt: Date): string {
   const rss =
     previous.lastRssMb === undefined
       ? "no reading (it never reached its first gauge tick)"

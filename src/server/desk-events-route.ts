@@ -27,9 +27,9 @@ import { openSseStream, sseFrame } from "./sse.js";
  * an empty stream, so the client falls back to polling in words, not in silence.
  */
 
-export const DESK_EVENTS_PATH = "/api/trade/events";
+const DESK_EVENTS_PATH = "/api/trade/events";
 /** A comment frame every so often keeps proxies from closing an idle stream. */
-export const HEARTBEAT_MS = 25_000;
+const HEARTBEAT_MS = 25_000;
 
 const OWNER_TIERS = forVisibility(["public", "owner-only"]);
 

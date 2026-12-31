@@ -51,7 +51,7 @@ export const SYMBOLS_PER_STREAM = 30;
 /** The smallest gap between two frames for one symbol. A liquid name prints far faster than a
  *  member can read; this bounds the SSE write rate without ever dropping the LATEST price (a tick
  *  inside the window is held and flushed when the window closes). */
-export const DEFAULT_THROTTLE_MS = 1_000;
+const DEFAULT_THROTTLE_MS = 1_000;
 
 /** Said in words when the member's account cannot carry a stream at all. The reason is our wiring,
  *  not Alpaca: `wireQuoteStream` (dashboard-desk-wiring.ts) gives an account with no key/secret pair
@@ -103,7 +103,7 @@ export interface QuoteStreamHubDeps {
   readonly schedule?: (run: () => void, ms: number) => () => void;
 }
 
-export type QuoteSubscription =
+type QuoteSubscription =
   | { readonly ok: true; unsubscribe(): void }
   | { readonly ok: false; readonly reason: string };
 

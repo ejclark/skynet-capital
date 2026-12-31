@@ -49,7 +49,7 @@ export { SYMBOL_RE };
 type EventKind = MarketEvent["kind"];
 
 /** One role in the cast ("Chips", "Benchmarks") and the symbols that play it. */
-export interface CastRole {
+interface CastRole {
   readonly role: string;
   readonly symbols: readonly string[];
   /** The research file(s) the role's symbols were checked against. Never a guess (#6949). */
@@ -84,7 +84,7 @@ export interface CampaignForce {
 }
 
 /** An open question the landscape should answer, pointing at the conviction claim it tests. */
-export interface OpenQuestion {
+interface OpenQuestion {
   readonly question: string;
   /** A conviction id (`ai-dip-2026-10`), as `src/playbooks/conviction-seeds.ts` holds it. */
   readonly conviction: string;

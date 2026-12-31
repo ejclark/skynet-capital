@@ -49,7 +49,7 @@ export const QUOTE_STREAM_PATH = "/api/trade/quote-stream";
  *  a member meets, which the list's own cap reaches first and explains in words. */
 export const MAX_STREAM_REQUEST_SYMBOLS = 30;
 /** A comment frame every so often keeps proxies from closing an idle stream (desk-events' rule). */
-export const HEARTBEAT_MS = 25_000;
+const HEARTBEAT_MS = 25_000;
 
 const NOT_WIRED =
   "Live quotes aren't wired up on this deployment — the price here is the one read when you picked the symbol.";
@@ -62,7 +62,7 @@ const NOT_LINKED =
  * lenient on a bad member of the set: silently dropping one would open a stream that looks
  * complete and is missing a row, which is the dishonesty this surface's criteria forbid.
  */
-export function parseSymbolSet(raw: string | null): readonly string[] | undefined {
+function parseSymbolSet(raw: string | null): readonly string[] | undefined {
   const parts = (raw ?? "")
     .split(",")
     .map((part) => part.trim().toUpperCase())
