@@ -14,6 +14,7 @@
 // THE SURFACE CELL NAMES THE FILE ALONE. The admission gate's surface fence (moneypenny/admission.mjs)
 // compares that cell exactly, so `x.ts:264` and `x.ts:265` read as two surfaces and never waited for
 // each other. The line is in the defect's own section.
+import { holdLine, withoutHold } from "./audit-brake.mjs";
 import { unescapeHtml } from "./clear-path-post.mjs";
 import { findDuplicates } from "./issues.mjs";
 
@@ -147,6 +148,11 @@ const labelsFor = (fastTrack) => ["bug", "feedback", ...(fastTrack ? ["fast-trac
 
 const FAST = "Member, money or state path, so it is fast-tracked.";
 const SLOW = "Not fast-tracked: lane machinery or over the ration goes through the flip (#6319).";
+/** The line that says how soon it builds. `until` is the brake's date (scripts/audit-brake.mjs). */
+const paceLine = ({ fastTrack, until }) => {
+  if (fastTrack) return `- ${FAST}`;
+  return until ? holdLine(until) : `- ${SLOW}`;
+};
 const FOUND_LEAD = "- Found by the post-merge audit in PR ";
 const CONSTRAINTS = `- No wider than the fix: change the cited path and its caller, nothing else the audit did not name.
 - One PR fixes every defect in this issue. If one proves wrong, say so in the PR and fix the rest.
@@ -221,7 +227,7 @@ function defectBullet(f, k) {
 }
 
 /** Pure. One finding alone in its issue. */
-function singleBody(f, { fastTrack, labels }) {
+function singleBody(f, { labels, ...pace }) {
   const summary = oneLine(f.summary).replace(/[.\s]+$/, "");
   // a lead cut on a word keeps its `…`: a period would claim a whole sentence (#8571)
   const lead = headline(summary, 200);
@@ -236,7 +242,7 @@ function singleBody(f, { fastTrack, labels }) {
 
 ${FOUND_LEAD}#${f.pr}, judged against main today.
 - ${proofOf(f)}
-- ${fastTrack ? FAST : SLOW}
+${paceLine(pace)}
 
 **Before:** ${cut(oneLine(f.failure_scenario), BEFORE_CAP)}
 
@@ -259,7 +265,7 @@ ${foundIn(f, "###")}${alsoReported(f, "###", own)}
 }
 
 /** Pure. Several findings on one file, each its own defect. */
-function sharedBody(findings, { fastTrack, labels }) {
+function sharedBody(findings, { labels, ...pace }) {
   const [{ file }] = findings;
   const prs = [...new Set(findings.map((f) => `#${f.pr}`))].join(", ");
   let sections = "";
@@ -276,7 +282,7 @@ function sharedBody(findings, { fastTrack, labels }) {
 
 ${FOUND_LEAD}${prs}, judged against main today.
 ${findings.map((f, i) => defectBullet(f, i + 1)).join("\n")}
-- ${fastTrack ? FAST : SLOW}
+${paceLine(pace)}
 
 <details><summary><strong>The brief</strong> — each defect's criterion, trace and repro, then the constraints</summary>
 
@@ -293,8 +299,9 @@ ${sections.trimEnd()}
 </details>`;
 }
 
-/** Pure. The findings on one file → the capsule that files them (docs/ISSUES.md grammar). */
-export function bugsCapsule(findings, { fastTrack }) {
+/** Pure. The findings on one file → the capsule that files them (docs/ISSUES.md grammar). `until`: the
+ *  brake holds this file, so the issue says when it stops waiting. */
+export function bugsCapsule(findings, { fastTrack, until }) {
   const [first] = findings;
   const labels = labelsFor(fastTrack);
   const alone = findings.length === 1;
@@ -304,12 +311,13 @@ export function bugsCapsule(findings, { fastTrack }) {
     pr: first.pr,
     findings,
     fastTrack,
+    until,
     title: alone
       ? findingTitle(first)
       : sharedTitle(first.file, findings.length, findingTitle(first)),
     body: alone
-      ? singleBody(first, { fastTrack, labels })
-      : sharedBody(findings, { fastTrack, labels }),
+      ? singleBody(first, { fastTrack, until, labels })
+      : sharedBody(findings, { fastTrack, until, labels }),
     labels,
   };
 }
@@ -332,7 +340,7 @@ const defectCount = (body) => (String(body ?? "").match(/^#{1,6} Found in PR #\d
 
 /** The file an audit issue is about, whichever way its Surface cell was written (with a line before
  *  2026-12-25), or null for an issue this script did not file. */
-function surfaceFile(body) {
+export function surfaceFile(body) {
   if (!String(body ?? "").includes(FOUND_LEAD)) return null;
   return /^\| \*\*Surface\*\* \| `([^`]+?)(?::\d+)?` \|$/m.exec(body)?.[1] ?? null;
 }
@@ -364,8 +372,9 @@ function afterBullets(body, lead, text) {
 /**
  * Pure. An open audit issue with `findings` added as further defects: `{title, body, labels,
  * urgent, defects}`. Only these lines change, so what a lane or a person wrote into the body stays.
+ * A finding the brake does not hold (`until` unset) ends the issue's wait: one build takes them all.
  */
-export function withFindings(issue, findings, { fastTrack }) {
+export function withFindings(issue, findings, { fastTrack, until }) {
   const had = defectCount(issue.body);
   const n = had + findings.length;
   const { file } = findings[0];
@@ -378,6 +387,8 @@ export function withFindings(issue, findings, { fastTrack }) {
     body = body
       .replace("| Backlog · bug |", "| Backlog · bug, fast-track |")
       .replace(`- ${SLOW}`, `- ${FAST}`);
+  const fast = urgent || labelNames(issue).includes("fast-track");
+  if (!until) body = withoutHold(body, paceLine({ fastTrack: fast }));
   body = afterBullets(
     body,
     FOUND_LEAD,

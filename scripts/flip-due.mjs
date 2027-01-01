@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { isHeldBack } from "./audit-brake.mjs";
 import { FLIP_REFUSALS_PATH, recentlyRefused } from "./flip-refusals.mjs";
 // IS A CLEAR-PATH FLIP DUE? (#7311 slice 3, #8037 slice 2) — the cheap check that lets the flip
 // start on its own.
@@ -43,8 +44,9 @@ import { FLIP_REFUSALS_PATH, recentlyRefused } from "./flip-refusals.mjs";
 //
 // WHAT IS LISTED. Open, not `ready`, not parked, not `in-progress`, not a parent whose work lives in
 // sub-issues, not blocked by an open issue, not a filing matched to a known IA problem (`ia-<row>`:
-// evidence on that row, which is fixed as a whole, #8005), and not refused by a flip in the last 7
-// days; either a `feedback` issue, or (#8037 slice 2) a `plan` that nobody has touched for
+// evidence on that row, which is fixed as a whole, #8005), not waiting out the audit brake
+// (scripts/audit-brake.mjs: listed again from the date in its body), and not refused by a flip in the
+// last 7 days; either a `feedback` issue, or (#8037 slice 2) a `plan` that nobody has touched for
 // PLAN_UNTOUCHED_DAYS (a plan someone is still shaping is not yet a flip's to judge; the
 // clear-path-flip workflow reads a plan's state block for its next slice). Ordered as `npm run rank`
 // orders (class, kind, oldest); at most `--max` (6, the workflow's own cap, #6711), halved under
@@ -119,6 +121,7 @@ export function pickCandidates(issues, { refused = new Set(), now = Date.now() }
     if (!(labels.includes("feedback") || (isPlan && idle(issue)))) continue;
     if (parkedBy(labels).length) continue;
     if (labels.some(isIaMatch)) continue;
+    if (isHeldBack(issue, now)) continue;
     if (Number(issue.issue_dependencies_summary?.blocked_by) > 0) continue;
     const row = rankRow(issue, { blocks: blocksOf(issue), now });
     if (!row) continue;

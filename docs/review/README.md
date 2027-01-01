@@ -67,6 +67,7 @@ Written in each lens's header, and owed a row in `docs/process/LEARNING-LOOP.md`
 |---|---|
 | Money, member copy, data loss, a broken gate or lane | `bug` + `fast-track`, with Found by and Introduced in |
 | Lane machinery, low blast radius | `bug` + `feedback`, through the clear-path flip |
+| A file that took 3 audit fixes in 7 days | One issue that waits, at most 7 days, then goes through the flip as one build; a high-severity finding builds now (`scripts/audit-brake.mjs`) |
 | A protected path | An item on the open platter, never its own PR |
 | Reuse or a smell | The same PR if it has not merged; else `feedback` for the clean-up athletes, never fast-track |
 | A context or loop finding | A rewrite by the instruction-drift chore, or a row in `docs/process/LEARNING-LOOP.md` |
