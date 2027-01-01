@@ -1,0 +1,11 @@
+{
+  "id": "adp-employment-2027-01-06",
+  "kind": "macro-print",
+  "title": "ADP National Employment Report (Dec 2026 data), 08:15 ET",
+  "date": "2027-01-06",
+  "source": "EST: cadence-derived and corroborated by secondaries, primary not read. Rules: first Wednesday of the month, two sessions before the BLS-confirmed 2027-01-08 payrolls Friday. Secondaries checked 2027-01-01: benzinga.com/economic-data/adp-jobs-report lists 2027-01-06 for the December 2026 report; financecalendar.com lists 2027-01-06 08:15 ET and itself says ADP has not confirmed it. ADP press index (mediacenter.adp.com, WebFetch 2027-01-01) lists the 2026-12-02 November release as its newest NER but the body was truncated, so the sentence naming the next date was not read. Promotion to confirmed needs that sentence (IR:)",
+  "impact": "medium",
+  "symbols": [],
+  "notes": "Canonical since the 2027-01-01 never-assessed research; the proposal from challenger-job-cuts-2027-01-07 is retired. Closes the ADP series for the December-data edition, one session after ISM Manufacturing (01-05), a day before Challenger and ISM Services (01-07), two sessions before payrolls (01-08). Impact medium, carried from the tracked 2026 editions. Estimate; nothing here licenses an entry.",
+  "status": "estimate"
+}
