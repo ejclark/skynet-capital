@@ -1,0 +1,11 @@
+{
+  "id": "jolts-2027-01-05",
+  "kind": "macro-print",
+  "title": "JOLTS Job Openings (Nov 2026)",
+  "date": "2027-01-05",
+  "status": "estimate",
+  "source": "EST: bls.gov/schedule/news_release/jolts.htm, fetched by WebFetch 2026-12-19 by jobs-2027-01-08's pulse, whose table reads 'November 2026 | January 5, 2027 | 10:00 AM' (and 'December 2026 | February 2, 2027'). That is a BLS primary, but this lane may not self-confirm an event it discovered in-sweep, so it is filed estimate; the entry's own initial research can promote it with a BLS: source. Checked 2026-12-19",
+  "impact": "medium",
+  "symbols": [],
+  "notes": "PROPOSED, not canonical. Discovered 2026-12-19 during the interval-elapsed pulse of jobs-2027-01-08, where it is the first untracked dated item in the corridor: the last labor-demand read before the December payroll print, three sessions ahead of it and the same 10:00 ET slot as ism-manufacturing-2027-01-05 (high). Inside the horizon (D-17, allImpactsWithinDays 30). `--on-date=2027-01-05` listed only the ISM Manufacturing entry before this file. Estimate; nothing here licenses an entry."
+}
