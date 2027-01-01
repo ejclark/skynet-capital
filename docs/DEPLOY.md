@@ -42,11 +42,45 @@ uses `/add`. The volume (`/data`) keeps those accounts across redeploys.
 account store, and the append-only equity history (`SKYNET_HISTORY_DIR=/data/history`, set in
 `fly.toml` — a 5-minute sample per participant, ~13 MB per participant per year). History is the one
 asset here that **cannot be reconstructed** if lost: accounts can be re-added, but a deleted history
-file is gone. The current backup posture is **Fly's platform-default daily volume snapshots** (~5-day
-retention) and nothing else — no off-machine export, no rotation, no restore drill. That is an
-accepted, documented posture rather than an oversight; an explicit export is queued as an Eric-gated
-decision (it touches credentials/spend). A Fly volume is also host-pinned, so a host loss is a
-restore-from-snapshot event, not an automatic failover.
+file is gone. Two copies protect it. **Fly's daily volume snapshots** (~5-day retention) run today.
+**The nightly off-machine copy** below is built but off until its five settings are filled in. A Fly
+volume is host-pinned, so a host loss is a restore-from-snapshot event, not an automatic failover.
+
+### The nightly off-machine copy
+
+Once a night, after 08:00 UTC, the dashboard packs everything on `/data` into one encrypted file,
+opens that file again to prove it works, and stores it in a private Cloudflare R2 bucket
+(`scripts/data-copy/`). It keeps 31 slots, one per day of the month, each replaced a month later, and
+it never deletes. The boot log says `[data-copy] on`, or `off` and why. A failed night logs
+`[data-copy] FAILED` and tries again an hour later; nothing else raises an alarm yet.
+
+**Turning it on** (Eric's, all in the browser, about 10 minutes):
+
+1. In Cloudflare, open **Storage & databases → R2 → Overview** and finish the R2 sign-up. It has a free
+   monthly amount but goes through a checkout.
+2. Create a bucket. Leave its public access off.
+3. On the R2 Overview page, choose **Manage** beside API Tokens and create a token with **Object Read &
+   Write** on that one bucket. Its secret is shown once.
+4. In a password manager, save a new random passphrase of 24 characters or more, with
+   `SKYNET_STORE_SECRET` beside it if you still have it (Fly never shows a saved secret again). **Without the passphrase no copy can be opened, by anyone.** Without
+   the store secret, a restored account list stays locked and members add their accounts again.
+5. In Fly's dashboard, add these to the `skynet-capital` app's secrets. They count from its next deploy:
+   `SKYNET_DATA_COPY_ACCOUNT` (the Cloudflare account id), `SKYNET_DATA_COPY_BUCKET`,
+   `SKYNET_DATA_COPY_KEY_ID`, `SKYNET_DATA_COPY_KEY_SECRET`, `SKYNET_DATA_COPY_PASSPHRASE`.
+
+**Practice restore** (the morning after, then now and then). It downloads one day's copy, opens it and
+matches every file to the list inside. It never touches the live disk:
+
+```sh
+node scripts/data-copy/restore.mjs --day 25                    # check it
+node scripts/data-copy/restore.mjs --day 25 --out ./restored   # and write the files to a new folder
+```
+
+**A real restore** puts that folder's contents on a fresh volume mounted at `/data` with the app
+stopped, then starts the app. That last step has not been rehearsed.
+
+The bots app's own disk (signal state, decision log) is not copied: that would mean changing the
+trading process.
 
 Fly gives you `https://skynet-capital.fly.dev`. Share it as:
 
