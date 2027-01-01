@@ -78,6 +78,15 @@ function phone(): () => void {
 }
 
 describe("OrderDeepDive — what it shows", () => {
+  // Its dates read with or without a year against today's, so today is pinned to the round-16
+  // world's instant, before the Nov 6 expiry (#9844: on the real clock these failed once 2027 began).
+  beforeEach(() => {
+    rstest.useFakeTimers({ toFake: ["Date"] });
+    rstest.setSystemTime(new Date("2026-10-09T19:00:00Z"));
+  });
+  afterEach(() => {
+    rstest.useRealTimers();
+  });
   it("titles the bet, draws the line, the days left, the cash and the play at expiry", () => {
     render(wrap(<OrderDeepDive event={wheel} variant="page" showPlaybook onClose={noop} />));
     expect(screen.getByRole("heading", { level: 3 })).toHaveTextContent(

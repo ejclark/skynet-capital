@@ -61,6 +61,15 @@ describe("the call sentence", () => {
 });
 
 describe("the evidence block", () => {
+  // Its dates read with or without a year against today's, so today is pinned to the round-16
+  // world's instant, before the Nov 18 report (#9844: on the real clock this failed once 2027 began).
+  beforeEach(() => {
+    rstest.useFakeTimers({ toFake: ["Date"] });
+    rstest.setSystemTime(new Date("2026-10-09T19:00:00Z"));
+  });
+  afterEach(() => {
+    rstest.useRealTimers();
+  });
   it("draws the call, how sure at medium, this report then past reports, and no p-value", () => {
     render(<PairEvidence pair={NVDA} />);
     expect(screen.getByText(/^How sure ·/)).toHaveTextContent("How sure · medium");

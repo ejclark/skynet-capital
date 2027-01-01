@@ -551,6 +551,15 @@ describe("LedgerTable — the playbook, as a way in to its card", () => {
  *  entries under it — and an entry is its legs. A close lists itself, then the buy it closed
  *  (quieter), then a total under a dashed rule; a single order is one row with where it stands. */
 describe("LedgerTable — the Ledger as a receipt", () => {
+  // Its dates read with or without a year against today's, so today is pinned to the round-16
+  // world's instant (#9844: on the real clock these failed once 2027 began).
+  beforeEach(() => {
+    rstest.useFakeTimers({ toFake: ["Date"] });
+    rstest.setSystemTime(new Date("2026-10-09T19:00:00Z"));
+  });
+  afterEach(() => {
+    rstest.useRealTimers();
+  });
   const bought = event({
     orderId: "buy-1",
     symbol: "META",

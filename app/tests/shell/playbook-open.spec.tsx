@@ -194,6 +194,10 @@ const optionBook = {
 const realFetch = globalThis.fetch;
 const asked: string[] = [];
 beforeEach(() => {
+  // The card's dates read with or without a year against today's, so today is pinned to the
+  // store's own as-of instant (#9844: on the real clock these failed once 2027 began).
+  rstest.useFakeTimers({ toFake: ["Date"] });
+  rstest.setSystemTime(new Date("2026-10-09T19:00:00Z"));
   asked.length = 0;
   globalThis.fetch = ((url: string) => {
     const path = String(url);
@@ -214,6 +218,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   globalThis.fetch = realFetch;
+  rstest.useRealTimers();
 });
 
 function withClient(node: ReactElement) {
