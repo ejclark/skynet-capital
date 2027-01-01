@@ -9,6 +9,7 @@ import {
   type Screen,
   SHELL,
   type Snapshot,
+  stopsTheBuild,
   UNPLACED,
 } from "../../scripts/crawl/placement.mjs";
 
@@ -167,6 +168,32 @@ describe("a new part", () => {
   });
 });
 
+describe("what stops the build", () => {
+  it("stops on a new screen that names no IA home", () => {
+    const rows = placementRows(BASE, withAdded([screen("/lab", undefined, "/lab")], []));
+    expect(rows.filter(stopsTheBuild).map((r) => r.what)).toEqual(["/lab"]);
+  });
+
+  it("lets a screen through while its place is an open question", () => {
+    const lab = { ...screen("/lab", undefined, "/lab"), verdict: "undecided" };
+    const rows = placementRows(BASE, withAdded([lab], []));
+    expect(rows[0]?.status).toBe("homeless");
+    expect(rows.filter(stopsTheBuild)).toEqual([]);
+  });
+
+  it("lets a placed screen, a homeless part and an unread API through", () => {
+    const next = {
+      ...withAdded([screen("/lab", "workbench", "/lab")], []),
+      api: { served: ["/api/x"], unread: ["/api/x"] },
+    };
+    const rows = placementRows(BASE, next, {
+      parts: [{ file: "app/src/shell/tag.tsx", status: "homeless" }],
+    });
+    expect(rows.filter((r) => UNPLACED.has(r.status)).map((r) => r.kind)).toEqual(["part", "api"]);
+    expect(rows.filter(stopsTheBuild)).toEqual([]);
+  });
+});
+
 describe("a new label collision (census row 1)", () => {
   it("flags a word that now names places in a second IA group", () => {
     const head = [...BASE.names, name("Ticket", "/leaderboard", "league")];
@@ -224,6 +251,7 @@ describe("the report", () => {
     expect(out).toContain("2 member-facing addition(s) against abc123: 1 placed · 1 to place");
     expect(out).toContain("✓ screen    /trade ?section=scanner → The name on the workbench (§5.3)");
     expect(out).toContain("▲ screen    /lab → homeless");
+    expect(out).toContain("(stops CI until it has one)");
     expect(out).toContain("place it:");
   });
 

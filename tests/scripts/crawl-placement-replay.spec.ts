@@ -26,19 +26,18 @@ const commit = (msg: string) => {
   git("commit", "-q", "-m", msg);
   return git("rev-parse", "HEAD");
 };
-/** The check's rows. Exit 1 is its advisory "something to place", so stdout is read either way. */
-const rowsOf = (args: string[]) => {
+/** The check's report. Exit 1 is its advisory "something to place", so stdout is read either way. */
+const report = (args: string[]) => {
   const run = spawnSync("node", [SCRIPT, ...args, "--json"], { cwd: dir, env, encoding: "utf8" });
   if (run.status !== 0 && run.status !== 1)
     throw new Error(`placement exited ${run.status}: ${run.stderr}`);
-  return JSON.parse(run.stdout).rows as {
-    kind: string;
-    what: string;
-    status: string;
-    homes?: string[];
-    words?: string[];
-  }[];
+  return JSON.parse(run.stdout) as {
+    rows: { kind: string; what: string; status: string; homes?: string[]; words?: string[] }[];
+    stops: string[];
+  };
 };
+const rowsOf = (args: string[]) => report(args).rows;
+const stopsOf = (args: string[]) => report(args).stops;
 const edit = (file: string, from: string, to: string) => {
   const path = join(dir, file);
   const src = readFileSync(path, "utf8");
@@ -108,6 +107,21 @@ describe("the placement check over real trees", () => {
       status: "extends",
       words: ["Scanner"],
     });
+  }, 60_000);
+
+  it("names a new section with a triage row but no home as the one that stops the build", () => {
+    edit(
+      "app/src/shell/trade-bench.tsx",
+      '  { id: "orders", label: "Orders" },',
+      '  { id: "orders", label: "Orders" },\n  { id: "zz-lab", label: "Lab" },',
+    );
+    const triage = join(dir, "docs/members/triage.json");
+    const rowsJson = JSON.parse(readFileSync(triage, "utf8"));
+    rowsJson.push({ screen: "/trade ?section=zz-lab", verdict: "keep" });
+    writeFileSync(triage, `${JSON.stringify(rowsJson, null, 2)}\n`);
+    expect(stopsOf(["--commit", commit("add an unplaced section")])).toEqual([
+      "/trade ?section=zz-lab",
+    ]);
   }, 60_000);
 
   it("sees a new part still untracked when run by hand before a commit", () => {
