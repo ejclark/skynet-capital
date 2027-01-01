@@ -1,6 +1,6 @@
 import type { AssetListRead } from "./alpaca-options-client.js";
 
-export interface AssetHit {
+interface AssetHit {
   readonly symbol: string;
   readonly name: string;
   /** Alpaca's own flag: false = listed, but not open for orders yet (a new listing, say). */
@@ -12,7 +12,7 @@ export interface AssetHit {
  * when it's working from nothing or from an old read, instead of an empty list reading as "no such
  * symbol" (the ANT bug: a 401 was cached as a fresh empty list for six hours, silently).
  */
-export type AssetUniverse =
+type AssetUniverse =
   | { readonly state: "fresh"; readonly fetchedAt: string }
   | { readonly state: "stale"; readonly fetchedAt: string; readonly error: string }
   | { readonly state: "unavailable"; readonly error: string };

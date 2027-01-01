@@ -32,13 +32,13 @@ import { findPair, type Pair, pairName } from "./pair-table.js";
  * Paper only, SIM. Nothing here places, sizes or times an order.
  */
 
-export interface SettingChange {
+interface SettingChange {
   readonly setting: string;
   readonly before: string;
   readonly after: string;
 }
 
-export interface PairCard {
+interface PairCard {
   readonly pair: string;
   /** "the wheel on CRWV". */
   readonly name: string;

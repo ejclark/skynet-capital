@@ -25,9 +25,9 @@
  */
 import ledgerFile from "./ia-ledger.json";
 
-export type KnownProblemState = "fixed" | "plan filed" | "ready for a plan" | "waiting";
+type KnownProblemState = "fixed" | "plan filed" | "ready for a plan" | "waiting";
 
-export interface KnownProblemScreen {
+interface KnownProblemScreen {
   /** The redesign screen id (`scripts/redesign/screens.json`). */
   readonly id: string;
   readonly name: string;

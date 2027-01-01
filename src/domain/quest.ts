@@ -30,7 +30,7 @@ export type QuestMoveKind =
   | "buy-call"
   | "sell-covered-call";
 
-export interface QuestMove {
+interface QuestMove {
   readonly kind: QuestMoveKind;
   /** The move named by its job: "Sell your 2 NVDA $150 calls (Dec 19)". Never a time judgment. */
   readonly label: string;
@@ -44,7 +44,7 @@ export interface QuestMove {
   readonly href: string;
 }
 
-export interface QuestReason {
+interface QuestReason {
   /** The rule that produced this line (a position guidance rule id, a study id, a stance file). */
   readonly rule: string;
   readonly text: string;

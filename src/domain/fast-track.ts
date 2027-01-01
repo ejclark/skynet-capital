@@ -42,7 +42,7 @@ export const KILL_SWITCHES_SHOWN = 3;
 export const NOT_COVERED = "News and lawsuits: not covered yet";
 export const NOT_RESEARCHED = "not researched yet";
 
-export type OutcomeKind = "ticket" | "watchlist" | "research-ask";
+type OutcomeKind = "ticket" | "watchlist" | "research-ask";
 
 /** An event as the fast track reads it: the calendar row plus what the house has written on it. */
 export interface FastTrackEvent {
@@ -72,7 +72,7 @@ export interface FastTrackInput {
 }
 
 /** One answer to one field — whose words it is travels with it. */
-export interface Answer {
+interface Answer {
   readonly text: string;
   readonly source: "ledger" | "calendar" | "member";
   /** A time exit's day, YYYY-MM-DD. */

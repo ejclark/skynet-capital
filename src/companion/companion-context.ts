@@ -14,7 +14,7 @@ import { placeHref } from "./places.js";
  * would cost latency and tokens for data the route already has in hand.
  */
 
-export interface FilingSummary {
+interface FilingSummary {
   readonly issueNumber: number;
   readonly title: string;
   readonly filedAt: string;
@@ -54,7 +54,7 @@ export interface MemberContextInput {
   readonly announcedFixed?: readonly FixedFiling[];
 }
 
-export interface FixedFiling {
+interface FixedFiling {
   readonly issueNumber: number;
   readonly title: string;
   readonly problem: string;
