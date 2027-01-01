@@ -26,14 +26,14 @@ import { RESEARCH_DIR, type ResearchDoc, symbolResearch } from "./research-servi
  * clock (the caller passes `asOfIso`), no writes. Paper only; it sizes nothing.
  */
 
-export interface DossierPair {
+interface DossierPair {
   readonly id: string;
   readonly name: string;
   readonly evidence: Pair["evidence"];
   readonly stale: boolean;
 }
 
-export interface DossierForwardTest {
+interface DossierForwardTest {
   readonly event: string;
   readonly id: string;
   readonly scoreBy: string;

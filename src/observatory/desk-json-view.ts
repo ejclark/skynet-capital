@@ -67,7 +67,7 @@ type Tone = "pos" | "neg" | "flat";
  * `lotsFor`) — a position this app cannot honestly decompose renders with no `lots` at all
  * rather than a partial or approximate breakdown.
  */
-export interface PositionLot {
+interface PositionLot {
   readonly lotId: string;
   /** Pre-formatted, like every other display field on this view — never a raw ISO timestamp
    *  for the client to reformat. */
@@ -407,7 +407,7 @@ export interface DeskActivityEvent extends DeskActivityLine {
 
 /** An order a closing fill closed (part of), as its own line — `matched` is how much of it this
  *  close took: a buy of 15 sold as 10 and then 5 is two closes of one buy. */
-export interface DeskOpenedLeg extends DeskActivityLine {
+interface DeskOpenedLeg extends DeskActivityLine {
   readonly matched: number;
 }
 

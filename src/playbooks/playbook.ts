@@ -99,7 +99,7 @@ type DesiredState = "long" | "flat" | "no-window";
  * looser one — same mechanism, different thresholds, never a bespoke exit path per playbook.
  * Unread by any runtime path as of #3194 step 2.
  */
-export type PlaybookHorizon = "short" | "medium" | "long";
+type PlaybookHorizon = "short" | "medium" | "long";
 
 /**
  * What opens this playbook's window — the one fact the roll call needs to diagnose a quiet
@@ -130,7 +130,7 @@ export interface ExitSafetyDial {
  * 45 days left"), so a surface can say "it …" before each. Words, not a second mechanism: the rule that sells lives in the play's own `decide` or
  * `desiredState`, and this says what it is so the guards can require one and the Store can show it.
  */
-export interface PlaybookExits {
+interface PlaybookExits {
   /** Sells on a price reached — a profit target. */
   readonly target?: string;
   /** Sells on the clock — a window closing, days left to expiry, the next session. */

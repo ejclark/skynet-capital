@@ -17,7 +17,7 @@ import type { FundStats } from "./sector-fund-stats.js";
  * upcoming calendar and (optionally) the sector-fund bars, so a spec pins the whole payload.
  */
 
-export type Tone = "pos" | "neg" | "flat";
+type Tone = "pos" | "neg" | "flat";
 
 export interface CoverageRowJson {
   readonly sector: string;
@@ -42,7 +42,7 @@ export interface CoverageRowJson {
   };
 }
 
-export type FundsJson =
+type FundsJson =
   | { readonly available: true; readonly window: "1M"; readonly asOf: string }
   | { readonly available: false; readonly note: string };
 

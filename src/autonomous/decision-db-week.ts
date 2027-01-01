@@ -20,7 +20,7 @@ import type { PlaybookMode, PlaybookVerdictState, Side } from "../domain/types.j
  *  is a guard against a runaway loop, not a page. */
 const WEEK_TRADES_MAX = 500;
 
-export interface WeekVerdictRow {
+interface WeekVerdictRow {
   /** `floor(at / bucketMs)` — buckets are aligned to the epoch, so 30-minute ones start on :00 and
    *  :30 Eastern, where every session opens. */
   readonly bucket: number;
@@ -30,7 +30,7 @@ export interface WeekVerdictRow {
   readonly n: number;
 }
 
-export interface WeekTradeRow {
+interface WeekTradeRow {
   readonly at: number;
   readonly symbol: string;
   readonly side: Side;

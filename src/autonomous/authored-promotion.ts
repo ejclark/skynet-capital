@@ -26,9 +26,9 @@ export const PROMOTION_BAR = {
   refusals: 0,
 } as const;
 
-export type PromotionCheckId = "sessions" | "round-trips" | "refusals";
+type PromotionCheckId = "sessions" | "round-trips" | "refusals";
 
-export interface PromotionCheck {
+interface PromotionCheck {
   readonly id: PromotionCheckId;
   readonly met: boolean;
   /** Where the test stands, in the member's words: "6 of 10 sessions watched". */
