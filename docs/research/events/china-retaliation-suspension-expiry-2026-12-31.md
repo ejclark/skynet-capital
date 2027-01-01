@@ -278,3 +278,33 @@ never from memory — after which this doc goes quiet.
 
 **Last assessed:** 2026-12-15
 <!-- probe-ref: {"symbols":{},"vix":24.61,"daysBand":"medium:8+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","georgia-psc-data-center-cost-shift-2026-12-31","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-years-day-market-closure-2027-01-01","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":[],"screenStreak":0} -->
+
+## Outcome
+
+**Close-out (2027-01-01, D+1, inside `closeOutWithinDays`).** Geopolitical mode, `symbols: []`: no
+`earnings-cycle` or `intraday-edges` run applies (instrument cache busted first; nothing here reads it). "Re-run
+data" is fresh web sourcing (NEWS, secondary only) and Yahoo's VIX daily closes. The calendar entry is untouched and
+stays `estimate`. No forward test was ever registered for this event (no fragment exists), so none is scored, and
+`conviction-proposals` and `intents` both printed `[]`.
+
+**Headline: the stance held, and the cliff the title implied never existed.** Stand aside was right: the tracked
+symbols carry no exposure and the date was never a tradeable snapback.
+
+| Leg | What happened | Grade |
+|---|---|---|
+| Truce, the shared deadline | Trump and Xi dined at Doral 12-15 with no extension stated. On **12-23** Bessent and Greer announced a six-month extension, **2027-01-10 to 2027-07-10**; China's Commerce Ministry confirmed the date the next day (NEWS: TechTimes 12-25, CP24/Canadian Press 12-23). | Matches the stance: a papered cliff, not a break |
+| The exclusion process itself | **Unresolved at close.** TechTimes (12-25) said no notice extending it had appeared, and it cites a Chinese Finance Ministry notice showing some lines losing eligibility 2027-01-01. Searches on 01-01 found no MOFCOM or Tariff Commission text renewing or ending it. Neither government's truce statement names exclusions. | **Unknown, recorded as such.** Not read as a lapse. |
+| Escalation flag | Untripped through 12-31. | Held |
+| Tape | VIX 15.43 (12-28), 15.55, 16.82, **17.69** (12-31), down from 26 in mid-December. The holiday week read quiet. | No regime shift |
+
+**What this says about the stance:** both defects its TL;DR named held. 12/31 governed one narrow Chinese process
+and not a snapback, and leaders papered the larger deadline. The one open item, whether the exclusion process
+lapsed or rolled into the July date, has no Chinese primary on either side. Only a MOFCOM or Tariff Commission
+notice can settle it, and the next check sits on the new shared clock (**2027-07-10**, a date past this event's
+horizon and so named here and not proposed as a file).
+
+**Loop stage a person still had to do:** *sense*. No step in this lane reads MOFCOM or the Tariff Commission's own
+notices, so the exclusion question ended on press summaries for the fourth straight pulse.
+
+**Last assessed:** 2027-01-01
+<!-- probe-ref: {"symbols":{},"vix":17.69,"daysBand":"medium:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","congress-120th-convenes-2027-01-03","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","georgia-psc-data-center-cost-shift-2026-12-31","ism-manufacturing-2027-01-05","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-years-day-market-closure-2027-01-01","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","uk-fuel-duty-rise-2027-01-01"],"screenStreak":0} -->
