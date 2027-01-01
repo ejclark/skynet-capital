@@ -240,3 +240,31 @@ costed data point available; the ledgers tracking it are dated ahead of this one
 
 **Last assessed:** 2026-12-17
 <!-- probe-ref: {"symbols":{},"vix":23.77,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","china-retaliation-suspension-expiry-2026-12-31","congress-120th-convenes-2027-01-03","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","georgia-psc-data-center-cost-shift-2026-12-31","ism-manufacturing-2027-01-05","jpx-market-closure-2026-12-31","new-years-day-market-closure-2027-01-01","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","tic-quarterly-external-debt-2026-12-31","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":["ism-manufacturing-2027-01-05"],"screenStreak":0} -->
+
+## Outcome
+
+**Assessed 2027-01-01** (close-out; the event passed 2026-12-31). `symbols: []`, so there is no
+instrument to re-run; this scores the stance against the filing record, re-read from public
+secondary sources today. `ferc.gov` and the NERC filings index gave no primary docket text to this
+fetcher, so no docket page was read directly.
+
+- **Stance (stand aside on the date, `low`) held.** 12-31 was a filing deadline with no price
+  channel. NERC filed early: petition dated **2026-11-16** (APPA 11-17, POWER, Nyquist), Docket
+  **RD27-3-000**, all three of **CLO-001-1 / -002-1 / -003-1** plus FAC-001-5 / FAC-002-5, expedited
+  approval requested. No extension request surfaced and no FERC order on it yet, so nothing is
+  enforceable: the effective date is the first quarter after FERC approval plus phased runways.
+- **Kill switches:** none fired. No obligation binds before FERC approval, no extension or Board
+  slip, and no tracked name quantified compliance as capex (none checked beyond search).
+- **Tape:** VIX closed **17.69** on 2026-12-31 (Cboe via AD HOC NEWS, Stock Market Watch; Yahoo's
+  history table shows 18.76, unreconciled) vs 23.77 at the 12-17 pulse. Nothing here keys on it.
+- **FT-1 and FT-2 recorded `unscoreable`, on purpose.** Both score by 2027-01-15, past this event's
+  close-out window. FT-1 leans **pass** (three standards filed 11-16, Board-adopted 10-26), but the
+  "Glossary and Rules of Procedure revisions" clause sits in the separate RR27-1-000 registration
+  docket and the docket itself is unread. FT-2 is **not** clean: the 50 MW / 100 kV figure is the
+  registration criterion in RR27-1-000 and the standards' own site definition reportedly has no
+  numeric threshold (DWT, 12-17 row), which could read as its "no MW threshold" kill. The Data Center
+  Coalition asked for 75 MW. A human should settle both from the RD27-3-000 filing's applicability
+  sections on or after 2027-01-15.
+
+**Last assessed:** 2027-01-01
+<!-- probe-ref: {"symbols":{},"vix":17.69,"daysBand":"low:0+","adjacentIds":["congress-120th-convenes-2027-01-03","ism-manufacturing-2027-01-05","new-years-day-market-closure-2027-01-01","sifma-uk-bond-market-closure-2027-01-01","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":[],"screenStreak":0} -->
