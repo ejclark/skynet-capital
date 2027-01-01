@@ -487,3 +487,58 @@ after which this doc goes quiet.
 
 **Last assessed:** 2026-12-17
 <!-- probe-ref: {"symbols":{},"vix":23.77,"daysBand":"low:0+","adjacentIds":["advance-economic-indicators-2026-12-28","aruoba-inflation-term-structure-2026-12-29","boj-summary-of-opinions-2026-12-28","case-shiller-hpi-2026-12-29","chicago-pmi-2026-12-30","china-retaliation-suspension-expiry-2026-12-31","congress-120th-convenes-2027-01-03","consumer-confidence-2026-12-29","dallas-fed-mfg-2026-12-28","dallas-fed-tssos-2026-12-29","fhfa-hpi-2026-12-29","fomc-minutes-2026-12-30","georgia-psc-data-center-cost-shift-2026-12-31","ism-manufacturing-2027-01-05","jpx-market-closure-2026-12-31","nerc-computational-load-standards-2026-12-31","new-years-day-market-closure-2027-01-01","russell-style-quarter-end-capping-effective-2026-12-31","sifma-bond-early-close-2026-12-31","sifma-japan-early-close-2026-12-28","sifma-uk-bond-market-closure-2026-12-28","sifma-uk-bond-market-closure-2027-01-01","sp-select-sector-secondary-reweight-2026-12-31","treasury-2y-note-2026-12-28","treasury-5y-note-2026-12-28","treasury-7y-note-2026-12-29","uk-fuel-duty-rise-2027-01-01"],"adjacentStrongIds":["ism-manufacturing-2027-01-05"],"screenStreak":0,"blocked":[]} -->
+
+## Outcome
+
+*Close-out, **2027-01-01** (D+1, inside `closeOutWithinDays: 6`). No symbol instruments apply
+(`symbols: []`); `rm -rf node_modules/.cache/earnings-cycle node_modules/.cache/intraday-edges` was run
+as the standard formality and is a no-op for this kind. Every figure below is a primary re-fetched
+today (`ticdata.treasury.gov`, plain curl, HTTP 200), never memory of this ledger's own arithmetic.*
+
+**Verdict: the date, the mechanism's quiet branch and the level landed as registered; the publication
+time did not.** The one registered claim that fails is the 10 AM half of leg 2, and it fails on the
+only timestamp anyone can observe.
+
+### FT-1 — date half PASSED, time half KILLED on the registered observable
+`debta2026q3.html` (HTTP 200, 31,906 B) is stamped **"Source: Department of the Treasury, December 31,
+2026."** and is titled as of 2026-09-30: published on its date, offset **+0**, December 12 of 15 becomes
+**13 of 16**. Its `Last-Modified` header reads **Thu, 31 Dec 2026 21:21:44 GMT = 16:21 ET**, at or
+after 16:00 ET, which is exactly kill switch 4's wording. Control: the other editions' files read
+16:00 ET (2026-06-30), 16:31 EDT (2026-03-31) and 18:41 EDT (2026-09-30), all upload-lagged 4 PM
+editions; this one sits in the same band, not near 10:00. **Caveat, stated plainly:** a `Last-Modified`
+is a file's last write, not a first-posting stamp, so a 10 AM post re-uploaded at 16:21 cannot be ruled
+out; but the prediction named the observable and no earlier one exists, so this scores as killed. Treasury's
+own page still says "10 AM on the last business day of December" (unchanged), so the sentence on the
+primary and the behaviour now disagree once. Leg 2's "prints inside the session" ground is **not**
+supported by the tape of this release; the sibling ledgers' 16:00 ET assumption stands for this edition
+until a timestamped first posting says otherwise.
+
+### FT-2 — PASSED, branch (a)
+No lapse of 21+ days occurred between 2026-12-12 and 2026-12-31 (the 12-11 cliff passed, signed 12-12,
+funds most agencies to 2027-03-19, secondary-sourced), and the release published at **+0**. Kills 2 and
+3 did not fire. n stays 3 for the duration-conditioned claim, with branch (a) now observed once; it
+tests the quiet branch only, so the lapse mechanism itself is not further confirmed.
+
+### FT-3 — PASSED. $30.917549tn, inside $30.3tn to $31.5tn, 0.06% from the $30.9tn centre
+Headline **$30,917,549M**. YoY against the as-of 2025Q3 first vintage ($29,127,909M, re-fetched,
+stamp January 16, 2026): **+6.144%** vs forecast mean +6.160% (sd 0.902pp). QoQ against as-of 2026Q2
+($30,467,296M, unchanged from its first vintage): **+1.478%**. Kill switch 5 did not fire. The siblings'
+level tests that interpolate to this one ($30.32tn as-of Q2, printed $30.467tn; $31.41tn as-of Q4 still
+open) are scored on their own ledgers.
+
+### Kill switch 7 (revision monopoly) — did not fire
+The `deb2a*` revised vintages that exist (as-of 2025Q2 to Q4) are stamped 2026-06-30; `deb2a2026q1`
+and `deb3a2026q1` return 404. The December release published no revised vintage, 72-for-72.
+Scored on the siblings' registers, not here.
+
+### FT-4 — stays open, score-by 2027-07-07
+It concerns the 2027-06-30 edition's restatement of this quarter, structurally beyond the close-out
+window. Its own `forward-test-due` dispatch picks it up.
+
+**Loop stage a person still had to do:** none found; the time half needed a timestamped first posting
+no fetch provides, a standing gap in the *sense* stage for 10 AM claims.
+
+This document goes quiet on `## Outcome`; the one door back in is FT-4's score-by.
+
+**Last assessed:** 2027-01-01
+<!-- probe-ref: {"symbols":{},"vix":17.69,"daysBand":"low:0+","adjacentIds":["ism-manufacturing-2027-01-05","new-years-day-market-closure-2027-01-01"],"adjacentStrongIds":[],"screenStreak":0,"blocked":[]} -->
