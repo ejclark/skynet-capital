@@ -18,6 +18,15 @@ import { gateLine, stepRows, WindowTimeline } from "../../src/shell/playbook-win
 
 // The study world: Thursday 2026-10-08, NVDA's Q3 report estimated Nov 18 (spread Nov 17–25).
 const NOW = "2026-10-08T19:00:00Z";
+// The step and gate lines read their dates with or without a year against today's, so today is
+// the study world's too (#9844: on the real clock these failed once 2027 began).
+beforeEach(() => {
+  rstest.useFakeTimers({ toFake: ["Date"] });
+  rstest.setSystemTime(new Date(NOW));
+});
+afterEach(() => {
+  rstest.useRealTimers();
+});
 const NVDA_NOV18: EarningsPrint[] = [
   {
     symbol: "NVDA",

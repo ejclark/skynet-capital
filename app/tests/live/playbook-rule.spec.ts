@@ -147,6 +147,15 @@ describe("the pre-print window on the calendar", () => {
 });
 
 describe("whose say-so a playbook runs on", () => {
+  // Its dates read with or without a year against today's, so today is pinned to the window
+  // tests' own (#9844: on the real clock these failed once 2027 began).
+  beforeEach(() => {
+    rstest.useFakeTimers({ toFake: ["Date"] });
+    rstest.setSystemTime(new Date("2026-10-09T19:00:00Z"));
+  });
+  afterEach(() => {
+    rstest.useRealTimers();
+  });
   const wheel: PairRowView = {
     id: "CRWV-WHEEL",
     symbols: ["CRWV"],
